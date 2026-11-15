@@ -37,12 +37,12 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 
 Quatre verrous bloquent l'usage des archives :
 
-| Verrou | Ce qui bloque |
-|---|---|
-| **Qualité** | Image et son abîmés par le temps. |
-| **Langue** | Derja, arabe, amazigh : pas de transcription, pas de sous-titres. |
-| **Recherche** | Des heures de bandes, aucune description à la séquence. |
-| **Accès** | Aucune règle simple pour obtenir ou payer une vidéo. |
+| Verrou        | Ce qui bloque                                                     |
+| ------------- | ----------------------------------------------------------------- |
+| **Qualité**   | Image et son abîmés par le temps.                                 |
+| **Langue**    | Derja, arabe, amazigh : pas de transcription, pas de sous-titres. |
+| **Recherche** | Des heures de bandes, aucune description à la séquence.           |
+| **Accès**     | Aucune règle simple pour obtenir ou payer une vidéo.              |
 
 Quelques repères publics (liens dans [Sources](#sources)) :
 
@@ -58,8 +58,6 @@ Nous suivons la méthode du cahier des charges : observer, écouter, vérifier, 
 - **Sondage en ligne** auprès de réalisateurs, monteurs, producteurs et étudiants en cinéma : 13 questions sur la recherche d'archives, les obstacles rencontrés, la langue et les droits.
 - **Entretiens** avec des créateurs et des détenteurs d'archives.
 - **Recherche documentaire** : presse tunisienne, institutions, études scientifiques.
-
-> _À compléter : nombre de réponses au sondage, nombre d'entretiens, citations et résultats clés._
 
 ## La solution
 
@@ -89,13 +87,13 @@ Un espace privé, sans partage : l'utilisateur dépose ses propres vidéos, les 
 
 Chaque brique d'IA répond à l'un des quatre verrous.
 
-| Brique | Rôle | Verrou |
-|---|---|---|
-| **Restauration** | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité |
-| **Transcription** | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres. | Langue |
-| **Découpage** | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences. | Recherche |
-| **Recherche sémantique** | Retrouve une séquence à partir d'une description en langage naturel. | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare les fiches à partir des informations de l'archive ; l'archiveur valide les droits. | Accès |
+| Brique                                  | Rôle                                                                                               | Verrou    |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
+| **Restauration**                        | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité   |
+| **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
+| **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
+| **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
+| **Fiche de droits et fiche culturelle** | Prépare les fiches à partir des informations de l'archive ; l'archiveur valide les droits.         | Accès     |
 
 L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
 
@@ -111,14 +109,14 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 
 ### Les six angles
 
-| Angle | Notre réponse | Risque et atténuation |
-|---|---|---|
-| **Créateurs** | L'IA fournit la matière ; les choix artistiques restent humains. | Doublage par IA au détriment des doubleurs : sous-titres par défaut. |
-| **Droits** | L'archiveur fixe les conditions ; chaque obtention est tracée. | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
-| **Données** | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord. | Fuite de vidéos privées : espace personnel isolé, jamais indexé. |
-| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés. | Erreurs de transcription : correction humaine, mention « non relu ». |
-| **Transparence** | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : sources citées, sinon rien. |
-| **Planète** | Un seul traitement au dépôt, modèles légers, aucune génération vidéo. | Restauration coûteuse en calcul : appliquée à la demande. |
+| Angle                   | Notre réponse                                                               | Risque et atténuation                                                              |
+| ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
+| **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
+| **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
+| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés.       | Erreurs de transcription : correction humaine, mention « non relu ».               |
+| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : sources citées, sinon rien.                            |
+| **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
 
 Le détail est dans [docs/ethique.md](docs/ethique.md).
 
@@ -161,19 +159,19 @@ Le détail est dans [docs/architecture.md](docs/architecture.md).
 
 Le choix vise un développement rapide, des outils ouverts et un traitement entièrement local.
 
-| Couche | Choix | Pourquoi |
-|---|---|---|
-| Interface | **Next.js** (React, TypeScript) + **Tailwind CSS** | Rapide à construire, typé, rendu côté serveur. |
-| API | **FastAPI** (Python) + **Pydantic** | Même langage que l'IA, validation des entrées intégrée, documentation automatique. |
-| Base de données | **PostgreSQL** + **pgvector** | Une seule base pour les données et la recherche vectorielle. |
-| Stockage | **MinIO** (compatible S3) | Auto-hébergé, liens signés à durée limitée. |
-| Tâches longues | **Redis** + **RQ** | File simple pour les traitements vidéo. |
-| Restauration | **FFmpeg** (débruitage, désentrelacement, stabilisation, couleurs) | Traitements classiques, qui n'inventent pas de détails. |
-| Transcription | **faster-whisper**, avec un modèle adapté au tunisien | Exécution locale ; la derja demande un modèle affiné. |
-| Découpage | **PySceneDetect** + segmentation par locuteur | Coupes visuelles et changements de voix. |
-| Recherche | **Embeddings multilingues** (famille E5 ou BGE-M3) | Une requête en français retrouve un passage en arabe. |
-| Fiches | **Modèle de langue local** (via Ollama), avec citations obligatoires | Aucune donnée ne sort de la machine. |
-| Déploiement | **Docker Compose** | Une commande pour lancer toute la pile. |
+| Couche          | Choix                                                                | Pourquoi                                                                           |
+| --------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Interface       | **Next.js** (React, TypeScript) + **Tailwind CSS**                   | Rapide à construire, typé, rendu côté serveur.                                     |
+| API             | **FastAPI** (Python) + **Pydantic**                                  | Même langage que l'IA, validation des entrées intégrée, documentation automatique. |
+| Base de données | **PostgreSQL** + **pgvector**                                        | Une seule base pour les données et la recherche vectorielle.                       |
+| Stockage        | **MinIO** (compatible S3)                                            | Auto-hébergé, liens signés à durée limitée.                                        |
+| Tâches longues  | **Redis** + **RQ**                                                   | File simple pour les traitements vidéo.                                            |
+| Restauration    | **FFmpeg** (débruitage, désentrelacement, stabilisation, couleurs)   | Traitements classiques, qui n'inventent pas de détails.                            |
+| Transcription   | **faster-whisper**, avec un modèle adapté au tunisien                | Exécution locale ; la derja demande un modèle affiné.                              |
+| Découpage       | **PySceneDetect** + segmentation par locuteur                        | Coupes visuelles et changements de voix.                                           |
+| Recherche       | **Embeddings multilingues** (famille E5 ou BGE-M3)                   | Une requête en français retrouve un passage en arabe.                              |
+| Fiches          | **Modèle de langue local** (via Ollama), avec citations obligatoires | Aucune donnée ne sort de la machine.                                               |
+| Déploiement     | **Docker Compose**                                                   | Une commande pour lancer toute la pile.                                            |
 
 ## Sécurité
 
@@ -261,16 +259,6 @@ Elle s'ouvre sur http://localhost:3000.
 - [ ] Espace personnel
 - [ ] Démonstration de bout en bout
 
-## Modèle économique
-
-- **Commission** sur les séquences payantes.
-- **Abonnement** pour les archiveurs à gros volumes.
-- **Gratuité** pour l'éducation et la recherche.
-
-Clients payants : les productions (réalisateurs, documentaristes, télévisions) et les archiveurs. Les particuliers et les étudiants utilisent la plateforme gratuitement.
-
-> _À compléter : Business Model Canvas et ordres de grandeur._
-
 ## Limites
 
 - **La transcription de la derja reste imparfaite.** Les sous-titres non relus sont signalés comme tels.
@@ -280,7 +268,11 @@ Clients payants : les productions (réalisateurs, documentaristes, télévisions
 
 ## Équipe
 
-> _À compléter : noms, rôles et profils._
+- **AMMARI Eya**
+- **JRAD Ahmed El Mustafa**:
+- **GDARA Malek**
+- **SKHIRI Ahmed**
+- **BEN HAZEM Ahmed Omar**
 
 ## Sources
 
