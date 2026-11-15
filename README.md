@@ -269,7 +269,7 @@ Elle s'ouvre sur http://localhost:3000.
 ## Équipe
 
 - **AMMARI Eya**
-- **JRAD Ahmed El Mustafa**:
+- **JRAD Ahmed El Mustafa**
 - **GDARA Malek**
 - **SKHIRI Ahmed**
 - **BEN HAZEM Ahmed Omar**
