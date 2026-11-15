@@ -14,7 +14,3 @@ Les mesures prévues sont listées dans le [README](../README.md#sécurité). Ce
 | Liens signés à durée courte | À faire |
 | Limitation du débit | À faire |
 | Journal des accès | À faire |
-
-## Signaler une faille
-
-_À compléter : adresse de contact de l'équipe._
