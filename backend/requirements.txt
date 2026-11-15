@@ -1,0 +1,15 @@
+# Versions à figer avant la démonstration.
+fastapi
+uvicorn[standard]
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+pgvector
+redis
+rq
+boto3
+argon2-cffi
+slowapi
+python-multipart
+pytest
+httpx

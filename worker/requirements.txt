@@ -1,0 +1,10 @@
+# Versions à figer avant la démonstration.
+rq
+redis
+boto3
+sqlalchemy
+psycopg[binary]
+pgvector
+faster-whisper
+scenedetect[opencv]
+sentence-transformers

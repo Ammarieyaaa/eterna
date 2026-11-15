@@ -1,0 +1,41 @@
+# Pile de développement. Les ports ne sont ouverts que sur la machine locale.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    env_file: .env
+    volumes:
+      - minio_data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+  api:
+    build: ./backend
+    env_file: .env
+    depends_on: [db, redis, minio]
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    build: ./worker
+    env_file: .env
+    depends_on: [db, redis, minio]
+
+volumes:
+  db_data:
+  minio_data:

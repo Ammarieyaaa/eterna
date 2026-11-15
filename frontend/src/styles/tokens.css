@@ -1,0 +1,23 @@
+/* Palette Eterna, thème clair. */
+:root {
+  /* Argile : marque et action principale */
+  --clay: #8F4F2E;
+  --clay-soft: #C3835D;
+  --clay-tint: #F1E2D2;
+
+  /* Ciel : liens, filtres, actions secondaires */
+  --sky: #2F5F8A;
+  --sky-tint: #E3ECF4;
+
+  /* Terre : fonds, bordures, textes */
+  --bg: #F7F1E9;
+  --surface: #FFFBF5;
+  --line: #D9C4AD;
+  --fg: #1E1712;
+  --muted: #5B4738;
+
+  /* États des droits */
+  --ok: #2C6A3E;
+  --warn: #7F5200;
+  --stop: #9C2F1D;
+}
