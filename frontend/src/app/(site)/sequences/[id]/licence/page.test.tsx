@@ -140,6 +140,7 @@ describe("B4 · choisir une licence", () => {
     await u.type(screen.getByLabelText("Cours ou projet"), "Cours d'histoire des médias");
     await u.click(envoyer);
     expect(await screen.findByText("Demande envoyée.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Suivre ma demande" })).toHaveAttribute("href", "/demandes/dem-1");
     const corps = envois.find((e) => e.url.endsWith("/licences/education"))?.corps as FormData;
     expect(corps.get("etablissement")).toBe("Université de Tunis");
     expect(corps.get("sequence_id")).toBe("s1");
