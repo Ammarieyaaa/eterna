@@ -76,7 +76,7 @@ describe("C4 · préparation", () => {
       await vi.advanceTimersByTimeAsync(INTERVALLE_MS);
     });
     const lien = await screen.findByRole("link", { name: "Commencer la vérification" });
-    expect(lien).toHaveAttribute("href", "/archiveur/archives/a1/verifier/sous-titres");
+    expect(lien).toHaveAttribute("href", "/archiveur/archives/a1/verifier/sequences");
 
     const appels = fetch.mock.calls.filter(([u]) => String(u).endsWith("/preparation")).length;
     await act(async () => {

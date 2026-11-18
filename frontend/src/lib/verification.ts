@@ -23,12 +23,58 @@ export type EtatVerification = {
 export type SequenceAVerifier = {
   id: string;
   numero: number;
+  debut_s?: number;
+  fin_s?: number;
+  raison_coupure?: string | null;
   titre: string | null;
+  description?: string | null;
+  lieu?: string | null;
+  annee?: number | null;
+  mots_cles?: string[] | null;
   prix_documentaire_millimes: number | null;
   statut: string;
   validations: string[];
   accords: Array<{ id: string; description: string | null; statut: string }>;
 };
+
+/** Écran de chaque étape du fil (C5 à C10). La transcription n'a pas d'écran : elle se confirme en C10. */
+export const ROUTES_ETAPES: Record<string, string> = {
+  sequences: "sequences",
+  titres: "titres",
+  sous_titres: "sous-titres",
+  droits: "droits",
+  prix: "prix",
+  signature: "signer",
+};
+
+export function urlEtape(archiveId: string, etape: string): string {
+  return `/archiveur/archives/${archiveId}/verifier/${ROUTES_ETAPES[etape] ?? "signer"}`;
+}
+
+/** Étapes du fil qui ont un écran, dans l'ordre, signature comprise. */
+function fil(etapes: EtapeVerification[]): string[] {
+  return [...etapes.filter((e) => e.requise && ROUTES_ETAPES[e.etape]).map((e) => e.etape), "signature"];
+}
+
+/** Étape suivante demandée au dépôt (la signature en dernier). */
+export function etapeSuivante(etapes: EtapeVerification[], actuelle: string): string {
+  const liste = fil(etapes);
+  const i = liste.indexOf(actuelle);
+  return liste[Math.min(i + 1, liste.length - 1)] ?? "signature";
+}
+
+/** Étape précédente, ou null s'il n'y en a pas (retour à « Mes archives »). */
+export function etapePrecedente(etapes: EtapeVerification[], actuelle: string): string | null {
+  const liste = fil(etapes);
+  const i = liste.indexOf(actuelle);
+  return i > 0 ? liste[i - 1]! : null;
+}
+
+/** 102 s → « 01:42 ». */
+export function minutesSecondes(secondes: number): string {
+  const total = Math.max(0, Math.round(secondes));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
 
 /** Case de C10 pour une étape dont l'écran (C5, C6, C8, C9) n'existe pas encore. */
 export const CASES_ETAPES: Record<string, string> = {
