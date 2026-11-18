@@ -546,3 +546,40 @@ def test_demande_education(db):
         assert data["etablissement"] == "INSAT Tunis"
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Mon espace (B8) : licences détaillées, demandes éducation, factures
+# ---------------------------------------------------------------------------
+
+
+def test_mon_espace_licences_demandes_et_factures(db):
+    """B8 : chaque créateur ne voit que ses licences, ses demandes et ses factures."""
+    createur = _utilisateur(db)
+    autre = _utilisateur(db)
+    seq = _sequence_publiee(db, 90_000)
+    licence = svc.creer_licence(db, createur, seq.id, "documentaire", True)
+    svc.payer_licence(db, createur, licence.id, "carte")
+    svc.creer_licence(db, autre, seq.id, "reseaux", True)
+    svc.creer_demande_education(
+        db, createur, seq.id, "Université de Tunis", "Enseignante", "Cours", None
+    )
+    try:
+        client = _client(db, createur)
+        licences = client.get("/licences").json()
+        assert [x["id"] for x in licences] == [str(licence.id)]
+        assert licences[0]["sequence_titre"] == seq.titre
+        assert licences[0]["facture_numero"].startswith("F-")
+        assert licences[0]["archiveur"]
+
+        demandes = client.get("/licences/education").json()
+        assert len(demandes) == 1
+        assert demandes[0]["decision"] == "en_attente"
+        assert demandes[0]["sequence_titre"] == seq.titre
+
+        factures = client.get("/factures").json()
+        assert len(factures) == 1
+        assert factures[0]["montant_millimes"] == 90_000
+        assert factures[0]["licence_id"] == str(licence.id)
+    finally:
+        app.dependency_overrides.clear()
