@@ -233,4 +233,9 @@ def test_signalement_traite_et_journal_lisible_et_intact(db, connecte):
     }
 
     resume = client.get("/admin/resume").json()
-    assert set(resume["en_attente"]) == {"education", "retraits", "signalements"}
+    assert set(resume["en_attente"]) == {
+        "education",
+        "retraits",
+        "signalements",
+        "messages",
+    }
