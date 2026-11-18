@@ -111,7 +111,7 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
     # 2 licences pour moi (une doc à 90 DT, une réseaux à 40 DT)
     db.add(
         Licence(
-            numero="ETR-2026-00001",
+            numero=f"ETR-2026-{uuid.uuid4().int % 100000:05d}",  # base pas forcément vide
             sequence_id=publiees_moi[0].id,
             createur_id=createur.id,
             usage="documentaire",
@@ -125,7 +125,7 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
     )
     db.add(
         Licence(
-            numero="ETR-2026-00002",
+            numero=f"ETR-2026-{uuid.uuid4().int % 100000:05d}",  # base pas forcément vide
             sequence_id=publiees_moi[1].id,
             createur_id=createur.id,
             usage="reseaux",
@@ -140,7 +140,7 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
     # 1 licence pour l'autre archiveur (ne doit pas apparaître dans mes revenus)
     db.add(
         Licence(
-            numero="ETR-2026-00003",
+            numero=f"ETR-2026-{uuid.uuid4().int % 100000:05d}",  # base pas forcément vide
             sequence_id=publiees_autre[0].id,
             createur_id=createur.id,
             usage="documentaire",

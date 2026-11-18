@@ -53,6 +53,9 @@ class FichierVerifie:
     taille: int
     empreinte_sha256: str
     duree_s: float
+    # Hauteur de l'image en pixels (None pour un enregistrement audio) : sert à ne
+    # jamais proposer au téléchargement une qualité supérieure à l'original (B7).
+    hauteur_px: int | None = None
 
 
 # --- Clients S3 -----------------------------------------------------------------
@@ -144,8 +147,11 @@ def sha256_fichier(chemin: Path) -> str:
     return empreinte.hexdigest()
 
 
-def analyser_media(chemin: Path) -> float:
-    """Durée en secondes, avec au moins une piste audio (ffprobe), sinon refus."""
+def analyser_media(chemin: Path) -> tuple[float, int | None]:
+    """Durée (s) et hauteur de l'image (px, None sans vidéo), via ffprobe.
+
+    Refus si le fichier est illisible ou n'a pas de piste audio.
+    """
     if shutil.which("ffprobe") is None:
         raise RuntimeError("ffprobe est introuvable sur le serveur.")
     try:
@@ -179,7 +185,15 @@ def analyser_media(chemin: Path) -> float:
         duree = 0.0
     if duree <= 0:
         raise FichierRefuse("La durée de ce fichier est illisible.")
-    return round(duree, 2)
+    hauteurs = [
+        int(p["height"])
+        for p in infos.get("streams", [])
+        if p.get("codec_type") == "video"
+        and p.get("height")
+        # Une pochette d'album (image fixe dans un MP3) n'est pas une vidéo.
+        and not (p.get("disposition") or {}).get("attached_pic")
+    ]
+    return round(duree, 2), (max(hauteurs) if hauteurs else None)
 
 
 def verifier_fichier(
@@ -200,8 +214,8 @@ def verifier_fichier(
     taille, empreinte = copier_et_hacher(
         flux, chemin, settings.taille_max_envoi_mo * 1024 * 1024
     )
-    duree = analyser_media(chemin)
-    return FichierVerifie(chemin, extension, taille, empreinte, duree)
+    duree, hauteur = analyser_media(chemin)
+    return FichierVerifie(chemin, extension, taille, empreinte, duree, hauteur)
 
 
 # --- Écriture et lecture ---------------------------------------------------------
