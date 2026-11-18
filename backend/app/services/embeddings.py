@@ -47,6 +47,10 @@ def _vectoriser(
 ) -> list[list[float]]:
     if not textes:
         return []
+    if settings.modeles_simules and modele is None:
+        from app.services.simules import vecteur_simule  # test de bout en bout (CI-05)
+
+        return [vecteur_simule(t) for t in textes]
     modele = modele or charger_modele()
     bruts = modele.encode(
         [prefixe + t.strip() for t in textes],

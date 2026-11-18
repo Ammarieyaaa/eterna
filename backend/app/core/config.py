@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     whisper_modele: str = "small"
     # Modèle alternatif pour la derja, comparé dans M-01. Vide : on garde whisper_modele.
     whisper_modele_derja: str = ""
+    # Test de bout en bout (CI-05) : transcription, sous-titres, titres, prix et vecteurs
+    # sont simulés, sans aucun modèle. Jamais en production : rien de ce qui en sort n'est réel.
+    modeles_simules: bool = False
     # Recherche par le sens : vecteurs multilingues de 768 dimensions (P-06).
     embeddings_modele: str = "intfloat/multilingual-e5-base"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
