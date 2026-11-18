@@ -217,10 +217,103 @@ docker run --rm -v eterna_minio_data:/data:ro -v ~/sauvegardes:/sauvegarde alpin
 
 Copiez ensuite les sauvegardes hors de la VM (`scp`), la VM étant elle-même le point de défaillance.
 
+## Archives de démo (CD-03)
+
+La démo ne dépend jamais d'un calcul en direct : les témoignages sont traités **à l'avance** sur
+la VM, puis **vérifiés et signés dans l'interface** par un membre de l'équipe (règle 9 : le
+script ne signe rien).
+
+### 1. Le dossier de démo, hors du dépôt
+
+Sur la VM, dans le dossier de `deploiement` (jamais dans `/opt/eterna`) :
+
+```
+~/eterna-demo/
+├── demo.json
+├── documentaliste-en-chef.mp4
+└── chercheur.mp4
+```
+
+`demo.json` (le format complet est en tête de `scripts/charger_demo.py`) :
+
+```json
+{"archives": [{
+  "fichier": "documentaliste-en-chef.mp4",
+  "titre": "Entretien avec un documentaliste en chef",
+  "annee": 2026, "lieu": "Tunis, Tunisie", "langues": ["derja", "fr"],
+  "description": "Entretien sur les archives audiovisuelles tunisiennes.",
+  "intervenant": "Un documentaliste en chef",
+  "accord_ecrit": true
+}]}
+```
+
+**Seuls les enregistrements faits avec l'accord écrit de l'intervenant** sont chargés : le script
+refuse tout le lot si une entrée n'a pas `"accord_ecrit": true` (`false`, `"true"`, `1` ou une
+clé absente sont refusés). Gardez les accords signés avec la sauvegarde, hors du dépôt.
+
+### 2. Charger
+
+Les modèles doivent être dans le volume `modeles` (Whisper, E5, M2M-100 : voir les commandes
+`--telecharger` de chaque pipeline). Puis, sur la VM, dans `/opt/eterna` :
+
+```bash
+python3 scripts/charger_demo.py --verifier                 # contrôle demo.json, n'envoie rien
+set -a; . ./.env; set +a                                   # DEMO_MOT_DE_PASSE, MODE_DEMO
+python3 scripts/charger_demo.py --url http://localhost:8000
+```
+
+Le script se connecte avec le compte archiveur de démo (`DEMO_ARCHIVEUR_EMAIL`, par défaut celui
+de `python -m app.seed`), envoie chaque archive à `POST /archives` et suit sa préparation jusqu'à
+« à vérifier ». **Relancer ne crée pas de doublon** : une archive déjà déposée (même titre) est
+seulement suivie.
+
+### 3. Vérifier et signer dans l'interface
+
+Connecté comme archiveur : *Mes archives* → *Vérifier*, puis séquences (C5), titres (C6),
+sous-titres (C7), droits (C8), prix (C9) et **signature (C10)** avec le code de démonstration.
+Vérifiez ensuite la requête de démo :
+
+```bash
+curl -fsS 'https://<domaine>/api/recherche?q=un+archiviste+qui+explique+pourquoi+des+recherches+sont+abandonn%C3%A9es' \
+  | python3 -c "import json,sys; r=json.load(sys.stdin)['resultats'][0]; print(r['titre'], '|', r['phrase'], '|', r['mots_communs'])"
+```
+
+La séquence du documentaliste en chef doit sortir en premier, avec ses mots en commun.
+
+### 4. Sauvegarder la démo prête, la restaurer en moins de 5 minutes
+
+Une fois tout signé :
+
+```bash
+COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml" \
+  scripts/sauvegarder_demo.sh                 # → ~/sauvegardes/demo-AAAA-MM-JJ-HHMM
+scp -r deploiement@<domaine>:sauvegardes/demo-* .   # une copie hors de la VM
+```
+
+Le dossier contient `base.dump` (PostgreSQL), `minio.tgz` (originaux et couches dérivées) et
+`SHA256SUMS`, lisibles par vous seul (données personnelles).
+
+Si la démo est abîmée (archive supprimée, mauvaise manipulation devant le jury) :
+
+```bash
+COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml" \
+  scripts/restaurer_demo.sh ~/sauvegardes/demo-AAAA-MM-JJ-HHMM
+```
+
+Le script vérifie les empreintes, demande confirmation (`CONFIRMER=oui` pour l'éviter), arrête
+l'API, le worker et l'interface, recrée la base (le journal immuable, règle 12, interdit de la
+vider ligne à ligne : le schéma est recréé puis restauré), remplace les fichiers MinIO, relance
+tout et affiche la durée. **Essai sur la pile locale : 14 s**, puis chaîne du journal intacte,
+recherche et vignettes servies.
+
+> **Images à jour avant de restaurer.** Si la base sauvegardée a une migration plus récente que
+> l'image de l'API, l'API refuse de démarrer (`Can't locate revision '000N'`). Reconstruisez les
+> images (`git pull` puis `docker compose … build`) avant de restaurer.
+
 ## Limites connues
 
 - **Liens signés de MinIO.** `S3_ENDPOINT_PUBLIC` vaut `http://localhost:9000` dans
   `.env.example`, et Caddy ne relaie pas MinIO. Sur la VM, le navigateur d'un visiteur ne peut donc
   pas ouvrir les liens signés (aperçus, vignettes, téléchargement). À traiter avant la démo si ces
   écrans doivent marcher en ligne (hors du périmètre de CD-01).
-- **Base de départ vide.** Aucune archive n'est chargée par ce ticket : voir CD-03.
+- **Base de départ vide.** Aucune archive n'est chargée par CD-01 : voir « Archives de démo (CD-03) » plus haut.
