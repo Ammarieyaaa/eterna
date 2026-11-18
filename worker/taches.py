@@ -27,6 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core.config import settings
 from app.core.db import SessionLocal
 from app.models import Archive, TachePreparation
 from app.services import journal, stockage
@@ -148,6 +149,27 @@ def etape_sous_titres(ctx: Contexte) -> str:
     return f"{nombre} lignes de sous-titres ({langues}), à relire."
 
 
+def etape_sous_titres_simules(ctx: Contexte) -> str:
+    from pipelines.simulation import sous_titres_simules
+
+    nombre = sous_titres_simules(ctx.db, ctx.archive.id)
+    return f"{nombre} sous-titres simulés, à relire."
+
+
+def etape_titres_simules(ctx: Contexte) -> str:
+    from pipelines.simulation import titres_simules
+
+    nombre = titres_simules(ctx.db, ctx.archive.id)
+    return f"{nombre} titres simulés, à vérifier."
+
+
+def etape_prix_simules(ctx: Contexte) -> str:
+    from pipelines.simulation import prix_simules
+
+    nombre = prix_simules(ctx.db, ctx.archive.id)
+    return f"{nombre} prix simulés, à valider."
+
+
 def etape_indexation(ctx: Contexte) -> str:
     from pipelines.embeddings import indexer_archive
 
@@ -172,6 +194,21 @@ ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
 }
 
 
+# Test de bout en bout (CI-05) : sans modèle, ces étapes écrivent des valeurs fixes.
+ETAPES_SIMULEES: dict[str, Callable[[Contexte], str]] = {
+    "sous_titres": etape_sous_titres_simules,
+    "titres": etape_titres_simules,
+    "prix": etape_prix_simules,
+}
+
+
+def etapes_executables() -> dict[str, Callable[[Contexte], str]]:
+    """Les étapes à lancer : les vraies, avec les simulées par-dessus si `MODELES_SIMULES`."""
+    if settings.modeles_simules:
+        return {**ETAPES_EXECUTABLES, **ETAPES_SIMULEES}
+    return ETAPES_EXECUTABLES
+
+
 # --- Enchaînement ----------------------------------------------------------------
 
 
@@ -190,7 +227,7 @@ def executer(
     etapes: dict[str, Callable[[Contexte], str]] | None = None,
 ) -> str:
     """Exécute les étapes prévues dans l'ordre. Renvoie le statut final de l'archive."""
-    etapes = etapes or ETAPES_EXECUTABLES
+    etapes = etapes or etapes_executables()
     archive = db.get(Archive, archive_id)
     if archive is None:
         raise ValueError(f"Archive introuvable : {archive_id}")

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
 import { Avatar } from "./Avatar";
+import { BoutonDeconnexionMenu } from "./BoutonDeconnexionMenu";
 import { ElementNavigation } from "./ElementNavigation";
 import { Logo } from "./Logo";
 
@@ -37,16 +38,20 @@ export function NavigationArchiveur({ utilisateur, aVerifier, className }: Props
           ))}
         </ul>
       </nav>
-      <Link
-        href="/archiveur/parametres"
-        className="mt-auto hidden items-center gap-2.5 rounded-lg px-2 py-2.5 hover:bg-sureleve/60 lg:flex"
-      >
-        <Avatar nom={utilisateur.nom} ton="clair" />
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-corps font-medium text-encre">{utilisateur.nom}</span>
-          <span className="text-petit text-secondaire">{utilisateur.fonction ?? "Archiveur"}</span>
-        </span>
-      </Link>
+      {/* En dessous de 1024 px, le compte et « Se déconnecter » sont dans l'en-tête. */}
+      <div className="mt-auto hidden flex-col gap-1 lg:flex">
+        <Link
+          href="/archiveur/parametres"
+          className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 hover:bg-sureleve/60"
+        >
+          <Avatar nom={utilisateur.nom} ton="clair" />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-corps font-medium text-encre">{utilisateur.nom}</span>
+            <span className="text-petit text-secondaire">{utilisateur.fonction ?? "Archiveur"}</span>
+          </span>
+        </Link>
+        <BoutonDeconnexionMenu />
+      </div>
     </aside>
   );
 }
