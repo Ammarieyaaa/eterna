@@ -373,6 +373,8 @@ def test_aucune_route_ne_publie_sans_signature(db, connecte):
     valeurs = {
         "archive_id": str(archive.id),
         "sequence_id": str(sequences[0].id),
+        # Routes de P-09 (paiement d'une licence) : un identifiant quelconque suffit ici.
+        "licence_id": str(uuid.uuid4()),
     }
     tentative = {
         "statut": "publiee",

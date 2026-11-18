@@ -20,3 +20,4 @@ pytest
 httpx
 # Vecteurs des requêtes de recherche (app.services.embeddings, P-06).
 sentence-transformers
+reportlab
