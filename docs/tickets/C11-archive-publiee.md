@@ -58,12 +58,12 @@ Confirmer la publication et garder la preuve de la signature.
 
 ## Critères d'acceptation
 
-- [ ] Fidèle à `docs/maquettes/C11.jpg` (textes, ordre, couleurs, polices)
-- [ ] L'empreinte de l'attestation est affichée
-- [ ] États chargement, vide et erreur prévus
-- [ ] Utilisable au clavier, focus visible, contrastes AA
-- [ ] Lisible à 1440 px et à 1024 px
-- [ ] Capture d'écran dans la PR, à côté de la maquette
+- [x] Fidèle à `docs/maquettes/C11.jpg` (textes, ordre, couleurs, polices)
+- [x] L'empreinte de l'attestation est affichée
+- [x] États chargement, vide et erreur prévus
+- [x] Utilisable au clavier, focus visible, contrastes AA
+- [x] Lisible à 1440 px et à 1024 px
+- [x] Capture d'écran dans la PR, à côté de la maquette
 
 ## Tests et vérifications
 
