@@ -24,6 +24,7 @@ from app.schemas.licences import (
     DemandePaiement,
     Devis,
     LicenceAvecFacture,
+    LicenceDetail,
     LicencePublique,
 )
 from app.services import licences as svc_licences
@@ -227,15 +228,20 @@ def lister_licences(
 
 @router.get(
     "/{licence_id}",
-    response_model=LicencePublique,
+    response_model=LicenceDetail,
     summary="Détail d'une licence",
 )
 def detail_licence(
     licence_id: uuid.UUID,
     utilisateur: Utilisateur = Depends(utilisateur_courant),
     db: Session = Depends(get_db),
-) -> Licence:
-    """Renvoie la licence si elle appartient à l'utilisateur connecté."""
+) -> LicenceDetail:
+    """Renvoie la licence si elle appartient à l'utilisateur connecté.
+
+    Avec le titre de la séquence et le numéro de facture (confirmation B6).
+    """
+    from app.models.sequences import Sequence
+
     licence = db.scalar(select(Licence).where(Licence.id == licence_id))
     if licence is None:
         raise HTTPException(
@@ -245,7 +251,18 @@ def detail_licence(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
         )
-    return licence
+    sequence = db.get(Sequence, licence.sequence_id)
+    facture = db.scalar(
+        select(Facture)
+        .where(Facture.licence_id == licence.id)
+        .order_by(Facture.emise_le.desc())
+    )
+    return LicenceDetail.model_validate(licence).model_copy(
+        update={
+            "sequence_titre": sequence.titre if sequence else None,
+            "facture_numero": facture.numero if facture else None,
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
