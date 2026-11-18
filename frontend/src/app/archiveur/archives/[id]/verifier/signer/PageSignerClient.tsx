@@ -119,8 +119,10 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
   const recap = recapitulatif(sequences);
   const options = archive.options_ia ?? {};
   const telephone = telephoneMasque(moi.telephone);
+  const sansSequence = sequences.length === 0;
   const pret =
     !envoi &&
+    !sansSequence &&
     !sousTitresARelire &&
     aCocher.every((e) => cochees.has(e.etape)) &&
     certifie &&
@@ -274,6 +276,12 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
           <p className="text-petit text-secondaire">
             Une attestation datée et signée sera créée et gardée dans l&apos;historique de l&apos;archive.
           </p>
+          {sansSequence && (
+            <p className="text-petit text-erreur">
+              Aucune séquence à publier : le découpage n&apos;a encore rien proposé. Il n&apos;y a rien à signer pour
+              l&apos;instant.
+            </p>
+          )}
           {erreur && (
             <p role="alert" className="text-petit text-erreur">
               {erreur}
