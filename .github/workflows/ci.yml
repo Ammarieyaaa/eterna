@@ -1,0 +1,246 @@
+# Intégration continue d'Eterna.
+# Tourne sur chaque pull request et sur main. Chaque job ne se lance que si sa partie du dépôt a changé ;
+# un job sauté compte comme réussi pour la protection de branche.
+# Les réglages stricts (format, types) s'activent dès que leur fichier de configuration existe (ticket CI-01).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # paths-filter et gitleaks lisent la liste des fichiers et des commits de la PR.
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changements:
+    name: Changements
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filtre.outputs.backend }}
+      worker: ${{ steps.filtre.outputs.worker }}
+      frontend: ${{ steps.filtre.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filtre
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - 'infra/db/**'
+              - 'docker-compose*.yml'
+              - '.github/workflows/ci.yml'
+            worker:
+              - 'worker/**'
+              - 'backend/app/**'
+              - 'docker-compose*.yml'
+              - '.github/workflows/ci.yml'
+            frontend:
+              - 'frontend/**'
+              - 'docker-compose*.yml'
+              - '.github/workflows/ci.yml'
+
+  garde-fous:
+    name: Garde-fous (secrets, médias, compose)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Aucune vidéo, aucun audio, aucun .env dans le dépôt
+        run: |
+          set -euo pipefail
+          medias=$(git ls-files | grep -Ei '\.(mp4|mov|mkv|avi|webm|m4v|wav|mp3|m4a|aac|ogg|opus|flac|wma)$' || true)
+          envs=$(git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$' || true)
+          if [ -n "$medias$envs" ]; then
+            echo "::error::Fichiers interdits dans le dépôt. Les enregistrements restent sur Drive, les secrets dans .env (jamais commité)."
+            printf '%s\n' "$medias" "$envs"
+            exit 1
+          fi
+          echo "Aucun média ni secret suivi par git."
+
+      - name: Aucun fichier de plus de 2 Mo
+        run: |
+          set -euo pipefail
+          gros=""
+          while IFS= read -r -d '' f; do
+            [ -f "$f" ] || continue
+            if [ "$(stat -c%s "$f")" -gt 2097152 ]; then gros+="$f"$'\n'; fi
+          done < <(git ls-files -z)
+          if [ -n "$gros" ]; then
+            echo "::error::Fichiers trop lourds pour le dépôt (plus de 2 Mo) :"
+            printf '%s' "$gros"
+            exit 1
+          fi
+
+      - name: Recherche de secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fichiers docker compose valides
+        env:
+          DOMAINE: ci.exemple.org
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config --quiet
+          if [ -f docker-compose.prod.yml ]; then
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          fi
+
+  backend:
+    name: API (lint et tests)
+    needs: changements
+    if: needs.changements.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: eterna
+          POSTGRES_PASSWORD: eterna-ci
+          POSTGRES_DB: eterna_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eterna"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+psycopg://eterna:eterna-ci@localhost:5432/eterna_test
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: cle-de-test-utilisee-seulement-par-la-ci
+      MODE_DEMO: "true"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; else pip install ruff pytest httpx; fi
+      - name: Installer ffmpeg (ffprobe vérifie les fichiers déposés)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Extension pgvector
+        run: psql "postgresql://eterna:eterna-ci@localhost:5432/eterna_test" -f ../infra/db/init.sql
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Format (ruff)
+        if: hashFiles('backend/pyproject.toml') != ''
+        run: ruff format --check .
+      - name: Migrations
+        if: hashFiles('backend/alembic.ini') != ''
+        run: alembic upgrade head
+      - name: Tests
+        run: python -m pytest -q
+
+  worker:
+    name: Worker IA (lint et tests)
+    needs: changements
+    if: needs.changements.outputs.worker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            worker/requirements*.txt
+            backend/requirements*.txt
+      - name: Lint (ruff)
+        run: |
+          pip install ruff
+          ruff check worker
+      - name: Format (ruff)
+        if: hashFiles('worker/pyproject.toml') != ''
+        run: ruff format --check worker
+      - name: Installer ffmpeg
+        if: hashFiles('worker/tests/**/*.py') != ''
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Tests (modèles simulés, sans téléchargement)
+        if: hashFiles('worker/tests/**/*.py') != ''
+        env:
+          PYTHONPATH: backend:worker
+        run: |
+          pip install -r backend/requirements.txt -r worker/requirements.txt pytest
+          python -m pytest -q worker/tests -m "not lent"
+
+  frontend:
+    name: Interface (lint, types, build)
+    needs: changements
+    if: needs.changements.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Vitest 5 et jsdom 31 demandent Node 22 ou plus ; l'équipe utilise Node 24.
+          node-version: "24"
+      # CI-01 : une fois package-lock.json commité, remplacer ce cache par « cache: npm » dans setup-node.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('frontend/package-lock.json', 'frontend/package.json') }}
+      - name: Installer les dépendances
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Types
+        run: npm run typecheck --if-present
+      - name: Tests
+        run: npm run test --if-present
+      - name: Build
+        run: npm run build
+
+  images:
+    name: Images Docker (build)
+    needs: [changements, garde-fous]
+    # Le plus lent : seulement après la fusion sur main, pas sur chaque PR.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: crazy-max/ghaction-github-runtime@v3
+      - name: Construire les images modifiées
+        env:
+          BACKEND: ${{ needs.changements.outputs.backend }}
+          WORKER: ${{ needs.changements.outputs.worker }}
+          FRONTEND: ${{ needs.changements.outputs.frontend }}
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          services=$(docker compose config --services)
+          args=()
+          for s in api worker web; do
+            case "$s" in api) change=$BACKEND ;; worker) change=$WORKER ;; web) change=$FRONTEND ;; esac
+            if [ "$change" = "true" ] && grep -qx "$s" <<<"$services"; then
+              args+=("$s" --set "$s.cache-from=type=gha,scope=$s" --set "$s.cache-to=type=gha,mode=max,scope=$s")
+            fi
+          done
+          if [ ${#args[@]} -eq 0 ]; then echo "Aucune image à reconstruire."; exit 0; fi
+          docker buildx bake -f docker-compose.yml "${args[@]}"
