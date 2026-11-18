@@ -33,6 +33,40 @@ export type Licence = {
   cree_le: string;
   sequence_titre?: string | null;
   facture_numero?: string | null;
+  archiveur?: string | null;
+};
+
+export type DemandeEducation = {
+  id: string;
+  sequence_id: string;
+  etablissement: string;
+  statut_personne: string;
+  projet: string;
+  decision: "en_attente" | "acceptee" | "refusee" | string;
+  cree_le: string;
+  motif_refus?: string | null;
+  sequence_titre?: string | null;
+};
+
+export type Facture = {
+  numero: string;
+  licence_id: string;
+  sequence_titre: string | null;
+  montant_millimes: number;
+  emise_le: string;
+};
+
+/** « 18 nov. 2026 ». */
+export function dateCourte(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    new Date(iso),
+  );
+}
+
+export const LIBELLES_USAGE: Record<string, string> = {
+  documentaire: "Documentaire",
+  reseaux: "Réseaux sociaux",
+  education: "Éducation",
 };
 
 /** Les trois usages de la maquette B4, dans l'ordre. */
