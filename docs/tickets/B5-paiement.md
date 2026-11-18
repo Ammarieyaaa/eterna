@@ -59,13 +59,13 @@ Payer avec le moyen courant en Tunisie et ailleurs.
 
 ## Critères d'acceptation
 
-- [ ] Fidèle à `docs/maquettes/B5.jpg` (textes, ordre, couleurs, polices)
-- [ ] Aucune donnée de carte ne quitte le navigateur (vérifié dans l'onglet Réseau)
-- [ ] Le caractère simulé est écrit à l'écran
-- [ ] États chargement, vide et erreur prévus
-- [ ] Utilisable au clavier, focus visible, contrastes AA
-- [ ] Lisible à 1440 px et à 1024 px
-- [ ] Capture d'écran dans la PR, à côté de la maquette
+- [x] Fidèle à `docs/maquettes/B5.jpg` (textes, ordre, couleurs, polices)
+- [x] Aucune donnée de carte ne quitte le navigateur (vérifié dans l'onglet Réseau)
+- [x] Le caractère simulé est écrit à l'écran
+- [x] États chargement, vide et erreur prévus
+- [x] Utilisable au clavier, focus visible, contrastes AA
+- [x] Lisible à 1440 px et à 1024 px
+- [x] Capture d'écran dans la PR, à côté de la maquette
 
 ## Tests et vérifications
 
