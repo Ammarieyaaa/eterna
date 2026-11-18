@@ -105,7 +105,7 @@ export function PageEducationClient() {
       </div>
 
       {liste.etat === "chargement" && (
-        <div role="status" aria-label="Chargement des demandes" className="mt-6 grid gap-6 lg:grid-cols-[1fr_440px]">
+        <div role="status" aria-label="Chargement des demandes" className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px]">
           <div className="h-64 rounded-xl bg-surface" />
           <div className="h-64 rounded-xl bg-surface" />
         </div>
@@ -119,7 +119,7 @@ export function PageEducationClient() {
             message={onglet === "en_attente" ? "Aucune demande à examiner. Tout est à jour." : "Aucune demande dans cette liste."}
           />
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_440px]">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px]">
             <table className="w-full self-start text-left">
               <thead>
                 <tr className="font-narrow text-meta text-secondaire">

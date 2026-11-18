@@ -105,7 +105,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
 
   return (
     // Mobile : lecteur, encadré licence, onglets. Grand écran : l'encadré à droite (maquette B3).
-    <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+    <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
       <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
         <Lecteur fiche={fiche} video={video} surTemps={setTemps} />
       </div>
@@ -341,7 +341,7 @@ function ListeDroits({ titre, elements }: { titre: string; elements: string[] })
 
 function Squelette() {
   return (
-    <div role="status" aria-label="Chargement de la séquence" className="mt-6 grid animate-pulse gap-10 lg:grid-cols-[1fr_400px]">
+    <div role="status" aria-label="Chargement de la séquence" className="mt-6 grid grid-cols-1 animate-pulse gap-10 lg:grid-cols-[1fr_400px]">
       <div className="aspect-video rounded-xl bg-sureleve" />
       <div className="h-96 rounded-xl bg-sureleve" />
     </div>

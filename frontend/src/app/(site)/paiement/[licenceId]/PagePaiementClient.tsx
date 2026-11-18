@@ -176,7 +176,7 @@ export function PagePaiementClient({
       </div>
 
       {/* Corps : formulaire + récapitulatif */}
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
         {/* ---- Colonne gauche : moyen + formulaire ---- */}
         <div className="flex min-w-0 flex-col gap-6">
           {/* Choix du moyen */}
@@ -445,7 +445,7 @@ function Squelette() {
       <div className="h-4 w-32 rounded bg-surface" />
       <div className="mt-5 h-10 w-1/4 rounded bg-surface" />
       <div className="mt-4 h-12 w-full rounded-lg bg-surface" />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
         <div className="flex flex-col gap-4">
           <div className="h-6 w-40 rounded bg-surface" />
           <div className="grid grid-cols-4 gap-3">

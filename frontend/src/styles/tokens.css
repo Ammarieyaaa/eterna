@@ -93,6 +93,17 @@
     cursor: pointer;
   }
 
+  /* Petits écrans : un tableau trop large défile dans son cadre, la page ne s'élargit pas. */
+  @media (max-width: 767px) {
+    main table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      /* Contient aussi les textes réservés aux lecteurs d'écran (sr-only, en absolu). */
+      position: relative;
+    }
+  }
+
   /* Mouvement réduit : pas d'animation ni de défilement animé pour qui l'a demandé. */
   @media (prefers-reduced-motion: reduce) {
     *,
