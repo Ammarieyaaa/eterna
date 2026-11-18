@@ -131,13 +131,15 @@ export function texteEngagement(p: {
   if (p.titres) relus.unshift("les titres, les descriptions");
   if (p.sousTitres) relus.push("les sous-titres");
   const relu = relus.length > 1 ? `${relus.slice(0, -1).join(", ")} et ${relus.at(-1)}` : relus[0];
-  const auNom = p.organisation ? `, au nom de « ${p.organisation} »,` : "";
-  const pluriel = p.nombre > 1 ? "s" : "";
+  // « Je, Amel Haddad, certifie » : le nom est toujours entre deux virgules.
+  const auNom = p.organisation ? `, au nom de « ${p.organisation} »,` : ",";
+  const sequences =
+    p.nombre === 1 ? "cette séquence" : p.nombre > 1 ? `ces ${p.nombre} séquences` : "cette archive";
   const prix = p.prix ? " et fixer moi-même ces prix" : "";
   const nom = p.nom.trim() || "…";
   return (
-    `« Je, ${nom}${auNom} certifie avoir relu ${relu} de ${p.nombre === 1 ? "cette" : "ces"} ${p.nombre} ` +
-    `séquence${pluriel}, détenir les droits de cette archive, disposer de l'accord des personnes filmées${prix}. ` +
+    `« Je, ${nom}${auNom} certifie avoir relu ${relu} de ${sequences}, ` +
+    `détenir les droits de cette archive, disposer de l'accord des personnes filmées${prix}. ` +
     "J'assume la responsabilité de ces informations. »"
   );
 }

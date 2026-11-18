@@ -509,3 +509,46 @@ def test_sous_titres_avec_le_texte_original_au_meme_moment(db, connecte):
     assert lignes[0]["original"] == "parole 0-0"
     assert lignes[0]["langue_originale"] == "derja"
     assert lignes[0]["mots_incertains"] == []
+
+
+# --- Texte d'engagement (mêmes textes que le test C10 de l'interface) ----------------
+
+
+@pytest.mark.parametrize(
+    ("organisation", "nombre", "relus", "prix", "attendu"),
+    [
+        (
+            None,
+            1,
+            ["la transcription"],
+            False,
+            "« Je, Amel Haddad, certifie avoir relu la transcription de cette séquence, "
+            "détenir les droits de cette archive, disposer de l'accord des personnes "
+            "filmées. J'assume la responsabilité de ces informations. »",
+        ),
+        (
+            "Fonds Mémoire du Sud",
+            10,
+            ["les titres, les descriptions", "la transcription", "les sous-titres"],
+            True,
+            "« Je, Amel Haddad, au nom de « Fonds Mémoire du Sud », certifie avoir relu "
+            "les titres, les descriptions, la transcription et les sous-titres de ces 10 "
+            "séquences, détenir les droits de cette archive, disposer de l'accord des "
+            "personnes filmées et fixer moi-même ces prix. J'assume la responsabilité de "
+            "ces informations. »",
+        ),
+    ],
+)
+def test_texte_engagement(organisation, nombre, relus, prix, attendu):
+    assert (
+        signature.texte_engagement("Amel Haddad", organisation, nombre, relus, prix)
+        == attendu
+    )
+
+
+def test_texte_engagement_aucune_sequence_publiee():
+    texte = signature.texte_engagement(
+        "Amel Haddad", None, 0, ["la transcription"], False
+    )
+    assert "avoir relu la transcription de cette archive," in texte
+    assert "0 séquence" not in texte
