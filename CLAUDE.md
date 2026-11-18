@@ -93,3 +93,13 @@ Socle : S-01, S-02, S-03. Pipeline : P-01, P-02, P-03, P-06, P-08. Écrans : C3,
 ## Transparence
 
 Une partie du code est écrite avec l'aide d'assistants d'IA, puis relue et testée par l'équipe. Chaque membre doit pouvoir expliquer le code qu'il a livré.
+
+## CI/CD et branche main
+
+- `main` est protégée : on ne pousse jamais directement dessus, tout passe par une PR.
+- Une PR ne peut être fusionnée que si la CI est verte (`.github/workflows/ci.yml`), sans conflit, et relue par un autre membre.
+- La CI ne teste que la partie modifiée (API, worker, interface) ; les images Docker sont construites après la fusion sur `main`.
+- Fusion en **squash** ; la branche est gardée après la fusion.
+- En cas de conflit, c'est l'auteur de la PR qui le résout sur sa branche (bouton « Update branch », ou `git pull origin main`), puis repousse.
+- Après une fusion, ne plus coder sur la même branche : repartir de `main` à jour pour le ticket suivant.
+- Les fichiers des tickets sont aussi dans `docs/tickets/`, et les maquettes écran par écran dans `docs/maquettes/*.jpg`.
