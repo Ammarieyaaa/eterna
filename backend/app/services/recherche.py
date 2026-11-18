@@ -257,6 +257,9 @@ class Filtres:
     langue: str | None = None
     de: int | None = None
     a: int | None = None
+    # Une seule archive (lien « Voir sur le site » de C11). Les règles 1 et 10 restent
+    # appliquées : la recherche ne lit que `sequences_visibles`.
+    archive: uuid.UUID | None = None
 
 
 @dataclass
@@ -271,6 +274,9 @@ def _conditions(filtres: Filtres) -> tuple[list[str], dict[str, Any]]:
     """Conditions SQL sur `v` (séquence visible) et `a` (archive), avec leurs valeurs."""
     conditions: list[str] = []
     valeurs: dict[str, Any] = {}
+    if filtres.archive is not None:
+        conditions.append("a.id = :archive")
+        valeurs["archive"] = filtres.archive
     if filtres.usage in ("documentaire", "reseaux"):
         # Provisoire : un usage payant n'est ouvert que si l'archiveur a fixé un prix.
         # L'éducation est toujours gratuite, sur justificatif.
