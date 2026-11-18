@@ -40,6 +40,14 @@ models/
 .DS_Store
 .ipynb_checkpoints/
 
+# Mesures : références, transcriptions et résultats restent hors du dépôt (idée de #150)
+notebooks/ref_*.txt
+notebooks/hyp_*.txt
+notebooks/reference_*.txt
+notebooks/hypothese_*.txt
+emissions.csv
+worker.log
+
 # Documents de travail internes
 docs/reports/
 

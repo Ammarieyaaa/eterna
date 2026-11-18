@@ -144,11 +144,11 @@ describe("C10 · signer et publier", () => {
     expect(screen.getByRole("button", { name: "Renvoyer le code" })).toBeInTheDocument();
   });
 
-  it("succès : valide les étapes cochées, signe, puis revient à « Mes archives »", async () => {
+  it("succès : valide les étapes cochées, signe, puis ouvre « Archive publiée » (C11)", async () => {
     const envois = fausseApi({ ...CODE_DEMO, "/signature": { statut: 201, corps: { attestation_id: "att" } } });
     const u = await toutRemplir();
     await u.click(screen.getByRole("button", { name: "Signer et publier" }));
-    await waitFor(() => expect(pousser).toHaveBeenCalledWith("/archiveur/archives?publiee=a1"));
+    await waitFor(() => expect(pousser).toHaveBeenCalledWith("/archiveur/archives/a1/publiee"));
     expect(envois.find((e) => e.url.endsWith("/verification"))?.corps).toEqual({
       etapes: ["sequences", "transcription", "droits"],
     });

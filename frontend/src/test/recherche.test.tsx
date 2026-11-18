@@ -137,6 +137,20 @@ describe("PageRecherche (B2)", () => {
     expect(remplacer).toHaveBeenCalledWith("/recherche?q=la+neige&region=Maghreb", { scroll: false });
   });
 
+  it("filtré sur une archive (lien de C11) : transmis à l'API, retirable", async () => {
+    recherche = "q=M%C3%A9dina&archive=a1";
+    const fetch = repondre({ resultats: [RESULTAT], total: 1, page: 1, par_page: 20 });
+    vi.stubGlobal("fetch", fetch);
+    render(<PageRecherche connecte={false} recherche={recherche} />);
+
+    await screen.findByText("1 séquence trouvée");
+    expect(fetch).toHaveBeenCalledWith("/api/recherche?q=M%C3%A9dina&archive=a1", expect.anything());
+    expect(screen.getByText("Seulement les séquences de cette archive.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Voir toutes les archives" }));
+    expect(remplacer).toHaveBeenCalledWith("/recherche?q=M%C3%A9dina", { scroll: false });
+  });
+
   it("sans recherche : propose des exemples, sans appeler l'API", () => {
     recherche = "";
     const fetch = vi.fn();

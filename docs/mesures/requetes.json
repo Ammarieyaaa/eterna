@@ -1,0 +1,214 @@
+{
+  "consigne": [
+    "Écrire les 20 requêtes et leurs séquences attendues AVANT de lancer la mesure, puis commiter ce fichier : l'historique git prouve qu'elles n'ont pas été changées après coup.",
+    "Une requête = ce qu'un créateur taperait, avec ses propres mots : ne pas recopier la phrase de la transcription.",
+    "Varier : sujet, personne, lieu, époque, reformulations, quelques requêtes courtes, au moins une requête en arabe ou en derja.",
+    "attendues : une ou plusieurs séquences correctes, données par leur titre exact (validé en C6) ou par leur id (UUID).",
+    "Seules les séquences validées et signées sont cherchables (règle 1) : la mesure porte sur les archives de démo traitées à l'avance.",
+    "Ne jamais changer une requête ratée pour améliorer le score : on publie l'échec et on explique pourquoi."
+  ],
+  "ecrites_le": "à compléter",
+  "requetes": [
+    {
+      "id": "R01",
+      "texte": "un archiviste qui explique pourquoi des recherches sont abandonnées",
+      "attendues": [
+        {
+          "titre": "à compléter",
+          "archive": "témoignage de Khedher Hidri"
+        }
+      ],
+      "note": "requête du scénario de démo (CLAUDE.md)"
+    },
+    {
+      "id": "R02",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R03",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R04",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R05",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R06",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R07",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R08",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R09",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R10",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R11",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R13",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R14",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R18",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R19",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "texte": "à compléter",
+      "attendues": [
+        {
+          "titre": "à compléter"
+        }
+      ],
+      "note": ""
+    }
+  ]
+}

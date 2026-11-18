@@ -11,6 +11,8 @@ sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
 pgvector==0.5.1
 faster-whisper==1.2.1
+# Découpage des phrases pour la traduction M2M-100 (P-04).
+sentencepiece==0.2.3
 scenedetect[opencv]==0.7.3
 sentence-transformers==6.3.0
 codecarbon==3.3.2
