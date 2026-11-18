@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cx } from "@/lib/classes";
+
+export type EntreeNavigation = {
+  libelle: string;
+  href: string;
+  /** Icône déjà rendue (un composant ne peut pas passer du serveur au client). */
+  icone: React.ReactNode;
+  /** Nombre d'éléments en attente (masqué si absent ou nul). */
+  compteur?: number;
+};
+
+type Props = EntreeNavigation & {
+  /** « parentheses » : « À vérifier (1) » (C1) ; « pastille » : rond encre (D1). */
+  styleCompteur: "parentheses" | "pastille";
+  /** Style de l'entrée active : fond surélevé (C1) ou carte blanche bordée (D1). */
+  styleActif: "sureleve" | "carte";
+  /** Racine de l'espace : ne devient active que sur sa propre page. */
+  exact?: boolean;
+};
+
+export function ElementNavigation({ libelle, href, icone, compteur, styleCompteur, styleActif, exact }: Props) {
+  const chemin = usePathname();
+  const actif = exact ? chemin === href : chemin === href || chemin.startsWith(`${href}/`);
+  const aCompteur = compteur !== undefined && compteur > 0;
+  return (
+    <li>
+      <Link
+        href={href}
+        aria-current={actif ? "page" : undefined}
+        className={cx(
+          "flex items-center gap-2.5 rounded-lg border py-2.5 pr-2 pl-3 text-corps transition-colors",
+          actif
+            ? styleActif === "sureleve"
+              ? "border-transparent bg-sureleve font-medium text-encre"
+              : "border-bordure bg-fond text-encre"
+            : cx(
+                "border-transparent hover:bg-sureleve/60",
+                // C1 : entrées inactives en gris ; D1 : en encre.
+                styleActif === "sureleve" ? "text-secondaire hover:text-encre" : "text-encre",
+              ),
+        )}
+      >
+        {icone}
+        <span className="flex-1">
+          {libelle}
+          {aCompteur && styleCompteur === "parentheses" && ` (${compteur})`}
+        </span>
+        {aCompteur && styleCompteur === "pastille" && (
+          <span className="rounded-full bg-encre px-2 py-0.5 text-petit font-medium text-inverse">
+            {compteur}
+            <span className="sr-only"> en attente</span>
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}

@@ -1,23 +1,92 @@
-/* Palette Eterna, thème clair. */
-:root {
-  /* Argile : marque et action principale */
-  --clay: #8F4F2E;
-  --clay-soft: #C3835D;
-  --clay-tint: #F1E2D2;
+/*
+ * Jetons « table lumineuse » d'Eterna, alignés sur la maquette Figma.
+ * Exposés à Tailwind v4 par @theme : bg-surface, text-encre, font-narrow, text-h1…
+ *
+ * Règles d'usage :
+ * - le rouge (erreur) sert SEULEMENT au point du logo, aux erreurs, à « Bloqué » et aux suppressions ;
+ * - le jaune (sous-titre) sert SEULEMENT aux sous-titres affichés sur la vidéo ;
+ * - « attenue » (#8E939A) ne passe pas le contraste AA sur fond blanc pour du texte courant :
+ *   le réserver aux icônes, aux textes désactivés et aux indications non essentielles.
+ */
+@import "tailwindcss";
 
-  /* Ciel : liens, filtres, actions secondaires */
-  --sky: #2F5F8A;
-  --sky-tint: #E3ECF4;
+@theme {
+  /* On retire la palette par défaut de Tailwind : seules les couleurs Eterna existent. */
+  --color-*: initial;
 
-  /* Terre : fonds, bordures, textes */
-  --bg: #F7F1E9;
-  --surface: #FFFBF5;
-  --line: #D9C4AD;
-  --fg: #1E1712;
-  --muted: #5B4738;
+  /* Fonds et bordures */
+  --color-fond: #ffffff;
+  --color-surface: #f1f3f1;
+  --color-sureleve: #e6e9e6;
+  --color-bordure: #e2e5e2;
+  --color-bordure-forte: #c9cec9;
 
-  /* États des droits */
-  --ok: #2C6A3E;
-  --warn: #7F5200;
-  --stop: #9C2F1D;
+  /* Textes */
+  --color-encre: #172033;
+  /* Maquette : #6B7078 (4,47:1 sur la surface #F1F3F1, sous le seuil AA) ; assombri d'un cran pour passer 4,5:1. */
+  --color-secondaire: #6a6f77;
+  --color-attenue: #8e939a;
+  --color-inverse: #ffffff;
+
+  /* États */
+  --color-erreur: #d0382b;
+  --color-succes: #2f7d4f;
+  --color-alerte: #a8650a;
+  --color-sous-titre: #f5d547;
+
+  /* Polices (variables posées par next/font dans app/layout.tsx) */
+  --font-sans: var(--police-archivo), system-ui, sans-serif;
+  --font-narrow: var(--police-archivo-narrow), "Arial Narrow", sans-serif;
+  --font-parole: var(--police-newsreader), Georgia, serif;
+  --font-logo: var(--police-montserrat), var(--police-archivo), sans-serif;
+
+  /* Styles de texte : taille / interligne (px de la maquette convertis en rem) */
+  --text-display: 4rem;
+  --text-display--line-height: 4.25rem;
+  --text-display--letter-spacing: -0.125rem;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 2.875rem;
+  --text-h1--letter-spacing: -0.0625rem;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 2.125rem;
+  --text-h2--letter-spacing: -0.03125rem;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.625rem;
+  --text-corps-large: 1.125rem;
+  --text-corps-large--line-height: 1.75rem;
+  --text-corps: 1rem;
+  --text-corps--line-height: 1.5rem;
+  --text-petit: 0.875rem;
+  --text-petit--line-height: 1.25rem;
+  --text-legende: 0.875rem;
+  --text-legende--line-height: 1.125rem;
+  --text-timecode: 0.8125rem;
+  --text-timecode--line-height: 1rem;
+  --text-meta: 0.9375rem;
+  --text-meta--line-height: 1.25rem;
+  --text-parole: 1.3125rem;
+  --text-parole--line-height: 2rem;
+  --text-parole-petite: 1.0625rem;
+  --text-parole-petite--line-height: 1.625rem;
+
+  --shadow-menu: 0 12px 32px 0 rgb(23 32 51 / 0.14);
+}
+
+@layer base {
+  html {
+    color: var(--color-encre);
+    background: var(--color-fond);
+    font-family: var(--font-sans);
+  }
+
+  /* Focus visible au clavier sur tous les éléments interactifs. */
+  :focus-visible {
+    outline: 2px solid var(--color-encre);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
