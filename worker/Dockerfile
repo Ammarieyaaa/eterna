@@ -10,7 +10,7 @@ COPY worker worker
 ENV PYTHONPATH=/srv/backend:/srv/worker
 WORKDIR /srv/worker
 RUN useradd --create-home eterna \
-    && mkdir -p /srv/modeles && chown eterna /srv/modeles
+    && mkdir -p /srv/modeles /srv/mesures && chown eterna /srv/modeles /srv/mesures
 USER eterna
 # REDIS_URL vient du .env (docker compose).
 CMD ["sh", "-c", "exec rq worker --url \"$REDIS_URL\" eterna"]

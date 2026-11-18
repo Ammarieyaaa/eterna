@@ -65,6 +65,8 @@ services:
     volumes:
       # Poids des modèles, téléchargés une fois puis lus hors ligne (règle 5).
       - modeles:/srv/modeles
+      # M-03 : rapport CodeCarbon (emissions.csv), hors du dépôt.
+      - mesures:/srv/mesures
 
   web:
     # Interface Next.js (CI-03). Le navigateur appelle /api/… sur la même origine.
@@ -83,3 +85,4 @@ volumes:
   db_data:
   minio_data:
   modeles:
+  mesures:
