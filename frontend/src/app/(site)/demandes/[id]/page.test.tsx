@@ -44,7 +44,7 @@ describe("B9 · Demande éducation envoyée", () => {
     expect(await screen.findByRole("heading", { name: "Demande envoyée" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Nous vérifions votre justificatif. Vous recevrez la réponse par e-mail, en général sous 48 heures.",
+        "Nous vérifions votre justificatif. La réponse arrive ici et dans Mon espace, en général sous 48 heures (mode démo : aucun e-mail n'est envoyé).",
       ),
     ).toBeInTheDocument();
 
@@ -82,12 +82,13 @@ describe("B9 · Demande éducation envoyée", () => {
 
     expect(await screen.findByRole("heading", { name: "Demande acceptée" })).toBeInTheDocument();
     expect(screen.getByText("Validé")).toBeInTheDocument();
-    expect(screen.getByText("Envoyée")).toBeInTheDocument();
+    expect(screen.getByText(/Affichée ici et dans Mon espace/)).toBeInTheDocument();
     expect(screen.getByText("Acceptée")).toBeInTheDocument();
 
     const lienTelecharger = screen.getByRole("link", { name: "Télécharger la vidéo" });
     expect(lienTelecharger).toBeInTheDocument();
-    expect(lienTelecharger).toHaveAttribute("href", "/sequences/s1");
+    // Vers B7, avec la licence éducation créée à l'acceptation.
+    expect(lienTelecharger).toHaveAttribute("href", "/licences/lic-edu-1/telechargement");
   });
 
   it("affiche l'état refusé avec le motif du refus", async () => {

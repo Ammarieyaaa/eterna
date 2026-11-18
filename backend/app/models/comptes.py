@@ -2,8 +2,10 @@
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import AvecCreation, AvecId, Base, choix
@@ -22,6 +24,10 @@ class Utilisateur(AvecId, AvecCreation, Base):
     telephone: Mapped[str | None] = mapped_column(String(30))
     # Haché avec Argon2 (ticket S-02). Jamais le mot de passe en clair.
     mot_de_passe_hash: Mapped[str] = mapped_column(String(255))
+    # Préférences de l'écran Paramètres (B10, C13) : notifications par e-mail.
+    preferences: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
 
 
 class Session(AvecId, AvecCreation, Base):
@@ -34,3 +40,16 @@ class Session(AvecId, AvecCreation, Base):
         ForeignKey("utilisateur.id", ondelete="CASCADE"), index=True
     )
     expire_le: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class JetonReinitialisation(AvecId, AvecCreation, Base):
+    """Lien « Mot de passe oublié » : usage unique, 30 minutes. Seule l'empreinte est stockée."""
+
+    __tablename__ = "jeton_reinitialisation"
+
+    jeton_hash: Mapped[str] = mapped_column(String(128), unique=True)
+    utilisateur_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="CASCADE"), index=True
+    )
+    expire_le: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    utilise_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
