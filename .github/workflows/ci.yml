@@ -293,7 +293,7 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/ffmpeg" <<'SCRIPT'
           #!/usr/bin/env bash
-          cd "$GITHUB_WORKSPACE" && exec docker compose run --rm --no-deps -T -v /tmp:/tmp worker ffmpeg "$@"
+          cd "$GITHUB_WORKSPACE" && exec docker compose run --rm --no-deps -T -u "$(id -u):$(id -g)" -v /tmp:/tmp worker ffmpeg "$@"
           SCRIPT
           chmod +x "$RUNNER_TEMP/ffmpeg"
           "$RUNNER_TEMP/ffmpeg" -version | head -1

@@ -73,6 +73,11 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
       .then(([licence, options]) => {
         if (annule) return;
         setChargement({ etat: "pret", licence, options });
+        // L'API ne propose jamais plus que la qualité de l'original : si la HD n'est
+        // pas proposée (source en 360p, par exemple), on part de la première qualité.
+        setQualite((actuelle) =>
+          options.qualites.some((q) => q.qualite === actuelle) ? actuelle : (options.qualites[0]?.qualite ?? "originale"),
+        );
         const premiere = options.sous_titres.langues[0];
         if (premiere) {
           setLangue(premiere);

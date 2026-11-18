@@ -62,6 +62,24 @@ export async function lireApiServeur<T>(chemin: string): Promise<T | null> {
   }
 }
 
+/**
+ * Lecture d'une route de l'API depuis un composant serveur (compteurs des menus), avec le
+ * cookie de la session. Renvoie null en cas d'erreur : un compteur manquant ne casse pas la page.
+ */
+export async function lireApiServeur<T>(chemin: string): Promise<T | null> {
+  const cookie = (await cookies()).toString();
+  if (!cookie) return null;
+  try {
+    const reponse = await fetch(`${API_URL_INTERNE}${chemin}`, {
+      headers: { cookie, Accept: "application/json" },
+      cache: "no-store",
+    });
+    return reponse.ok ? ((await reponse.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Chemin demandé, posé par src/middleware.ts (les layouts ne le reçoivent pas autrement). */
 async function cheminDemande(repli: string): Promise<string> {
   return (await headers()).get("x-eterna-chemin") ?? repli;
