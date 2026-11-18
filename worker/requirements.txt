@@ -12,3 +12,4 @@ pgvector
 faster-whisper
 scenedetect[opencv]
 sentence-transformers
+codecarbon

@@ -201,3 +201,80 @@ def test_original_modifie_detecte(db, original, tmp_path, monkeypatch):
     ctx = Contexte(db=db, archive=archive, dossier=tmp_path)
     with pytest.raises(RuntimeError, match="empreinte"):
         taches.etape_verification(ctx)
+
+
+# --- M-03 : mesure CodeCarbon -------------------------------------------------------
+
+
+def test_preparer_archive_sans_codecarbon(db, monkeypatch):
+    """preparer_archive ne plante pas si codecarbon n'est pas installé (import-guard)."""
+    import builtins
+
+    _import_original = builtins.__import__
+
+    def _import_sans_codecarbon(name, *args, **kwargs):
+        if name == "codecarbon":
+            raise ImportError("simulé absent")
+        return _import_original(name, *args, **kwargs)
+
+    # Patch SessionLocal pour ne pas avoir besoin de base réelle.
+    archive_id = str(uuid.uuid4())
+    monkeypatch.setattr(builtins, "__import__", _import_sans_codecarbon)
+    monkeypatch.setattr(
+        taches,
+        "executer",
+        lambda db, aid: "a_verifier",
+    )
+
+    class _SessionCtx:
+        def __enter__(self):
+            return db
+
+        def __exit__(self, *a):
+            pass
+
+    monkeypatch.setattr(taches, "SessionLocal", lambda: _SessionCtx())
+
+    resultat = taches.preparer_archive(archive_id)
+    assert resultat == "a_verifier"
+
+
+def test_journaliser_mesure_format(capsys):
+    """_journaliser_mesure écrit un JSON valide sans lever d'exception."""
+    import json
+    import logging
+
+    logger = logging.getLogger("eterna.mesure")
+    logger.setLevel(logging.INFO)
+    handler = logging.StreamHandler()
+    logger.addHandler(handler)
+
+    taches._journaliser_mesure("abc-123", 42.5, 0.00123, 0.000456)
+
+    captured = capsys.readouterr()
+    donnees = json.loads(captured.err)
+    assert donnees["archive_id"] == "abc-123"
+    assert donnees["duree_s"] == 42.5
+    assert donnees["kwh"] == 0.00123
+    logger.removeHandler(handler)
+
+
+def test_journaliser_duree_etape_format(capsys):
+    """Le temps de chaque étape sort en JSON (M-03 : temps par étape)."""
+    import json
+    import logging
+
+    logger = logging.getLogger("eterna.mesure")
+    logger.setLevel(logging.INFO)
+    handler = logging.StreamHandler()
+    logger.addHandler(handler)
+    try:
+        taches._journaliser_duree_etape("abc-123", "transcription", 12.345)
+        donnees = json.loads(capsys.readouterr().err)
+        assert donnees == {
+            "archive_id": "abc-123",
+            "etape": "transcription",
+            "duree_s": 12.35,
+        }
+    finally:
+        logger.removeHandler(handler)
