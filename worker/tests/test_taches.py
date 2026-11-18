@@ -279,3 +279,15 @@ def test_journaliser_duree_etape_format(capsys):
         }
     finally:
         logger.removeHandler(handler)
+
+
+def test_les_lignes_de_mesure_sortent_dans_les_logs_du_worker():
+    """M-03 : sans gestionnaire, les lignes INFO seraient perdues sous RQ."""
+    import logging
+
+    logger = logging.getLogger("eterna.mesure")
+    for gestionnaire in list(logger.handlers):
+        logger.removeHandler(gestionnaire)
+    assert taches._logger_mesure() is logger
+    assert logger.handlers
+    assert logger.isEnabledFor(logging.INFO)

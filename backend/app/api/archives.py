@@ -20,6 +20,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.responses import Response
 from pydantic import ValidationError
 from redis.exceptions import RedisError
 from sqlalchemy import func, select
@@ -35,6 +36,7 @@ from app.core.security import (
 )
 from app.models import (
     Archive,
+    Attestation,
     Licence,
     Sequence,
     TachePreparation,
@@ -439,3 +441,108 @@ def signer_et_publier(
         "recapitulatif": attestation.recapitulatif,
         "empreinte_sha256": attestation.empreinte_sha256,
     }
+
+
+# --- Archive publiée (C11) -----------------------------------------------------------
+
+
+def _attestation_de(db: Session, archive: Archive) -> Attestation:
+    """Dernière attestation de l'archive ; 404 tant qu'elle n'est pas signée (règle 9)."""
+    attestation = db.scalar(
+        select(Attestation)
+        .where(Attestation.archive_id == archive.id)
+        .order_by(Attestation.signe_le.desc())
+        .limit(1)
+    )
+    if attestation is None:
+        raise HTTPException(404, "Cette archive n'a pas encore été signée.")
+    return attestation
+
+
+def _bloquees(db: Session, archive: Archive) -> list[dict]:
+    """Séquences bloquées aujourd'hui, avec leur motif et les accords qui manquent."""
+    lignes = []
+    for sequence in verification.sequences_de(db, archive.id):
+        if sequence.statut != "bloquee":
+            continue
+        resume = verification.resume_sequence(db, sequence)
+        lignes.append(
+            {
+                "id": resume["id"],
+                "numero": sequence.numero,
+                "titre": sequence.titre,
+                "motif": sequence.motif_blocage,
+                "accords_manquants": [
+                    {"description": a["description"], "statut": a["statut"]}
+                    for a in resume["accords"]
+                    if a["statut"] != "accord"
+                ],
+            }
+        )
+    return lignes
+
+
+@router.get("/{archive_id}/attestation")
+def attestation_de_l_archive(
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Preuve de signature et état de la publication (C11).
+
+    Lecture seule : l'attestation est créée par la signature (C10) et n'est jamais
+    modifiée (règle 12). `intacte` dit si son empreinte correspond toujours au
+    récapitulatif signé.
+    """
+    attestation = _attestation_de(db, archive)
+    publiees = db.scalar(
+        select(func.count())
+        .select_from(Sequence)
+        .where(Sequence.archive_id == archive.id, Sequence.statut == "publiee")
+    )
+    return {
+        "attestation_id": str(attestation.id),
+        "archive": {"id": str(archive.id), "titre": archive.titre},
+        "nom_complet": attestation.nom_complet,
+        "signe_le": attestation.signe_le.isoformat(),
+        "empreinte_sha256": attestation.empreinte_sha256,
+        "intacte": signature.attestation_intacte(attestation),
+        "sequences_publiees": publiees or 0,
+        "sequences_bloquees": _bloquees(db, archive),
+    }
+
+
+@router.get("/{archive_id}/attestation.pdf")
+def attestation_signee_pdf(
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    """Attestation signée en PDF, à garder (C11)."""
+    from app.services.pdf import REPORTLAB_DISPONIBLE, generer_attestation_signature
+
+    if not REPORTLAB_DISPONIBLE:
+        raise HTTPException(
+            503, "La génération de PDF n'est pas disponible (reportlab manquant)."
+        )
+    attestation = _attestation_de(db, archive)
+    recap = attestation.recapitulatif or {}
+    bloquees = [
+        f"Séquence {b['numero']} : {b['motif'] or 'bloquée'}"
+        for b in _bloquees(db, archive)
+    ]
+    octets = generer_attestation_signature(
+        titre_archive=archive.titre,
+        nom_signataire=attestation.nom_complet,
+        signe_le=attestation.signe_le,
+        texte_engagement=attestation.texte_engagement,
+        publiees=len(recap.get("sequences_publiees", [])),
+        bloquees=bloquees,
+        empreinte_sha256=attestation.empreinte_sha256,
+        empreinte_original_sha256=archive.empreinte_sha256,
+    )
+    return Response(
+        content=octets,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="attestation-{archive.id}.pdf"'
+        },
+    )

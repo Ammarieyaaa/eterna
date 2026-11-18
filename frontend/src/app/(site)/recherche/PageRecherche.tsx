@@ -105,6 +105,19 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
             <p className="text-petit text-encre">Trier : les plus proches de votre recherche</p>
           </div>
 
+          {params.get("archive") && (
+            <p className="mt-3 flex flex-wrap items-center gap-3 text-petit text-secondaire">
+              Seulement les séquences de cette archive.
+              <button
+                type="button"
+                onClick={() => changer({ archive: null })}
+                className="text-encre underline underline-offset-2 hover:no-underline"
+              >
+                Voir toutes les archives
+              </button>
+            </p>
+          )}
+
           <div className="mt-8 grid gap-10 lg:grid-cols-[260px_1fr]">
             <aside aria-label="Filtres" className="flex flex-col gap-8">
               <GroupeFiltre
