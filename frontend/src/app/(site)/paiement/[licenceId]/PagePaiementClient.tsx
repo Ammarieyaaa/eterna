@@ -284,7 +284,7 @@ export function PagePaiementClient({
           {/* Mention sécurité */}
           <p className="mt-3 flex items-start gap-2 text-petit text-secondaire">
             <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
-            Paiement chiffré. Eterna ne garde pas les numéros de carte.
+            Mode démo : aucun paiement réel, aucune donnée bancaire demandée ni enregistrée.
           </p>
           <p className="mt-1 text-petit text-secondaire">
             En payant, vous acceptez les{" "}
@@ -313,101 +313,43 @@ function FormulaireMoyen({ moyen }: { moyen: MoyenPaiement }) {
   return null;
 }
 
-/** Carte bancaire — les champs n'ont pas de `name` et ne sont jamais envoyés à l'API. */
+/** Valeurs de démonstration affichées à la place d'une vraie carte. */
+export const CARTE_DEMO = {
+  numero: "4242 4242 4242 4242",
+  expiration: "12/30",
+  cvv: "123",
+  nom: "Carte de démonstration",
+};
+
+/**
+ * Carte bancaire — démonstration seulement : les champs sont pré-remplis avec une carte fictive
+ * et ne se modifient pas. Personne ne tape sa vraie carte, et rien n'est envoyé à l'API.
+ */
 function FormulaireCarte() {
-  // État local uniquement ; aucune donnée ne quitte le navigateur.
-  const [numero, setNumero] = useState("");
-  const [expiration, setExpiration] = useState("");
-  const [cvv, setCvv] = useState("");
-  const [nomCarte, setNomCarte] = useState("");
-  const [enregistrer, setEnregistrer] = useState(false);
-
+  const champ = (libelle: string, valeur: string) => (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-petit font-medium text-encre">{libelle}</span>
+      <input
+        type="text"
+        value={valeur}
+        readOnly
+        disabled
+        aria-label={`${libelle} (carte fictive de démonstration)`}
+        className={classesSaisie}
+      />
+    </div>
+  );
   return (
-    <div
-      role="group"
-      aria-label="Informations de carte bancaire (simulées)"
-      className="flex flex-col gap-4"
-    >
-      {/* Numéro de carte — sans `name`, jamais soumis */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-petit font-medium text-encre">
-          Numéro de carte
-        </label>
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="1234 5678 9012 3456"
-          maxLength={19}
-          value={numero}
-          onChange={(e) => setNumero(e.target.value.replace(/[^\d\s]/g, ""))}
-          className={classesSaisie}
-          aria-label="Numéro de carte (simulé, jamais envoyé)"
-        />
-      </div>
-
-      {/* Date d'expiration + CVV */}
+    <div role="group" aria-label="Carte bancaire de démonstration" className="flex flex-col gap-4">
+      <p className="rounded-lg bg-surface px-4 py-3 text-petit text-encre">
+        Carte fictive de démonstration : vous n&apos;avez rien à saisir. N&apos;entrez jamais votre vraie carte ici.
+      </p>
+      {champ("Numéro de carte", CARTE_DEMO.numero)}
       <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-petit font-medium text-encre">
-            Date d&apos;expiration
-          </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="MM/AA"
-            maxLength={5}
-            value={expiration}
-            onChange={(e) => setExpiration(e.target.value)}
-            className={classesSaisie}
-            aria-label="Date d'expiration (simulée, jamais envoyée)"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-petit font-medium text-encre">
-            Code de sécurité
-          </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="123"
-            maxLength={4}
-            value={cvv}
-            onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
-            className={classesSaisie}
-            aria-label="Code de sécurité (simulé, jamais envoyé)"
-          />
-        </div>
+        {champ("Date d'expiration", CARTE_DEMO.expiration)}
+        {champ("Code de sécurité", CARTE_DEMO.cvv)}
       </div>
-
-      {/* Nom sur la carte */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-petit font-medium text-encre">
-          Nom sur la carte
-        </label>
-        <input
-          type="text"
-          autoComplete="off"
-          placeholder="Nadia Benali"
-          value={nomCarte}
-          onChange={(e) => setNomCarte(e.target.value)}
-          className={classesSaisie}
-          aria-label="Nom sur la carte (simulé, jamais envoyé)"
-        />
-      </div>
-
-      {/* Case à cocher enregistrement */}
-      <label className="flex cursor-pointer items-center gap-3 text-corps text-encre">
-        <input
-          type="checkbox"
-          checked={enregistrer}
-          onChange={(e) => setEnregistrer(e.target.checked)}
-          className="size-4 accent-encre"
-        />
-        Enregistrer cette carte pour mes prochains achats
-      </label>
+      {champ("Nom sur la carte", CARTE_DEMO.nom)}
     </div>
   );
 }
@@ -425,9 +367,8 @@ function FormulaireEDinar() {
         <div>
           <p className="text-corps font-medium text-encre">e-DINAR — La Poste tunisienne</p>
           <p className="mt-2 text-petit text-secondaire">
-            Connectez-vous à votre espace e-DINAR sur le site de La Poste tunisienne, puis
-            confirmez le paiement simulé. Aucun identifiant e-DINAR n&apos;est requis pour
-            la démo.
+            En démo, aucune connexion à e-DINAR n&apos;a lieu : « Payer » simule le paiement.
+            Aucun identifiant e-DINAR n&apos;est demandé.
           </p>
         </div>
       </div>
@@ -445,7 +386,7 @@ function FormulaireFlouci() {
     >
       <p className="text-corps font-medium text-encre">Flouci — Application mobile</p>
       <p className="mt-2 text-petit text-secondaire">
-        Scannez ce code QR avec l&apos;application Flouci pour confirmer le paiement simulé.
+        En démo, ce code n&apos;est pas un vrai code Flouci : « Payer » simule le paiement.
       </p>
       {/* Code QR de démonstration — aucune transaction réelle */}
       <div
@@ -471,8 +412,8 @@ function FormulairePayPal() {
         <div>
           <p className="text-corps font-medium text-encre">PayPal — Compte PayPal</p>
           <p className="mt-2 text-petit text-secondaire">
-            Vous serez redirigé vers PayPal pour confirmer le paiement simulé. Aucun compte
-            PayPal réel n&apos;est débité pour la démo.
+            En démo, aucune redirection vers PayPal n&apos;a lieu : « Payer » simule le paiement.
+            Aucun compte PayPal n&apos;est débité.
           </p>
         </div>
       </div>

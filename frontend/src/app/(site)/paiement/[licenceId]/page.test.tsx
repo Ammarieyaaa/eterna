@@ -149,6 +149,17 @@ describe("PagePaiementClient (B5)", () => {
     });
   });
 
+  it("carte fictive pré-remplie et non modifiable ; aucune fausse promesse de sécurité", async () => {
+    rendrePage();
+    await waitFor(() => screen.getByRole("button", { name: /payer/i }));
+    const numero = screen.getByLabelText("Numéro de carte (carte fictive de démonstration)");
+    expect(numero).toHaveValue("4242 4242 4242 4242");
+    expect(numero).toBeDisabled();
+    expect(screen.getByText(/N'entrez jamais votre vraie carte ici/)).toBeTruthy();
+    expect(screen.queryByText(/Paiement chiffré/)).toBeNull();
+    expect(screen.queryByText(/Enregistrer cette carte/)).toBeNull();
+  });
+
   it("redirige vers /licences/:id/confirmation (B6) après le paiement", async () => {
     rendrePage();
 
