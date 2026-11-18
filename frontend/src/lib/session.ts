@@ -36,7 +36,9 @@ export async function lireSession(): Promise<Utilisateur | null> {
       cache: "no-store",
     });
     if (!reponse.ok) return null;
-    return (await reponse.json()) as Utilisateur;
+    // L'API renvoie « email » ; l'interface l'appelle « courriel ».
+    const brut = (await reponse.json()) as Utilisateur & { email?: string };
+    return { ...brut, courriel: brut.courriel ?? brut.email ?? "" };
   } catch {
     return null;
   }

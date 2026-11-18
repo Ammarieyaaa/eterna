@@ -129,14 +129,14 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
           ? "Votre justificatif a été validé. Vous pouvez dès maintenant télécharger la vidéo."
           : estRefusee
             ? "Votre demande de licence éducation n'a pas pu être acceptée."
-            : "Nous vérifions votre justificatif. Vous recevrez la réponse par e-mail, en général sous 48 heures."}
+            : "Nous vérifions votre justificatif. La réponse arrive ici et dans Mon espace, en général sous 48 heures (mode démo : aucun e-mail n'est envoyé)."}
       </p>
 
       {/* Action de téléchargement une fois acceptée */}
       {estAcceptee && (
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Link
-            href={`/sequences/${demande.sequence_id}`}
+            href={demande.licence_id ? `/licences/${demande.licence_id}/telechargement` : `/sequences/${demande.sequence_id}`}
             className="inline-flex h-12 items-center justify-center rounded-full bg-encre px-6 text-corps font-medium text-inverse hover:opacity-90 transition"
           >
             Télécharger la vidéo
@@ -204,7 +204,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
           <div className="flex-1">
             <p className="text-corps font-medium text-encre">Réponse par e-mail</p>
             <p className={cx("mt-0.5 text-petit", estEnAttente ? "text-attenue" : "text-secondaire")}>
-              {estEnAttente ? "À venir" : "Envoyée"}
+              {estEnAttente ? "À venir" : "Affichée ici et dans Mon espace (mode démo : pas d'e-mail)"}
             </p>
           </div>
         </div>

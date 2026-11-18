@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -87,9 +87,19 @@ class UtilisateurPublic(BaseModel):
     role: str
     organisation: str | None = None
     telephone: str | None = None
+    preferences: dict[str, bool] = {}
     cree_le: datetime
     # Équipe Eterna : le code de sécurité reste à entrer pour cette session (A4).
     code_requis: bool = False
+
+
+NOTIFICATIONS = Literal[
+    "licences",
+    "demandes",
+    "ventes",
+    "verification",
+    "nouveautes",
+]
 
 
 class MiseAJourUtilisateur(BaseModel):
@@ -98,3 +108,5 @@ class MiseAJourUtilisateur(BaseModel):
     nom: str | None = Field(default=None, max_length=200)
     organisation: str | None = Field(default=None, max_length=200)
     telephone: str | None = Field(default=None, max_length=30)
+    # Notifications par e-mail (B10, C13) : seulement les clés connues.
+    preferences: dict[NOTIFICATIONS, bool] | None = None
