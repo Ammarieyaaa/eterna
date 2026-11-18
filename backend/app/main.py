@@ -8,6 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from app.api.admin import router as admin_router
 from app.api.archives import router as archives_router
 from app.api.archiveur import router as archiveur_router
+from app.api.compte_parametres import router as compte_parametres_router
 from app.api.comptes import router as comptes_router
 from app.api.contact import router as contact_router
 from app.api.favoris import router as favoris_router
@@ -53,6 +54,7 @@ app.include_router(routeur_factures)
 app.include_router(favoris_router)
 app.include_router(archiveur_router)
 app.include_router(contact_router)
+app.include_router(compte_parametres_router)
 
 # Alias avec préfixe /api pour les appels directs sans proxy
 app.include_router(comptes_router, prefix="/api")
@@ -67,3 +69,4 @@ app.include_router(routeur_factures, prefix="/api")
 app.include_router(favoris_router, prefix="/api")
 app.include_router(archiveur_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
+app.include_router(compte_parametres_router, prefix="/api")
