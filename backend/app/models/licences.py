@@ -23,7 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import AvecCreation, AvecId, Base, choix
 
 USAGES = ("documentaire", "education", "reseaux")
-STATUTS_LICENCE = ("en_attente", "active", "expiree", "annulee")
+STATUTS_LICENCE = ("en_attente", "active", "suspendue", "expiree", "annulee")
 DECISIONS_EDUCATION = ("en_attente", "acceptee", "refusee")
 
 

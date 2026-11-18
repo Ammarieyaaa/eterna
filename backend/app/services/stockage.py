@@ -240,6 +240,18 @@ def deposer_document(
     return cle
 
 
+def supprimer_document(cle: str, s3: Any | None = None) -> None:
+    """Supprime un document gardé temporairement (pièce d'identité d'un retrait, P-11).
+
+    Jamais utilisé pour un original d'archive : l'original n'est jamais modifié (règle 2).
+    """
+    if not cle.startswith("pieces/"):
+        raise ValueError(
+            "Seules les pièces d'identité des retraits peuvent être supprimées."
+        )
+    (s3 or client()).delete_object(Bucket=settings.s3_bucket_originaux, Key=cle)
+
+
 def telecharger(cle: str, destination: Path, bucket: str | None = None) -> Path:
     """Copie locale d'un objet (le worker travaille sur une copie, jamais sur l'original)."""
     client().download_file(
