@@ -215,7 +215,9 @@ jobs:
     name: Parcours de démo (Playwright)
     # Le plus long de la CI (images construites, pile complète) : seulement sur les PR vers main.
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
-    runs-on: ubuntu-latest
+    # Pas « ubuntu-latest » : il pointe maintenant sur Ubuntu 26.04, que Playwright 1.55 ne
+    # sait pas encore installer. À repasser sur ubuntu-latest après une mise à jour de Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       NEXT_TELEMETRY_DISABLED: "1"
