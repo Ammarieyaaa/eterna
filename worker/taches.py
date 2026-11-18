@@ -6,12 +6,18 @@ Règle 8 : seules les étapes prévues au dépôt (`tache_preparation`) tournent
 
 Une étape en erreur garde son message et n'efface rien : les étapes déjà faites
 restent faites, et l'archive ne passe pas « à vérifier ».
+
+M-03 : CodeCarbon mesure la consommation d'énergie (kWh) et le temps de chaque
+appel à `preparer_archive`. Le rapport est écrit dans le dossier indiqué par la
+variable d'environnement `CODECARBON_OUTPUT_DIR` (hors du dépôt par défaut).
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -205,6 +211,64 @@ def executer(
 
 
 def preparer_archive(archive_id: str) -> str:
-    """Point d'entrée RQ (file `eterna`), mis en file par `POST /archives`."""
-    with SessionLocal() as db:
-        return executer(db, uuid.UUID(archive_id))
+    """Point d'entrée RQ (file `eterna`), mis en file par `POST /archives`.
+
+    M-03 : la mesure CodeCarbon est activée si le paquet est installé.
+    Le rapport CSV est écrit dans CODECARBON_OUTPUT_DIR (variable d'env.),
+    ou dans le répertoire courant si la variable est absente.
+    Aucune archive, aucun secret n'est envoyé à l'extérieur : CodeCarbon
+    s'appuie uniquement sur les compteurs locaux du système d'exploitation.
+    """
+    try:
+        from codecarbon import EmissionsTracker
+
+        sortie = Path(os.environ.get("CODECARBON_OUTPUT_DIR", "."))
+        sortie.mkdir(parents=True, exist_ok=True)
+        tracker: EmissionsTracker | None = EmissionsTracker(
+            project_name="eterna",
+            output_dir=str(sortie),
+            log_level="error",
+            save_to_file=True,
+        )
+    except ImportError:
+        tracker = None
+
+    debut = time.monotonic()
+    if tracker is not None:
+        tracker.start()
+    try:
+        with SessionLocal() as db:
+            return executer(db, uuid.UUID(archive_id))
+    finally:
+        duree = time.monotonic() - debut
+        if tracker is not None:
+            emissions = tracker.stop()
+            # emissions est en kg CO₂-équivalent ; tracker.final_emissions_data
+            # contient le détail (kWh, durée, machine…).
+            kwh = getattr(tracker, "final_emissions_data", None)
+            kwh_val = kwh.energy_consumed if kwh is not None else None
+            if kwh_val is not None:
+                _journaliser_mesure(archive_id, duree, kwh_val, emissions)
+
+
+def _journaliser_mesure(
+    archive_id: str,
+    duree_s: float,
+    kwh: float,
+    emissions_kg: float,
+) -> None:
+    """Écrit une ligne de log structurée pour M-03 (sans toucher au journal BD)."""
+    import json
+    import logging
+
+    logging.getLogger("eterna.mesure").info(
+        json.dumps(
+            {
+                "archive_id": archive_id,
+                "duree_s": round(duree_s, 2),
+                "kwh": round(kwh, 6),
+                "emissions_kg_co2eq": round(emissions_kg, 8),
+            },
+            ensure_ascii=False,
+        )
+    )
