@@ -44,13 +44,13 @@ WHERE s.statut = 'publiee'
 
 FONCTION_JOURNAL_IMMUABLE = """
 CREATE FUNCTION journal_interdire_modification() RETURNS trigger
-LANGUAGE plpgsql AS 11796
+LANGUAGE plpgsql AS $$
 BEGIN
   RAISE EXCEPTION 'Le journal est immuable : % interdit sur la table journal (règle 12).', TG_OP
     USING ERRCODE = 'P0001',
           HINT = 'On ajoute une nouvelle ligne, on ne modifie ni n''efface jamais.';
 END;
-11796
+$$
 """
 
 DECLENCHEUR_JOURNAL_IMMUABLE = """

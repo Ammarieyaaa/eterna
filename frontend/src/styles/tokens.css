@@ -34,11 +34,11 @@
   --color-alerte: #a8650a;
   --color-sous-titre: #f5d547;
 
-  /* Polices (variables posées par next/font dans app/layout.tsx) */
-  --font-sans: var(--police-archivo), system-ui, sans-serif;
-  --font-narrow: var(--police-archivo-narrow), "Arial Narrow", sans-serif;
-  --font-parole: var(--police-newsreader), Georgia, serif;
-  --font-logo: var(--police-montserrat), var(--police-archivo), sans-serif;
+  /* Polices (fichiers chargés par app/layout.tsx via @fontsource) */
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-narrow: "Archivo Narrow", "Arial Narrow", sans-serif;
+  --font-parole: "Newsreader", Georgia, serif;
+  --font-logo: "Montserrat", "Archivo", sans-serif;
 
   /* Styles de texte : taille / interligne (px de la maquette convertis en rem) */
   --text-display: 4rem;

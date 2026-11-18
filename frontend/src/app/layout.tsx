@@ -1,38 +1,18 @@
 import type { Metadata } from "next";
-import { Archivo, Archivo_Narrow, Montserrat, Newsreader } from "next/font/google";
-import "../styles/tokens.css";
-
+// Polices servies par l'application (paquets @fontsource) : aucun appel à Google
+// au démarrage, la démo marche même avec un réseau lent ou coupé.
 // Interface
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--police-archivo",
-  display: "swap",
-});
-
+import "@fontsource/archivo/latin-400.css";
+import "@fontsource/archivo/latin-500.css";
+import "@fontsource/archivo/latin-600.css";
 // Lieu, année, durée et timecodes
-const archivoNarrow = Archivo_Narrow({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--police-archivo-narrow",
-  display: "swap",
-});
-
+import "@fontsource/archivo-narrow/latin-400.css";
+import "@fontsource/archivo-narrow/latin-500.css";
 // Paroles des personnes filmées
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--police-newsreader",
-  display: "swap",
-});
-
+import "@fontsource/newsreader/latin-400.css";
 // Mot « eterna » du logo uniquement (Montserrat SemiBold dans la maquette)
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["600"],
-  variable: "--police-montserrat",
-  display: "swap",
-});
+import "@fontsource/montserrat/latin-600.css";
+import "../styles/tokens.css";
 
 export const metadata: Metadata = {
   title: { default: "Eterna", template: "%s · Eterna" },
@@ -41,10 +21,7 @@ export const metadata: Metadata = {
 
 export default function RacineLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="fr"
-      className={`${archivo.variable} ${archivoNarrow.variable} ${newsreader.variable} ${montserrat.variable}`}
-    >
+    <html lang="fr">
       <body className="min-h-screen bg-fond font-sans text-corps text-encre antialiased">{children}</body>
     </html>
   );
