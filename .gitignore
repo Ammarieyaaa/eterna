@@ -37,6 +37,12 @@ models/
 .DS_Store
 .ipynb_checkpoints/
 
+# Transcriptions de référence pour les mesures WER (restent hors du dépôt)
+notebooks/ref_*.txt
+notebooks/hyp_*.txt
+notebooks/reference_*.txt
+notebooks/hypothese_*.txt
+
 # Documents de travail internes
 docs/reports/
 
