@@ -12,9 +12,9 @@ import { cx } from "@/lib/classes";
 /** Rafraîchissement de la préparation, arrêté dès que plus rien ne tourne. */
 export const INTERVALLE_MS = 3000;
 
-/** Première étape de vérification disponible dans le prototype (C7 · sous-titres). */
+/** Première étape de vérification : C5 · séquences. */
 export function urlVerification(archiveId: string): string {
-  return `/archiveur/archives/${archiveId}/verifier/sous-titres`;
+  return `/archiveur/archives/${archiveId}/verifier/sequences`;
 }
 
 export type EtapePreparation = {
