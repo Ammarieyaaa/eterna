@@ -49,10 +49,10 @@ Ce dossier apporte la CI/CD, les 62 tickets, les maquettes écran par écran et 
 ## Critères d'acceptation
 
 - [ ] Tous les fichiers du dossier sont sur main
-- [ ] `python3 scripts/kanban.py verifier` ne signale aucune erreur
+- [x] `python3 scripts/kanban.py verifier` ne signale aucune erreur
 - [ ] Le job « Garde-fous » est vert sur la PR
-- [ ] Aucun média, aucun `.env`, aucun fichier de plus de 2 Mo dans le dépôt
-- [ ] Les numéros d'issue sont écrits dans `docs/tickets/*.md` (si les tickets existent déjà sur GitHub)
+- [x] Aucun média, aucun `.env`, aucun fichier de plus de 2 Mo dans le dépôt
+- [x] Les numéros d'issue sont écrits dans `docs/tickets/*.md` (si les tickets existent déjà sur GitHub)
 
 ## Tests et vérifications
 
