@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import shutil
+import subprocess
 import uuid
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
@@ -113,12 +115,48 @@ def _texte_et_mots_incertains(segment: Any) -> tuple[str, list[MotIncertain]]:
     return texte, incertains
 
 
+FREQUENCE_WHISPER = 16000
+
+
+def charger_audio(chemin: str) -> Any:
+    """Décode n'importe quel fichier audio ou vidéo en signal 16 kHz mono (float32).
+
+    On décode avec ffmpeg plutôt que de laisser faire faster-whisper : il passe par
+    PyAV, dont les versions récentes (19+) ont retiré une option qu'il utilise.
+    """
+    import numpy as np
+
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg est introuvable : impossible de lire l'audio.")
+    brut = subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            chemin,
+            "-f",
+            "s16le",
+            "-ac",
+            "1",
+            "-ar",
+            str(FREQUENCE_WHISPER),
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+        timeout=3600,
+    ).stdout
+    return np.frombuffer(brut, np.int16).astype(np.float32) / 32768.0
+
+
 def transcrire(
     chemin_audio: str,
     langue: str | None = None,
     modele: ModeleTranscription | None = None,
 ) -> list[SegmentTranscrit]:
-    """Transcrit un fichier audio ou vidéo (décodé par faster-whisper, sans ffmpeg).
+    """Transcrit un fichier audio ou vidéo (décodé en local par ffmpeg).
 
     `langue` : code de la langue parlée (« fr », « ar », « derja »…) ; détectée si absente.
     Les timecodes rendus sont croissants et sans chevauchement.
@@ -127,7 +165,7 @@ def transcrire(
     langue_whisper = "ar" if langue in LANGUES_DERJA else langue
 
     segments, info = modele.transcribe(
-        chemin_audio,
+        charger_audio(chemin_audio),
         language=langue_whisper,
         vad_filter=True,
         word_timestamps=True,
