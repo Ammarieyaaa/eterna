@@ -129,7 +129,9 @@ test("parcours de démo : déposer, signer, retrouver, obtenir une licence", asy
 
     await test.step("Elle se déconnecte", async () => {
       await page.goto("/archiveur");
-      await page.getByRole("button", { name: "Se déconnecter" }).click();
+      // Maquette C1 : « Se déconnecter » est dans le menu du compte, en haut à droite.
+      await page.getByRole("banner").locator('button[aria-haspopup="menu"]').click();
+      await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
       await page.waitForURL((url) => !url.pathname.startsWith("/archiveur"));
       const moi = await page.request.get("/api/comptes/moi");
       expect(moi.status()).toBe(401);
