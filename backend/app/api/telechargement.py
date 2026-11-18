@@ -118,12 +118,19 @@ def suivre(
         ) from None
     if tache.args and tache.args[0] != str(licence.id):
         raise HTTPException(404, "Préparation introuvable.")
-    statut = str(tache.get_status())
+    # rq renvoie une énumération (JobStatus) : on compare sa valeur, pas son nom.
+    brut = tache.get_status()
+    statut = str(getattr(brut, "value", brut))
     if statut == "finished":
         cles = tache.result or {}
         return {
             "statut": "pret",
-            "liens": {nom: stockage.lien_signe(cle) for nom, cle in cles.items()},
+            "liens": {
+                nom: stockage.lien_signe(
+                    cle, nom_fichier=f"eterna-{licence.numero}-{cle.rsplit('/', 1)[-1]}"
+                )
+                for nom, cle in cles.items()
+            },
             "expire_dans_s": settings.lien_signe_duree_secondes,
         }
     if statut in ("failed", "stopped", "canceled"):
