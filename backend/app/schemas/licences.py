@@ -115,6 +115,13 @@ class LicencePublique(BaseModel):
     cree_le: datetime
 
 
+class LicenceDetail(LicencePublique):
+    """Détail d'une licence pour la confirmation (B6) : titre de la séquence et facture."""
+
+    sequence_titre: str | None = None
+    facture_numero: str | None = None
+
+
 class PaiementPublic(BaseModel):
     """Résumé d'un paiement simulé."""
 

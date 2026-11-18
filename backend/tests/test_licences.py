@@ -384,6 +384,16 @@ def test_creation_et_paiement_complet(db):
         assert data["licence"]["statut"] == "active"
         assert data["facture"]["numero"].startswith("F-")
 
+        # Détail pour la confirmation (B6) : titre de la séquence et numéro de facture
+        r = client.get(f"/licences/{licence_id}")
+        assert r.status_code == 200
+        detail = r.json()
+        assert detail["facture_numero"] == data["facture"]["numero"]
+        assert detail["sequence_titre"] == seq.titre
+        assert (
+            detail["part_archiveur_millimes"] + detail["part_eterna_millimes"] == 90_000
+        )
+
         # Journal
         lignes = db.query(Journal).filter_by(action="licence.payee").all()
         assert len(lignes) >= 1
