@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { cx } from "@/lib/classes";
-import type { EtapeVerification } from "@/lib/verification";
+import { ROUTES_ETAPES, type EtapeVerification } from "@/lib/verification";
 
 type Props = {
   titreArchive: string;
@@ -13,7 +13,11 @@ type Props = {
 
 /** En-tête de vérification (C5 à C10) : « Vérification de « … » », fil d'étapes, « Enregistrer et quitter ». */
 export function FilVerification({ titreArchive, etapes, actuelle, className }: Props) {
-  const fil = [...etapes.filter((e) => e.requise), { etape: "signature", libelle: "Signature", validee: false }];
+  // Seules les étapes qui ont un écran (la transcription se confirme à la signature, C10).
+  const fil = [
+    ...etapes.filter((e) => e.requise && ROUTES_ETAPES[e.etape]),
+    { etape: "signature", libelle: "Signature", validee: false },
+  ];
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3">

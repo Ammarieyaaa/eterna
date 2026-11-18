@@ -89,7 +89,7 @@ describe("B4 · choisir une licence", () => {
     expect(envois.at(-1)?.corps).toEqual({ sequence_id: "s1", usage: "reseaux" });
   });
 
-  it("bouton désactivé tant que la case n'est pas cochée ; puis licence, paiement simulé, confirmation", async () => {
+  it("bouton désactivé tant que la case n'est pas cochée ; puis licence créée et page de paiement (B5)", async () => {
     const envois = fausseApi();
     const u = userEvent.setup();
     render(<PageLicenceClient sequenceId="s1" connecte />);
@@ -98,13 +98,14 @@ describe("B4 · choisir une licence", () => {
     await u.click(screen.getByLabelText(/J'accepte les/));
     expect(bouton).toBeEnabled();
     await u.click(bouton);
-    await waitFor(() => expect(pousser).toHaveBeenCalledWith("/licences/lic-1/confirmation"));
+    await waitFor(() => expect(pousser).toHaveBeenCalledWith("/paiement/lic-1"));
     expect(envois.find((e) => e.url.endsWith("/licences"))?.corps).toEqual({
       sequence_id: "s1",
       usage: "documentaire",
       conditions_acceptees: true,
     });
-    expect(envois.find((e) => e.url.endsWith("/licences/lic-1/paiement"))?.corps).toEqual({ moyen: "carte" });
+    // Le paiement se fait sur B5, pas ici.
+    expect(envois.some((e) => e.url.endsWith("/paiement"))).toBe(false);
   });
 
   it("non connecté : envoyé vers la connexion au moment de continuer", async () => {

@@ -120,6 +120,17 @@ class LicenceDetail(LicencePublique):
 
     sequence_titre: str | None = None
     facture_numero: str | None = None
+    archiveur: str | None = None
+
+
+class FactureCreateur(BaseModel):
+    """Facture vue par le créateur (B8)."""
+
+    numero: str
+    licence_id: uuid.UUID
+    sequence_titre: str | None
+    montant_millimes: int
+    emise_le: datetime
 
 
 class PaiementPublic(BaseModel):
@@ -163,3 +174,5 @@ class DemandeEducationPublique(BaseModel):
     projet: str
     decision: str
     cree_le: datetime
+    motif_refus: str | None = None
+    sequence_titre: str | None = None
