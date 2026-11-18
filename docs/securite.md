@@ -8,9 +8,9 @@ Les mesures prévues sont listées dans le [README](../README.md#sécurité). Ce
 | CORS restreint à l'interface | Fait |
 | Conteneurs exécutés sans droits administrateur | Fait |
 | Ports ouverts uniquement en local | Fait |
-| Hachage Argon2 et sessions par cookie | À faire |
-| Contrôle des rôles et de la propriété | À faire |
+| Hachage Argon2 et sessions par cookie | Fait |
+| Contrôle des rôles et de la propriété | Fait |
 | Vérification des fichiers envoyés | À faire |
 | Liens signés à durée courte | À faire |
-| Limitation du débit | À faire |
+| Limitation du débit | Fait |
 | Journal des accès | À faire |
