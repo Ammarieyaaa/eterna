@@ -181,7 +181,9 @@ def test_demande_mise_en_file_et_journal(db, connecte):
 
 def test_suivi_lien_signe_quand_pret(db, connecte, monkeypatch):
     monkeypatch.setattr(
-        stockage, "lien_signe", lambda cle, bucket=None: f"https://signe/{cle}"
+        stockage,
+        "lien_signe",
+        lambda cle, bucket=None, nom_fichier=None: f"https://signe/{cle}",
     )
     createur = _createur(db)
     licence = _licence(db, publier(db, ["Radio"]), createur)
@@ -198,6 +200,18 @@ def test_suivi_lien_signe_quand_pret(db, connecte, monkeypatch):
         "liens": {"video": "https://signe/telechargements/x/s.mp4"},
         "expire_dans_s": 300,
     }
+    # Le vrai statut de rq est une énumération (JobStatus), pas une chaîne.
+    from rq.job import JobStatus
+
+    pret_rq = FausseTache(
+        JobStatus.FINISHED, {"video": "telechargements/x/s.mp4"}, [str(licence.id)]
+    )
+    assert (
+        connecte(createur, pret_rq)
+        .get(f"/licences/{licence.id}/telechargement/tache-1")
+        .json()["statut"]
+        == "pret"
+    )
     echec = FausseTache("failed", None, [str(licence.id)])
     assert (
         connecte(createur, echec)
