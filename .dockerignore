@@ -1,0 +1,19 @@
+# Contexte de construction du worker (racine du dépôt) : seuls backend/app et worker/ servent.
+.git
+.env
+.env.*
+frontend
+notebooks
+docs
+data
+media
+models
+**/__pycache__
+**/.venv
+**/.pytest_cache
+**/node_modules
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3

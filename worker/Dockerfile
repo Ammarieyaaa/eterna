@@ -1,9 +1,14 @@
+# Construit depuis la racine du dépôt (voir docker-compose.yml) :
+# le worker embarque les modèles SQLAlchemy de backend/app pour partager le schéma avec l'API.
 FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+COPY worker/requirements.txt worker/requirements.txt
+RUN pip install --no-cache-dir -r worker/requirements.txt
+COPY backend/app backend/app
+COPY worker worker
+ENV PYTHONPATH=/srv/backend:/srv/worker
+WORKDIR /srv/worker
 RUN useradd --create-home eterna
 USER eterna
 CMD ["rq", "worker", "--url", "redis://redis:6379/0", "eterna"]

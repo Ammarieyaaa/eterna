@@ -3,6 +3,7 @@ fastapi
 uvicorn[standard]
 pydantic-settings
 sqlalchemy
+alembic
 psycopg[binary]
 pgvector
 redis

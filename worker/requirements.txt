@@ -1,4 +1,6 @@
 # Versions à figer avant la démonstration.
+# pydantic-settings : lu par app.core (modèles partagés avec l'API).
+pydantic-settings
 rq
 redis
 boto3
