@@ -176,3 +176,13 @@ class DemandeEducationPublique(BaseModel):
     cree_le: datetime
     motif_refus: str | None = None
     sequence_titre: str | None = None
+
+
+class DemandeEducationDetail(DemandeEducationPublique):
+    """Détail d'une demande de licence éducation (B9) avec titre et justificatif."""
+
+    sequence_titre: str | None = None
+    nom_justificatif: str | None = None
+    motif_refus: str | None = None
+    decide_le: datetime | None = None
+    licence_id: uuid.UUID | None = None

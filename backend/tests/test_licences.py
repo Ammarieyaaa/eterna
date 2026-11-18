@@ -725,3 +725,84 @@ def test_numeros_de_licence_sans_doublon(db):
         for _ in range(3)
     }
     assert len(numeros) == 3
+
+
+# ---------------------------------------------------------------------------
+# Demande éducation envoyée (B9)
+# ---------------------------------------------------------------------------
+
+
+def test_detail_demande_education_succes(db):
+    """GET /licences/education/{id} renvoie le détail pour son auteur (B9)."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+
+    try:
+        client = _client(db, createur)
+        r_post = client.post(
+            "/licences/education",
+            data={
+                "sequence_id": str(seq.id),
+                "etablissement": "Université de Tunis",
+                "statut_personne": "Enseignante",
+                "projet": "Cours d'histoire",
+            },
+        )
+        assert r_post.status_code == 201
+        demande_id = r_post.json()["id"]
+
+        r_get = client.get(f"/licences/education/{demande_id}")
+        assert r_get.status_code == 200
+        detail = r_get.json()
+        assert detail["id"] == demande_id
+        assert detail["sequence_titre"] == seq.titre
+        assert detail["decision"] == "en_attente"
+        assert detail["etablissement"] == "Université de Tunis"
+
+        # Liste des demandes
+        r_liste = client.get("/licences/education")
+        assert r_liste.status_code == 200
+        liste = r_liste.json()
+        assert len(liste) >= 1
+        assert any(d["id"] == demande_id for d in liste)
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_detail_demande_education_autre_createur_interdit(db):
+    """GET /licences/education/{id} par un autre utilisateur renvoie 403."""
+    createur = _utilisateur(db)
+    autre = _utilisateur(db)
+    seq = _sequence_publiee(db)
+
+    try:
+        client_aut = _client(db, createur)
+        r_post = client_aut.post(
+            "/licences/education",
+            data={
+                "sequence_id": str(seq.id),
+                "etablissement": "Lycée pilote",
+                "statut_personne": "Professeur",
+                "projet": "Histoire moderne",
+            },
+        )
+        demande_id = r_post.json()["id"]
+
+        client_autre = _client(db, autre)
+        r_autre = client_autre.get(f"/licences/education/{demande_id}")
+        assert r_autre.status_code == 403
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_detail_demande_education_introuvable(db):
+    """GET /licences/education/{id} avec id inconnu renvoie 404."""
+    createur = _utilisateur(db)
+    import uuid
+
+    try:
+        client = _client(db, createur)
+        r = client.get(f"/licences/education/{uuid.uuid4()}")
+        assert r.status_code == 404
+    finally:
+        app.dependency_overrides.clear()

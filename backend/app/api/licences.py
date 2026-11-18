@@ -20,6 +20,7 @@ from app.models import Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence
 from app.schemas.licences import (
     DemandeDevis,
+    DemandeEducationDetail,
     DemandeEducationPublique,
     DemandeLicence,
     DemandePaiement,
@@ -228,6 +229,96 @@ def demander_licence_education(
         ) from exc
 
 
+@router.get(
+    "/education",
+    response_model=list[DemandeEducationDetail],
+    summary="Lister ses demandes de licence éducation",
+)
+def lister_demandes_education(
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> list[DemandeEducationDetail]:
+    """Liste les demandes de licence éducation du créateur connecté."""
+    from app.models.sequences import Sequence
+
+    demandes = list(
+        db.scalars(
+            select(DemandeEducation)
+            .where(DemandeEducation.createur_id == utilisateur.id)
+            .order_by(DemandeEducation.cree_le.desc())
+        )
+    )
+    resultats = []
+    for d in demandes:
+        sequence = db.scalar(select(Sequence).where(Sequence.id == d.sequence_id))
+        nom_justificatif = (
+            d.cle_justificatif.rsplit("/", 1)[-1] if d.cle_justificatif else None
+        )
+        licence = db.scalar(
+            select(Licence).where(
+                Licence.sequence_id == d.sequence_id,
+                Licence.createur_id == d.createur_id,
+                Licence.usage == "education",
+            )
+        )
+        detail = DemandeEducationDetail.model_validate(d).model_copy(
+            update={
+                "sequence_titre": sequence.titre if sequence else None,
+                "nom_justificatif": nom_justificatif,
+                "licence_id": licence.id if licence else None,
+            }
+        )
+        resultats.append(detail)
+    return resultats
+
+
+@router.get(
+    "/education/{demande_id}",
+    response_model=DemandeEducationDetail,
+    summary="Détail d'une demande de licence éducation (B9)",
+)
+def detail_demande_education(
+    demande_id: uuid.UUID,
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> DemandeEducationDetail:
+    """Renvoie la demande éducation si elle appartient à l'utilisateur connecté ou admin."""
+    from app.models.sequences import Sequence
+
+    demande = db.scalar(
+        select(DemandeEducation).where(DemandeEducation.id == demande_id)
+    )
+    if demande is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Demande introuvable."
+        )
+    if demande.createur_id != utilisateur.id and utilisateur.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
+        )
+
+    sequence = db.scalar(select(Sequence).where(Sequence.id == demande.sequence_id))
+    nom_justificatif = (
+        demande.cle_justificatif.rsplit("/", 1)[-1]
+        if demande.cle_justificatif
+        else None
+    )
+    licence = db.scalar(
+        select(Licence).where(
+            Licence.sequence_id == demande.sequence_id,
+            Licence.createur_id == demande.createur_id,
+            Licence.usage == "education",
+        )
+    )
+    return DemandeEducationDetail.model_validate(demande).model_copy(
+        update={
+            "sequence_titre": sequence.titre if sequence else None,
+            "nom_justificatif": nom_justificatif,
+            "licence_id": licence.id if licence else None,
+        }
+    )
+
+
 # ---------------------------------------------------------------------------
 # Consultation
 # ---------------------------------------------------------------------------
@@ -273,35 +364,6 @@ def lister_licences(
         .order_by(Licence.cree_le.desc())
     )
     return [_detail(db, licence) for licence in licences]
-
-
-# Déclarée avant « /{licence_id} » : sinon « education » serait lu comme un identifiant.
-@router.get(
-    "/education",
-    response_model=list[DemandeEducationPublique],
-    summary="Lister ses demandes de licence éducation",
-)
-def lister_demandes_education(
-    utilisateur: Utilisateur = Depends(utilisateur_courant),
-    db: Session = Depends(get_db),
-) -> list[DemandeEducationPublique]:
-    """Demandes éducation du créateur connecté, avec leur décision (B8)."""
-    from app.models.sequences import Sequence
-
-    demandes = db.scalars(
-        select(DemandeEducation)
-        .where(DemandeEducation.createur_id == utilisateur.id)
-        .order_by(DemandeEducation.cree_le.desc())
-    )
-    resultat = []
-    for demande in demandes:
-        sequence = db.get(Sequence, demande.sequence_id)
-        resultat.append(
-            DemandeEducationPublique.model_validate(demande).model_copy(
-                update={"sequence_titre": sequence.titre if sequence else None}
-            )
-        )
-    return resultat
 
 
 @router.get(
