@@ -230,16 +230,17 @@ Remplacez les valeurs d'exemple dans `.env`, puis lancez les services :
 docker compose up --build
 ```
 
+- Interface : http://localhost:3000 (l'API est jointe à travers `/api/…`)
 - API : http://localhost:8000 (documentation sur `/docs`, état sur `/health`)
 - Console MinIO : http://localhost:9001
 
-L'interface se lance à part :
+Pour travailler sur l'interface sans reconstruire son image (rechargement à chaud), lancez-la à part, les autres services restant dans Docker :
 
 ```bash
 cd frontend && npm install && npm run dev
 ```
 
-Elle s'ouvre sur http://localhost:3000.
+Elle s'ouvre aussi sur http://localhost:3000 (arrêter le service `web` avant : `docker compose stop web`).
 
 ## Feuille de route
 
