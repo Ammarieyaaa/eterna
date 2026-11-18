@@ -144,7 +144,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
         <div className="flex flex-col justify-between rounded-2xl bg-surface p-6">
           <span className="text-petit text-secondaire">Prochain virement</span>
           <p className="mt-3 text-h1 font-bold text-encre">{prochain_virement_texte}</p>
-          <p className="mt-2 text-petit text-secondaire">sur votre compte bancaire</p>
+          <p className="mt-2 text-petit text-secondaire">Mode démo : aucun virement réel n&apos;est effectué.</p>
         </div>
       </div>
 
