@@ -1,0 +1,482 @@
+"""Tests des licences, paiement simulé et partage 70/30 (P-09, issue #62).
+
+Ces tests utilisent la fixture `db` du conftest.py (PostgreSQL requis).
+Sans base joignable, ils sont ignorés avec un message clair.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
+
+from app.core.db import get_db
+from app.core.security import utilisateur_courant
+from app.main import app
+from app.models import Journal, Utilisateur
+from app.models.sequences import Sequence
+from app.services import licences as svc
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _utilisateur(db: Session, role: str = "createur") -> Utilisateur:
+    u = Utilisateur(
+        email=f"{role}-{uuid.uuid4().hex[:8]}@exemple.org",
+        nom=f"Compte {role.title()}",
+        role=role,
+        mot_de_passe_hash="x",
+    )
+    db.add(u)
+    db.flush()
+    return u
+
+
+def _archiveur(db: Session) -> Utilisateur:
+    return _utilisateur(db, "archiveur")
+
+
+def _sequence_publiee(db: Session, prix_millimes: int = 90_000) -> Sequence:
+    """Crée une séquence publiée avec un prix documentaire."""
+    archiveur = _archiveur(db)
+    from app.models import Archive
+
+    archive = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Archive test",
+        cle_original="test.mp4",
+        empreinte_sha256="a" * 64,
+        statut="a_verifier",
+    )
+    db.add(archive)
+    db.flush()
+
+    seq = Sequence(
+        archive_id=archive.id,
+        numero=1,
+        debut_s=0.0,
+        fin_s=10.0,
+        statut="publiee",
+        prix_documentaire_millimes=prix_millimes,
+    )
+    db.add(seq)
+    db.flush()
+    return seq
+
+
+def _client(db: Session, utilisateur: Utilisateur | None = None) -> TestClient:
+    app.dependency_overrides[get_db] = lambda: db
+    if utilisateur is not None:
+        app.dependency_overrides[utilisateur_courant] = lambda: utilisateur
+    return TestClient(app)
+
+
+# ---------------------------------------------------------------------------
+# Calcul 70/30
+# ---------------------------------------------------------------------------
+
+
+def test_calcul_partage_70_30():
+    """90 DT → 63 DT pour l'archiveur, 27 DT pour Eterna (en millimes)."""
+    part_archiveur, part_eterna = svc.calculer_partage(90_000)
+    assert part_archiveur == 63_000
+    assert part_eterna == 27_000
+    assert part_archiveur + part_eterna == 90_000
+
+
+def test_calcul_partage_somme_toujours_egale_prix():
+    """Les deux parts s'additionnent toujours au prix total (sans reste)."""
+    for prix in (1, 3, 7, 100, 1_000, 90_000, 150_001):
+        a, e = svc.calculer_partage(prix)
+        assert a + e == prix, f"Echec pour prix={prix}"
+
+
+def test_prix_documentaire():
+    """Le prix documentaire est celui fixé par l'archiveur."""
+
+    class SeqFactice:
+        prix_documentaire_millimes = 90_000
+
+    assert svc.prix_pour_usage(SeqFactice(), "documentaire") == 90_000
+
+
+def test_prix_reseaux_45_pourcent():
+    """Réseaux = 45 % du prix documentaire."""
+
+    class SeqFactice:
+        prix_documentaire_millimes = 90_000
+
+    # 90 000 × 45 // 100 = 40 500
+    assert svc.prix_pour_usage(SeqFactice(), "reseaux") == 40_500
+
+
+def test_prix_education_zero():
+    """Éducation = gratuit."""
+
+    class SeqFactice:
+        prix_documentaire_millimes = 90_000
+
+    assert svc.prix_pour_usage(SeqFactice(), "education") == 0
+
+
+# ---------------------------------------------------------------------------
+# Visibilité (règle 1)
+# ---------------------------------------------------------------------------
+
+
+def test_sequence_non_publiee_renvoie_404(db):
+    """Une séquence brouillon ou bloquée est introuvable pour les licences."""
+    createur = _utilisateur(db)
+    archiveur = _archiveur(db)
+    from app.models import Archive
+
+    archive = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Archive invisible",
+        cle_original="inv.mp4",
+        empreinte_sha256="b" * 64,
+        statut="a_verifier",
+    )
+    db.add(archive)
+    db.flush()
+    seq = Sequence(
+        archive_id=archive.id,
+        numero=1,
+        debut_s=0.0,
+        fin_s=5.0,
+        statut="brouillon",
+        prix_documentaire_millimes=50_000,
+    )
+    db.add(seq)
+    db.flush()
+
+    try:
+        client = _client(db, createur)
+        r = client.post(
+            "/licences",
+            json={
+                "sequence_id": str(seq.id),
+                "usage": "documentaire",
+                "conditions_acceptees": True,
+            },
+        )
+        assert r.status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Propriété (règle de sécurité)
+# ---------------------------------------------------------------------------
+
+
+def test_payer_licence_d_un_autre_renvoie_403(db):
+    """Un créateur ne peut pas payer la licence d'un autre (403)."""
+    createur1 = _utilisateur(db)
+    createur2 = _utilisateur(db)
+    seq = _sequence_publiee(db)
+
+    # Créateur 1 crée une licence
+    licence = svc.creer_licence(db, createur1, seq.id, "documentaire", True)
+
+    # Créateur 2 essaie de payer
+    try:
+        client = _client(db, createur2)
+        r = client.post(f"/licences/{licence.id}/paiement", json={"moyen": "carte"})
+        assert r.status_code == 403
+    finally:
+        app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Refus des données de carte (règle de sécurité)
+# ---------------------------------------------------------------------------
+
+
+def test_api_refuse_numero_de_carte(db):
+    """L'API rejette tout champ numéro de carte avec 422."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = svc.creer_licence(db, createur, seq.id, "documentaire", True)
+
+    try:
+        client = _client(db, createur)
+        r = client.post(
+            f"/licences/{licence.id}/paiement",
+            json={"moyen": "carte", "numero_carte": "4111111111111111"},
+        )
+        assert r.status_code == 422
+        assert "bancaires refusées" in r.text or "numero_carte" in r.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_schema_refuse_cvv():
+    """Le schéma Pydantic rejette cvv et date_expiration."""
+    from app.schemas.licences import DemandePaiement
+
+    with pytest.raises(ValidationError):
+        DemandePaiement.model_validate({"moyen": "carte", "cvv": "123"})
+
+
+# ---------------------------------------------------------------------------
+# Journal (règle 12)
+# ---------------------------------------------------------------------------
+
+
+def test_paiement_inscrit_au_journal(db):
+    """Chaque paiement doit laisser une trace dans le journal immuable."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = svc.creer_licence(db, createur, seq.id, "documentaire", True)
+    svc.payer_licence(db, createur, licence.id, "carte")
+
+    lignes = db.query(Journal).filter_by(action="licence.payee").all()
+    assert len(lignes) >= 1
+    dernier = lignes[-1]
+    assert dernier.details["simule"] is True
+    assert dernier.details["montant_millimes"] == 90_000
+
+
+# ---------------------------------------------------------------------------
+# Flux complet via l'API
+# ---------------------------------------------------------------------------
+
+
+def test_devis_documentaire(db):
+    """POST /licences/devis renvoie le récapitulatif complet."""
+    seq = _sequence_publiee(db, 90_000)
+    try:
+        client = _client(db)
+        r = client.post(
+            "/licences/devis",
+            json={"sequence_id": str(seq.id), "usage": "documentaire"},
+        )
+        assert r.status_code == 200
+        d = r.json()
+        assert d["prix_millimes"] == 90_000
+        assert d["part_archiveur_millimes"] == 63_000
+        assert d["part_eterna_millimes"] == 27_000
+        assert d["territoire"] == "monde entier"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_devis_reseaux(db):
+    """POST /licences/devis pour réseaux = 45 % du documentaire."""
+    seq = _sequence_publiee(db, 90_000)
+    try:
+        client = _client(db)
+        r = client.post(
+            "/licences/devis",
+            json={"sequence_id": str(seq.id), "usage": "reseaux"},
+        )
+        assert r.status_code == 200
+        d = r.json()
+        assert d["prix_millimes"] == 40_500
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_devis_education_gratuit(db):
+    """POST /licences/devis pour éducation = 0 DT."""
+    seq = _sequence_publiee(db, 90_000)
+    try:
+        client = _client(db)
+        r = client.post(
+            "/licences/devis",
+            json={"sequence_id": str(seq.id), "usage": "education"},
+        )
+        assert r.status_code == 200
+        assert r.json()["prix_millimes"] == 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_creation_et_paiement_complet(db):
+    """Flux complet : devis → licence → paiement → journal."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db, 90_000)
+
+    try:
+        client = _client(db, createur)
+
+        # Création
+        r = client.post(
+            "/licences",
+            json={
+                "sequence_id": str(seq.id),
+                "usage": "documentaire",
+                "conditions_acceptees": True,
+            },
+        )
+        assert r.status_code == 201
+        licence_id = r.json()["id"]
+
+        # Paiement simulé
+        r = client.post(
+            f"/licences/{licence_id}/paiement",
+            json={"moyen": "flouci"},
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["licence"]["statut"] == "active"
+        assert data["facture"]["numero"].startswith("F-")
+
+        # Journal
+        lignes = db.query(Journal).filter_by(action="licence.payee").all()
+        assert len(lignes) >= 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_liste_licences_propres(db):
+    """GET /licences renvoie seulement les licences du créateur connecté."""
+    createur1 = _utilisateur(db)
+    createur2 = _utilisateur(db)
+    seq = _sequence_publiee(db)
+
+    svc.creer_licence(db, createur1, seq.id, "documentaire", True)
+    svc.creer_licence(db, createur2, seq.id, "reseaux", True)
+
+    try:
+        client = _client(db, createur1)
+        r = client.get("/licences")
+        assert r.status_code == 200
+        ids = [l["id"] for l in r.json()]
+        # Seulement la licence de createur1
+        assert len(ids) == 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_detail_licence_autre_createur_interdit(db):
+    """GET /licences/{id} d'une licence appartenant à un autre → 403."""
+    createur1 = _utilisateur(db)
+    createur2 = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = svc.creer_licence(db, createur1, seq.id, "documentaire", True)
+
+    try:
+        client = _client(db, createur2)
+        r = client.get(f"/licences/{licence.id}")
+        assert r.status_code == 403
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_creation_sans_conditions_acceptees(db):
+    """Les conditions doivent être acceptées (422 sinon)."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    try:
+        client = _client(db, createur)
+        r = client.post(
+            "/licences",
+            json={
+                "sequence_id": str(seq.id),
+                "usage": "documentaire",
+                "conditions_acceptees": False,
+            },
+        )
+        assert r.status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Documents PDF et éducation
+# ---------------------------------------------------------------------------
+
+
+def test_generer_attestation_pdf():
+    """Génération de l'attestation en PDF (octets commençant par %PDF)."""
+    from datetime import UTC, datetime
+
+    from app.services.pdf import generer_attestation
+
+    octets = generer_attestation(
+        numero_licence="ETR-2026-00001",
+        usage="documentaire",
+        territoire="monde entier",
+        debut=datetime.now(UTC),
+        fin=None,
+        prix_millimes=90_000,
+        part_archiveur_millimes=63_000,
+        part_eterna_millimes=27_000,
+        sequence_titre="Médina de Tunis",
+        createur_nom="Nadia",
+    )
+    assert isinstance(octets, bytes)
+    assert octets.startswith(b"%PDF")
+
+
+def test_generer_facture_pdf():
+    """Génération de la facture en PDF (octets commençant par %PDF)."""
+    from datetime import UTC, datetime
+
+    from app.services.pdf import generer_facture
+
+    octets = generer_facture(
+        numero_facture="F-2026-00001",
+        numero_licence="ETR-2026-00001",
+        moyen="carte",
+        montant_millimes=90_000,
+        part_archiveur_millimes=63_000,
+        part_eterna_millimes=27_000,
+        createur_nom="Nadia",
+        emise_le=datetime.now(UTC),
+    )
+    assert isinstance(octets, bytes)
+    assert octets.startswith(b"%PDF")
+
+
+def test_telechargement_pdf_via_api(db):
+    """GET attestation.pdf et facture.pdf via l'API."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db, 90_000)
+    licence = svc.creer_licence(db, createur, seq.id, "documentaire", True)
+    svc.payer_licence(db, createur, licence.id, "flouci")
+
+    try:
+        client = _client(db, createur)
+        r_att = client.get(f"/licences/{licence.id}/attestation.pdf")
+        assert r_att.status_code == 200
+        assert r_att.headers["content-type"] == "application/pdf"
+        assert r_att.content.startswith(b"%PDF")
+
+        r_fac = client.get(f"/licences/{licence.id}/facture.pdf")
+        assert r_fac.status_code == 200
+        assert r_fac.headers["content-type"] == "application/pdf"
+        assert r_fac.content.startswith(b"%PDF")
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_demande_education(db):
+    """POST /licences/education crée une DemandeEducation en attente."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+
+    try:
+        client = _client(db, createur)
+        r = client.post(
+            "/licences/education",
+            data={
+                "sequence_id": str(seq.id),
+                "etablissement": "INSAT Tunis",
+                "statut_personne": "Enseignant-chercheur",
+                "projet": "Projet de recherche sur les archives francophones",
+            },
+        )
+        assert r.status_code == 201
+        data = r.json()
+        assert data["decision"] == "en_attente"
+        assert data["etablissement"] == "INSAT Tunis"
+    finally:
+        app.dependency_overrides.clear()

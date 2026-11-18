@@ -49,12 +49,12 @@ Le modèle économique doit être visible et honnête : l'archiveur reçoit 70 %
 
 ## Critères d'acceptation
 
-- [ ] 90 DT → 63 DT pour l'archiveur et 27 DT pour Eterna
-- [ ] Réseaux sociaux à 45 %, éducation à 0 et en attente du justificatif
-- [ ] Une séquence non visible → 404
-- [ ] Payer la licence d'un autre → 403
-- [ ] Aucune donnée de carte n'est acceptée par l'API
-- [ ] Chaque paiement est inscrit au journal
+- [x] 90 DT → 63 DT pour l'archiveur et 27 DT pour Eterna
+- [x] Réseaux sociaux à 45 %, éducation à 0 et en attente du justificatif
+- [x] Une séquence non visible → 404
+- [x] Payer la licence d'un autre → 403
+- [x] Aucune donnée de carte n'est acceptée par l'API
+- [x] Chaque paiement est inscrit au journal
 
 ## Tests et vérifications
 
