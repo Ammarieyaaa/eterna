@@ -106,6 +106,32 @@ describe("C4 · préparation", () => {
     expect(screen.getByText("Préparation interrompue")).toBeInTheDocument();
   });
 
+  it("« Relancer la préparation » refait seulement les étapes en échec", async () => {
+    const echec = preparation("en_preparation", [
+      { etape: "audio", libelle: "Son", statut: "terminee", progression: 100, message: null },
+      { etape: "transcription", libelle: "Transcription", statut: "echouee", progression: 0, message: "Échec." },
+    ]);
+    const relancee = preparation("en_preparation", [
+      { etape: "audio", libelle: "Son", statut: "terminee", progression: 100, message: null },
+      { etape: "transcription", libelle: "Transcription", statut: "en_attente", progression: 0, message: null },
+    ]);
+    const suite = [echec, relancee];
+    const fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      const u = String(url);
+      if (u.endsWith("/relancer") && init?.method === "POST") return Promise.resolve(Response.json(relancee));
+      if (u.endsWith("/preparation")) return Promise.resolve(Response.json(suite.length > 1 ? suite.shift() : suite[0]));
+      return Promise.resolve(Response.json(ARCHIVE));
+    });
+    vi.stubGlobal("fetch", fetch);
+    const u = userEvent.setup();
+    render(<PagePreparationClient archiveId="a1" />);
+    expect(await screen.findByText("Seules les étapes en échec sont refaites ; ce qui est déjà prêt est gardé.")).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Relancer la préparation" }));
+    expect(fetch).toHaveBeenCalledWith("/api/archives/a1/relancer", expect.objectContaining({ method: "POST" }));
+    expect(await screen.findByText("En préparation")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Relancer la préparation" })).not.toBeInTheDocument();
+  });
+
   it("erreur de chargement : message en français et « Réessayer »", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
     render(<PagePreparationClient archiveId="a1" />);
