@@ -177,6 +177,13 @@ def etape_indexation(ctx: Contexte) -> str:
     return f"{nombre} passages indexés pour la recherche."
 
 
+def etape_prix_proposes(ctx: Contexte) -> str:
+    from pipelines.prix import proposer_prix_archive
+
+    nombre = proposer_prix_archive(ctx.db, ctx.archive.id)
+    return f"{nombre} prix proposés par l'IA, à valider par l'archiveur."
+
+
 def etape_indisponible(ctx: Contexte) -> str:
     raise EtapeIndisponible
 
@@ -189,7 +196,7 @@ ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
     "decoupage": etape_decoupage,
     "sous_titres": etape_sous_titres,
     "titres": etape_indisponible,  # P-12
-    "prix": etape_indisponible,  # P-05
+    "prix": etape_prix_proposes,
     "indexation": etape_indexation,
 }
 

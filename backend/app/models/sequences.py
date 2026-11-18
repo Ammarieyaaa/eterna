@@ -68,6 +68,10 @@ class Sequence(AvecId, AvecCreation, Base):
     )
     # Montant en millimes (90 DT = 90000). Jamais de réel pour l'argent.
     prix_documentaire_millimes: Mapped[int | None] = mapped_column(BigInteger)
+    # Proposition de prix de l'IA (P-05), à part des validations de l'archiveur :
+    # {"prix_documentaire_millimes", "fourchette_basse_millimes", "fourchette_haute_millimes",
+    #  "prix_reseaux_millimes", "raison", "propose_par": "ia"}. L'archiveur décide en C9.
+    prix_propose: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     statut: Mapped[str] = mapped_column(
         String(20), default="brouillon", server_default=text("'brouillon'")
     )
