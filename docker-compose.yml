@@ -57,7 +57,11 @@ services:
         condition: service_started
       minio:
         condition: service_started
+    volumes:
+      # Poids des modèles, téléchargés une fois puis lus hors ligne (règle 5).
+      - modeles:/srv/modeles
 
 volumes:
   db_data:
   minio_data:
+  modeles:

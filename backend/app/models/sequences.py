@@ -83,7 +83,13 @@ class Sequence(AvecId, AvecCreation, Base):
 
 
 class Segment(AvecId, Base):
-    """Passage transcrit (couche produite par l'IA, règle 2) et son vecteur de recherche."""
+    """Passage transcrit (couche produite par l'IA, règle 2) et son vecteur de recherche.
+
+    La transcription (P-02) a lieu avant le découpage : le segment est d'abord rattaché
+    à son archive seule, puis le découpage (P-03) remplit `sequence_id`.
+    Règle 6 : un segment est « non relu » tant que sa séquence n'a pas de validation
+    « transcription » (`Sequence.validations`) ; sans séquence, il n'est jamais relu.
+    """
 
     __tablename__ = "segment"
     __table_args__ = (
@@ -96,7 +102,10 @@ class Segment(AvecId, Base):
         ),
     )
 
-    sequence_id: Mapped[uuid.UUID] = mapped_column(
+    archive_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("archive.id", ondelete="CASCADE"), index=True
+    )
+    sequence_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("sequence.id", ondelete="CASCADE"), index=True
     )
     debut_s: Mapped[float] = mapped_column(Float)
