@@ -4,7 +4,7 @@ FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 COPY worker/requirements.txt worker/requirements.txt
-RUN pip install --no-cache-dir -r worker/requirements.txt
+RUN pip install --no-cache-dir --default-timeout=120 --retries 10 -r worker/requirements.txt
 COPY backend/app backend/app
 COPY worker worker
 ENV PYTHONPATH=/srv/backend:/srv/worker

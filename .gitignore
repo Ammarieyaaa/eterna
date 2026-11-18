@@ -24,6 +24,14 @@ models/
 *.mkv
 *.wav
 *.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.flac
+*.webm
+*.avi
+*.m4v
 
 # Divers
 .DS_Store
