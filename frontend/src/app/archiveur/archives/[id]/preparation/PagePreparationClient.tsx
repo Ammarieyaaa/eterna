@@ -118,7 +118,9 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       <p className="mt-6 text-corps-large text-secondaire">
         {prete
           ? "Tout est prêt : vous pouvez vérifier ce que l'IA a préparé. Rien n'est publié avant votre signature."
-          : "Vous pouvez quitter cette page : la préparation continue, et l'archive vous attend dans « Mes archives »."}
+          : enErreur
+            ? "La préparation s'est arrêtée à une étape : le message en rouge dit pourquoi. Votre original n'a pas été modifié."
+            : "Vous pouvez quitter cette page : la préparation continue, et l'archive vous attend dans « Mes archives »."}
       </p>
 
       {preparation.etapes.length === 0 ? (
