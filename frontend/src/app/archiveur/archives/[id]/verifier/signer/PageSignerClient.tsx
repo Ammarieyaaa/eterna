@@ -12,6 +12,8 @@ import { FilVerification } from "@/components/FilVerification";
 import { api, ErreurApi } from "@/lib/api";
 import {
   CASES_ETAPES,
+  etapePrecedente,
+  urlEtape,
   recapitulatif,
   telephoneMasque,
   texteEngagement,
@@ -294,7 +296,10 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
       </div>
 
       <div className="mt-8">
-        <LienBouton href={`/archiveur/archives/${archiveId}/verifier/sous-titres`} variante="secondaire">
+        <LienBouton
+          href={urlEtape(archiveId, etapePrecedente(verification.etapes, "signature") ?? "sequences")}
+          variante="secondaire"
+        >
           Étape précédente
         </LienBouton>
       </div>

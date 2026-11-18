@@ -6,6 +6,7 @@ chaque réponse. Règle de sécurité : aucune donnée bancaire n'est acceptée 
 
 from __future__ import annotations
 
+import io
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -23,6 +24,7 @@ from app.schemas.licences import (
     DemandeLicence,
     DemandePaiement,
     Devis,
+    FactureCreateur,
     LicenceAvecFacture,
     LicenceDetail,
     LicencePublique,
@@ -34,7 +36,12 @@ router = APIRouter(prefix="/licences", tags=["licences"])
 
 # Taille maximale du justificatif éducation : 10 Mo.
 TAILLE_MAX_JUSTIFICATIF = 10 * 1024 * 1024
-TYPES_ACCEPTES_JUSTIFICATIF = {"application/pdf", "image/jpeg", "image/png"}
+# Type accepté → (extension stockée, premiers octets attendus).
+TYPES_ACCEPTES_JUSTIFICATIF = {
+    "application/pdf": (".pdf", b"%PDF"),
+    "image/jpeg": (".jpg", b"\xff\xd8\xff"),
+    "image/png": (".png", b"\x89PNG"),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -135,6 +142,10 @@ def payer_licence(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
         ) from exc
+    except svc_licences.SequenceIndisponible as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -166,9 +177,15 @@ def demander_licence_education(
     La décision est prise par l'administration (D2). La séquence reste accessible
     pendant l'instruction.
     """
-    cle_justificatif: str | None = None
+    # Règles 1 et 10 : rien n'est envoyé au stockage pour une séquence invisible.
+    if svc_licences.sequence_visible(db, sequence_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Séquence introuvable ou non publiée.",
+        )
 
-    if justificatif is not None:
+    cle_justificatif: str | None = None
+    if justificatif is not None and justificatif.filename:
         if justificatif.content_type not in TYPES_ACCEPTES_JUSTIFICATIF:
             raise HTTPException(
                 status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -180,11 +197,20 @@ def demander_licence_education(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail="Le justificatif ne peut pas dépasser 10 Mo.",
             )
-        import io
-
-        cle = f"justificatifs/{utilisateur.id}/{sequence_id}/{justificatif.filename}"
-        stockage.deposer_derive(io.BytesIO(contenu), cle)
-        cle_justificatif = cle
+        extension, signature = TYPES_ACCEPTES_JUSTIFICATIF[justificatif.content_type]
+        # Le type annoncé par le navigateur peut mentir : on lit les premiers octets.
+        if not contenu.startswith(signature):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Le justificatif doit être un PDF, JPG ou PNG.",
+            )
+        # Pièce justificative : gardée intacte avec les originaux (écriture unique),
+        # sous un nom généré par le serveur. Le nom envoyé n'est jamais utilisé.
+        cle_justificatif = stockage.deposer_document(
+            io.BytesIO(contenu),
+            f"justificatif{extension}",
+            f"justificatifs/{utilisateur.id}",
+        )
 
     try:
         return svc_licences.creer_demande_education(
@@ -207,23 +233,75 @@ def demander_licence_education(
 # ---------------------------------------------------------------------------
 
 
+def _detail(db: Session, licence: Licence) -> LicenceDetail:
+    """Licence avec le titre de la séquence, son archiveur et le numéro de facture."""
+    from app.models import Archive
+    from app.models.sequences import Sequence
+
+    sequence = db.get(Sequence, licence.sequence_id)
+    archive = db.get(Archive, sequence.archive_id) if sequence else None
+    proprietaire = db.get(Utilisateur, archive.proprietaire_id) if archive else None
+    facture = db.scalar(
+        select(Facture)
+        .where(Facture.licence_id == licence.id)
+        .order_by(Facture.emise_le.desc())
+    )
+    return LicenceDetail.model_validate(licence).model_copy(
+        update={
+            "sequence_titre": sequence.titre if sequence else None,
+            "facture_numero": facture.numero if facture else None,
+            "archiveur": (proprietaire.organisation or proprietaire.nom)
+            if proprietaire
+            else None,
+        }
+    )
+
+
 @router.get(
     "",
-    response_model=list[LicencePublique],
+    response_model=list[LicenceDetail],
     summary="Lister ses licences",
 )
 def lister_licences(
     utilisateur: Utilisateur = Depends(utilisateur_courant),
     db: Session = Depends(get_db),
-) -> list[Licence]:
-    """Liste les licences du créateur connecté, triées par date décroissante."""
-    return list(
-        db.scalars(
-            select(Licence)
-            .where(Licence.createur_id == utilisateur.id)
-            .order_by(Licence.cree_le.desc())
-        )
+) -> list[LicenceDetail]:
+    """Licences du créateur connecté, les plus récentes d'abord (B8)."""
+    licences = db.scalars(
+        select(Licence)
+        .where(Licence.createur_id == utilisateur.id)
+        .order_by(Licence.cree_le.desc())
     )
+    return [_detail(db, licence) for licence in licences]
+
+
+# Déclarée avant « /{licence_id} » : sinon « education » serait lu comme un identifiant.
+@router.get(
+    "/education",
+    response_model=list[DemandeEducationPublique],
+    summary="Lister ses demandes de licence éducation",
+)
+def lister_demandes_education(
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> list[DemandeEducationPublique]:
+    """Demandes éducation du créateur connecté, avec leur décision (B8)."""
+    from app.models.sequences import Sequence
+
+    demandes = db.scalars(
+        select(DemandeEducation)
+        .where(DemandeEducation.createur_id == utilisateur.id)
+        .order_by(DemandeEducation.cree_le.desc())
+    )
+    resultat = []
+    for demande in demandes:
+        sequence = db.get(Sequence, demande.sequence_id)
+        resultat.append(
+            DemandeEducationPublique.model_validate(demande).model_copy(
+                update={"sequence_titre": sequence.titre if sequence else None}
+            )
+        )
+    return resultat
 
 
 @router.get(
@@ -236,12 +314,7 @@ def detail_licence(
     utilisateur: Utilisateur = Depends(utilisateur_courant),
     db: Session = Depends(get_db),
 ) -> LicenceDetail:
-    """Renvoie la licence si elle appartient à l'utilisateur connecté.
-
-    Avec le titre de la séquence et le numéro de facture (confirmation B6).
-    """
-    from app.models.sequences import Sequence
-
+    """Renvoie la licence si elle appartient à l'utilisateur connecté (B6)."""
     licence = db.scalar(select(Licence).where(Licence.id == licence_id))
     if licence is None:
         raise HTTPException(
@@ -251,18 +324,43 @@ def detail_licence(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
         )
-    sequence = db.get(Sequence, licence.sequence_id)
-    facture = db.scalar(
-        select(Facture)
-        .where(Facture.licence_id == licence.id)
+    return _detail(db, licence)
+
+
+# ---------------------------------------------------------------------------
+# Factures (B8)
+# ---------------------------------------------------------------------------
+
+routeur_factures = APIRouter(prefix="/factures", tags=["licences"])
+
+
+@routeur_factures.get(
+    "", response_model=list[FactureCreateur], summary="Lister ses factures"
+)
+def lister_factures(
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> list[FactureCreateur]:
+    """Factures des licences du créateur connecté, les plus récentes d'abord."""
+    from app.models.sequences import Sequence
+
+    lignes = db.execute(
+        select(Facture, Licence, Sequence.titre)
+        .join(Licence, Licence.id == Facture.licence_id)
+        .join(Sequence, Sequence.id == Licence.sequence_id)
+        .where(Licence.createur_id == utilisateur.id)
         .order_by(Facture.emise_le.desc())
-    )
-    return LicenceDetail.model_validate(licence).model_copy(
-        update={
-            "sequence_titre": sequence.titre if sequence else None,
-            "facture_numero": facture.numero if facture else None,
-        }
-    )
+    ).all()
+    return [
+        FactureCreateur(
+            numero=facture.numero,
+            licence_id=licence.id,
+            sequence_titre=titre,
+            montant_millimes=facture.montant_millimes,
+            emise_le=facture.emise_le,
+        )
+        for facture, licence, titre in lignes
+    ]
 
 
 # ---------------------------------------------------------------------------

@@ -202,22 +202,48 @@ def supprimer(cible: Proprietaire, db: Annotated[Session, Depends(get_db)]) -> N
 
 
 def _lignes(db: Session, sequence: Sequence) -> list[dict]:
-    return [
-        {
-            "id": str(st.id),
-            "langue": st.langue,
-            "debut_s": st.debut_s,
-            "fin_s": st.fin_s,
-            "texte": st.texte,
-            "a_verifier": st.a_verifier,
-            "relu": st.relu,
-        }
-        for st in db.scalars(
-            select(SousTitre)
-            .where(SousTitre.sequence_id == sequence.id)
-            .order_by(SousTitre.langue, SousTitre.debut_s)
+    """Lignes de sous-titres, avec le texte original prononcé au même moment (C7).
+
+    L'original vient des passages transcrits qui chevauchent la ligne, avec leurs
+    mots incertains : l'archiveur compare la traduction à ce qui a été dit.
+    """
+    segments = list(
+        db.scalars(
+            select(Segment)
+            .where(Segment.sequence_id == sequence.id)
+            .order_by(Segment.debut_s)
         )
-    ]
+    )
+
+    def proches(st: SousTitre) -> list[Segment]:
+        return [g for g in segments if g.debut_s < st.fin_s and g.fin_s > st.debut_s]
+
+    lignes = []
+    for st in db.scalars(
+        select(SousTitre)
+        .where(SousTitre.sequence_id == sequence.id)
+        .order_by(SousTitre.langue, SousTitre.debut_s)
+    ):
+        origine = proches(st)
+        lignes.append(
+            {
+                "id": str(st.id),
+                "langue": st.langue,
+                "debut_s": st.debut_s,
+                "fin_s": st.fin_s,
+                "texte": st.texte,
+                "a_verifier": st.a_verifier,
+                "relu": st.relu,
+                "original": " ".join(g.texte.strip() for g in origine) or None,
+                "langue_originale": next((g.langue for g in origine if g.langue), None),
+                "mots_incertains": [
+                    str(m.get("mot") if isinstance(m, dict) else m)
+                    for g in origine
+                    for m in (g.mots_incertains or [])
+                ],
+            }
+        )
+    return lignes
 
 
 @router.get("/{sequence_id}/sous-titres")
