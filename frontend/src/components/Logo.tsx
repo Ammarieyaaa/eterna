@@ -40,7 +40,7 @@ export function SymboleEterna({ className }: { className?: string }) {
         </g>
       ))}
       {/* Point « REC » : un des seuls usages autorisés du rouge. */}
-      <circle cx="68.4" cy="3.24" r="1.68" fill="var(--color-erreur)" />
+      <circle cx="68.4" cy="3.24" r="1.68" fill="var(--color-rec)" />
     </svg>
   );
 }
