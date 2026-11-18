@@ -1,4 +1,5 @@
 """Configuration lue depuis les variables d'environnement. Aucun secret dans le code."""
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,8 @@ class Settings(BaseSettings):
     taille_max_envoi_mo: int = 2048
     # Liste séparée par des virgules dans la variable d'environnement.
     origines_autorisees: str = "http://localhost:3000"
+    cookie_secure: bool = False
+    mode_demo: bool = False
 
     @property
     def liste_origines(self) -> list[str]:
