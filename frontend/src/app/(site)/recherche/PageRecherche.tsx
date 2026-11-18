@@ -10,6 +10,7 @@ import { ChampRecherche } from "@/components/ChampRecherche";
 import { EtatEcran } from "@/components/EtatEcran";
 import { Resultat } from "@/components/Resultat";
 import { api, ErreurApi } from "@/lib/api";
+import { cx } from "@/lib/classes";
 import {
   EXEMPLES_RECHERCHE,
   LANGUES_FILTRE,
@@ -41,6 +42,8 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [favoris, setFavoris] = useState<Set<string>>(new Set());
   const [essai, setEssai] = useState(0);
+  // Sur mobile, les filtres sont repliés : les résultats viennent d'abord.
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
 
   useEffect(() => {
     if (!q) return;
@@ -87,6 +90,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
   );
 
   const filtresActifs = FILTRES.some((f) => params.get(f));
+  const nombreFiltres = FILTRES.filter((f) => params.get(f)).length;
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 pt-12 pb-24 lg:px-16">
@@ -118,8 +122,24 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
             </p>
           )}
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[260px_1fr]">
-            <aside aria-label="Filtres" className="flex flex-col gap-8">
+          <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
+            <button
+              type="button"
+              aria-expanded={filtresOuverts}
+              aria-controls="filtres-recherche"
+              onClick={() => setFiltresOuverts((o) => !o)}
+              className="inline-flex h-11 items-center gap-2 self-start justify-self-start rounded-full border border-bordure-forte px-5 text-corps font-medium text-encre hover:bg-surface lg:hidden"
+            >
+              {filtresOuverts ? "Masquer les filtres" : "Filtrer"}
+              {nombreFiltres > 0 && (
+                <span className="rounded-full bg-encre px-2 py-0.5 text-legende text-inverse">{nombreFiltres}</span>
+              )}
+            </button>
+            <aside
+              id="filtres-recherche"
+              aria-label="Filtres"
+              className={cx("flex-col gap-8 lg:flex", filtresOuverts ? "flex" : "hidden")}
+            >
               <GroupeFiltre
                 titre="Usage autorisé"
                 nom="usage"
