@@ -68,15 +68,35 @@ def bornes(
     return debut, fin
 
 
-def _taille_originale(db: Session, archive: Archive) -> int | None:
-    """Taille de l'original, lue dans la ligne de journal du dépôt (P-01)."""
+def _depot(db: Session, archive: Archive) -> dict:
+    """Détails de la ligne de journal du dépôt (P-01) : taille, hauteur de l'image."""
     ligne = db.scalar(
         select(Journal).where(
             Journal.action == "archive.depot", Journal.objet_id == str(archive.id)
         )
     )
-    taille = (ligne.details or {}).get("taille_octets") if ligne else None
+    return (ligne.details or {}) if ligne else {}
+
+
+def _taille_originale(db: Session, archive: Archive) -> int | None:
+    taille = _depot(db, archive).get("taille_octets")
     return int(taille) if taille else None
+
+
+def hauteur_originale(db: Session, archive: Archive) -> int | None:
+    """Hauteur de l'image de l'original (px), si le dépôt l'a enregistrée."""
+    hauteur = _depot(db, archive).get("hauteur_px")
+    return int(hauteur) if hauteur else None
+
+
+def qualites_proposees(hauteur: int | None) -> list[str]:
+    """Qualités réduites qu'on peut honnêtement proposer.
+
+    Jamais au-dessus de l'original : agrandir une image en 360p et l'appeler « HD 1080p »
+    ajouterait des pixels qui n'existent pas. Hauteur inconnue (dépôt ancien) : on
+    les propose, et ffmpeg refusera de toute façon d'agrandir (`commande_ffmpeg`).
+    """
+    return [q for q, h in HAUTEURS.items() if hauteur is None or h < hauteur]
 
 
 def options(db: Session, licence: Licence) -> dict:
@@ -86,6 +106,8 @@ def options(db: Session, licence: Licence) -> dict:
     duree = sequence.fin_s - sequence.debut_s
     taille = _taille_originale(db, archive)
     proportion = duree / archive.duree_s if archive.duree_s else None
+    # Débit réel de l'original : une version réduite n'en a jamais plus.
+    debit_original = taille / archive.duree_s if taille and archive.duree_s else None
     langues = sorted(
         set(
             db.scalars(
@@ -110,9 +132,12 @@ def options(db: Session, licence: Licence) -> dict:
                 {
                     "qualite": q,
                     "libelle": "HD 1080p" if q == "1080p" else "Web 720p",
-                    "taille_estimee_octets": int(debit * duree),
+                    "taille_estimee_octets": int(
+                        min(DEBITS_OCTETS_PAR_S[q], debit_original or float("inf"))
+                        * duree
+                    ),
                 }
-                for q, debit in DEBITS_OCTETS_PAR_S.items()
+                for q in qualites_proposees(hauteur_originale(db, archive))
             ),
         ],
         # Seuls les sous-titres relus par l'archiveur sont livrés (règle 6).
@@ -168,7 +193,8 @@ def commande_ffmpeg(
     ]
     filtres = []
     if qualite in HAUTEURS:
-        filtres.append(f"scale=-2:{HAUTEURS[qualite]}")
+        # Réduit si besoin, n'agrandit jamais : une source plus petite garde sa taille.
+        filtres.append(f"scale=-2:'min(ih,{HAUTEURS[qualite]})'")
     if fichier_srt is not None:
         filtres.append(f"subtitles={fichier_srt.as_posix()}")
     if filtres:

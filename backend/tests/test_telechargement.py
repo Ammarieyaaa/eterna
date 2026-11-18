@@ -235,7 +235,7 @@ def test_commande_ffmpeg_sans_reencodage_ou_avec():
         copie[copie.index("-ss") + 1] == "10.000" and "-c" in copie and "copy" in copie
     )
     hd = svc.commande_ffmpeg(src, out, 10, 40, "720p", Path("st.srt"))
-    assert "scale=-2:720,subtitles=st.srt" in hd and "libx264" in hd
+    assert "scale=-2:'min(ih,720)',subtitles=st.srt" in hd and "libx264" in hd
 
 
 def test_bornes_avec_marge_et_srt_recale(db):
@@ -323,3 +323,110 @@ def test_produire_decoupe_depuis_une_copie_de_l_original(db, tmp_path, monkeypat
     assert 3.0 <= duree <= 5.5
     assert cles["video"].startswith(f"telechargements/{licence.id}/")
     assert stockage.sha256_fichier(original) == empreinte  # l'original n'a pas changé
+
+
+# --- Jamais au-dessus de la qualité de l'original ----------------------------------
+
+
+def _depot(db, sequence, **details):
+    """Ligne de journal du dépôt (P-01), d'où viennent taille et hauteur de l'image."""
+    archive = db.get(Archive, sequence.archive_id)
+    archive.duree_s = 60.0
+    db.add(
+        Journal(
+            horodatage=maintenant_utc(),
+            acteur="test",
+            action="archive.depot",
+            objet_type="archive",
+            objet_id=str(archive.id),
+            details={"taille_octets": 1_200_000, **details},
+            empreinte_precedente="0" * 64,
+            empreinte=uuid.uuid4().hex * 2,
+        )
+    )
+    db.flush()
+
+
+def test_qualites_proposees_selon_la_hauteur_de_l_original():
+    assert svc.qualites_proposees(360) == []
+    assert svc.qualites_proposees(720) == []
+    assert svc.qualites_proposees(1080) == ["720p"]
+    assert svc.qualites_proposees(2160) == ["1080p", "720p"]
+    assert svc.qualites_proposees(None) == ["1080p", "720p"]  # dépôt ancien
+
+
+def test_source_en_360p_pas_de_hd_et_taille_realiste(db, connecte):
+    createur = _createur(db)
+    sequence = publier(db, ["Un carnaval"])
+    _depot(db, sequence, hauteur_px=360)
+    licence = _licence(db, sequence, createur)
+
+    d = connecte(createur).get(f"/licences/{licence.id}/telechargement/options").json()
+
+    assert [q["qualite"] for q in d["qualites"]] == ["originale"]
+    # 1,2 Mo pour 60 s d'archive : la séquence de 5 s fait environ 100 ko.
+    assert d["qualites"][0]["taille_estimee_octets"] == 100_000
+
+
+def test_source_en_4k_taille_reduite_jamais_plus_lourde_que_l_original(db, connecte):
+    createur = _createur(db)
+    sequence = publier(db, ["Un carnaval"])
+    _depot(db, sequence, hauteur_px=2160)
+    licence = _licence(db, sequence, createur)
+
+    d = connecte(createur).get(f"/licences/{licence.id}/telechargement/options").json()
+
+    tailles = {q["qualite"]: q["taille_estimee_octets"] for q in d["qualites"]}
+    assert list(tailles) == ["originale", "1080p", "720p"]
+    # Débit de l'original (20 ko/s) plus bas que le débit supposé : on garde le sien.
+    assert tailles["1080p"] == tailles["720p"] == tailles["originale"] == 100_000
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg nécessaire")
+def test_ffmpeg_n_agrandit_jamais(tmp_path):
+    source = tmp_path / "source.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=640x360:d=1",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=1",
+            "-shortest",
+            str(source),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    for qualite, attendu in (("1080p", "640x360"), ("720p", "640x360")):
+        sortie = tmp_path / f"{qualite}.mp4"
+        subprocess.run(
+            svc.commande_ffmpeg(source, sortie, 0, 1, qualite, None),
+            check=True,
+            capture_output=True,
+        )
+        taille = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=width,height",
+                "-of",
+                "csv=s=x:p=0",
+                str(sortie),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        assert taille == attendu, qualite

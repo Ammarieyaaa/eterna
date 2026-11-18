@@ -156,6 +156,7 @@ def deposer(
             "empreinte_sha256": verifie.empreinte_sha256,
             "taille_octets": verifie.taille,
             "duree_s": verifie.duree_s,
+            "hauteur_px": verifie.hauteur_px,
             "etapes": etapes,
             "formulaires_accord": cles_formulaires,
             "droits_detenus": droits_detenus,
