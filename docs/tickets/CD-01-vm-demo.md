@@ -51,7 +51,7 @@ Le jury doit pouvoir voir le prototype en ligne, et la démo ne doit pas dépend
 - [ ] `https://<domaine>/api/health` répond `{"statut":"ok"}` avec un certificat valide
 - [ ] Seuls les ports 22, 80 et 443 répondent depuis internet (`nmap -Pn <domaine>`)
 - [ ] La connexion SSH par mot de passe est refusée
-- [ ] Le `.env` de la VM n'est nulle part dans le dépôt
+- [x] Le `.env` de la VM n'est nulle part dans le dépôt
 - [ ] `docs/deploiement.md` permet à un autre membre de relancer la pile
 
 ## Tests et vérifications
