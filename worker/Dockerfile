@@ -9,6 +9,7 @@ COPY backend/app backend/app
 COPY worker worker
 ENV PYTHONPATH=/srv/backend:/srv/worker
 WORKDIR /srv/worker
-RUN useradd --create-home eterna
+RUN useradd --create-home eterna \
+    && mkdir -p /srv/modeles && chown eterna /srv/modeles
 USER eterna
 CMD ["rq", "worker", "--url", "redis://redis:6379/0", "eterna"]
