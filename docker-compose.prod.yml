@@ -17,11 +17,13 @@ services:
       ORIGINES_AUTORISEES: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
   worker:
     restart: unless-stopped
+  web:
+    restart: unless-stopped
 
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
-    depends_on: [api]
+    depends_on: [api, web]
     ports:
       - "80:80"
       - "443:443"
