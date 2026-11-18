@@ -94,13 +94,12 @@ export function PageMonEspaceClient() {
             </p>
           )}
         </div>
-        <span
-          aria-disabled="true"
-          title="Bientôt disponible"
-          className="inline-flex h-11 items-center rounded-full border border-bordure-forte px-5 text-corps text-secondaire"
+        <Link
+          href="/compte/parametres"
+          className="inline-flex h-11 items-center rounded-full border border-bordure-forte px-5 text-corps text-encre hover:bg-surface"
         >
-          Paramètres du compte (bientôt)
-        </span>
+          Paramètres du compte
+        </Link>
       </div>
 
       {etat.etat === "chargement" && (
@@ -168,6 +167,13 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
                   </td>
                   <td className="py-3 text-right">
                     {l.statut === "active" && (
+                      <span className="inline-flex flex-wrap justify-end gap-2">
+                      <Link
+                        href={`/licences/${l.id}/telechargement`}
+                        className="inline-flex h-10 items-center rounded-full bg-encre px-4 text-petit font-medium text-inverse hover:opacity-90"
+                      >
+                        Télécharger la vidéo<span className="sr-only"> : {l.sequence_titre}</span>
+                      </Link>
                       <a
                         href={`${BASE_API}/licences/${l.id}/attestation.pdf`}
                         download
@@ -175,6 +181,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
                       >
                         Attestation (PDF)<span className="sr-only"> : {l.sequence_titre}</span>
                       </a>
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -182,9 +189,6 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
             </tbody>
           </table>
         )}
-        <p className="mt-3 text-petit text-secondaire">
-          Le téléchargement de la vidéo en haute qualité arrive bientôt ; l&apos;attestation est déjà disponible.
-        </p>
       </section>
 
       <section id="demandes" aria-labelledby="titre-demandes" className="mt-14 scroll-mt-24">
@@ -229,6 +233,10 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
                       </>
                     ) : d.decision === "en_attente" ? (
                       <span className="text-secondaire">Vérification par l&apos;équipe Eterna en cours</span>
+                    ) : d.licence_id ? (
+                      <Link href={`/licences/${d.licence_id}/telechargement`} className="font-medium text-encre underline">
+                        Télécharger la vidéo
+                      </Link>
                     ) : null}
                     <Link href={`/demandes/${d.id}`} className="ml-3 text-encre underline">
                       Voir ma demande
