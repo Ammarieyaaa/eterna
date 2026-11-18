@@ -223,6 +223,85 @@ jobs:
       - name: Build
         run: npm run build
 
+  e2e:
+    name: Parcours de démo (Playwright)
+    # Le plus long de la CI (images construites, pile complète) : seulement sur les PR vers main.
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    # Pas « ubuntu-latest » : il pointe maintenant sur Ubuntu 26.04, que Playwright 1.55 ne
+    # sait pas encore installer. À repasser sur ubuntu-latest après une mise à jour de Playwright.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Mot de passe des comptes de démonstration de ce test seulement (pas un secret).
+      E2E_MOT_DE_PASSE: motdepasse-e2e-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Installer ffmpeg (génère la vidéo de test)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Préparer .env (mode démo, modèles d'IA simulés)
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i "s|^MODE_DEMO=.*|MODE_DEMO=true|" .env
+          sed -i "s|^MODELES_SIMULES=.*|MODELES_SIMULES=true|" .env
+          sed -i "s|^DEMO_MOT_DE_PASSE=.*|DEMO_MOT_DE_PASSE=${E2E_MOT_DE_PASSE}|" .env
+          sed -i "s|^SECRET_KEY=.*|SECRET_KEY=$(openssl rand -hex 32)|" .env
+      - name: Lancer la pile (docker compose)
+        run: docker compose up -d --build
+      - name: Attendre l'API (/health)
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:8000/health >/dev/null; then echo "API prête."; exit 0; fi
+            sleep 2
+          done
+          echo "::error::L'API ne répond pas sur /health."
+          docker compose logs --no-color api | tail -50
+          exit 1
+      - name: Créer les comptes de démonstration
+        run: docker compose exec -T api python -m app.seed
+      - name: Attendre l'interface
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/connexion >/dev/null; then echo "Interface prête."; exit 0; fi
+            sleep 2
+          done
+          echo "::error::L'interface ne répond pas sur le port 3000."
+          docker compose logs --no-color web | tail -50
+          exit 1
+      - name: Installer Playwright
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Parcours de démo
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: npx playwright test
+      - name: Journaux de la pile (en cas d'échec)
+        if: failure()
+        run: docker compose logs --no-color > frontend/test-results-compose.log || true
+      - name: Captures, vidéo et trace (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-echec
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+            frontend/test-results-compose.log
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Arrêter la pile
+        if: always()
+        run: docker compose down -v
+
   images:
     name: Images Docker (build)
     needs: [changements, garde-fous]

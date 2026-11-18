@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Le parcours Playwright (e2e/) tourne avec `npx playwright test`, pas avec Vitest.
+    exclude: ["e2e/**", "node_modules/**", ".next/**"],
     setupFiles: ["./src/test/preparation.ts"],
   },
 });

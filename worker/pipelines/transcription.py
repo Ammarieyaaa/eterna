@@ -161,6 +161,8 @@ def transcrire(
     `langue` : code de la langue parlée (« fr », « ar », « derja »…) ; détectée si absente.
     Les timecodes rendus sont croissants et sans chevauchement.
     """
+    if settings.modeles_simules and modele is None:
+        return _transcrire_simule(chemin_audio)
     modele = modele or charger_modele(nom_modele(langue))
     langue_whisper = "ar" if langue in LANGUES_DERJA else langue
 
@@ -192,6 +194,33 @@ def transcrire(
         )
         fin_precedente = fin
     return resultat
+
+
+def _duree_media(chemin: str) -> float:
+    resultat = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration"]
+        + ["-of", "default=nw=1:nk=1", chemin],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return float(resultat.stdout.strip())
+
+
+def _transcrire_simule(chemin_audio: str) -> list[SegmentTranscrit]:
+    """Test de bout en bout (CI-05, `MODELES_SIMULES=true`) : phrases fixes, aucun modèle.
+
+    Seule la durée du fichier est lue ; rien n'est transcrit. Règle 6 : ces segments
+    restent « non relus » comme les vrais.
+    """
+    from app.services.simules import segments_simules
+
+    return [
+        SegmentTranscrit(
+            debut_s=debut, fin_s=fin, texte=texte, langue="fr", confiance=0.9
+        )
+        for debut, fin, texte in segments_simules(_duree_media(chemin_audio))
+    ]
 
 
 def enregistrer_segments(
