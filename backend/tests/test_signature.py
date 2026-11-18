@@ -1,0 +1,496 @@
+"""Vérification et signature de l'archiveur (P-07)."""
+
+import time
+import uuid
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from app.api import archives as api_archives
+from app.api import comptes as api_comptes
+from app.api import licences as api_licences
+from app.api import recherche as api_recherche
+from app.api import sequences as api_sequences
+from app.core.db import get_db
+from app.core.limiter import limiter
+from app.core.security import utilisateur_courant
+from app.main import app
+from app.models import (
+    AccordPersonne,
+    Archive,
+    Attestation,
+    Journal,
+    Segment,
+    Sequence,
+    SousTitre,
+    Utilisateur,
+)
+from app.services import signature
+from app.services.signature import MagasinMemoire, attestation_intacte
+
+TOUTES = ["sequences", "titres", "transcription", "sous_titres", "droits", "prix"]
+
+
+def _utilisateur(db: Session, role: str = "archiveur") -> Utilisateur:
+    u = Utilisateur(
+        email=f"{role}-{uuid.uuid4().hex[:8]}@exemple.org",
+        nom="Amel Haddad",
+        organisation="Fonds Mémoire du Sud",
+        role=role,
+        mot_de_passe_hash="x",
+    )
+    db.add(u)
+    db.flush()
+    return u
+
+
+def archive_a_verifier(
+    db: Session, archiveur: Utilisateur, *, sous_titres: bool = False
+) -> Archive:
+    """Archive préparée : 3 séquences de 20 s, 2 segments chacune, droits détenus."""
+    archive = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Médina de Tunis, 1990",
+        lieu="Tunis, Tunisie",
+        annee=1990,
+        langues=["derja"],
+        cle_original="originaux/x.mp4",
+        empreinte_sha256="a" * 64,
+        statut="a_verifier",
+        droits_detenus=True,
+        accord_personnes=True,
+        options_ia={
+            "sequences": True,
+            "titres": True,
+            "sous_titres": True,
+            "prix": True,
+        },
+    )
+    db.add(archive)
+    db.flush()
+    for n in range(3):
+        sequence = Sequence(
+            archive_id=archive.id,
+            numero=n + 1,
+            debut_s=20.0 * n,
+            fin_s=20.0 * (n + 1),
+            titre=f"Séquence {n + 1}",
+            prix_documentaire_millimes=60000 + 30000 * n,
+        )
+        db.add(sequence)
+        db.flush()
+        for k in range(2):
+            db.add(
+                Segment(
+                    archive_id=archive.id,
+                    sequence_id=sequence.id,
+                    debut_s=20.0 * n + 10 * k,
+                    fin_s=20.0 * n + 10 * k + 8,
+                    texte=f"parole {n}-{k}",
+                    langue="derja",
+                )
+            )
+        if sous_titres:
+            db.add(
+                SousTitre(
+                    sequence_id=sequence.id,
+                    langue="fr",
+                    debut_s=20.0 * n,
+                    fin_s=20.0 * n + 8,
+                    texte=f"traduction {n}",
+                )
+            )
+    db.flush()
+    return archive
+
+
+def _sequences(db, archive):
+    return list(
+        db.scalars(
+            select(Sequence)
+            .where(Sequence.archive_id == archive.id)
+            .order_by(Sequence.debut_s)
+        )
+    )
+
+
+@pytest.fixture
+def magasin() -> MagasinMemoire:
+    return MagasinMemoire()
+
+
+@pytest.fixture
+def connecte(db: Session, magasin, monkeypatch) -> Iterator:
+    monkeypatch.setattr(signature.settings, "mode_demo", True)
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[api_archives.magasin_codes] = lambda: magasin
+    limiter.reset()
+
+    def _client(utilisateur: Utilisateur) -> TestClient:
+        app.dependency_overrides[utilisateur_courant] = lambda: utilisateur
+        return TestClient(app)
+
+    try:
+        yield _client
+    finally:
+        app.dependency_overrides.clear()
+        limiter.reset()
+
+
+def _signer(client, archive, code, **champs):
+    corps = {"certifie": True, "nom_complet": "Amel Haddad", "code": code} | champs
+    return client.post(f"/archives/{archive.id}/signature", json=corps)
+
+
+def _code(client, archive) -> str:
+    reponse = client.post(f"/archives/{archive.id}/signature/code")
+    assert reponse.status_code == 201, reponse.text
+    corps = reponse.json()
+    assert corps["mode_demo"] is True
+    assert corps["message"] == "Mode démo : code simulé"
+    return corps["code"]
+
+
+def _tout_valider(client, archive, etapes=None):
+    reponse = client.post(
+        f"/archives/{archive.id}/verification",
+        json={"etapes": etapes or [e for e in TOUTES if e != "sous_titres"]},
+    )
+    assert reponse.status_code == 200, reponse.text
+    return reponse.json()
+
+
+# --- Étapes ---------------------------------------------------------------------------
+
+
+def test_signature_refusee_tant_que_les_etapes_ne_sont_pas_validees(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+
+    etat = client.get(f"/archives/{archive.id}/verification").json()
+    assert [e["etape"] for e in etat["etapes"]] == TOUTES
+    assert etat["signature_possible"] is False
+    # Aucun sous-titre produit : l'étape n'est pas exigée, et le dit.
+    sous_titres = next(e for e in etat["etapes"] if e["etape"] == "sous_titres")
+    assert sous_titres["requise"] is False
+
+    reponse = _signer(client, archive, _code(client, archive))
+    assert reponse.status_code == 409
+    assert set(reponse.json()["detail"]["etapes_manquantes"]) == {
+        "sequences",
+        "titres",
+        "transcription",
+        "droits",
+        "prix",
+    }
+    assert all(s.statut == "brouillon" for s in _sequences(db, archive))
+
+
+def test_signature_refusee_tant_que_les_sous_titres_ne_sont_pas_relus(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur, sous_titres=True)
+    client = connecte(archiveur)
+    _tout_valider(client, archive, TOUTES)
+
+    reponse = _signer(client, archive, _code(client, archive))
+    assert reponse.status_code == 409
+    assert reponse.json()["detail"]["etapes_manquantes"] == ["sous_titres"]
+
+    for sequence in _sequences(db, archive):
+        lignes = client.get(f"/sequences/{sequence.id}/sous-titres").json()
+        corrige = client.patch(
+            f"/sequences/{sequence.id}/sous-titres",
+            json={"lignes": [{"id": lignes[0]["id"], "texte": "Traduction relue"}]},
+        )
+        assert corrige.json()[0]["relu"] is True
+
+    assert _signer(client, archive, _code(client, archive)).status_code == 201
+
+
+def test_validation_par_sequence_avec_patch(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    premiere = _sequences(db, archive)[0]
+
+    reponse = client.patch(
+        f"/sequences/{premiere.id}",
+        json={"titre": "Le souk à l'aube", "valide": {"titres": True}},
+    )
+    assert reponse.status_code == 200
+    assert reponse.json()["titre"] == "Le souk à l'aube"
+    assert reponse.json()["validations"] == ["titres"]
+    etat = client.get(f"/archives/{archive.id}/verification").json()
+    titres = next(e for e in etat["etapes"] if e["etape"] == "titres")
+    assert titres["validee"] is False  # les deux autres séquences restent à valider
+
+
+# --- Code -----------------------------------------------------------------------------
+
+
+def test_mauvais_code_puis_sixieme_essai(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    _tout_valider(client, archive)
+    bon = _code(client, archive)
+    faux = f"{(int(bon) + 1) % 10**6:06d}"
+
+    for _ in range(5):
+        reponse = _signer(client, archive, faux)
+        assert reponse.status_code == 400
+        assert reponse.json()["detail"] == "Code incorrect."
+    # 6ᵉ essai : refusé même avec le bon code.
+    assert _signer(client, archive, bon).status_code == 429
+    assert archive.statut == "a_verifier"
+
+
+def test_code_expire(db, connecte, magasin):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    _tout_valider(client, archive)
+    code = _code(client, archive)
+    for cle, (valeur, _) in list(magasin.valeurs.items()):
+        magasin.valeurs[cle] = (valeur, time.time() - 1)
+
+    reponse = _signer(client, archive, code)
+    assert reponse.status_code == 400
+    assert "expiré" in reponse.json()["detail"]
+
+
+def test_sans_mode_demo_pas_de_code(db, connecte, monkeypatch):
+    monkeypatch.setattr(signature.settings, "mode_demo", False)
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    reponse = connecte(archiveur).post(f"/archives/{archive.id}/signature/code")
+    assert reponse.status_code == 503
+
+
+def test_case_non_cochee_refusee(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    _tout_valider(client, archive)
+    reponse = _signer(client, archive, _code(client, archive), certifie=False)
+    assert reponse.status_code == 409
+
+
+# --- Publication ------------------------------------------------------------------------
+
+
+def test_publication_blocage_attestation_et_journal(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    s1, s2, s3 = _sequences(db, archive)
+    client.patch(
+        f"/sequences/{s2.id}/accords",
+        json={"personnes": [{"description": "Vendeuse", "statut": "manquant"}]},
+    )
+    client.patch(
+        f"/sequences/{s3.id}/accords",
+        json={"personnes": [{"description": "Enfant", "statut": "accord"}]},
+    )
+    _tout_valider(client, archive)
+
+    reponse = _signer(client, archive, _code(client, archive))
+
+    assert reponse.status_code == 201, reponse.text
+    corps = reponse.json()
+    db.refresh(s1), db.refresh(s2), db.refresh(s3), db.refresh(archive)
+    assert (s1.statut, s3.statut) == ("publiee", "publiee")
+    assert (s2.statut, s2.motif_blocage) == ("bloquee", "accord manquant")
+    assert archive.statut == "publiee"
+
+    texte = corps["texte_engagement"]
+    assert texte.startswith("« Je, Amel Haddad, au nom de « Fonds Mémoire du Sud »,")
+    assert "ces 2 séquences" in texte
+    assert "fixer moi-même ces prix" in texte
+    assert corps["recapitulatif"]["sequences_bloquees"] == [
+        {"id": str(s2.id), "motif": "accord manquant"}
+    ]
+    assert corps["recapitulatif"]["prix_millimes"] == {"min": 60000, "max": 120000}
+
+    attestation = db.get(Attestation, uuid.UUID(corps["attestation_id"]))
+    db.refresh(attestation)  # relu depuis la base (aller-retour JSONB)
+    assert attestation_intacte(attestation)
+    attestation.recapitulatif = {**attestation.recapitulatif, "signe_le": "falsifié"}
+    assert not attestation_intacte(attestation)
+
+    ligne = db.scalars(
+        select(Journal).where(
+            Journal.objet_id == str(archive.id), Journal.action == "archive.signature"
+        )
+    ).one()
+    assert ligne.details["empreinte_recapitulatif"] == corps["empreinte_sha256"]
+
+    visibles = set(db.scalars(text("SELECT id FROM sequences_visibles")))
+    assert {s1.id, s3.id} <= visibles
+    assert s2.id not in visibles
+
+    # Une archive publiée ne se signe pas deux fois et ne se modifie plus.
+    assert _signer(client, archive, "123456").status_code == 409
+    assert client.patch(f"/sequences/{s1.id}", json={"titre": "x"}).status_code == 409
+
+
+# --- Propriété ------------------------------------------------------------------------
+
+
+def test_un_autre_archiveur_recoit_404(db, connecte):
+    archive = archive_a_verifier(db, _utilisateur(db))
+    sequence = _sequences(db, archive)[0]
+    autre = connecte(_utilisateur(db))
+
+    assert autre.get(f"/archives/{archive.id}/verification").status_code == 404
+    assert autre.get(f"/archives/{archive.id}/sequences").status_code == 404
+    assert autre.post(f"/archives/{archive.id}/signature/code").status_code == 404
+    assert (
+        autre.post(
+            f"/archives/{archive.id}/signature",
+            json={"certifie": True, "nom_complet": "X", "code": "000000"},
+        ).status_code
+        == 404
+    )
+    assert (
+        autre.patch(f"/sequences/{sequence.id}", json={"titre": "x"}).status_code == 404
+    )
+    assert autre.delete(f"/sequences/{sequence.id}").status_code == 404
+
+
+# --- Aucune route ne publie sans signature ----------------------------------------------
+
+
+def test_aucune_route_ne_publie_sans_signature(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    sequences = _sequences(db, archive)
+    client = connecte(archiveur)
+    valeurs = {
+        "archive_id": str(archive.id),
+        "sequence_id": str(sequences[0].id),
+    }
+    tentative = {
+        "statut": "publiee",
+        "etapes": TOUTES,
+        "ids": [str(sequences[1].id), str(sequences[2].id)],
+        "valide": dict.fromkeys(TOUTES, True),
+        "a_s": 5,
+        "personnes": [],
+        "lignes": [],
+    }
+    essayees = 0
+    for module in (
+        api_archives,
+        api_sequences,
+        api_recherche,
+        api_licences,
+        api_comptes,
+    ):
+        for route in module.router.routes:
+            methodes = set(getattr(route, "methods", set())) - {"GET", "HEAD"}
+            if not methodes or route.path == "/archives/{archive_id}/signature":
+                continue
+            chemin = route.path.format(**valeurs)
+            for methode in methodes:
+                client.request(methode, chemin, json=tentative)
+                essayees += 1
+                publiees = db.scalar(
+                    text(
+                        "SELECT count(*) FROM sequence "
+                        "WHERE archive_id = :a AND statut = 'publiee'"
+                    ),
+                    {"a": archive.id},
+                )
+                assert publiees == 0, f"{methode} {route.path} a publié une séquence"
+    assert essayees >= 8
+    # Le parcours a pu supprimer ou fusionner des séquences : on en prend une qui reste.
+    restante = _sequences(db, archive)[0]
+    assert (
+        client.patch(
+            f"/sequences/{restante.id}", json={"statut": "publiee"}
+        ).status_code
+        == 422
+    )
+
+
+# --- Séquences (C5) ---------------------------------------------------------------------
+
+
+def test_fusion_recoupe_suppression(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    s1, s2, s3 = _sequences(db, archive)
+    client.post(f"/archives/{archive.id}/verification", json={"etapes": ["sequences"]})
+
+    # Seules deux voisines peuvent fusionner.
+    pas_voisines = client.post(
+        f"/archives/{archive.id}/sequences/fusion",
+        json={"ids": [str(s1.id), str(s3.id)]},
+    )
+    assert pas_voisines.status_code == 409
+    fusion = client.post(
+        f"/archives/{archive.id}/sequences/fusion",
+        json={"ids": [str(s1.id), str(s2.id)]},
+    ).json()
+    assert (fusion["debut_s"], fusion["fin_s"], fusion["numero"]) == (0.0, 40.0, 1)
+    assert fusion["validations"] == []  # contenu changé : à revalider
+    assert db.query(Segment).filter_by(sequence_id=s1.id).count() == 4
+
+    recoupe = client.post(f"/sequences/{s1.id}/recoupe", json={"a_s": 25})
+    assert recoupe.status_code == 201
+    nouvelle = recoupe.json()
+    assert (nouvelle["debut_s"], nouvelle["fin_s"], nouvelle["numero"]) == (
+        25.0,
+        40.0,
+        2,
+    )
+    # Seuls les segments qui commencent après la coupe passent dans la nouvelle.
+    assert (
+        db.query(Segment).filter_by(sequence_id=uuid.UUID(nouvelle["id"])).count() == 1
+    )
+    assert (
+        client.post(f"/sequences/{s1.id}/recoupe", json={"a_s": 99}).status_code == 409
+    )
+
+    assert client.delete(f"/sequences/{s3.id}").status_code == 204
+    # La transcription reste, rattachée à l'archive seule.
+    orphelins = db.query(Segment).filter_by(archive_id=archive.id, sequence_id=None)
+    assert orphelins.count() == 2
+    numeros = [s.numero for s in _sequences(db, archive)]
+    assert numeros == [1, 2]
+
+
+def test_accords_ajout_modification_retrait(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    sequence = _sequences(db, archive)[0]
+    client = connecte(archiveur)
+
+    resume = client.patch(
+        f"/sequences/{sequence.id}/accords",
+        json={
+            "personnes": [
+                {"description": "Vendeuse", "statut": "manquant"},
+                {"description": "Enfant", "statut": "accord"},
+            ]
+        },
+    ).json()
+    vendeuse = next(a for a in resume["accords"] if a["description"] == "Vendeuse")
+    resume = client.patch(
+        f"/sequences/{sequence.id}/accords",
+        json={
+            "personnes": [
+                {"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}
+            ]
+        },
+    ).json()
+    assert resume["accords"] == [
+        {"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}
+    ]
+    assert db.query(AccordPersonne).filter_by(sequence_id=sequence.id).count() == 1
