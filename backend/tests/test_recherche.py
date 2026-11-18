@@ -273,17 +273,21 @@ def test_filtre_usage_payant_exige_un_prix(client, db):
     payant = _ids(
         client.get("/recherche", params={"q": "musique", "usage": "documentaire"})
     )
-    assert payant == [str(avec_prix.id)]
+    # La base peut contenir d'autres séquences publiées : on ne regarde que les nôtres.
+    assert str(avec_prix.id) in payant
+    assert str(sans_prix.id) not in payant
     education = _ids(
         client.get("/recherche", params={"q": "musique", "usage": "education"})
     )
-    assert set(education) == {str(avec_prix.id), str(sans_prix.id)}
+    assert {str(avec_prix.id), str(sans_prix.id)} <= set(education)
 
 
 # --- Pagination ---------------------------------------------------------------------
 
 
 def test_pagination_par_vingt(client, db):
+    # Toute séquence visible sort de la recherche : on part de ce qui existe déjà.
+    deja = client.get("/recherche", params={"q": "musique"}).json()["total"]
     archive = publier(db, ["La musique du soir"], numero=1).archive_id
     archive = db.get(Archive, archive)
     for n in range(2, 26):
@@ -292,8 +296,9 @@ def test_pagination_par_vingt(client, db):
     page1 = client.get("/recherche", params={"q": "musique"}).json()
     page2 = client.get("/recherche", params={"q": "musique", "page": 2}).json()
 
-    assert (page1["total"], len(page1["resultats"])) == (25, 20)
-    assert (page2["page"], len(page2["resultats"])) == (2, 5)
+    total = deja + 25
+    assert (page1["total"], len(page1["resultats"])) == (total, 20)
+    assert (page2["page"], len(page2["resultats"])) == (2, min(20, total - 20))
     assert not {r["id"] for r in page1["resultats"]} & {
         r["id"] for r in page2["resultats"]
     }
@@ -380,3 +385,38 @@ def test_trente_recherches_par_minute(client, db):
     for _ in range(30):
         assert client.get("/recherche", params={"q": "neige"}).status_code == 200
     assert client.get("/recherche", params={"q": "neige"}).status_code == 429
+
+
+def test_sous_titres_vtt(client, db):
+    sequence = publier(db, ["Ça faisait trois jours", "qu'il neigeait"])
+    db.add(
+        SousTitre(
+            sequence_id=sequence.id,
+            langue="en",
+            debut_s=100.0,
+            fin_s=104.5,
+            texte="Snow",
+        )
+    )
+    db.flush()
+
+    vtt = client.get(
+        f"/sequences/{sequence.id}/sous-titres.vtt", params={"langue": "en"}
+    )
+    assert vtt.status_code == 200
+    assert vtt.headers["content-type"].startswith("text/vtt")
+    assert vtt.text.splitlines()[:4] == [
+        "WEBVTT",
+        "",
+        "00:00:00.000 --> 00:00:04.500",
+        "Snow",
+    ]
+
+    original = client.get(
+        f"/sequences/{sequence.id}/sous-titres.vtt", params={"langue": "original"}
+    )
+    assert "00:00:05.000 --> 00:00:09.000\nqu'il neigeait" in original.text
+
+    sequence.statut = "brouillon"
+    db.flush()
+    assert client.get(f"/sequences/{sequence.id}/sous-titres.vtt").status_code == 404
