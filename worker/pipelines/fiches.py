@@ -52,11 +52,27 @@ SCHEMA = {
 }
 
 CONSIGNE = (
-    "Tu aides un archiviste à décrire un extrait d'archive audiovisuelle. "
-    "Règles absolues : n'utilise QUE ce qui est dit dans la transcription ; n'invente "
-    "aucun nom, lieu, date ni événement ; si la transcription ne permet pas de savoir, "
-    "reste général. Titre : 60 caractères au plus, sans guillemets. Description : une ou "
-    "deux phrases factuelles. Mots-clés : 5, en minuscules. Réponds en français, en JSON."
+    "Tu es documentaliste. On te donne la transcription d'un extrait d'archive. "
+    "Écris un titre court qui dit de quoi on parle, une description qui RÉSUME "
+    "l'extrait en une ou deux phrases avec tes propres mots (ne recopie pas la "
+    "transcription), et cinq mots-clés. N'utilise que ce qui est dit : n'invente "
+    "aucun nom, lieu, date ni événement. Réponds en français, en JSON."
+)
+
+# Un exemple (sans rapport avec les archives réelles) : un petit modèle imite mieux
+# qu'il n'obéit à une liste de règles.
+EXEMPLE_QUESTION = (
+    "Transcription :\n« Ma mère vendait du pain au marché le samedi. On se levait à "
+    "quatre heures, il faisait encore nuit, et les clients faisaient la queue. »"
+)
+EXEMPLE_REPONSE = json.dumps(
+    {
+        "titre": "Le pain du samedi au marché",
+        "description": "Une femme se souvient de sa mère boulangère et des matins très "
+        "tôt passés à vendre du pain au marché.",
+        "mots_cles": ["marché", "pain", "mère", "travail", "souvenir"],
+    },
+    ensure_ascii=False,
 )
 
 
@@ -80,6 +96,8 @@ def generer_llama_cpp(consigne: str, message: str) -> str:
         {
             "messages": [
                 {"role": "system", "content": consigne},
+                {"role": "user", "content": EXEMPLE_QUESTION},
+                {"role": "assistant", "content": EXEMPLE_REPONSE},
                 {"role": "user", "content": message},
             ],
             "temperature": 0.2,
@@ -115,6 +133,20 @@ def message_pour(transcription: str, lieu: str | None, annee: int | None) -> str
 ANNEE = re.compile(r"\b(1[89]\d\d|20\d\d)\b")
 
 
+def _mots(texte: str) -> list[str]:
+    return re.findall(r"\w+", texte.lower())
+
+
+def _recopie(description: str, transcription: str, seuil: float = 0.6) -> bool:
+    """Vrai si la plupart des suites de 5 mots de la description sont dans la transcription."""
+    d, t = _mots(description), _mots(transcription)
+    if len(d) < 8:
+        return False
+    source = {tuple(t[i : i + 5]) for i in range(len(t) - 4)}
+    suites = [tuple(d[i : i + 5]) for i in range(len(d) - 4)]
+    return sum(s in source for s in suites) / len(suites) >= seuil
+
+
 def lire_fiche(texte: str, transcription: str, annee: int | None) -> Fiche | None:
     """Valide la réponse du modèle. None si elle est invalide ou invente une année."""
     try:
@@ -134,6 +166,12 @@ def lire_fiche(texte: str, transcription: str, annee: int | None) -> Fiche | Non
         dict.fromkeys(str(m).strip().lower() for m in mots if str(m).strip())
     )[:MOTS_CLES]
     if not mots_cles or any(len(m) > 40 for m in mots_cles):
+        return None
+    # Le modèle a recopié la consigne au lieu de répondre.
+    if re.search(r"caract[èe]res|au plus|mots-cl[ée]s|transcription", titre, re.I):
+        return None
+    # Une description qui recopie la transcription n'est pas un résumé.
+    if _recopie(description, transcription):
         return None
     # Règle 7 : une année qui n'est ni dite, ni donnée par l'archiviste, est inventée.
     sources = set(ANNEE.findall(transcription)) | ({str(annee)} if annee else set())

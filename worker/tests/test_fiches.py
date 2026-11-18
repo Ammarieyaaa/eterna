@@ -244,3 +244,41 @@ def test_modele_injoignable_l_etape_passe_sans_rien_bloquer(db, monkeypatch):
 
     assert "injoignable" in message
     assert sequence.titre is None
+
+
+def test_consigne_recopiee_comme_titre_rejetee():
+    # Vu en vrai avec le petit modèle : il a répondu « 60 caractères au plus » comme titre.
+    assert (
+        lire_fiche(_reponse(titre="60 caractères au plus"), TRANSCRIPTION, None) is None
+    )
+
+
+def test_description_qui_recopie_la_transcription_rejetee():
+    copie = _reponse(description=TRANSCRIPTION)
+    assert lire_fiche(copie, TRANSCRIPTION, None) is None
+    # Un vrai résumé, qui reprend quelques mots, est accepté.
+    assert lire_fiche(_reponse(), TRANSCRIPTION, None) is not None
+
+
+def test_un_exemple_guide_le_modele(monkeypatch):
+    envoye = {}
+
+    class Reponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps({"choices": [{"message": {"content": "{}"}}]}).encode()
+
+    def ouvrir(requete, timeout):
+        envoye.update(json.loads(requete.data))
+        return Reponse()
+
+    monkeypatch.setattr(fiches.urllib.request, "urlopen", ouvrir)
+    fiches.generer_llama_cpp(fiches.CONSIGNE, "message")
+    roles = [m["role"] for m in envoye["messages"]]
+    assert roles == ["system", "user", "assistant", "user"]
+    assert json.loads(envoye["messages"][2]["content"])["titre"]
