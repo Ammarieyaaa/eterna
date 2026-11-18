@@ -1,0 +1,7 @@
+# Exclus de l'image de l'interface (ticket CI-03).
+node_modules
+.next
+.env
+.env.*
+coverage
+*.log
