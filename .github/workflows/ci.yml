@@ -134,8 +134,7 @@ jobs:
       - name: Installer les dépendances
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; else pip install ruff pytest httpx; fi
+          pip install -r requirements-dev.txt
       - name: Installer ffmpeg (ffprobe vérifie les fichiers déposés)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Extension pgvector
@@ -165,10 +164,12 @@ jobs:
           cache-dependency-path: |
             worker/requirements*.txt
             backend/requirements*.txt
-      - name: Lint (ruff)
+      - name: Installer les dépendances
         run: |
-          pip install ruff
-          ruff check worker
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r worker/requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check worker
       - name: Format (ruff)
         if: hashFiles('worker/pyproject.toml') != ''
         run: ruff format --check worker
@@ -179,9 +180,7 @@ jobs:
         if: hashFiles('worker/tests/**/*.py') != ''
         env:
           PYTHONPATH: backend:worker
-        run: |
-          pip install -r backend/requirements.txt -r worker/requirements.txt pytest
-          python -m pytest -q worker/tests -m "not lent"
+        run: python -m pytest -q worker/tests -m "not lent"
 
   frontend:
     name: Interface (lint, types, build)
@@ -199,18 +198,14 @@ jobs:
         with:
           # Vitest 5 et jsdom 31 demandent Node 22 ou plus ; l'équipe utilise Node 24.
           node-version: "24"
-      # CI-01 : une fois package-lock.json commité, remplacer ce cache par « cache: npm » dans setup-node.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ hashFiles('frontend/package-lock.json', 'frontend/package.json') }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Installer les dépendances
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+        run: npm ci
       - name: Lint
-        run: npm run lint --if-present
+        run: npm run lint
       - name: Types
-        run: npm run typecheck --if-present
+        run: npm run typecheck
       - name: Tests
         run: npm run test --if-present
       - name: Build

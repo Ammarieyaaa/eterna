@@ -127,8 +127,7 @@ def copier_et_hacher(
             taille += len(morceau)
             if taille > taille_max:
                 raise FichierRefuse(
-                    f"Le fichier dépasse la taille maximale de "
-                    f"{settings.taille_max_envoi_mo} Mo."
+                    f"Le fichier dépasse la taille maximale de {settings.taille_max_envoi_mo} Mo."
                 )
             empreinte.update(morceau)
             sortie.write(morceau)

@@ -196,7 +196,8 @@ def test_limitation_debit_connexion() -> None:
     limiter.reset()
     client = TestClient(app)
 
-    # Simule get_db pour éviter toute tentative de connexion réseau lors du test de limitation de débit
+    # Simule get_db pour éviter toute tentative de connexion réseau
+    # lors du test de limitation de débit
     class MockSession:
         def scalar(self, *args, **kwargs):
             return None

@@ -414,7 +414,7 @@ def test_liste_licences_propres(db):
         client = _client(db, createur1)
         r = client.get("/licences")
         assert r.status_code == 200
-        ids = [l["id"] for l in r.json()]
+        ids = [licence["id"] for licence in r.json()]
         # Seulement la licence de createur1
         assert len(ids) == 1
     finally:
