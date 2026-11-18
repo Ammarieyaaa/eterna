@@ -33,6 +33,8 @@ class Resume(BaseModel):
     sequences_publiees: int
     sequences_publiees_semaine: int
     sequences_a_verifier: int
+    # Archives prêtes à vérifier : compteur « À vérifier (1) » du menu de gauche.
+    archives_a_verifier: int = 0
     revenus_mois_millimes: int
     part_archiveur_pourcent: int = 70
 
@@ -80,6 +82,11 @@ def resume(utilisateur: Archiveur, db: Base) -> Resume:
             Archive.proprietaire_id == utilisateur.id, Archive.statut == "a_verifier"
         )
     )
+    archives_a_verifier = db.scalar(
+        select(func.count(Archive.id)).where(
+            Archive.proprietaire_id == utilisateur.id, Archive.statut == "a_verifier"
+        )
+    )
     revenus = db.scalar(
         select(func.coalesce(func.sum(Licence.part_archiveur_millimes), 0))
         .join(Sequence, Sequence.id == Licence.sequence_id)
@@ -95,6 +102,7 @@ def resume(utilisateur: Archiveur, db: Base) -> Resume:
         sequences_publiees=int(publiees or 0),
         sequences_publiees_semaine=int(publiees_semaine or 0),
         sequences_a_verifier=int(a_verifier or 0),
+        archives_a_verifier=int(archives_a_verifier or 0),
         revenus_mois_millimes=int(revenus or 0),
     )
 

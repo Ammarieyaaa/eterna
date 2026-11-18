@@ -1,31 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
 import { Avatar } from "./Avatar";
 import { seDeconnecter } from "./deconnexion";
 import { Logo } from "./Logo";
 
 /**
- * Barre haute de l'espace admin. Sur grand écran (≥ 1024 px) la maquette D1 place le logo,
- * le compte et « Se déconnecter » dans le menu de gauche : cette barre ne s'affiche qu'en dessous.
+ * En-tête de l'espace admin (maquettes D1 à D6) : logo vers D1, « Équipe Eterna »,
+ * « Voir le site », « Se déconnecter », compte du membre de l'équipe.
  */
 export function EnTeteAdmin({ utilisateur, className }: { utilisateur: Utilisateur; className?: string }) {
   return (
-    <header className={className}>
-      <div className="flex h-16 items-center gap-4 border-b border-bordure bg-fond px-6">
-        <Logo href="/admin" libelle="Eterna, administration" />
-        <span className="hidden text-petit font-medium text-secondaire sm:inline">Équipe Eterna</span>
+    <header className={cx("border-b border-bordure bg-fond", className)}>
+      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6">
+        <Logo href="/admin" libelle="Eterna, tableau de bord de l'équipe" />
+        <span className="hidden border-l border-bordure pl-5 text-petit text-secondaire sm:inline">Équipe Eterna</span>
         <div className="flex-1" />
-        <Link href="/" className="rounded-sm text-petit font-medium text-secondaire hover:text-encre">
+        <Link href="/" className="hidden rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
           Voir le site
         </Link>
-        <button type="button" onClick={seDeconnecter} className="rounded-sm text-petit font-medium text-secondaire hover:text-encre">
+        <button type="button" onClick={seDeconnecter} className="rounded-sm text-corps font-medium text-encre hover:underline">
           Se déconnecter
         </button>
-        <span title={utilisateur.nom}>
-          <Avatar nom={utilisateur.nom} ton="clair" />
-          <span className="sr-only">Compte : {utilisateur.nom}</span>
+        <span className="flex items-center gap-2.5">
+          <Avatar nom={utilisateur.nom} />
+          <span className="hidden text-corps font-medium text-encre sm:inline">{utilisateur.nom}</span>
         </span>
       </div>
     </header>

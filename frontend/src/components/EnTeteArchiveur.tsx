@@ -1,32 +1,33 @@
 import Link from "next/link";
+import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
-import { Avatar } from "./Avatar";
 import { ChampRecherche } from "./ChampRecherche";
 import { Logo } from "./Logo";
+import { MenuCompte } from "./MenuCompte";
 
 /**
- * Barre haute de l'espace archiveur. Sur grand écran (≥ 1024 px) la maquette C1 place le logo
- * et le compte dans le menu de gauche : cette barre ne s'affiche alors qu'en dessous.
+ * En-tête de l'espace archiveur (maquettes C1 à C13) : logo vers C1, « Espace archiveur »,
+ * recherche dans ses archives (vers C2), « Voir le site », compte de l'archiveur (menu).
  */
 export function EnTeteArchiveur({ utilisateur, className }: { utilisateur: Utilisateur; className?: string }) {
+  const nom = utilisateur.organisation?.trim() || utilisateur.nom;
   return (
-    <header className={className}>
-      <div className="flex h-16 items-center gap-4 border-b border-bordure bg-fond px-6">
+    <header className={cx("border-b border-bordure bg-fond", className)}>
+      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-6">
         <Logo href="/archiveur" libelle="Eterna, tableau de bord" />
-        <span className="hidden text-petit font-medium text-secondaire sm:inline">Espace archiveur</span>
+        <span className="hidden border-l border-bordure pl-5 text-petit text-secondaire sm:inline">Espace archiveur</span>
         <ChampRecherche
           taille="compact"
           action="/archiveur/archives"
           libelle="Rechercher dans mes archives"
           placeholder="Rechercher dans mes archives"
-          className="ml-auto hidden w-72 md:flex"
+          className="hidden w-full max-w-[360px] md:flex"
         />
-        <Link href="/" className="ml-auto rounded-sm text-petit font-medium text-secondaire hover:text-encre md:ml-0">
+        <div className="flex-1" />
+        <Link href="/" className="hidden rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
           Voir le site
         </Link>
-        <Link href="/archiveur/parametres" aria-label={`${utilisateur.nom}, paramètres`} className="rounded-full">
-          <Avatar nom={utilisateur.nom} ton="clair" />
-        </Link>
+        <MenuCompte utilisateur={utilisateur} libelle={nom} />
       </div>
     </header>
   );
