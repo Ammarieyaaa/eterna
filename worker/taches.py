@@ -170,6 +170,18 @@ def etape_prix_simules(ctx: Contexte) -> str:
     return f"{nombre} prix simulés, à valider."
 
 
+def etape_titres(ctx: Contexte) -> str:
+    """P-12 : titres, descriptions et mots-clés proposés par un modèle local."""
+    from pipelines.fiches import ModeleInjoignable, proposer_fiches
+
+    try:
+        nombre = proposer_fiches(ctx.db, ctx.archive.id)
+    except ModeleInjoignable:
+        # Facultatif : sans modèle, l'archiveur écrit lui-même en C6. Rien n'est bloqué.
+        return "Modèle de langue injoignable : titres et descriptions à écrire en C6."
+    return f"{nombre} titres et descriptions proposés, à vérifier."
+
+
 def etape_indexation(ctx: Contexte) -> str:
     from pipelines.embeddings import indexer_archive
 
@@ -195,7 +207,7 @@ ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
     "transcription": etape_transcription,
     "decoupage": etape_decoupage,
     "sous_titres": etape_sous_titres,
-    "titres": etape_indisponible,  # P-12
+    "titres": etape_titres,
     "prix": etape_prix_proposes,
     "indexation": etape_indexation,
 }
