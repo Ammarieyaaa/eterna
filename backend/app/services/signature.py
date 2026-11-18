@@ -157,8 +157,8 @@ def texte_engagement(
     prix: bool,
 ) -> str:
     """Texte de la maquette C10, au neutre (« au nom de » plutôt que « représentante »)."""
-    au_nom = f", au nom de « {organisation} »," if organisation else ""
-    pluriel = "s" if nombre > 1 else ""
+    # « Je, Amel Haddad, certifie » : le nom est toujours entre deux virgules.
+    au_nom = f", au nom de « {organisation} »," if organisation else ","
     if len(relus) > 1:
         relu = ", ".join(relus[:-1]) + " et " + relus[-1]
     else:
@@ -166,10 +166,19 @@ def texte_engagement(
     prix_texte = " et fixer moi-même ces prix" if prix else ""
     return (
         f"« Je, {nom_complet}{au_nom} certifie avoir relu {relu} de "
-        f"{'cette' if nombre == 1 else 'ces'} {nombre} séquence{pluriel}, détenir les "
-        "droits de cette archive, disposer de l'accord des personnes filmées"
-        f"{prix_texte}. J'assume la responsabilité de ces informations. »"
+        f"{_sequences_publiees(nombre)}, détenir les droits de cette archive, disposer "
+        f"de l'accord des personnes filmées{prix_texte}. "
+        "J'assume la responsabilité de ces informations. »"
     )
+
+
+def _sequences_publiees(nombre: int) -> str:
+    """« cette séquence », « ces 10 séquences » ; « cette archive » si rien n'est publié."""
+    if nombre == 1:
+        return "cette séquence"
+    if nombre > 1:
+        return f"ces {nombre} séquences"
+    return "cette archive"
 
 
 def empreinte_recapitulatif(recapitulatif: dict[str, Any]) -> str:
