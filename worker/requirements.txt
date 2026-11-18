@@ -1,5 +1,7 @@
 # Versions à figer avant la démonstration.
 # pydantic-settings : lu par app.core (modèles partagés avec l'API).
+# PyTorch en version CPU (~200 Mo au lieu de ~2,5 Go avec CUDA) : tout tourne sur CPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
 pydantic-settings
 rq
 redis

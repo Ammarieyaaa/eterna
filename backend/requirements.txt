@@ -1,4 +1,6 @@
 # Versions à figer avant la démonstration.
+# PyTorch en version CPU (~200 Mo au lieu de ~2,5 Go avec CUDA) : tout tourne sur CPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi
 uvicorn[standard]
 pydantic-settings
@@ -14,3 +16,5 @@ slowapi
 python-multipart
 pytest
 httpx
+# Vecteurs des requêtes de recherche (app.services.embeddings, P-06).
+sentence-transformers
