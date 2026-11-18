@@ -768,6 +768,7 @@ def test_detail_demande_education_succes(db):
     finally:
         app.dependency_overrides.clear()
 
+
 def test_detail_demande_education_autre_createur_interdit(db):
     """GET /licences/education/{id} par un autre utilisateur renvoie 403."""
     createur = _utilisateur(db)
@@ -792,6 +793,7 @@ def test_detail_demande_education_autre_createur_interdit(db):
         assert r_autre.status_code == 403
     finally:
         app.dependency_overrides.clear()
+
 
 def test_detail_demande_education_introuvable(db):
     """GET /licences/education/{id} avec id inconnu renvoie 404."""
