@@ -173,8 +173,13 @@ def executer(
                 continue  # déjà faite lors d'un essai précédent
             tache.statut, tache.progression, tache.message = "en_cours", 0, None
             db.commit()
+            debut_etape = time.monotonic()
             try:
                 message = etapes[nom](ctx)
+                # M-03 : temps de chaque étape, pour docs/mesures.md.
+                _journaliser_duree_etape(
+                    str(archive_id), nom, time.monotonic() - debut_etape
+                )
             except EtapeIndisponible:
                 db.rollback()
                 tache = _taches(db, archive_id)[nom]
@@ -220,12 +225,15 @@ def preparer_archive(archive_id: str) -> str:
     s'appuie uniquement sur les compteurs locaux du système d'exploitation.
     """
     try:
-        from codecarbon import EmissionsTracker
+        # Mode hors ligne : sans lui, CodeCarbon interroge un service en ligne pour
+        # situer la machine. Le pays est donné ici, rien ne sort de la machine.
+        from codecarbon import OfflineEmissionsTracker
 
         sortie = Path(os.environ.get("CODECARBON_OUTPUT_DIR", "."))
         sortie.mkdir(parents=True, exist_ok=True)
-        tracker: EmissionsTracker | None = EmissionsTracker(
+        tracker: OfflineEmissionsTracker | None = OfflineEmissionsTracker(
             project_name="eterna",
+            country_iso_code=os.environ.get("CODECARBON_PAYS", "TUN"),
             output_dir=str(sortie),
             log_level="error",
             save_to_file=True,
@@ -249,6 +257,19 @@ def preparer_archive(archive_id: str) -> str:
             kwh_val = kwh.energy_consumed if kwh is not None else None
             if kwh_val is not None:
                 _journaliser_mesure(archive_id, duree, kwh_val, emissions)
+
+
+def _journaliser_duree_etape(archive_id: str, etape: str, duree_s: float) -> None:
+    """Écrit le temps d'une étape (M-03), dans les logs seulement."""
+    import json
+    import logging
+
+    logging.getLogger("eterna.mesure").info(
+        json.dumps(
+            {"archive_id": archive_id, "etape": etape, "duree_s": round(duree_s, 2)},
+            ensure_ascii=False,
+        )
+    )
 
 
 def _journaliser_mesure(

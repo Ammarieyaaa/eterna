@@ -257,3 +257,24 @@ def test_journaliser_mesure_format(capsys):
     assert donnees["duree_s"] == 42.5
     assert donnees["kwh"] == 0.00123
     logger.removeHandler(handler)
+
+
+def test_journaliser_duree_etape_format(capsys):
+    """Le temps de chaque étape sort en JSON (M-03 : temps par étape)."""
+    import json
+    import logging
+
+    logger = logging.getLogger("eterna.mesure")
+    logger.setLevel(logging.INFO)
+    handler = logging.StreamHandler()
+    logger.addHandler(handler)
+    try:
+        taches._journaliser_duree_etape("abc-123", "transcription", 12.345)
+        donnees = json.loads(capsys.readouterr().err)
+        assert donnees == {
+            "archive_id": "abc-123",
+            "etape": "transcription",
+            "duree_s": 12.35,
+        }
+    finally:
+        logger.removeHandler(handler)
