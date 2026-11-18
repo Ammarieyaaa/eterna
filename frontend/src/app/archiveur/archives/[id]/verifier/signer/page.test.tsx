@@ -178,6 +178,29 @@ describe("C10 · signer et publier", () => {
     expect(pousser).not.toHaveBeenCalled();
   });
 
+  it("aucune séquence : signature impossible, avec la raison", async () => {
+    fausseApi(CODE_DEMO);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        const u = String(url);
+        if (init?.method === "POST") return Promise.resolve(Response.json({ expire_dans_s: 600, mode_demo: true, code: "123456" }));
+        if (u.endsWith("/sequences")) return Promise.resolve(Response.json([]));
+        if (u.endsWith("/verification")) return Promise.resolve(Response.json({ ...VERIF, etapes: [] }));
+        if (u.endsWith("/comptes/moi")) return Promise.resolve(Response.json(MOI));
+        return Promise.resolve(Response.json(ARCHIVE));
+      }),
+    );
+    const u = userEvent.setup();
+    render(<PageSignerClient archiveId="a1" />);
+    await screen.findByRole("heading", { name: "Signez et publiez" });
+    await u.click(screen.getByLabelText("Je certifie l'exactitude de ces informations"));
+    await u.click(screen.getByRole("button", { name: "Recevoir le code" }));
+    await screen.findByText(/Mode démo/);
+    expect(screen.getByText(/Aucune séquence à publier/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Signer et publier" })).toBeDisabled();
+  });
+
   it("archive déjà publiée : rien à signer", async () => {
     fausseApi({}, { ...VERIF, statut_archive: "publiee" });
     render(<PageSignerClient archiveId="a1" />);
