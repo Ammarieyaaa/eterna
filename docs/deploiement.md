@@ -1,0 +1,226 @@
+# Déploiement de la démo
+
+Mode d'emploi de la VM qui héberge le prototype pour le jury (ticket CD-01). Le workflow
+`.github/workflows/cd.yml` (ticket CD-02) met ensuite cette VM à jour à chaque fusion sur `main`.
+
+Règle 5 : tout tourne sur cette VM. Aucune archive n'est envoyée à un fournisseur d'IA tiers.
+
+## La VM en bref
+
+| | |
+|---|---|
+| Système | Ubuntu 24.04 LTS |
+| Taille | 2 vCPU, 8 Go de RAM, 64 Go de disque (Azure for Students : B2ms) |
+| Nom DNS | `<nom>.<région>.cloudapp.azure.com` (Azure : « DNS name label ») |
+| Ports ouverts sur internet | **22** (SSH), **80** et **443** (HTTPS), rien d'autre |
+| Utilisateur de déploiement | `deploiement` (groupe `docker`, pas de sudo) |
+| Dossier de l'application | `/opt/eterna` (le dépôt cloné) |
+| Secrets | `/opt/eterna/.env`, droits `600`, **jamais dans git** |
+| Entrée web | Caddy : certificat HTTPS automatique, `/api/*` vers l'API, le reste vers l'interface |
+
+Les autres services (base, Redis, MinIO, API, interface) ne sont joignables que depuis la VM :
+`docker-compose.yml` les lie à `127.0.0.1`.
+
+## 1. Créer la VM (à la main, une fois)
+
+1. Azure → *Créer une machine virtuelle* : Ubuntu Server 24.04 LTS, taille B2ms, disque 64 Go.
+2. **Authentification : clé SSH publique** (pas de mot de passe). Le script refuse de continuer
+   sans clé, pour ne pas vous enfermer dehors.
+3. Réseau : groupe de sécurité réseau avec **seulement 22, 80 et 443 en entrée**.
+4. Adresse IP publique : *DNS name label* (par exemple `eterna-tv5`), ce qui donne
+   `eterna-tv5.<région>.cloudapp.azure.com`. Gardez ce nom : c'est le `DOMAINE` plus bas.
+
+## 2. Préparer la VM avec le script
+
+Depuis votre poste, copiez le script et lancez-le (`azureuser` : l'utilisateur créé avec la VM) :
+
+```bash
+scp infra/deploiement/preparer-vm.sh azureuser@<domaine>:
+ssh azureuser@<domaine> "sudo bash preparer-vm.sh --cle-publique \"$(cat eterna_actions.pub)\""
+```
+
+Le script est **relançable sans risque** : chaque étape regarde ce qui est déjà fait. Il :
+
+- met le système à jour et active les mises à jour de sécurité automatiques ;
+- installe Docker Engine et le plugin compose depuis le dépôt officiel de Docker ;
+- crée l'utilisateur `deploiement` (groupe `docker`, sans sudo) ;
+- règle le pare-feu `ufw` : 22, 80, 443 ;
+- désactive la connexion SSH par mot de passe (fichier `/etc/ssh/sshd_config.d/00-eterna.conf`) ;
+- crée `/opt/eterna` ;
+- crée la clé de déploiement `~deploiement/.ssh/eterna_depot` et l'écrit dans `~/.ssh/config`.
+
+`--cle-publique` est facultatif : il ajoute la clé publique de GitHub Actions (étape 3) aux clés
+autorisées de `deploiement`. Vous pouvez aussi la coller vous-même dans
+`/home/deploiement/.ssh/authorized_keys`.
+
+> Docker ouvre lui-même les ports qu'il publie, **sans passer par ufw**. La sécurité tient donc
+> aussi au fichier compose : seul Caddy (80 et 443) est publié sur toutes les interfaces. Ne
+> changez pas un `127.0.0.1:` en `0.0.0.0:` sans y penser.
+>
+> Être dans le groupe `docker` revient à avoir les droits de root sur la VM. La clé SSH de
+> `deploiement` ne doit servir qu'à GitHub Actions et aux membres de confiance.
+
+## 3. Clé SSH pour GitHub Actions
+
+Sur **votre poste** (pas sur la VM) :
+
+```bash
+ssh-keygen -t ed25519 -f eterna_actions -N ""
+```
+
+- La clé **publique** (`eterna_actions.pub`) va dans `~deploiement/.ssh/authorized_keys`
+  (option `--cle-publique` du script ci-dessus).
+- La clé **privée** (`eterna_actions`) sert au ticket CD-02 : elle deviendra le secret
+  `DEMO_CLE_SSH` de GitHub. Ne la commitez pas, ne l'envoyez pas par message ; supprimez-la
+  de votre poste une fois le secret créé.
+
+## 4. Cloner le dépôt (clé de déploiement en lecture seule)
+
+À la fin, le script affiche la clé publique de déploiement. Sinon :
+`sudo cat /home/deploiement/.ssh/eterna_depot.pub`.
+
+1. GitHub → dépôt → *Settings* → *Deploy keys* → *Add deploy key*. Collez la clé,
+   **laissez « Allow write access » décoché** : la VM ne peut que lire.
+2. Sur la VM :
+
+```bash
+ssh deploiement@<domaine>
+git clone git@github.com:Ammarieyaaa/eterna.git /opt/eterna
+```
+
+## 5. Créer le `.env` de la VM
+
+Toujours sur la VM, dans `/opt/eterna`. Ces commandes créent le fichier avec des secrets
+générés au hasard, et **refusent d'écraser un `.env` existant** :
+
+```bash
+cd /opt/eterna
+DOMAINE="<nom DNS de la VM>"     # par exemple eterna-tv5.francecentral.cloudapp.azure.com
+[ ! -e .env ] || { echo "Un .env existe déjà : ne l'écrasez pas." >&2; exit 1; }
+install -m 600 .env.example .env
+mdp_db="$(openssl rand -hex 32)"
+mdp_minio="$(openssl rand -hex 32)"
+cle="$(openssl rand -base64 32)"
+sed -i \
+  -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=${mdp_db}|" \
+  -e "s|^DATABASE_URL=.*|DATABASE_URL=postgresql+psycopg://eterna:${mdp_db}@db:5432/eterna|" \
+  -e "s|^MINIO_ROOT_PASSWORD=.*|MINIO_ROOT_PASSWORD=${mdp_minio}|" \
+  -e "s|^SECRET_KEY=.*|SECRET_KEY=${cle}|" \
+  -e "s|^DOMAINE=.*|DOMAINE=${DOMAINE}|" \
+  -e "s|^ORIGINES_AUTORISEES=.*|ORIGINES_AUTORISEES=https://${DOMAINE}|" \
+  -e "s|^MODE_DEMO=.*|MODE_DEMO=true|" \
+  .env
+```
+
+Pourquoi `openssl rand -hex 32` pour les mots de passe : celui de la base est aussi écrit dans
+`DATABASE_URL`, où `/`, `+` et `=` (présents dans le base64) casseraient l'adresse. `-hex` donne
+256 bits sans ces caractères.
+
+> **Ne changez plus `POSTGRES_PASSWORD` après le premier lancement.** PostgreSQL ne lit ce mot de
+> passe qu'à la création du volume : un `.env` modifié ensuite ne correspondrait plus à la base.
+> Pour tout repartir de zéro (la démo perd alors ses données) : `docker compose down -v`.
+
+`MODE_DEMO=true` : le code de signature est affiché à l'écran au lieu d'être envoyé par SMS.
+Pour montrer des comptes de démonstration, ajoutez `DEMO_MOT_DE_PASSE=<mot de passe>` dans `.env`
+puis lancez `docker compose exec api python -m app.seed`.
+
+## 6. Premier lancement
+
+```bash
+cd /opt/eterna
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+La première construction des images est longue (plusieurs minutes). Ensuite :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+curl -fsS https://<domaine>/api/health        # {"statut":"ok"}
+```
+
+Caddy obtient le certificat HTTPS tout seul : le nom DNS doit pointer sur la VM et les ports
+80 et 443 être ouverts. Si le certificat tarde : `docker compose logs caddy`.
+
+## Vérifier la VM
+
+Depuis votre poste :
+
+```bash
+curl -fsS https://<domaine>/api/health                     # {"statut":"ok"}, certificat valide
+nmap -Pn <domaine>                                          # 22, 80 et 443 seulement
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password deploiement@<domaine>
+                                                            # refusé : « Permission denied (publickey) »
+```
+
+Sur la VM : `sudo sshd -T | grep -i passwordauthentication` doit afficher `passwordauthentication no`,
+et `sudo ufw status` ne doit lister que 22, 80 et 443.
+
+## Au quotidien
+
+Toutes les commandes se lancent dans `/opt/eterna`. Pour les raccourcir :
+`alias eterna='docker compose -f docker-compose.yml -f docker-compose.prod.yml'`.
+
+| Je veux… | Commande |
+|---|---|
+| Relancer la pile (après un `git pull`, un changement de `.env`) | `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build` |
+| Voir l'état | `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` |
+| Lire les journaux d'un service | `docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail 100 -f api` |
+| Redémarrer un service | `docker compose -f docker-compose.yml -f docker-compose.prod.yml restart api` |
+| Voir quel commit tourne | `cat /opt/eterna/.version-deployee` (écrit par le workflow CD) ou `git rev-parse HEAD` |
+
+Les services ont `restart: unless-stopped` : ils repartent seuls après un redémarrage de la VM.
+
+## Revenir en arrière
+
+Le déploiement est un commit précis. Pour revenir à un commit qui marchait :
+
+- **Depuis GitHub** (ticket CD-02) : `gh workflow run CD -f ref=<sha>`.
+- **À la main**, sur la VM :
+
+```bash
+cd /opt/eterna
+git fetch --depth 1 origin <sha>
+git checkout --force --detach FETCH_HEAD
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Un retour arrière ne défait **pas** les migrations de la base. Si le commit abandonné en avait
+ajouté une, voir `docker compose exec api alembic history` avant de revenir plus loin, ou
+restaurez la sauvegarde faite juste avant la mise à jour.
+
+## Sauvegarder la base
+
+Sauvegardez avant tout déploiement risqué et avant la démo. Les fichiers restent sur la VM,
+dans le dossier de l'utilisateur `deploiement`, jamais dans le dépôt :
+
+```bash
+mkdir -p ~/sauvegardes && cd /opt/eterna
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
+  sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/sauvegardes/eterna-$(date +%F-%H%M).dump
+ls -lh ~/sauvegardes
+```
+
+Restaurer (remplace le contenu de la base) :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < ~/sauvegardes/<fichier>.dump
+```
+
+Les vidéos originales ne sont pas dans la base : elles sont dans le volume MinIO. Pour les copier
+(le nom du volume se lit avec `docker volume ls`, souvent `eterna_minio_data`) :
+
+```bash
+docker run --rm -v eterna_minio_data:/data:ro -v ~/sauvegardes:/sauvegarde alpine \
+  tar czf /sauvegarde/minio-$(date +%F-%H%M).tgz -C /data .
+```
+
+Copiez ensuite les sauvegardes hors de la VM (`scp`), la VM étant elle-même le point de défaillance.
+
+## Limites connues
+
+- **Liens signés de MinIO.** `S3_ENDPOINT_PUBLIC` vaut `http://localhost:9000` dans
+  `.env.example`, et Caddy ne relaie pas MinIO. Sur la VM, le navigateur d'un visiteur ne peut donc
+  pas ouvrir les liens signés (aperçus, vignettes, téléchargement). À traiter avant la démo si ces
+  écrans doivent marcher en ligne (hors du périmètre de CD-01).
+- **Base de départ vide.** Aucune archive n'est chargée par ce ticket : voir CD-03.
