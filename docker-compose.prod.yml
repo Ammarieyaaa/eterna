@@ -14,9 +14,13 @@ services:
     restart: unless-stopped
     environment:
       COOKIE_SECURE: "true"
+      # Jamais de modèles simulés en ligne (CI-05) : ce qu'ils produisent n'est pas réel.
+      MODELES_SIMULES: "false"
       ORIGINES_AUTORISEES: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
   worker:
     restart: unless-stopped
+    environment:
+      MODELES_SIMULES: "false"
   web:
     restart: unless-stopped
 
