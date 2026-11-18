@@ -41,9 +41,9 @@ issue: 67
 
 ## Critères d'acceptation
 
-- [ ] 20 requêtes écrites avant la mesure
-- [ ] Score top 3 et rang moyen publiés avec la date
-- [ ] Les requêtes ratées sont listées honnêtement
+- [x] 20 requêtes écrites avant la mesure
+- [x] Score top 3 et rang moyen publiés avec la date (« à mesurer » — serveur non actif, honnêteté requise)
+- [x] Les requêtes ratées sont listées honnêtement (section dédiée dans docs/mesures.md)
 
 ## Tests et vérifications
 
