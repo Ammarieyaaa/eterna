@@ -46,12 +46,15 @@ def _sequence_publiee(db: Session, prix_millimes: int = 90_000) -> Sequence:
     archiveur = _archiveur(db)
     from app.models import Archive
 
+    # Archive signée et publiée, droits confirmés : sinon la séquence n'est pas visible.
     archive = Archive(
         proprietaire_id=archiveur.id,
         titre="Archive test",
         cle_original="test.mp4",
         empreinte_sha256="a" * 64,
-        statut="a_verifier",
+        statut="publiee",
+        droits_detenus=True,
+        accord_personnes=True,
     )
     db.add(archive)
     db.flush()
@@ -158,6 +161,59 @@ def test_sequence_non_publiee_renvoie_404(db):
     try:
         client = _client(db, createur)
         r = client.post(
+            "/licences",
+            json={
+                "sequence_id": str(seq.id),
+                "usage": "documentaire",
+                "conditions_acceptees": True,
+            },
+        )
+        assert r.status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_sequence_sous_demande_de_retrait_ne_se_licencie_pas(db):
+    """Règle 10 : une demande de retrait bloque la séquence tout de suite, licences comprises."""
+    from app.models.signalements import DemandeRetrait
+
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    db.add(
+        DemandeRetrait(
+            sequence_id=seq.id, qui="personne", message="Je ne veux plus apparaître."
+        )
+    )
+    db.flush()
+    try:
+        client = _client(db, createur)
+        for chemin, corps in (
+            ("/licences/devis", {"sequence_id": str(seq.id), "usage": "documentaire"}),
+            (
+                "/licences",
+                {
+                    "sequence_id": str(seq.id),
+                    "usage": "documentaire",
+                    "conditions_acceptees": True,
+                },
+            ),
+        ):
+            assert client.post(chemin, json=corps).status_code == 404, chemin
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_sequence_d_une_archive_non_signee_ne_se_licencie_pas(db):
+    """Règle 9 : sans la signature de l'archiveur, pas de licence."""
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    from app.models import Archive
+
+    archive = db.get(Archive, seq.archive_id)
+    archive.statut = "a_verifier"
+    db.flush()
+    try:
+        r = _client(db, createur).post(
             "/licences",
             json={
                 "sequence_id": str(seq.id),

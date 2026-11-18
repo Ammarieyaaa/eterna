@@ -22,6 +22,7 @@ from app.models import Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence, Paiement
 from app.models.sequences import Sequence
 from app.services import journal
+from app.services.recherche import est_visible
 
 # Répartition (en centièmes d'entiers, donc 70 et 30 exactement).
 PART_ARCHIVEUR = 70  # %
@@ -123,11 +124,15 @@ def _prochain_numero_facture(db: Session) -> str:
 
 
 def sequence_visible(db: Session, sequence_id: uuid.UUID) -> Sequence | None:
-    """Renvoie la séquence si elle est publiée, None sinon (règle 1)."""
-    seq = db.scalar(select(Sequence).where(Sequence.id == sequence_id))
-    if seq is None or seq.statut != "publiee":
+    """Renvoie la séquence si elle est visible, None sinon (règles 1 et 10).
+
+    Même règle que la recherche : la vue `sequences_visibles` (séquence et archive
+    publiées, droits confirmés, accords des personnes filmées, aucune demande de
+    retrait en cours). Une séquence sous demande de retrait ne se licencie pas.
+    """
+    if not est_visible(db, sequence_id):
         return None
-    return seq
+    return db.scalar(select(Sequence).where(Sequence.id == sequence_id))
 
 
 def etablir_devis(db: Session, sequence_id: uuid.UUID, usage: str) -> dict[str, Any]:
