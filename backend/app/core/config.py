@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     s3_bucket_originaux: str = "originaux"
     s3_bucket_derives: str = "derives"
     lien_signe_duree_secondes: int = 300
-    taille_max_envoi_mo: int = 2048
+    taille_max_envoi_mo: int = 4096  # 4 Go, comme annoncé à l'écran de dépôt (C3)
     # Liste séparée par des virgules dans la variable d'environnement.
     origines_autorisees: str = "http://localhost:3000"
     cookie_secure: bool = False
