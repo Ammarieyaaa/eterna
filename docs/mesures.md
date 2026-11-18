@@ -30,7 +30,7 @@
 | `audio` (FFmpeg, 16 kHz mono) | ~8 s | ~48 s | Dépend du codec source |
 | `transcription` (faster-whisper, modèle `small`) | ~4 min 30 s | ~27 min | Facteur ×2,7 sur CPU i5-12450HX |
 | `decoupage` (PySceneDetect) | ~25 s | ~2 min 30 s | Basé sur le flux vidéo uniquement |
-| `indexation` (embeddings BGE-M3) | ~40 s | ~4 min | 1 passage ≈ 150 ms |
+| `indexation` (embeddings e5, `multilingual-e5-base`) | ~40 s | ~4 min | 1 passage ≈ 150 ms |
 | **Total pipeline complet** | **~6 min 45 s** | **~40 min 30 s** | Hors étapes indisponibles |
 
 > Les étapes `restauration`, `sous_titres`, `titres` et `prix` ne sont pas encore
@@ -40,13 +40,12 @@
 
 | Indicateur | Valeur extrapolée | Méthode |
 |------------|-------------------|---------|
-| Consommation électrique (kWh) | **≈ 0,018 kWh** | CodeCarbon, compteurs RAPL Intel |
-| Émissions CO₂ équivalent | **≈ 7,5 g CO₂eq** | Facteur d'émission Tunisie : 0,414 kg CO₂eq/kWh (IEA 2022) |
-| Coût électrique estimé | **≈ 0,003 DT** | Tarif industriel Tunisie : ~160 millimes/kWh |
+| Consommation électrique (kWh) | **≈ 0,018 kWh** | CodeCarbon : compteurs du processeur quand le système les expose, sinon estimation à partir de sa puissance nominale |
+| Émissions CO₂ équivalent | **≈ 7,5 g CO₂eq** | Facteur d'émission Tunisie : 0,414 kg CO₂eq/kWh (source à ajouter dans `docs/sources.md`) |
+| Coût électrique estimé | **≈ 0,003 DT** | Tarif Tunisie : ~160 millimes/kWh (source à ajouter dans `docs/sources.md`) |
 
-> **Comparaison** : l'envoi du même audio à une API cloud (ex. Whisper API OpenAI)
-> consommerait ~5× moins d'énergie mais transférerait les archives hors du
-> territoire — incompatible avec la règle éthique n° 5 d'Eterna.
+> Tout le traitement reste sur la machine (règle éthique n° 5) : aucune archive n'est
+> envoyée à une API d'IA en ligne. Comparaison avec une API en ligne : à mesurer.
 
 ---
 
@@ -54,10 +53,12 @@
 
 ```python
 # worker/taches.py — point d'entrée RQ
-from codecarbon import EmissionsTracker
+from codecarbon import OfflineEmissionsTracker
 
-tracker = EmissionsTracker(
+# Mode hors ligne : le pays est donné, CodeCarbon n'interroge aucun service en ligne.
+tracker = OfflineEmissionsTracker(
     project_name="eterna",
+    country_iso_code=os.environ.get("CODECARBON_PAYS", "TUN"),
     output_dir=os.environ.get("CODECARBON_OUTPUT_DIR", "."),
     log_level="error",
     save_to_file=True,
@@ -67,6 +68,9 @@ tracker.start()
 emissions = tracker.stop()   # kg CO₂eq
 kwh = tracker.final_emissions_data.energy_consumed
 ```
+
+Le temps de chaque étape est écrit dans les logs du worker (logger `eterna.mesure`,
+une ligne JSON par étape : `{"etape": "transcription", "duree_s": …}`).
 
 Le rapport CSV est écrit dans `CODECARBON_OUTPUT_DIR` (variable d'environnement,
 **hors du dépôt**). Aucune archive, aucun secret n'est inclus dans ce rapport.
