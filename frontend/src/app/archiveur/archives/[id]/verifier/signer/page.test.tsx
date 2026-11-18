@@ -229,12 +229,37 @@ describe("C10 · outils", () => {
     expect(telephoneMasque(null)).toBeNull();
   });
 
-  it("texte d'engagement comme l'API", () => {
+  // Mêmes textes que backend/tests/test_signature.py (test_texte_engagement) : l'aperçu
+  // de l'interface doit être exactement ce que l'API écrira dans l'attestation.
+  it("texte d'engagement comme l'API : une séquence, sans organisation", () => {
     expect(
       texteEngagement({ nom: "Amel Haddad", organisation: null, nombre: 1, titres: false, sousTitres: false, prix: false }),
     ).toBe(
-      "« Je, Amel Haddad certifie avoir relu la transcription de cette 1 séquence, détenir les droits de cette archive, " +
+      "« Je, Amel Haddad, certifie avoir relu la transcription de cette séquence, détenir les droits de cette archive, " +
         "disposer de l'accord des personnes filmées. J'assume la responsabilité de ces informations. »",
     );
+  });
+
+  it("texte d'engagement comme l'API : plusieurs séquences, organisation, tout relu, prix", () => {
+    expect(
+      texteEngagement({
+        nom: "Amel Haddad",
+        organisation: "Fonds Mémoire du Sud",
+        nombre: 10,
+        titres: true,
+        sousTitres: true,
+        prix: true,
+      }),
+    ).toBe(
+      "« Je, Amel Haddad, au nom de « Fonds Mémoire du Sud », certifie avoir relu les titres, les descriptions, " +
+        "la transcription et les sous-titres de ces 10 séquences, détenir les droits de cette archive, disposer de " +
+        "l'accord des personnes filmées et fixer moi-même ces prix. J'assume la responsabilité de ces informations. »",
+    );
+  });
+
+  it("texte d'engagement comme l'API : aucune séquence publiée", () => {
+    expect(
+      texteEngagement({ nom: "Amel Haddad", organisation: null, nombre: 0, titres: false, sousTitres: false, prix: false }),
+    ).toContain("avoir relu la transcription de cette archive,");
   });
 });
