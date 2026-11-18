@@ -1,0 +1,325 @@
+"""Service licences : calcul des tarifs, partage 70/30 et logique métier.
+
+Règle 11 : commission transparente — 70 % pour l'archiveur, 30 % pour Eterna,
+visible des deux côtés. Tous les montants sont en millimes (entiers).
+
+Tarifs :
+  - Documentaire : prix fixé par l'archiveur (2 ans, monde entier).
+  - Réseaux sociaux : 45 % du prix documentaire (1 an, monde entier).
+  - Éducation / Recherche : gratuit, sur justificatif.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models import Utilisateur
+from app.models.licences import DemandeEducation, Facture, Licence, Paiement
+from app.models.sequences import Sequence
+from app.services import journal
+
+# Répartition (en centièmes d'entiers, donc 70 et 30 exactement).
+PART_ARCHIVEUR = 70  # %
+PART_ETERNA = 30  # %
+
+# Durées par usage.
+DUREE_DOCUMENTAIRE_ANS = 2
+DUREE_RESEAUX_ANS = 1
+
+# Facteur réseaux sociaux : 45 % du prix documentaire.
+FACTEUR_RESEAUX = 45  # %
+
+MOYENS_PAIEMENT = ("carte", "edinar", "flouci", "paypal")
+
+ANNEE_COURANTE = datetime.now(UTC).year
+
+
+# ---------------------------------------------------------------------------
+# Calcul des montants
+# ---------------------------------------------------------------------------
+
+
+def calculer_partage(prix_millimes: int) -> tuple[int, int]:
+    """Renvoie (part_archiveur, part_eterna) en millimes, sans reste.
+
+    La part Eterna absorbe l'arrondi pour que part_archiveur + part_eterna
+    = prix_millimes exactement (règle 11).
+    """
+    part_archiveur = (prix_millimes * PART_ARCHIVEUR) // 100
+    part_eterna = prix_millimes - part_archiveur
+    return part_archiveur, part_eterna
+
+
+def prix_pour_usage(sequence: Sequence, usage: str) -> int:
+    """Prix en millimes selon l'usage demandé.
+
+    - documentaire : prix de l'archiveur (obligatoire pour ce type).
+    - reseaux : 45 % du prix documentaire.
+    - education : 0.
+    """
+    if usage == "education":
+        return 0
+    if sequence.prix_documentaire_millimes is None:
+        raise ValueError(
+            "Cette séquence n'a pas de prix documentaire défini par l'archiveur."
+        )
+    prix_doc = sequence.prix_documentaire_millimes
+    if usage == "documentaire":
+        return prix_doc
+    if usage == "reseaux":
+        return (prix_doc * FACTEUR_RESEAUX) // 100
+    raise ValueError(f"Usage inconnu : {usage!r}")
+
+
+def duree_pour_usage(usage: str) -> tuple[datetime, datetime | None]:
+    """Renvoie (debut, fin) en UTC selon l'usage."""
+    debut = datetime.now(UTC)
+    if usage == "documentaire":
+        fin = debut + timedelta(days=DUREE_DOCUMENTAIRE_ANS * 365)
+    elif usage == "reseaux":
+        fin = debut + timedelta(days=DUREE_RESEAUX_ANS * 365)
+    else:  # education — pas de fin prédéfinie
+        fin = None
+    return debut, fin
+
+
+def territoire_pour_usage(_usage: str) -> str:
+    return "monde entier"
+
+
+# ---------------------------------------------------------------------------
+# Numéros séquentiels
+# ---------------------------------------------------------------------------
+
+
+def _prochain_numero_licence(db: Session) -> str:
+    """Génère le prochain numéro ETR-AAAA-NNNNN (séquentiel, sans trou)."""
+    annee = datetime.now(UTC).year
+    prefixe = f"ETR-{annee}-"
+    compte = (
+        db.scalar(select(func.count()).where(Licence.numero.startswith(prefixe))) or 0
+    )
+    return f"{prefixe}{compte + 1:05d}"
+
+
+def _prochain_numero_facture(db: Session) -> str:
+    """Génère le prochain numéro F-AAAA-NNNNN."""
+    annee = datetime.now(UTC).year
+    prefixe = f"F-{annee}-"
+    compte = (
+        db.scalar(select(func.count()).where(Facture.numero.startswith(prefixe))) or 0
+    )
+    return f"{prefixe}{compte + 1:05d}"
+
+
+# ---------------------------------------------------------------------------
+# Logique métier
+# ---------------------------------------------------------------------------
+
+
+def sequence_visible(db: Session, sequence_id: uuid.UUID) -> Sequence | None:
+    """Renvoie la séquence si elle est publiée, None sinon (règle 1)."""
+    seq = db.scalar(select(Sequence).where(Sequence.id == sequence_id))
+    if seq is None or seq.statut != "publiee":
+        return None
+    return seq
+
+
+def etablir_devis(db: Session, sequence_id: uuid.UUID, usage: str) -> dict[str, Any]:
+    """Calcule un devis sans rien écrire en base.
+
+    Retourne le récapitulatif complet : usage, durée, territoire, total,
+    part de l'archiveur, part d'Eterna et ce que comprend la licence.
+    """
+    sequence = sequence_visible(db, sequence_id)
+    if sequence is None:
+        raise LookupError("Séquence introuvable ou non publiée.")
+
+    prix = prix_pour_usage(sequence, usage)
+    part_archiveur, part_eterna = calculer_partage(prix)
+    debut, fin = duree_pour_usage(usage)
+    territoire = territoire_pour_usage(usage)
+
+    comprend = {
+        "documentaire": "Utilisation dans une œuvre documentaire, 2 ans, monde entier.",
+        "reseaux": "Diffusion sur les réseaux sociaux, 1 an, monde entier.",
+        "education": "Usage éducatif ou de recherche, gratuit, sur justificatif.",
+    }[usage]
+
+    return {
+        "sequence_id": str(sequence_id),
+        "usage": usage,
+        "territoire": territoire,
+        "debut": debut.isoformat(),
+        "fin": fin.isoformat() if fin else None,
+        "prix_millimes": prix,
+        "part_archiveur_millimes": part_archiveur,
+        "part_eterna_millimes": part_eterna,
+        "comprend": comprend,
+        "paiement_simule": usage != "education",
+    }
+
+
+def creer_licence(
+    db: Session,
+    createur: Utilisateur,
+    sequence_id: uuid.UUID,
+    usage: str,
+    conditions_acceptees: bool,
+) -> Licence:
+    """Crée une licence en base.
+
+    - Éducation → `en_attente_justificatif` (décision dans D2).
+    - Autres → `en_attente_paiement`.
+    """
+    if not conditions_acceptees:
+        raise ValueError("Les conditions d'utilisation doivent être acceptées.")
+
+    sequence = sequence_visible(db, sequence_id)
+    if sequence is None:
+        raise LookupError("Séquence introuvable ou non publiée.")
+
+    prix = prix_pour_usage(sequence, usage)
+    part_archiveur, part_eterna = calculer_partage(prix)
+    debut, fin = duree_pour_usage(usage)
+
+    statut = (
+        "en_attente_justificatif" if usage == "education" else "en_attente_paiement"
+    )
+    # Le modèle Licence utilise les statuts du ticket : on adapte au modèle existant.
+    # Le statut BD est « en_attente » ; on stocke le détail dans journal.
+    statut_bd = "en_attente"
+
+    numero = _prochain_numero_licence(db)
+    licence = Licence(
+        numero=numero,
+        sequence_id=sequence_id,
+        createur_id=createur.id,
+        usage=usage,
+        statut=statut_bd,
+        prix_millimes=prix,
+        part_archiveur_millimes=part_archiveur,
+        part_eterna_millimes=part_eterna,
+        debut=debut,
+        fin=fin,
+        territoire=territoire_pour_usage(usage),
+    )
+    db.add(licence)
+    db.flush()
+
+    journal.ecrire(
+        db,
+        acteur=str(createur.id),
+        action="licence.creee",
+        objet=licence,
+        details={"usage": usage, "statut": statut, "prix_millimes": prix},
+    )
+    db.commit()
+    return licence
+
+
+def payer_licence(
+    db: Session,
+    createur: Utilisateur,
+    licence_id: uuid.UUID,
+    moyen: str,
+) -> tuple[Licence, Facture]:
+    """Paiement simulé : aucune donnée bancaire n'est transmise ni conservée.
+
+    - Vérifie que la licence appartient au créateur (403 sinon).
+    - Passe la licence à « active ».
+    - Crée un Paiement simulé et une Facture.
+    - Inscrit l'événement au journal.
+    """
+    if moyen not in MOYENS_PAIEMENT:
+        raise ValueError(f"Moyen de paiement inconnu : {moyen!r}")
+
+    licence = db.scalar(select(Licence).where(Licence.id == licence_id))
+    if licence is None:
+        raise LookupError("Licence introuvable.")
+    if licence.createur_id != createur.id:
+        raise PermissionError("Vous ne pouvez payer que vos propres licences.")
+    if licence.statut != "en_attente":
+        raise ValueError(f"La licence est déjà dans l'état « {licence.statut} ».")
+    if licence.usage == "education":
+        raise ValueError(
+            "Les licences éducation sont gratuites et ne nécessitent pas de paiement."
+        )
+
+    paiement = Paiement(
+        licence_id=licence.id,
+        moyen=moyen,
+        montant_millimes=licence.prix_millimes,
+        simule=True,
+    )
+    db.add(paiement)
+    db.flush()
+
+    numero_facture = _prochain_numero_facture(db)
+    facture = Facture(
+        numero=numero_facture,
+        licence_id=licence.id,
+        paiement_id=paiement.id,
+        montant_millimes=licence.prix_millimes,
+    )
+    db.add(facture)
+
+    licence.statut = "active"
+    db.flush()
+
+    journal.ecrire(
+        db,
+        acteur=str(createur.id),
+        action="licence.payee",
+        objet=licence,
+        details={
+            "moyen": moyen,
+            "montant_millimes": licence.prix_millimes,
+            "facture": numero_facture,
+            "simule": True,
+        },
+    )
+    db.commit()
+    return licence, facture
+
+
+def creer_demande_education(
+    db: Session,
+    createur: Utilisateur,
+    sequence_id: uuid.UUID,
+    etablissement: str,
+    statut_personne: str,
+    projet: str,
+    cle_justificatif: str | None,
+) -> DemandeEducation:
+    """Enregistre une demande de licence éducation (décision dans D2)."""
+    sequence = sequence_visible(db, sequence_id)
+    if sequence is None:
+        raise LookupError("Séquence introuvable ou non publiée.")
+
+    demande = DemandeEducation(
+        createur_id=createur.id,
+        sequence_id=sequence_id,
+        etablissement=etablissement,
+        statut_personne=statut_personne,
+        projet=projet,
+        cle_justificatif=cle_justificatif,
+        decision="en_attente",
+    )
+    db.add(demande)
+    db.flush()
+
+    journal.ecrire(
+        db,
+        acteur=str(createur.id),
+        action="licence.education.demandee",
+        objet=demande,
+        details={"sequence_id": str(sequence_id), "etablissement": etablissement},
+    )
+    db.commit()
+    return demande
