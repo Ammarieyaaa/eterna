@@ -45,11 +45,11 @@ Un créateur cherche une scène de 20 à 60 secondes, pas une heure de film. Cha
 
 ## Critères d'acceptation
 
-- [ ] Toutes les séquences font entre 20 et 60 s, sauf la dernière si l'archive est plus courte
-- [ ] Aucune coupure au milieu d'un segment de parole
-- [ ] Chaque coupure a une raison en français
-- [ ] L'aperçu porte le filigrane et ne dépasse pas 480p
-- [ ] L'empreinte de l'original est identique avant et après
+- [x] Toutes les séquences font entre 20 et 60 s, sauf la dernière si l'archive est plus courte
+- [x] Aucune coupure au milieu d'un segment de parole
+- [x] Chaque coupure a une raison en français
+- [x] L'aperçu porte le filigrane et ne dépasse pas 480p
+- [x] L'empreinte de l'original est identique avant et après
 
 ## Tests et vérifications
 
