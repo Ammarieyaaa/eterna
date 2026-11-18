@@ -5,21 +5,23 @@ ses licences vendues). Les montants sont en millimes ; la part de l'archiveur es
 celle enregistrée sur chaque licence par l'API (règle 11 : 70 %).
 """
 
+import re
 import uuid
 from datetime import datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.security import exiger_role
+from app.core.limiter import limiter
+from app.core.security import exiger_role, verifier_mot_de_passe
 from app.models import Archive, Licence, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.signatures import Attestation
-from app.services import stockage
+from app.services import journal, stockage
 
 router = APIRouter(prefix="/archiveur", tags=["archiveur"])
 
@@ -225,3 +227,127 @@ def revenus(utilisateur: Archiveur, db: Base) -> RevenusArchiveur:
         part_archiveur_pourcent=70,
         lignes=lignes,
     )
+
+
+# --- C13 · Paramètres de l'archiveur ------------------------------------------------
+
+
+class ParametresArchiveur(BaseModel):
+    organisation: str | None
+    representant: str
+    email: str
+    telephone: str | None
+    # Seuls les 4 derniers chiffres du compte sortent de l'API.
+    rib_fin: str | None
+    frequence_virement: str
+    archives_publiees: int
+
+
+class MiseAJourVirements(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rib: str | None = Field(default=None, max_length=40)
+    frequence_virement: Literal["mensuel", "trimestriel"] | None = None
+
+
+class ConfirmationRetrait(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mot_de_passe: str = Field(max_length=128)
+
+
+def rib_normalise(brut: str) -> str:
+    """RIB tunisien (20 chiffres) ou IBAN tunisien (TN + 22 chiffres), sans espaces."""
+    texte = re.sub(r"[\s.-]", "", brut).upper()
+    if re.fullmatch(r"\d{20}", texte) or re.fullmatch(r"TN\d{22}", texte):
+        return texte
+    raise HTTPException(
+        422,
+        "Saisissez un RIB de 20 chiffres ou un IBAN tunisien (TN suivi de 22 chiffres).",
+    )
+
+
+def _parametres(db: Session, u: Utilisateur) -> ParametresArchiveur:
+    publiees = db.scalar(
+        select(func.count(Archive.id)).where(
+            Archive.proprietaire_id == u.id, Archive.statut == "publiee"
+        )
+    )
+    return ParametresArchiveur(
+        organisation=u.organisation,
+        representant=u.nom,
+        email=u.email,
+        telephone=u.telephone,
+        rib_fin=u.rib[-4:] if u.rib else None,
+        frequence_virement=u.frequence_virement,
+        archives_publiees=int(publiees or 0),
+    )
+
+
+@router.get("/parametres", response_model=ParametresArchiveur)
+def parametres(utilisateur: Archiveur, db: Base) -> ParametresArchiveur:
+    """Organisation, signature, virements et archives publiées (C13)."""
+    return _parametres(db, utilisateur)
+
+
+@router.patch("/parametres", response_model=ParametresArchiveur)
+def modifier_virements(
+    corps: MiseAJourVirements, utilisateur: Archiveur, db: Base
+) -> ParametresArchiveur:
+    """Compte bancaire et fréquence des virements ; le changement va au journal."""
+    if corps.rib is not None:
+        utilisateur.rib = rib_normalise(corps.rib)
+    if corps.frequence_virement is not None:
+        utilisateur.frequence_virement = corps.frequence_virement
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="archiveur.virements_modifies",
+        objet=utilisateur,
+        details={
+            "rib_modifie": corps.rib is not None,
+            "frequence": utilisateur.frequence_virement,
+        },
+    )
+    db.commit()
+    return _parametres(db, utilisateur)
+
+
+@router.post("/retirer-tout")
+@limiter.limit("5/hour")
+def retirer_toutes_mes_archives(
+    request: Request, corps: ConfirmationRetrait, utilisateur: Archiveur, db: Base
+) -> dict:
+    """« Retirer toutes mes archives » : plus rien n'est visible ni vendu.
+
+    Les licences déjà vendues restent valables jusqu'à leur fin (maquette C13).
+    """
+    if not verifier_mot_de_passe(utilisateur.mot_de_passe_hash, corps.mot_de_passe):
+        raise HTTPException(400, "Le mot de passe est incorrect.")
+    archives = list(
+        db.scalars(
+            select(Archive).where(
+                Archive.proprietaire_id == utilisateur.id,
+                Archive.statut.in_(
+                    ("publiee", "a_verifier", "en_preparation", "depose")
+                ),
+            )
+        )
+    )
+    for archive in archives:
+        archive.statut = "bloquee"
+        for sequence in db.scalars(
+            select(Sequence).where(
+                Sequence.archive_id == archive.id, Sequence.statut == "publiee"
+            )
+        ):
+            sequence.statut = "bloquee"
+            sequence.motif_blocage = "Retirée par son archiveur."
+        journal.ecrire(
+            db,
+            acteur=str(utilisateur.id),
+            action="archive.retiree_par_archiveur",
+            objet=archive,
+        )
+    db.commit()
+    return {"archives_retirees": len(archives)}
