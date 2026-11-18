@@ -33,7 +33,7 @@ const OPTIONS: Options = {
   restauration_disponible: false,
 };
 
-function fausseApi(suivis: Array<Record<string, unknown>>, refus = false) {
+function fausseApi(suivis: Array<Record<string, unknown>>, refus = false, options: Options = OPTIONS) {
   const envois: unknown[] = [];
   const file = [...suivis];
   vi.stubGlobal(
@@ -46,7 +46,7 @@ function fausseApi(suivis: Array<Record<string, unknown>>, refus = false) {
         envois.push(JSON.parse(String(init.body)));
         return Promise.resolve(Response.json({ tache_id: "t1" }, { status: 202 }));
       }
-      if (u.endsWith("/options")) return Promise.resolve(Response.json(OPTIONS));
+      if (u.endsWith("/options")) return Promise.resolve(Response.json(options));
       if (u.endsWith("/telechargement/t1")) return Promise.resolve(Response.json(file.length > 1 ? file.shift() : file[0]));
       return Promise.resolve(Response.json(LICENCE));
     }),
@@ -68,6 +68,21 @@ describe("B7 · télécharger la vidéo", () => {
     expect(screen.getByRole("radio", { name: /HD 1080p/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Incrustés dans l'image" })).toBeChecked();
     expect(screen.getByText(/Indisponible pour cette séquence/)).toBeInTheDocument();
+  });
+
+  it("source en basse définition : sans HD proposée, l'originale est choisie et envoyée", async () => {
+    // L'API ne propose jamais une qualité supérieure à l'original (pas d'agrandissement).
+    const envois = fausseApi([{ statut: "en_cours" }], false, {
+      ...OPTIONS,
+      qualites: [{ qualite: "originale", libelle: "Originale", taille_estimee_octets: 740_000 }],
+    });
+    render(<PageTelechargementClient licenceId="lic-1" />);
+    const originale = await screen.findByRole("radio", { name: /Originale/ });
+    expect(originale).toBeChecked();
+    expect(screen.queryByRole("radio", { name: /HD 1080p/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Télécharger" }));
+    await waitFor(() => expect(envois).toHaveLength(1));
+    expect(envois[0]).toMatchObject({ qualite: "originale" });
   });
 
   it("envoie les choix, suit la préparation, puis donne les liens", async () => {

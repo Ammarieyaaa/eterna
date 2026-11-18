@@ -153,6 +153,8 @@ def test_depot_original_intact_et_empreinte(db, connecte, s3, file, tmp_path):
     ligne = db.query(Journal).filter_by(objet_id=corps["id"]).one()
     assert ligne.action == "archive.depot"
     assert ligne.details["empreinte_sha256"] == attendu
+    # Hauteur de l'image, pour ne jamais proposer plus que l'original au téléchargement.
+    assert ligne.details["hauteur_px"] == 64
 
 
 @ffmpeg_absent
