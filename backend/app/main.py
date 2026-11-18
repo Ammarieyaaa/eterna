@@ -5,13 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import recherche, sequences
+from app.api.archives import router as archives_router
+from app.api.comptes import router as comptes_router
+from app.api.licences import router as licences_router
+from app.api.recherche import router as recherche_router
+from app.api.sequences import router as sequences_router
 from app.core.config import settings
-from app.core.limites import limiteur
+from app.core.limiter import limiter
 
 app = FastAPI(title="Eterna", version="0.1.0")
 
-app.state.limiter = limiteur
+app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
@@ -19,7 +23,7 @@ app.add_middleware(
     allow_origins=settings.liste_origines,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -29,6 +33,16 @@ def health() -> dict[str, str]:
     return {"statut": "ok"}
 
 
-app.include_router(recherche.router)
-app.include_router(sequences.router)
-# Restent à brancher : archives, licences, comptes.
+# Routeurs de l'application
+app.include_router(comptes_router)
+app.include_router(archives_router)
+app.include_router(sequences_router)
+app.include_router(recherche_router)
+app.include_router(licences_router)
+
+# Alias avec préfixe /api pour les appels directs sans proxy
+app.include_router(comptes_router, prefix="/api")
+app.include_router(archives_router, prefix="/api")
+app.include_router(sequences_router, prefix="/api")
+app.include_router(recherche_router, prefix="/api")
+app.include_router(licences_router, prefix="/api")

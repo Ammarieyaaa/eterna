@@ -7,8 +7,11 @@ import uuid
 from collections.abc import Iterator
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
 from app.core.db import get_db
-from app.core.limites import limiteur
+from app.core.limiter import limiter
 from app.main import app
 from app.models import (
     AccordPersonne,
@@ -21,8 +24,6 @@ from app.models import (
 )
 from app.services import recherche as service
 from app.services.recherche import mots_communs
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 DIM = 768
 THEMES = ["neige", "marche", "mariage", "musique"]
@@ -41,12 +42,12 @@ def vecteur_simule(texte: str) -> list[float]:
 def client(db: Session, monkeypatch) -> Iterator[TestClient]:
     monkeypatch.setattr(service, "vecteur_requete", vecteur_simule)
     app.dependency_overrides[get_db] = lambda: db
-    limiteur.reset()
+    limiter.reset()
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
-        limiteur.reset()
+        limiter.reset()
 
 
 def _archiveur(db: Session) -> Utilisateur:

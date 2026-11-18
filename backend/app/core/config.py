@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     taille_max_envoi_mo: int = 2048
     # Liste séparée par des virgules dans la variable d'environnement.
     origines_autorisees: str = "http://localhost:3000"
+    cookie_secure: bool = False
+    mode_demo: bool = False
 
     # Transcription (worker, règle 5 : tout tourne en local).
     whisper_modele: str = "small"
