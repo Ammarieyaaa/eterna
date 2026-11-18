@@ -42,16 +42,15 @@ describe("B6 · licence obtenue", () => {
     render(<PageConfirmationClient licenceId="lic-1" />);
     expect(await screen.findByText("Attestation de licence n° ETR-2026-00042 (PDF)")).toBeInTheDocument();
     expect(screen.getByText("Facture n° F-2026-00042 (PDF)")).toBeInTheDocument();
-    const liens = screen.getAllByRole("link", { name: /Télécharger/ });
+    const liens = screen.getAllByRole("link").filter((l) => l.getAttribute("href")?.endsWith(".pdf"));
     expect(liens[0]).toHaveAttribute("href", "/api/licences/lic-1/attestation.pdf");
     expect(liens[1]).toHaveAttribute("href", "/api/licences/lic-1/facture.pdf");
   });
 
-  it("« Télécharger la vidéo » désactivé (B7), e-mail annoncé comme simulé", async () => {
+  it("« Télécharger la vidéo » mène à B7, e-mail annoncé comme simulé", async () => {
     repondre(LICENCE);
     render(<PageConfirmationClient licenceId="lic-1" courriel="nadia.benali@exemple.org" />);
-    expect(await screen.findByRole("button", { name: "Télécharger la vidéo" })).toBeDisabled();
-    expect(screen.getByText("Bientôt disponible")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Télécharger la vidéo" })).toHaveAttribute("href", "/licences/lic-1/telechargement");
     expect(screen.getByText(/Mode démo : aucun e-mail n'est envoyé à nadia.benali@exemple.org/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir mes licences" })).toHaveAttribute("href", "/mon-espace");
     expect(screen.getByRole("link", { name: "Retour à la recherche" })).toHaveAttribute("href", "/recherche");
