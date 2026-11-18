@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "requete": "discours d'indépendance en Afrique francophone",
+    "attendu_titre": "Discours d'indépendance du Sénégal",
+    "attendu_description": "Séquence d'archives d'un discours historique lié à l'indépendance d'un pays d'Afrique de l'Ouest francophone",
+    "filtres": {}
+  },
+  {
+    "id": 2,
+    "requete": "musique traditionnelle berbère Maghreb",
+    "attendu_titre": "Musique berbère du Maghreb",
+    "attendu_description": "Séquence audio-visuelle présentant de la musique traditionnelle berbère en Tunisie, Algérie ou Maroc",
+    "filtres": {}
+  },
+  {
+    "id": 3,
+    "requete": "cérémonie de mariage au Québec dans les années 1970",
+    "attendu_titre": "Mariage québécois années 70",
+    "attendu_description": "Séquence d'archives d'une cérémonie de mariage au Québec dans les années 1970",
+    "filtres": {"de": 1965, "a": 1979}
+  },
+  {
+    "id": 4,
+    "requete": "marché alimentaire Dakar Sénégal",
+    "attendu_titre": "Marché de Dakar",
+    "attendu_description": "Séquence filmée dans un marché alimentaire ou de rue à Dakar",
+    "filtres": {"region": "Afrique de l'Ouest"}
+  },
+  {
+    "id": 5,
+    "requete": "enseignement du français langue étrangère",
+    "attendu_titre": "Cours de français langue étrangère",
+    "attendu_description": "Séquence montrant une classe ou un cours de français pour des apprenants non natifs",
+    "filtres": {}
+  },
+  {
+    "id": 6,
+    "requete": "manifestation étudiante université Tunis",
+    "attendu_titre": "Manifestation étudiante à Tunis",
+    "attendu_description": "Séquence d'archives montrant une manifestation ou un rassemblement d'étudiants à Tunis",
+    "filtres": {"region": "Maghreb"}
+  },
+  {
+    "id": 7,
+    "requete": "interview d'un écrivain francophone prix littéraire",
+    "attendu_titre": "Interview écrivain francophone",
+    "attendu_description": "Séquence d'une interview d'un auteur ou écrivain primé dans le monde francophone",
+    "filtres": {}
+  },
+  {
+    "id": 8,
+    "requete": "festival de musique haïtien Port-au-Prince",
+    "attendu_titre": "Festival musical à Port-au-Prince",
+    "attendu_description": "Séquence d'archives d'un festival ou concert de musique à Haïti",
+    "filtres": {"region": "Caraïbes"}
+  },
+  {
+    "id": 9,
+    "requete": "construction barrage hydraulique Congo",
+    "attendu_titre": "Barrage hydraulique au Congo",
+    "attendu_description": "Séquence documentaire sur la construction ou l'exploitation d'un barrage en RDC ou République du Congo",
+    "filtres": {"region": "Afrique centrale"}
+  },
+  {
+    "id": 10,
+    "requete": "émission de radio francophone sous la colonisation",
+    "attendu_titre": "Radio coloniale francophone",
+    "attendu_description": "Séquence d'archives d'une émission de radio produite durant la période coloniale en Afrique francophone",
+    "filtres": {"a": 1960}
+  },
+  {
+    "id": 11,
+    "requete": "sport football jeunes Cameroun",
+    "attendu_titre": "Football jeunes Cameroun",
+    "attendu_description": "Séquence montrant de jeunes joueurs de football au Cameroun",
+    "filtres": {"region": "Afrique centrale"}
+  },
+  {
+    "id": 12,
+    "requete": "médecine traditionnelle plantes médicinales Bénin",
+    "attendu_titre": "Médecine traditionnelle au Bénin",
+    "attendu_description": "Séquence documentaire sur l'usage de plantes médicinales et la médecine traditionnelle au Bénin",
+    "filtres": {"region": "Afrique de l'Ouest"}
+  },
+  {
+    "id": 13,
+    "requete": "architecture coloniale Beyrouth Liban",
+    "attendu_titre": "Architecture coloniale à Beyrouth",
+    "attendu_description": "Séquence montrant des bâtiments ou quartiers d'architecture de style colonial à Beyrouth",
+    "filtres": {"region": "Proche-Orient"}
+  },
+  {
+    "id": 14,
+    "requete": "pêche artisanale côte atlantique Afrique de l'Ouest",
+    "attendu_titre": "Pêche artisanale en Afrique de l'Ouest",
+    "attendu_description": "Séquence documentaire sur la pêche artisanale ou traditionnelle sur la côte atlantique ouest-africaine",
+    "filtres": {"region": "Afrique de l'Ouest"}
+  },
+  {
+    "id": 15,
+    "requete": "discours politique élection Montréal Canada",
+    "attendu_titre": "Discours électoral à Montréal",
+    "attendu_description": "Séquence d'archives d'un discours ou meeting politique lors d'une élection au Québec ou à Montréal",
+    "filtres": {"region": "Amérique du Nord"}
+  },
+  {
+    "id": 16,
+    "requete": "artisanat poterie femmes Maroc",
+    "attendu_titre": "Poteries artisanales au Maroc",
+    "attendu_description": "Séquence montrant des femmes artisanes réalisant de la poterie traditionnelle au Maroc",
+    "filtres": {"region": "Maghreb"}
+  },
+  {
+    "id": 17,
+    "requete": "reportage sur la sécheresse et la famine au Sahel",
+    "attendu_titre": "Sécheresse et famine au Sahel",
+    "attendu_description": "Séquence de reportage documentaire sur les conséquences de la sécheresse au Sahel",
+    "filtres": {}
+  },
+  {
+    "id": 18,
+    "requete": "théâtre populaire francophone pièce de théâtre",
+    "attendu_titre": "Pièce de théâtre francophone populaire",
+    "attendu_description": "Séquence d'une représentation ou répétition de théâtre populaire en français",
+    "filtres": {}
+  },
+  {
+    "id": 19,
+    "requete": "migration exode rural ville capitale Afrique",
+    "attendu_titre": "Exode rural vers la capitale africaine",
+    "attendu_description": "Séquence documentaire sur la migration rurale vers une grande ville d'Afrique subsaharienne francophone",
+    "filtres": {}
+  },
+  {
+    "id": 20,
+    "requete": "hymne national cérémonie officielle indépendance",
+    "attendu_titre": "Cérémonie officielle d'indépendance",
+    "attendu_description": "Séquence d'archives d'une cérémonie officielle d'indépendance avec l'hymne national d'un pays francophone",
+    "filtres": {}
+  }
+]
