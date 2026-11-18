@@ -19,6 +19,7 @@ Fichier du ticket : `docs/tickets/`
 ## Avant de demander une relecture
 
 - [ ] La CI est verte
+- [ ] Pas de conflit avec main (sinon : « Update branch », ou `git pull origin main`, résoudre, repousser)
 - [ ] Les critères d'acceptation du ticket sont cochés
 - [ ] Les règles éthiques citées dans le ticket sont respectées
 - [ ] Aucun secret, aucune vidéo, aucun audio ajouté
