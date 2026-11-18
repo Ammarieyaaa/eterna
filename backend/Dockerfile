@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir --default-timeout=120 --retries 10 -r requirement
 COPY app ./app
 COPY alembic.ini ./
 COPY alembic ./alembic
-RUN useradd --create-home eterna
+RUN useradd --create-home eterna \
+    && mkdir -p /srv/modeles && chown eterna /srv/modeles
 USER eterna
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

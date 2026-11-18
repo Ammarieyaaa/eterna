@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     whisper_modele: str = "small"
     # Modèle alternatif pour la derja, comparé dans M-01. Vide : on garde whisper_modele.
     whisper_modele_derja: str = ""
+    # Recherche par le sens : vecteurs multilingues de 768 dimensions (P-06).
+    embeddings_modele: str = "intfloat/multilingual-e5-base"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
     dossier_modeles: str = "/srv/modeles"
 
