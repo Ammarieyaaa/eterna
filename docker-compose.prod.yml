@@ -1,0 +1,37 @@
+# Surcharge pour la VM de démo (tickets CD-01 et CD-02).
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Caddy est le seul service exposé sur internet (80 et 443, certificat HTTPS automatique).
+# Les autres ports restent liés à 127.0.0.1 par docker-compose.yml.
+# Le ticket CI-03 ajoute ici le service « web » (interface).
+services:
+  db:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  minio:
+    restart: unless-stopped
+  api:
+    restart: unless-stopped
+    environment:
+      COOKIE_SECURE: "true"
+      ORIGINES_AUTORISEES: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
+  worker:
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAINE: ${DOMAINE:?Ajoutez DOMAINE dans .env}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
