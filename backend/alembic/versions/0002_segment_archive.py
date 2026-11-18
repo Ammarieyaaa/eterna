@@ -37,7 +37,9 @@ def upgrade() -> None:
         ["id"],
         ondelete="CASCADE",
     )
-    op.create_index(op.f("ix_segment_archive_id"), "segment", ["archive_id"], unique=False)
+    op.create_index(
+        op.f("ix_segment_archive_id"), "segment", ["archive_id"], unique=False
+    )
     op.alter_column("segment", "sequence_id", nullable=True)
 
 
@@ -46,5 +48,7 @@ def downgrade() -> None:
     op.execute("DELETE FROM segment WHERE sequence_id IS NULL")
     op.alter_column("segment", "sequence_id", nullable=False)
     op.drop_index(op.f("ix_segment_archive_id"), table_name="segment")
-    op.drop_constraint(op.f("fk_segment_archive_id_archive"), "segment", type_="foreignkey")
+    op.drop_constraint(
+        op.f("fk_segment_archive_id_archive"), "segment", type_="foreignkey"
+    )
     op.drop_column("segment", "archive_id")

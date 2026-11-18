@@ -11,7 +11,9 @@ from sqlalchemy.orm import Session
 from app.models import AccordPersonne, Archive, DemandeRetrait, Sequence, Utilisateur
 
 
-def _sequence(db: Session, statut_archive: str = "publiee", droits: bool = True) -> Sequence:
+def _sequence(
+    db: Session, statut_archive: str = "publiee", droits: bool = True
+) -> Sequence:
     archiveur = Utilisateur(
         email=f"archiveur-{uuid.uuid4().hex[:8]}@exemple.org",
         nom="Fonds de test",
@@ -44,7 +46,9 @@ def _sequence(db: Session, statut_archive: str = "publiee", droits: bool = True)
 
 
 def _accord(db: Session, sequence: Sequence, statut: str) -> None:
-    db.add(AccordPersonne(sequence_id=sequence.id, description="La mariée", statut=statut))
+    db.add(
+        AccordPersonne(sequence_id=sequence.id, description="La mariée", statut=statut)
+    )
 
 
 def _retrait(db: Session, sequence: Sequence, statut: str) -> None:

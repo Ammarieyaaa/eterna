@@ -54,7 +54,9 @@ class EtatEtape:
 def sequences_de(db: Session, archive_id: uuid.UUID) -> list[Sequence]:
     return list(
         db.scalars(
-            select(Sequence).where(Sequence.archive_id == archive_id).order_by(Sequence.debut_s)
+            select(Sequence)
+            .where(Sequence.archive_id == archive_id)
+            .order_by(Sequence.debut_s)
         )
     )
 
@@ -63,7 +65,11 @@ def _sous_titres(db: Session, sequences: list[Sequence]) -> list[SousTitre]:
     if not sequences:
         return []
     return list(
-        db.scalars(select(SousTitre).where(SousTitre.sequence_id.in_([s.id for s in sequences])))
+        db.scalars(
+            select(SousTitre).where(
+                SousTitre.sequence_id.in_([s.id for s in sequences])
+            )
+        )
     )
 
 
@@ -74,7 +80,9 @@ def etat(db: Session, archive: Archive) -> list[EtatEtape]:
     sous_titres = _sous_titres(db, sequences)
 
     def validee(etape: str) -> bool:
-        return bool(sequences) and all(etape in (s.validations or {}) for s in sequences)
+        return bool(sequences) and all(
+            etape in (s.validations or {}) for s in sequences
+        )
 
     etats: list[EtatEtape] = [
         EtatEtape(
@@ -123,7 +131,9 @@ def etat(db: Session, archive: Archive) -> list[EtatEtape]:
             LIBELLES["droits"],
             True,
             validee("droits") and archive.droits_detenus,
-            None if archive.droits_detenus else "Les droits de l'archive ne sont pas confirmés.",
+            None
+            if archive.droits_detenus
+            else "Les droits de l'archive ne sont pas confirmés.",
         )
     )
     if options.get("prix", True):
@@ -155,7 +165,9 @@ def valider(
     if inconnues:
         raise ValueError(f"Étape inconnue : {', '.join(sorted(inconnues))}")
     marque = {"par": str(utilisateur.id), "le": maintenant_utc().isoformat()}
-    for sequence in sequences if sequences is not None else sequences_de(db, archive.id):
+    for sequence in (
+        sequences if sequences is not None else sequences_de(db, archive.id)
+    ):
         # Nouveau dictionnaire : SQLAlchemy ne voit pas les modifications en place.
         sequence.validations = {
             **(sequence.validations or {}),
@@ -195,7 +207,9 @@ def fusionner(db: Session, archive: Archive, ids: list[uuid.UUID]) -> Sequence:
     sequences = sequences_de(db, archive.id)
     positions = [i for i, s in enumerate(sequences) if s.id in set(ids)]
     if len(set(ids)) != 2 or len(positions) != 2 or positions[1] - positions[0] != 1:
-        raise VerificationImpossible("Choisissez deux séquences voisines de cette archive.")
+        raise VerificationImpossible(
+            "Choisissez deux séquences voisines de cette archive."
+        )
     premiere, seconde = sequences[positions[0]], sequences[positions[1]]
     _deplacer(db, seconde, premiere, a_partir_de=float("-inf"))
     for accord in db.scalars(
@@ -215,7 +229,9 @@ def recouper(db: Session, archive: Archive, sequence: Sequence, a_s: float) -> S
     """Coupe une séquence en deux à `a_s` secondes (C5). Renvoie la nouvelle."""
     exiger_modifiable(archive)
     if not sequence.debut_s < a_s < sequence.fin_s:
-        raise VerificationImpossible("Le point de coupe doit être à l'intérieur de la séquence.")
+        raise VerificationImpossible(
+            "Le point de coupe doit être à l'intérieur de la séquence."
+        )
     nouvelle = Sequence(
         archive_id=archive.id,
         numero=-1_000_000,  # provisoire, renuméroté juste après
@@ -250,7 +266,11 @@ def recouper(db: Session, archive: Archive, sequence: Sequence, a_s: float) -> S
 def supprimer(db: Session, archive: Archive, sequence: Sequence) -> None:
     """Retire une séquence (C5). La transcription reste, rattachée à l'archive seule."""
     exiger_modifiable(archive)
-    db.execute(update(Segment).where(Segment.sequence_id == sequence.id).values(sequence_id=None))
+    db.execute(
+        update(Segment)
+        .where(Segment.sequence_id == sequence.id)
+        .values(sequence_id=None)
+    )
     db.delete(sequence)
     db.flush()
     renumeroter(db, archive.id)
@@ -258,7 +278,9 @@ def supprimer(db: Session, archive: Archive, sequence: Sequence) -> None:
 
 def resume_sequence(db: Session, sequence: Sequence) -> dict[str, Any]:
     accords = list(
-        db.scalars(select(AccordPersonne).where(AccordPersonne.sequence_id == sequence.id))
+        db.scalars(
+            select(AccordPersonne).where(AccordPersonne.sequence_id == sequence.id)
+        )
     )
     return {
         "id": str(sequence.id),
@@ -275,6 +297,7 @@ def resume_sequence(db: Session, sequence: Sequence) -> dict[str, Any]:
         "statut": sequence.statut,
         "validations": sorted((sequence.validations or {}).keys()),
         "accords": [
-            {"id": str(a.id), "description": a.description, "statut": a.statut} for a in accords
+            {"id": str(a.id), "description": a.description, "statut": a.statut}
+            for a in accords
         ],
     }

@@ -15,7 +15,9 @@ from app.services.journal import EMPREINTE_ORIGINE
 def _trois_lignes(db: Session) -> list[Journal]:
     archive_id = uuid.uuid4()
     return [
-        journal.ecrire(db, "systeme", "archive.deposee", ("archive", archive_id), {"taille": 12}),
+        journal.ecrire(
+            db, "systeme", "archive.deposee", ("archive", archive_id), {"taille": 12}
+        ),
         journal.ecrire(db, "systeme", "archive.preparee", ("archive", archive_id)),
         journal.ecrire(
             db,

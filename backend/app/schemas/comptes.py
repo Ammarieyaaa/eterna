@@ -18,10 +18,14 @@ class Inscription(BaseModel):
     """Demande d'inscription. Pas d'inscription publique pour le rôle admin."""
 
     email: EmailStr
-    mot_de_passe: str = Field(min_length=8, max_length=128, description="Mot de passe robuste")
+    mot_de_passe: str = Field(
+        min_length=8, max_length=128, description="Mot de passe robuste"
+    )
     nom: str = Field(min_length=1, max_length=200)
     role: str = Field(description="createur ou archiveur")
-    conditions_acceptees: bool = Field(description="Acceptation obligatoire des conditions")
+    conditions_acceptees: bool = Field(
+        description="Acceptation obligatoire des conditions"
+    )
     organisation: str | None = Field(default=None, max_length=200)
     telephone: str | None = Field(default=None, max_length=30)
     garantit_droits: bool | None = Field(
@@ -50,11 +54,17 @@ class Inscription(BaseModel):
     def valider_archiveur(self) -> Self:
         if self.role == "archiveur":
             if not self.organisation or not self.organisation.strip():
-                raise ValueError("L'organisation est obligatoire pour un compte archiveur")
+                raise ValueError(
+                    "L'organisation est obligatoire pour un compte archiveur"
+                )
             if not self.telephone or not self.telephone.strip():
-                raise ValueError("Le numéro de téléphone est obligatoire pour un compte archiveur")
+                raise ValueError(
+                    "Le numéro de téléphone est obligatoire pour un compte archiveur"
+                )
             if not self.garantit_droits:
-                raise ValueError("L'archiveur doit garantir détenir les droits de ses archives")
+                raise ValueError(
+                    "L'archiveur doit garantir détenir les droits de ses archives"
+                )
         return self
 
 

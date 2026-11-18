@@ -46,7 +46,9 @@ def hacher_mot_de_passe(mot_de_passe: str) -> str:
 _EMPREINTE_FACTICE = _hasher.hash(secrets.token_urlsafe(16))
 
 
-def verifier_mot_de_passe_ou_factice(mot_de_passe_hash: str | None, mot_de_passe: str) -> bool:
+def verifier_mot_de_passe_ou_factice(
+    mot_de_passe_hash: str | None, mot_de_passe: str
+) -> bool:
     """Comme `verifier_mot_de_passe`, mais coûte autant sans compte (timing)."""
     if mot_de_passe_hash is None:
         verifier_mot_de_passe(_EMPREINTE_FACTICE, mot_de_passe)
@@ -95,7 +97,9 @@ def creer_session(
     return session, jeton
 
 
-def poser_cookie_session(response: Response, jeton: str, rester_connecte: bool = False) -> None:
+def poser_cookie_session(
+    response: Response, jeton: str, rester_connecte: bool = False
+) -> None:
     """Dépose le cookie de session sécurisé (HttpOnly, SameSite=Lax)."""
     max_age = DUREE_SESSION_LONGUE_JOURS * 24 * 3600 if rester_connecte else None
     response.set_cookie(
@@ -150,7 +154,9 @@ def utilisateur_courant(request: Request, db: Session = Depends(get_db)) -> Util
             detail="Session invalide ou expirée",
         )
 
-    utilisateur = db.scalar(select(Utilisateur).where(Utilisateur.id == session.utilisateur_id))
+    utilisateur = db.scalar(
+        select(Utilisateur).where(Utilisateur.id == session.utilisateur_id)
+    )
     if not utilisateur:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -1,11 +1,13 @@
 [tool.ruff]
-line-length = 100
+# Longueur par défaut de ruff (88), celle du code existant : pas de reformatage massif.
+line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
 # E : style PEP8, F : pyflakes, W : avertissements, I : isort, B : bugbear, UP : pyupgrade
 select = ["E", "F", "W", "I", "B", "UP"]
-ignore = ["B008"]
+# E501 : la longueur des lignes est gérée par « ruff format » (les longues chaînes restent).
+ignore = ["B008", "E501"]
 
 [tool.pytest.ini_options]
 # Le worker partage les modèles SQLAlchemy de backend/app/models/.

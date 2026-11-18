@@ -96,7 +96,9 @@ def ecrire(
     objet_type, objet_id = _decrire_objet(objet)
 
     db.execute(text("SELECT pg_advisory_xact_lock(:cle)"), {"cle": _VERROU_JOURNAL})
-    precedente = db.scalar(select(Journal.empreinte).order_by(Journal.id.desc()).limit(1))
+    precedente = db.scalar(
+        select(Journal.empreinte).order_by(Journal.id.desc()).limit(1)
+    )
     empreinte_precedente = precedente or EMPREINTE_ORIGINE
 
     horodatage = maintenant_utc()
@@ -123,9 +125,14 @@ def verifier_chaine(db: Session) -> Journal | None:
     ou si elle ne pointe pas vers l'empreinte de la ligne qui la précède.
     """
     attendue = EMPREINTE_ORIGINE
-    lignes = db.scalars(select(Journal).order_by(Journal.id).execution_options(yield_per=500))
+    lignes = db.scalars(
+        select(Journal).order_by(Journal.id).execution_options(yield_per=500)
+    )
     for ligne in lignes:
-        if ligne.empreinte_precedente != attendue or _empreinte_ligne(ligne) != ligne.empreinte:
+        if (
+            ligne.empreinte_precedente != attendue
+            or _empreinte_ligne(ligne) != ligne.empreinte
+        ):
             return ligne
         attendue = ligne.empreinte
     return None

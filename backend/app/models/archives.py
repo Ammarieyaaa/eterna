@@ -87,7 +87,9 @@ class TachePreparation(AvecId, AvecCreation, Base):
     statut: Mapped[str] = mapped_column(
         String(20), default="en_attente", server_default=text("'en_attente'")
     )
-    progression: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    progression: Mapped[int] = mapped_column(
+        Integer, default=0, server_default=text("0")
+    )
     message: Mapped[str | None] = mapped_column(Text)
     modifie_le: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

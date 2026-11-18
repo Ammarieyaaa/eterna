@@ -61,14 +61,18 @@ def _simulees(journal_appels: list[str], echec: str | None = None, absentes=()):
 
 
 def test_seules_les_etapes_prevues_tournent_dans_l_ordre(db):
-    prevues = etapes_prevues(OptionsIA(sequences=False, titres=False, sous_titres=False))
+    prevues = etapes_prevues(
+        OptionsIA(sequences=False, titres=False, sous_titres=False)
+    )
     archive = _archive(db, prevues)
     appels: list[str] = []
 
     assert executer(db, archive.id, _simulees(appels)) == "a_verifier"
 
     assert appels == ["verification", "audio", "transcription", "prix", "indexation"]
-    assert all(s == ("terminee", 100, f"{e} faite") for e, s in _statuts(db, archive).items())
+    assert all(
+        s == ("terminee", 100, f"{e} faite") for e, s in _statuts(db, archive).items()
+    )
     ligne = db.query(Journal).filter_by(objet_id=str(archive.id)).one()
     assert ligne.action == "archive.preparee"
 
@@ -158,7 +162,9 @@ def test_verification_puis_audio_16khz_mono(db, original, tmp_path, monkeypatch)
         "deposer_derive",
         lambda chemin, cle: derives.setdefault(cle, chemin.read_bytes()) and cle,
     )
-    archive = _archive(db, [], empreinte_sha256=hashlib.sha256(original.read_bytes()).hexdigest())
+    archive = _archive(
+        db, [], empreinte_sha256=hashlib.sha256(original.read_bytes()).hexdigest()
+    )
     ctx = Contexte(db=db, archive=archive, dossier=tmp_path)
 
     assert "identique" in taches.etape_verification(ctx)

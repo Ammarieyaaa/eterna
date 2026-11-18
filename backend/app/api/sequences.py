@@ -53,7 +53,9 @@ def sous_titres_vtt(
     sequence = db.get(Sequence, sequence_id)
     if langue == "original":
         lignes = db.scalars(
-            select(Segment).where(Segment.sequence_id == sequence_id).order_by(Segment.debut_s)
+            select(Segment)
+            .where(Segment.sequence_id == sequence_id)
+            .order_by(Segment.debut_s)
         ).all()
     else:
         lignes = db.scalars(
@@ -166,7 +168,9 @@ def modifier(
             raise HTTPException(422, str(erreur)) from None
         if a_retirer:
             sequence.validations = {
-                e: v for e, v in (sequence.validations or {}).items() if e not in a_retirer
+                e: v
+                for e, v in (sequence.validations or {}).items()
+                if e not in a_retirer
             }
     db.commit()
     return verification.resume_sequence(db, sequence)
@@ -217,7 +221,9 @@ def _lignes(db: Session, sequence: Sequence) -> list[dict]:
 
 
 @router.get("/{sequence_id}/sous-titres")
-def sous_titres(cible: Proprietaire, db: Annotated[Session, Depends(get_db)]) -> list[dict]:
+def sous_titres(
+    cible: Proprietaire, db: Annotated[Session, Depends(get_db)]
+) -> list[dict]:
     return _lignes(db, cible[0])
 
 
@@ -232,7 +238,9 @@ def corriger_sous_titres(
     _modifiable(archive)
     par_id = {
         st.id: st
-        for st in db.scalars(select(SousTitre).where(SousTitre.sequence_id == sequence.id))
+        for st in db.scalars(
+            select(SousTitre).where(SousTitre.sequence_id == sequence.id)
+        )
     }
     inconnues = [str(ligne.id) for ligne in correction.lignes if ligne.id not in par_id]
     if inconnues:
@@ -253,7 +261,9 @@ def corriger_accords(
     _modifiable(archive)
     existants = {
         a.id: a
-        for a in db.scalars(select(AccordPersonne).where(AccordPersonne.sequence_id == sequence.id))
+        for a in db.scalars(
+            select(AccordPersonne).where(AccordPersonne.sequence_id == sequence.id)
+        )
     }
     gardes = set()
     for personne in accords.personnes:

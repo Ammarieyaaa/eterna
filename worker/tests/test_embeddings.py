@@ -184,7 +184,9 @@ def test_indexation_ecrit_les_vecteurs_et_journalise(db):
     ).one()
     assert (tache.statut, tache.progression) == ("terminee", 100)
     ligne = db.scalars(
-        select(Journal).where(Journal.objet_id == str(archive.id)).order_by(Journal.id.desc())
+        select(Journal)
+        .where(Journal.objet_id == str(archive.id))
+        .order_by(Journal.id.desc())
     ).first()
     assert (ligne.acteur, ligne.action) == ("ia", "indexation")
 
@@ -234,14 +236,18 @@ def test_recherche_par_le_sens_utilise_l_index_hnsw(db):
         "SELECT texte FROM segment WHERE archive_id = :archive "
         "ORDER BY vecteur <=> CAST(:q AS vector) LIMIT 1"
     )
-    plus_proche = db.execute(text(sql), {"archive": archive.id, "q": requete}).scalar_one()
+    plus_proche = db.execute(
+        text(sql), {"archive": archive.id, "q": requete}
+    ).scalar_one()
     assert plus_proche == "La neige à Montréal"
 
     # Sur une petite table, PostgreSQL préfère parcourir tout : on vérifie que
     # l'index HNSW peut servir la requête de recherche dès qu'il devient utile.
     db.execute(text("SET LOCAL enable_seqscan = off"))
     plan = db.execute(
-        text("EXPLAIN SELECT id FROM segment ORDER BY vecteur <=> CAST(:q AS vector) LIMIT 10"),
+        text(
+            "EXPLAIN SELECT id FROM segment ORDER BY vecteur <=> CAST(:q AS vector) LIMIT 10"
+        ),
         {"q": requete},
     ).scalars()
     assert "ix_segment_vecteur_hnsw" in "\n".join(plan)

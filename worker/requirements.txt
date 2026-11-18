@@ -1,16 +1,16 @@
-# Dépendances du worker IA — versions exactes figées.
+# Dépendances du worker IA — versions exactes figées : celles des images Docker testées (18 nov).
 # PyTorch en version CPU (~200 Mo au lieu de ~2,5 Go avec CUDA) : tout tourne sur CPU.
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.7.0+cpu
+torch==2.15.0+cpu
 # pydantic-settings : lu par app.core (modèles partagés avec l'API).
 pydantic-settings==2.16.3
-rq==2.3.3
+rq==3.0.0
 redis==8.1.0
-boto3==1.38.37
+boto3==1.44.5
 sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
 pgvector==0.5.1
-faster-whisper==1.1.1
-scenedetect[opencv]==0.6.6
-sentence-transformers==4.1.0
-codecarbon==2.9.3
+faster-whisper==1.2.1
+scenedetect[opencv]==0.7.3
+sentence-transformers==6.3.0
+codecarbon==3.3.2
