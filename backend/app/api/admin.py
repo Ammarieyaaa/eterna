@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import exiger_role
-from app.models import Journal, Licence, Sequence, Utilisateur
+from app.models import Journal, Licence, MessageContact, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.licences import DemandeEducation
 from app.models.signalements import DemandeRetrait, Signalement
@@ -68,6 +68,9 @@ def resume(admin: Admin, db: Base) -> dict:
             ),
             "signalements": db.scalar(
                 select(func.count()).where(Signalement.statut == "ouvert")
+            ),
+            "messages": db.scalar(
+                select(func.count()).where(MessageContact.statut == "nouveau")
             ),
         },
         "activite": [
