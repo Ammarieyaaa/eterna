@@ -8,6 +8,9 @@ export type Utilisateur = {
   role: Role;
   /** Précision affichée sous le nom (« Archiveur », « Équipe Eterna, modération »…). */
   fonction?: string;
+  /** Organisation de l'archiveur (« Fonds Mémoire du Sud »), affichée dans son en-tête. */
+  organisation?: string | null;
+  telephone?: string | null;
 };
 
 /** Initiales pour l'avatar : « Nadia Benali » → « NB », « Ines » → « I ». */

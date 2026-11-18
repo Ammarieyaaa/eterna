@@ -14,10 +14,32 @@ export const ENTREES_MENU_COMPTE = [
   { libelle: "Paramètres du compte", href: "/compte/parametres" },
 ] as const;
 
+/** Entrées du menu selon le rôle : chacun retrouve son espace depuis n'importe quelle page. */
+export const ENTREES_PAR_ROLE: Record<Utilisateur["role"], ReadonlyArray<{ libelle: string; href: string }>> = {
+  createur: ENTREES_MENU_COMPTE,
+  archiveur: [
+    { libelle: "Espace archiveur", href: "/archiveur" },
+    { libelle: "Mes archives", href: "/archiveur/archives" },
+    { libelle: "Revenus", href: "/archiveur/revenus" },
+    { libelle: "Paramètres", href: "/archiveur/parametres" },
+  ],
+  admin: [
+    { libelle: "Espace équipe Eterna", href: "/admin" },
+    { libelle: "Journal", href: "/admin/journal" },
+  ],
+};
+
 const classesEntree = "flex w-full rounded-lg px-3 py-2.5 text-left text-corps text-encre hover:bg-surface focus-visible:bg-surface";
 
+type Props = {
+  utilisateur: Utilisateur;
+  /** Texte du bouton : « Mon espace » sur le site, le nom de l'organisation dans l'espace archiveur. */
+  libelle?: string;
+};
+
 /** Bouton « Mon espace » et son menu (maquette En-tête, variante Menu=Ouvert). */
-export function MenuCompte({ utilisateur }: { utilisateur: Utilisateur }) {
+export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
+  const entrees = ENTREES_PAR_ROLE[utilisateur.role] ?? ENTREES_MENU_COMPTE;
   const [ouvert, setOuvert] = useState(false);
   const idMenu = useId();
   const racine = useRef<HTMLDivElement>(null);
@@ -78,8 +100,8 @@ export function MenuCompte({ utilisateur }: { utilisateur: Utilisateur }) {
           ouvert && "bg-surface",
         )}
       >
-        <Avatar nom={utilisateur.nom} />
-        Mon espace
+        <Avatar nom={libelle === "Mon espace" ? utilisateur.nom : libelle} />
+        <span className="max-w-[220px] truncate">{libelle}</span>
       </button>
       {ouvert && (
         <div
@@ -95,7 +117,7 @@ export function MenuCompte({ utilisateur }: { utilisateur: Utilisateur }) {
             <p className="truncate text-petit text-secondaire">{utilisateur.courriel}</p>
           </div>
           <div role="separator" className="h-px bg-bordure" />
-          {ENTREES_MENU_COMPTE.map((entree) => (
+          {entrees.map((entree) => (
             <Link key={entree.href} href={entree.href} role="menuitem" tabIndex={-1} className={classesEntree} onClick={() => setOuvert(false)}>
               {entree.libelle}
             </Link>

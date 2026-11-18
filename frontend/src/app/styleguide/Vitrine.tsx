@@ -199,9 +199,8 @@ export function Vitrine() {
 
       <Section titre="Menus de gauche">
         <div className="flex flex-wrap gap-6">
-          <NavigationArchiveur utilisateur={ARCHIVEUR} aVerifier={1} className="h-[560px] w-[264px] rounded-lg border" />
+          <NavigationArchiveur aVerifier={1} className="h-[560px] w-[264px] rounded-lg border" />
           <NavigationAdmin
-            utilisateur={ADMIN}
             compteurs={{ education: 3, archiveurs: 2, signalements: 1 }}
             className="h-[560px] w-[264px] rounded-lg border"
           />
