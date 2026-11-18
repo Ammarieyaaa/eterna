@@ -552,3 +552,121 @@ def test_texte_engagement_aucune_sequence_publiee():
     )
     assert "avoir relu la transcription de cette archive," in texte
     assert "0 séquence" not in texte
+
+
+# --- Archive publiée (C11) -------------------------------------------------------------
+
+
+def _archive_signee(db, connecte):
+    """Archive signée par `Amel Haddad` ; la séquence 2 reste bloquée faute d'accord."""
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    _, s2, _ = _sequences(db, archive)
+    client.patch(
+        f"/sequences/{s2.id}/accords",
+        json={"personnes": [{"description": "Client du café", "statut": "manquant"}]},
+    )
+    _tout_valider(client, archive)
+    reponse = _signer(client, archive, _code(client, archive))
+    assert reponse.status_code == 201, reponse.text
+    return archiveur, archive, client, s2, reponse.json()
+
+
+def test_attestation_404_tant_que_l_archive_n_est_pas_signee(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+
+    for chemin in ("attestation", "attestation.pdf"):
+        reponse = client.get(f"/archives/{archive.id}/{chemin}")
+        assert reponse.status_code == 404
+        assert "pas encore été signée" in reponse.json()["detail"]
+
+
+def test_attestation_apres_signature(db, connecte):
+    _, archive, client, s2, signe = _archive_signee(db, connecte)
+
+    reponse = client.get(f"/archives/{archive.id}/attestation")
+
+    assert reponse.status_code == 200, reponse.text
+    corps = reponse.json()
+    assert corps["attestation_id"] == signe["attestation_id"]
+    assert corps["archive"] == {"id": str(archive.id), "titre": "Médina de Tunis, 1990"}
+    assert corps["nom_complet"] == "Amel Haddad"
+    assert corps["signe_le"] == signe["signe_le"]
+    assert corps["empreinte_sha256"] == signe["empreinte_sha256"]
+    assert corps["intacte"] is True
+    assert corps["sequences_publiees"] == 2
+    assert corps["sequences_bloquees"] == [
+        {
+            "id": str(s2.id),
+            "numero": 2,
+            "titre": "Séquence 2",
+            "motif": "accord manquant",
+            "accords_manquants": [
+                {"description": "Client du café", "statut": "manquant"}
+            ],
+        }
+    ]
+
+
+def test_attestation_falsifiee_n_est_plus_intacte(db, connecte):
+    _, archive, client, _, signe = _archive_signee(db, connecte)
+    attestation = db.get(Attestation, uuid.UUID(signe["attestation_id"]))
+    attestation.recapitulatif = {**attestation.recapitulatif, "signe_le": "falsifié"}
+    db.flush()
+
+    assert client.get(f"/archives/{archive.id}/attestation").json()["intacte"] is False
+
+
+def test_attestation_ne_modifie_rien(db, connecte):
+    # Règles 9 et 12 : la lecture n'ajoute ni ne change aucune ligne.
+    _, archive, client, _, _ = _archive_signee(db, connecte)
+    avant = (
+        db.scalar(text("SELECT count(*) FROM attestation")),
+        db.scalar(text("SELECT count(*) FROM journal")),
+    )
+
+    client.get(f"/archives/{archive.id}/attestation")
+    client.get(f"/archives/{archive.id}/attestation.pdf")
+
+    assert (
+        db.scalar(text("SELECT count(*) FROM attestation")),
+        db.scalar(text("SELECT count(*) FROM journal")),
+    ) == avant
+
+
+def test_attestation_pdf(db, connecte):
+    _, archive, client, _, signe = _archive_signee(db, connecte)
+
+    reponse = client.get(f"/archives/{archive.id}/attestation.pdf")
+
+    assert reponse.status_code == 200, reponse.text
+    assert reponse.headers["content-type"] == "application/pdf"
+    assert "attachment" in reponse.headers["content-disposition"]
+    assert reponse.content.startswith(b"%PDF")
+    assert signe["empreinte_sha256"]
+
+
+@pytest.mark.parametrize("chemin", ["attestation", "attestation.pdf"])
+def test_attestation_reservee_au_proprietaire(db, connecte, chemin):
+    _, archive, _, _, _ = _archive_signee(db, connecte)
+
+    # Un autre archiveur, et même l'équipe Eterna : 404, comme pour la signature.
+    for autre in (_utilisateur(db), _utilisateur(db, "admin")):
+        client = connecte(autre)
+        assert client.get(f"/archives/{archive.id}/{chemin}").status_code == 404
+
+
+@pytest.mark.parametrize("chemin", ["attestation", "attestation.pdf"])
+def test_attestation_sans_session_refusee(db, connecte, chemin):
+    _, archive, _, _, _ = _archive_signee(db, connecte)
+    app.dependency_overrides.pop(utilisateur_courant, None)
+
+    assert TestClient(app).get(f"/archives/{archive.id}/{chemin}").status_code == 401
+
+
+def test_attestation_archive_inconnue_404(db, connecte):
+    client = connecte(_utilisateur(db))
+    assert client.get(f"/archives/{uuid.uuid4()}/attestation").status_code == 404
