@@ -1,0 +1,210 @@
+"""Tâche RQ `preparer_archive` : enchaîne les étapes choisies par l'archiveur.
+
+Règle 2 : le worker travaille sur une copie de l'original, dont il recalcule le
+SHA-256 avant toute chose ; tout ce qu'il produit va dans le bucket `derives`.
+Règle 8 : seules les étapes prévues au dépôt (`tache_preparation`) tournent.
+
+Une étape en erreur garde son message et n'efface rien : les étapes déjà faites
+restent faites, et l'archive ne passe pas « à vérifier ».
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from app.core.db import SessionLocal
+from app.models import Archive, TachePreparation
+from app.services import journal, stockage
+from app.services.preparation import ETAPES
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+PAS_ENCORE = "Pas encore disponible dans ce prototype : étape passée."
+# Elles préparent les fichiers de travail (copie vérifiée, son) dans un dossier
+# temporaire : à chaque relance, on les refait pour que les étapes suivantes les aient.
+TOUJOURS_REJOUEES = ("verification", "audio")
+
+
+class EtapeIndisponible(Exception):
+    """L'étape n'est pas encore écrite (autre ticket) : on la passe sans erreur."""
+
+
+@dataclass
+class Contexte:
+    db: Session
+    archive: Archive
+    dossier: Path
+    original: Path | None = None
+    audio: Path | None = None
+
+
+# --- Étapes ----------------------------------------------------------------------
+
+
+def etape_verification(ctx: Contexte) -> str:
+    """Copie locale de l'original et SHA-256 recalculé : il doit être identique."""
+    ctx.original = ctx.dossier / f"original{Path(ctx.archive.cle_original).suffix}"
+    stockage.telecharger(ctx.archive.cle_original, ctx.original)
+    empreinte = stockage.sha256_fichier(ctx.original)
+    if empreinte != ctx.archive.empreinte_sha256:
+        raise RuntimeError(
+            "L'empreinte de l'original ne correspond plus à celle du dépôt."
+        )
+    return "Original intact : empreinte SHA-256 identique à celle du dépôt."
+
+
+def etape_audio(ctx: Contexte) -> str:
+    """Son en 16 kHz mono (format de Whisper), rangé comme couche dérivée."""
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg est introuvable sur le worker.")
+    ctx.audio = ctx.dossier / "audio.wav"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            str(ctx.original),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            str(ctx.audio),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=3600,
+    )
+    stockage.deposer_derive(ctx.audio, f"archives/{ctx.archive.id}/audio.wav")
+    return "Son extrait (16 kHz, mono)."
+
+
+def etape_transcription(ctx: Contexte) -> str:
+    from pipelines.transcription import transcrire_archive
+
+    langues = ctx.archive.langues or []
+    nombre = transcrire_archive(
+        ctx.db,
+        ctx.archive.id,
+        str(ctx.audio),
+        langue=langues[0] if len(langues) == 1 else None,
+    )
+    return f"{nombre} passages transcrits, à relire."
+
+
+def etape_decoupage(ctx: Contexte) -> str:
+    """P-03 : `pipelines.decoupage.decouper_archive(db, archive_id, chemin_original)`."""
+    try:
+        from pipelines.decoupage import decouper_archive
+    except ImportError:
+        raise EtapeIndisponible from None
+    nombre = decouper_archive(ctx.db, ctx.archive.id, str(ctx.original))
+    return f"{nombre} séquences proposées."
+
+
+def etape_indexation(ctx: Contexte) -> str:
+    from pipelines.embeddings import indexer_archive
+
+    nombre = indexer_archive(ctx.db, ctx.archive.id)
+    return f"{nombre} passages indexés pour la recherche."
+
+
+def etape_indisponible(ctx: Contexte) -> str:
+    raise EtapeIndisponible
+
+
+ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
+    "verification": etape_verification,
+    "audio": etape_audio,
+    "restauration": etape_indisponible,
+    "transcription": etape_transcription,
+    "decoupage": etape_decoupage,
+    "sous_titres": etape_indisponible,  # P-04
+    "titres": etape_indisponible,  # P-12
+    "prix": etape_indisponible,  # P-05
+    "indexation": etape_indexation,
+}
+
+
+# --- Enchaînement ----------------------------------------------------------------
+
+
+def _taches(db: Session, archive_id: uuid.UUID) -> dict[str, TachePreparation]:
+    return {
+        t.etape: t
+        for t in db.scalars(
+            select(TachePreparation).where(TachePreparation.archive_id == archive_id)
+        )
+    }
+
+
+def executer(
+    db: Session,
+    archive_id: uuid.UUID,
+    etapes: dict[str, Callable[[Contexte], str]] | None = None,
+) -> str:
+    """Exécute les étapes prévues dans l'ordre. Renvoie le statut final de l'archive."""
+    etapes = etapes or ETAPES_EXECUTABLES
+    archive = db.get(Archive, archive_id)
+    if archive is None:
+        raise ValueError(f"Archive introuvable : {archive_id}")
+
+    with stockage.dossier_temporaire() as dossier:
+        ctx = Contexte(db=db, archive=archive, dossier=Path(dossier))
+        for nom in ETAPES:
+            tache = _taches(db, archive_id).get(nom)
+            if tache is None:
+                continue  # non choisie par l'archiveur
+            if tache.statut == "terminee" and nom not in TOUJOURS_REJOUEES:
+                continue  # déjà faite lors d'un essai précédent
+            tache.statut, tache.progression, tache.message = "en_cours", 0, None
+            db.commit()
+            try:
+                message = etapes[nom](ctx)
+            except EtapeIndisponible:
+                db.rollback()
+                tache = _taches(db, archive_id)[nom]
+                tache.statut, tache.progression, tache.message = (
+                    "en_attente",
+                    0,
+                    PAS_ENCORE,
+                )
+                db.commit()
+                continue
+            # Toute erreur d'une étape (ffmpeg, modèle, base…) doit être enregistrée.
+            except Exception as erreur:  # noqa: BLE001
+                db.rollback()
+                tache = _taches(db, archive_id)[nom]
+                tache.statut = "echouee"
+                tache.message = f"{ETAPES[nom]} : échec ({erreur})."
+                db.commit()
+                return db.get(Archive, archive_id).statut
+            tache = _taches(db, archive_id)[nom]
+            tache.statut, tache.progression, tache.message = "terminee", 100, message
+            db.commit()
+
+    archive = db.get(Archive, archive_id)
+    archive.statut = "a_verifier"
+    journal.ecrire(
+        db,
+        acteur="ia",
+        action="archive.preparee",
+        objet=archive,
+        details={"etapes": sorted(_taches(db, archive_id))},
+    )
+    db.commit()
+    return archive.statut
+
+
+def preparer_archive(archive_id: str) -> str:
+    """Point d'entrée RQ (file `eterna`), mis en file par `POST /archives`."""
+    with SessionLocal() as db:
+        return executer(db, uuid.UUID(archive_id))
