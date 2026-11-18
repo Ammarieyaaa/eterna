@@ -98,3 +98,87 @@ def test_resume_reserve_aux_archiveurs(db):
         assert r.status_code == 403
     finally:
         app.dependency_overrides.clear()
+
+
+def test_revenus_calcules_avec_part_eterna_transparente(db):
+    """C12 · GET /archiveur/revenus renvoie les indicateurs et le détail avec 70% et 30%."""
+    moi = _utilisateur(db)
+    autre = _utilisateur(db)
+    publiees_moi = _archive(db, moi, "publiee", 3600.0, ["publiee", "publiee"])
+    publiees_autre = _archive(db, autre, "publiee", 3600.0, ["publiee"])
+    createur = _utilisateur(db, "createur")
+
+    # 2 licences pour moi (une doc à 90 DT, une réseaux à 40 DT)
+    db.add(
+        Licence(
+            numero="ETR-2026-00001",
+            sequence_id=publiees_moi[0].id,
+            createur_id=createur.id,
+            usage="documentaire",
+            statut="active",
+            prix_millimes=90000,
+            part_archiveur_millimes=63000,
+            part_eterna_millimes=27000,
+            territoire="monde entier",
+            debut=maintenant_utc(),
+        )
+    )
+    db.add(
+        Licence(
+            numero="ETR-2026-00002",
+            sequence_id=publiees_moi[1].id,
+            createur_id=createur.id,
+            usage="reseaux",
+            statut="active",
+            prix_millimes=40000,
+            part_archiveur_millimes=28000,
+            part_eterna_millimes=12000,
+            territoire="monde entier",
+            debut=maintenant_utc(),
+        )
+    )
+    # 1 licence pour l'autre archiveur (ne doit pas apparaître dans mes revenus)
+    db.add(
+        Licence(
+            numero="ETR-2026-00003",
+            sequence_id=publiees_autre[0].id,
+            createur_id=createur.id,
+            usage="documentaire",
+            statut="active",
+            prix_millimes=100000,
+            part_archiveur_millimes=70000,
+            part_eterna_millimes=30000,
+            territoire="monde entier",
+            debut=maintenant_utc(),
+        )
+    )
+    db.flush()
+
+    try:
+        r = _client(db, moi).get("/archiveur/revenus")
+        assert r.status_code == 200
+        data = r.json()
+        assert data["ce_mois_ci_millimes"] == 63000 + 28000  # 91 000 millimes = 91 DT
+        assert data["licences_vendues_mois"] == 2
+        assert data["part_archiveur_pourcent"] == 70
+        assert "prochain_virement_texte" in data
+        assert len(data["lignes"]) == 2
+
+        # Vérifier la transparence 70 % / 30 % sur chaque ligne
+        ligne1 = data["lignes"][0]
+        assert ligne1["prix_millimes"] == 40000 or ligne1["prix_millimes"] == 90000
+        for ligne in data["lignes"]:
+            assert (
+                ligne["part_archiveur_millimes"] + ligne["part_eterna_millimes"]
+                == ligne["prix_millimes"]
+            )
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_revenus_reserve_aux_archiveurs(db):
+    try:
+        r = _client(db, _utilisateur(db, "createur")).get("/archiveur/revenus")
+        assert r.status_code == 403
+    finally:
+        app.dependency_overrides.clear()
