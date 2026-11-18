@@ -294,6 +294,8 @@ def resume_sequence(db: Session, sequence: Sequence) -> dict[str, Any]:
         "annee": sequence.annee,
         "mots_cles": sequence.mots_cles,
         "prix_documentaire_millimes": sequence.prix_documentaire_millimes,
+        # P-05 : proposition de l'IA, affichée à côté de « Votre prix » en C9.
+        "prix_propose": sequence.prix_propose,
         "statut": sequence.statut,
         "validations": sorted((sequence.validations or {}).keys()),
         "accords": [
