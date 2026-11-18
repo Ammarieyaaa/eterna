@@ -15,7 +15,7 @@ export function BoutonEnTeteCompte() {
     );
   }
 
-  if (chemin === "/inscription") {
+  if (chemin === "/inscription" || chemin.startsWith("/mot-de-passe")) {
     return (
       <LienBouton href="/connexion" variante="secondaire" taille="petit">
         Se connecter
