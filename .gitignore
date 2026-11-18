@@ -17,6 +17,8 @@ node_modules/
 data/
 media/
 models/
+# … sauf les modèles SQLAlchemy, partagés par l'API et le worker.
+!backend/app/models/
 *.mp4
 *.mov
 *.mkv

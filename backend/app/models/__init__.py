@@ -1,0 +1,34 @@
+"""Modèles SQLAlchemy d'Eterna, partagés par l'API et le worker.
+
+Importer ce paquet enregistre toutes les tables dans `Base.metadata` (utilisé par Alembic).
+"""
+
+from app.models.archives import Archive, TachePreparation
+from app.models.base import Base
+from app.models.comptes import Session, Utilisateur
+from app.models.journal import Journal
+from app.models.licences import DemandeEducation, Facture, Favori, Licence, Paiement
+from app.models.sequences import AccordPersonne, Segment, Sequence, SousTitre
+from app.models.signalements import DemandeRetrait, Signalement
+from app.models.signatures import Attestation
+
+__all__ = [
+    "AccordPersonne",
+    "Archive",
+    "Attestation",
+    "Base",
+    "DemandeEducation",
+    "DemandeRetrait",
+    "Facture",
+    "Favori",
+    "Journal",
+    "Licence",
+    "Paiement",
+    "Segment",
+    "Sequence",
+    "Session",
+    "Signalement",
+    "SousTitre",
+    "TachePreparation",
+    "Utilisateur",
+]
