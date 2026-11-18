@@ -12,6 +12,9 @@ __pycache__/
 # Node
 node_modules/
 .next/
+# Résultats de Playwright (captures, vidéos, traces)
+test-results/
+playwright-report/
 
 # Données et modèles : jamais dans le dépôt
 data/
