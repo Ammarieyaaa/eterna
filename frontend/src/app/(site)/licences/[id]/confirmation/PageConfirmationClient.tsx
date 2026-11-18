@@ -3,6 +3,7 @@
 import { Check, FileCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
 import { dateLongue, USAGE_PHRASE, type Licence } from "@/lib/licences";
@@ -81,18 +82,8 @@ function Contenu({ licence, courriel }: { licence: Licence; courriel?: string })
         {licence.fin ? ` jusqu'au ${dateLongue(licence.fin)}` : ""}.
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled
-          aria-describedby="aide-telechargement"
-          className="inline-flex h-12 items-center rounded-full bg-encre px-6 text-corps font-medium text-inverse opacity-50"
-        >
-          Télécharger la vidéo
-        </button>
-        <span id="aide-telechargement" className="text-petit text-secondaire">
-          Bientôt disponible
-        </span>
+      <div className="mt-6">
+        <LienBouton href={`/licences/${licence.id}/telechargement`}>Télécharger la vidéo</LienBouton>
       </div>
 
       <ul className="mt-5 flex flex-col gap-1 rounded-xl bg-surface px-6 py-3">
