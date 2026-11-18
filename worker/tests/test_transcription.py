@@ -3,6 +3,8 @@
 import itertools
 import math
 import os
+import shutil
+import subprocess
 import uuid
 from types import SimpleNamespace
 
@@ -45,6 +47,15 @@ class ModeleSimule:
     def transcribe(self, audio, **options):
         self.options = options
         return iter(self.segments), SimpleNamespace(language=self.langue)
+
+
+CHARGER_AUDIO_REEL = transcription.charger_audio
+
+
+@pytest.fixture(autouse=True)
+def sans_decodage(monkeypatch):
+    """Les fichiers des tests sont fictifs : le décodage ffmpeg est court-circuité."""
+    monkeypatch.setattr(transcription, "charger_audio", lambda chemin: chemin)
 
 
 # --- Conversion ------------------------------------------------------------
@@ -294,3 +305,33 @@ def test_vrai_modele_sur_un_fichier():
     assert segments
     for precedent, suivant in itertools.pairwise(segments):
         assert suivant.debut_s >= precedent.fin_s
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg nécessaire")
+def test_decodage_ffmpeg_16khz_mono(tmp_path):
+    """Vrai décodage : une seconde de son → ~16 000 échantillons entre -1 et 1."""
+    chemin = tmp_path / "bip.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=1",
+            "-ac",
+            "2",
+            "-ar",
+            "44100",
+            str(chemin),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    signal = CHARGER_AUDIO_REEL(str(chemin))
+    assert str(signal.dtype) == "float32"
+    assert abs(len(signal) - 16000) < 1600
+    assert float(abs(signal).max()) <= 1.0
+    assert float(abs(signal).max()) > 0.05
