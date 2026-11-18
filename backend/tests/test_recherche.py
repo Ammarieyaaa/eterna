@@ -261,6 +261,48 @@ def test_filtre_epoque(client, db):
     assert str(recent.id) not in ids
 
 
+def test_filtre_archive(client, db):
+    ici = publier(db, ["Un mariage à Sfax"])
+    ailleurs = publier(db, ["Un mariage à Sousse"])
+
+    ids = _ids(
+        client.get(
+            "/recherche", params={"q": "mariage", "archive": str(ici.archive_id)}
+        )
+    )
+    assert ids == [str(ici.id)]
+    assert str(ailleurs.id) not in ids
+
+
+def test_filtre_archive_ne_montre_pas_les_sequences_cachees(client, db):
+    # Règle 1 : filtrer sur une archive ne contourne pas la visibilité.
+    visible = publier(db, ["Un mariage à Sfax"])
+    cachee = publier(
+        db,
+        ["Un mariage à Sousse"],
+        archive=db.get(Archive, visible.archive_id),
+        numero=2,
+    )
+    cachee.statut = "bloquee"
+    db.flush()
+
+    ids = _ids(
+        client.get(
+            "/recherche", params={"q": "mariage", "archive": str(visible.archive_id)}
+        )
+    )
+    assert ids == [str(visible.id)]
+
+
+def test_archive_invalide_refusee(client):
+    assert (
+        client.get(
+            "/recherche", params={"q": "mariage", "archive": "pas-un-uuid"}
+        ).status_code
+        == 422
+    )
+
+
 def test_epoque_inversee_refusee(client):
     reponse = client.get("/recherche", params={"q": "mariage", "de": 1990, "a": 1960})
     assert reponse.status_code == 422
