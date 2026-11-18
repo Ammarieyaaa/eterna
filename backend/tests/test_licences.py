@@ -546,3 +546,145 @@ def test_demande_education(db):
         assert data["etablissement"] == "INSAT Tunis"
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Justificatif éducation : stockage réel (S3 simulé) et refus
+# ---------------------------------------------------------------------------
+
+
+class _S3Simule:
+    """Bucket en mémoire ; refuse d'écrire sur une clé existante (If-None-Match)."""
+
+    def __init__(self) -> None:
+        self.objets: dict[tuple[str, str], bytes] = {}
+
+    def put_object(self, Bucket, Key, Body, IfNoneMatch=None, **_):  # noqa: N803
+        if IfNoneMatch == "*" and (Bucket, Key) in self.objets:
+            raise RuntimeError("PreconditionFailed")
+        self.objets[(Bucket, Key)] = Body.read() if hasattr(Body, "read") else Body
+
+
+@pytest.fixture
+def s3(monkeypatch) -> _S3Simule:
+    from app.services import stockage
+
+    faux = _S3Simule()
+    monkeypatch.setattr(stockage, "client", lambda: faux)
+    monkeypatch.setattr(stockage, "_buckets_prets", lambda: True)
+    return faux
+
+
+PDF = b"%PDF-1.4\n% justificatif de test\n"
+
+
+def _demande(client, sequence_id, fichier=None):
+    return client.post(
+        "/licences/education",
+        data={
+            "sequence_id": str(sequence_id),
+            "etablissement": "INSAT Tunis",
+            "statut_personne": "Étudiante",
+            "projet": "Mémoire sur les archives orales",
+        },
+        files={"justificatif": fichier} if fichier else None,
+    )
+
+
+def test_justificatif_garde_intact_avec_les_originaux(db, s3):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    try:
+        reponse = _demande(
+            _client(db, createur),
+            seq.id,
+            ("../../carte etudiant.pdf", PDF, "application/pdf"),
+        )
+        assert reponse.status_code == 201, reponse.text
+        [(bucket, cle)] = s3.objets
+        assert bucket == "originaux"  # jamais avec les couches produites par l'IA
+        assert s3.objets[(bucket, cle)] == PDF
+        # Nom généré par le serveur : le nom envoyé n'apparaît pas dans la clé.
+        assert cle.startswith(f"justificatifs/{createur.id}/")
+        assert cle.endswith(".pdf")
+        assert "carte" not in cle and ".." not in cle
+        from app.models.licences import DemandeEducation
+
+        demande = db.query(DemandeEducation).filter_by(createur_id=createur.id).one()
+        assert demande.cle_justificatif == cle
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_justificatif_au_mauvais_format_refuse(db, s3):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    try:
+        client = _client(db, createur)
+        # Annoncé PDF mais ce n'en est pas un.
+        faux_pdf = _demande(client, seq.id, ("j.pdf", b"MZ\x90\x00", "application/pdf"))
+        assert faux_pdf.status_code == 415
+        texte = _demande(client, seq.id, ("j.txt", b"bonjour", "text/plain"))
+        assert texte.status_code == 415
+        assert s3.objets == {}
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_rien_n_est_stocke_pour_une_sequence_invisible(db, s3):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    seq.statut = "bloquee"
+    db.flush()
+    try:
+        reponse = _demande(
+            _client(db, createur), seq.id, ("j.pdf", PDF, "application/pdf")
+        )
+        assert reponse.status_code == 404
+        assert s3.objets == {}
+    finally:
+        app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Règle 10 : un retrait arrivé entre la licence et le paiement bloque le paiement
+# ---------------------------------------------------------------------------
+
+
+def test_paiement_refuse_apres_une_demande_de_retrait(db):
+    from app.models import DemandeRetrait
+    from app.models.licences import Facture, Licence
+
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = svc.creer_licence(db, createur, seq.id, "documentaire", True)
+    db.add(
+        DemandeRetrait(
+            sequence_id=seq.id,
+            qui="personne",
+            message="Je n'ai pas donné mon accord.",
+            statut="a_decider",
+        )
+    )
+    db.flush()
+    try:
+        reponse = _client(db, createur).post(
+            f"/licences/{licence.id}/paiement", json={"moyen": "carte"}
+        )
+        assert reponse.status_code == 409
+        assert "plus disponible" in reponse.json()["detail"]
+        db.refresh(licence)
+        assert db.get(Licence, licence.id).statut == "en_attente"
+        assert db.query(Facture).filter_by(licence_id=licence.id).count() == 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_numeros_de_licence_sans_doublon(db):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    numeros = {
+        svc.creer_licence(db, createur, seq.id, "documentaire", True).numero
+        for _ in range(3)
+    }
+    assert len(numeros) == 3
