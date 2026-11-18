@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 from app.models import Archive, Journal, Segment, TachePreparation, Utilisateur
+from sqlalchemy import select
+
 from pipelines import transcription
 from pipelines.transcription import (
     MotIncertain,
@@ -19,7 +21,6 @@ from pipelines.transcription import (
     transcrire,
     transcrire_archive,
 )
-from sqlalchemy import select
 
 
 def _mot(texte: str, probabilite: float = 0.9) -> SimpleNamespace:

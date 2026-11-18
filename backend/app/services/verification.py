@@ -148,8 +148,7 @@ def etapes_manquantes(db: Session, archive: Archive) -> list[str]:
 def exiger_modifiable(archive: Archive) -> None:
     if archive.statut != "a_verifier":
         raise VerificationImpossible(
-            "Cette archive n'est pas en cours de vérification "
-            f"(statut : {archive.statut})."
+            f"Cette archive n'est pas en cours de vérification (statut : {archive.statut})."
         )
 
 
