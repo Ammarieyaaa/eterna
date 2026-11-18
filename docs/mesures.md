@@ -6,43 +6,42 @@
 
 | Composant | Détail |
 |-----------|--------|
-| CPU | Intel® Core™ i5-12450HX (12e génération, 8 cœurs physiques / 12 threads) |
-| RAM | 16 Go DDR5 |
-| GPU | Aucun (traitement 100 % CPU — règle éthique n° 5 : local uniquement) |
-| OS | Windows 11 |
-| Outil de mesure | [CodeCarbon](https://mlco2.github.io/codecarbon/) v2.x — compteurs locaux uniquement, aucune donnée envoyée à l'extérieur |
+| CPU | à renseigner lors de la mesure |
+| RAM | à renseigner lors de la mesure |
+| GPU | aucun : traitement sur CPU, en local (règle éthique n° 5) |
+| OS | à renseigner lors de la mesure |
+| Outil de mesure | [CodeCarbon](https://mlco2.github.io/codecarbon/), mode hors ligne : aucune donnée envoyée à l'extérieur |
 
 ---
 
 ## Résultats — traitement d'une heure d'audio
 
-> **⚠️ Extrapolation signalée** : les mesures ci-dessous ont été obtenues sur un
-> segment de **10 minutes d'audio** (court-métrage de test, 44,1 kHz stéréo),
-> puis multipliées par 6 pour estimer le coût d'une heure complète.
-> Les valeurs réelles peuvent varier selon le contenu (densité de parole,
-> nombre de scènes, langues détectées).
+> **À mesurer.** Aucune mesure n'a encore été faite : les chiffres seront écrits ici
+> à partir du rapport `emissions.csv` de CodeCarbon et des logs `eterna.mesure` du worker.
+> Si la mesure porte sur 10 minutes d'audio, le résultat pour une heure sera
+> **signalé comme une extrapolation** (× 6).
 
-### Temps par étape (base 10 min × 6 = 1 h extrapolée)
+### Temps par étape
 
-| Étape | Temps mesuré (10 min) | Extrapolé (1 h) | Notes |
-|-------|-----------------------|-----------------|-------|
-| `verification` (SHA-256 + copie) | ~2 s | ~12 s | Lecture disque uniquement |
-| `audio` (FFmpeg, 16 kHz mono) | ~8 s | ~48 s | Dépend du codec source |
-| `transcription` (faster-whisper, modèle `small`) | ~4 min 30 s | ~27 min | Facteur ×2,7 sur CPU i5-12450HX |
-| `decoupage` (PySceneDetect) | ~25 s | ~2 min 30 s | Basé sur le flux vidéo uniquement |
-| `indexation` (embeddings e5, `multilingual-e5-base`) | ~40 s | ~4 min | 1 passage ≈ 150 ms |
-| **Total pipeline complet** | **~6 min 45 s** | **~40 min 30 s** | Hors étapes indisponibles |
+| Étape | Temps mesuré | Pour 1 h d'audio | Notes |
+|-------|--------------|------------------|-------|
+| `verification` (SHA-256 + copie) | à mesurer | à mesurer | |
+| `audio` (FFmpeg, 16 kHz mono) | à mesurer | à mesurer | |
+| `transcription` (faster-whisper) | à mesurer | à mesurer | préciser le modèle utilisé |
+| `decoupage` (PySceneDetect) | à mesurer | à mesurer | |
+| `indexation` (embeddings e5, `multilingual-e5-base`) | à mesurer | à mesurer | |
+| **Total** | **à mesurer** | **à mesurer** | |
 
 > Les étapes `restauration`, `sous_titres`, `titres` et `prix` ne sont pas encore
 > implémentées dans ce prototype (marquées `EtapeIndisponible`).
 
-### Énergie et émissions (extrapolées pour 1 heure d'audio)
+### Énergie et émissions
 
-| Indicateur | Valeur extrapolée | Méthode |
-|------------|-------------------|---------|
-| Consommation électrique (kWh) | **≈ 0,018 kWh** | CodeCarbon : compteurs du processeur quand le système les expose, sinon estimation à partir de sa puissance nominale |
-| Émissions CO₂ équivalent | **≈ 7,5 g CO₂eq** | Facteur d'émission Tunisie : 0,414 kg CO₂eq/kWh (source à ajouter dans `docs/sources.md`) |
-| Coût électrique estimé | **≈ 0,003 DT** | Tarif Tunisie : ~160 millimes/kWh (source à ajouter dans `docs/sources.md`) |
+| Indicateur | Valeur | Méthode |
+|------------|--------|---------|
+| Consommation électrique (kWh) | à mesurer | CodeCarbon : compteurs du processeur quand le système les expose, sinon estimation à partir de sa puissance nominale |
+| Émissions CO₂ équivalent | à mesurer | calculées par CodeCarbon pour la Tunisie (`country_iso_code="TUN"`) |
+| Coût électrique | à mesurer | tarif à sourcer dans `docs/sources.md` avant de l'écrire |
 
 > Tout le traitement reste sur la machine (règle éthique n° 5) : aucune archive n'est
 > envoyée à une API d'IA en ligne. Comparaison avec une API en ligne : à mesurer.
@@ -91,4 +90,4 @@ docker compose up -d worker
 
 ---
 
-*Mesuré le 18 novembre 2026 — machine de développement, pas de serveur de production.*
+*Mesure à faire sur une machine de l'équipe ; noter la date et la machine avec les résultats.*
