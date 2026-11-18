@@ -93,12 +93,13 @@ def test_une_etape_en_erreur_n_efface_rien(db):
 
 
 def test_relance_reprend_apres_les_etapes_faites(db):
-    archive = _archive(db, ["verification", "audio", "transcription"])
-    executer(db, archive.id, _simulees([], echec="audio"))
+    archive = _archive(db, ["verification", "audio", "transcription", "indexation"])
+    executer(db, archive.id, _simulees([], echec="transcription"))
 
     appels: list[str] = []
     assert executer(db, archive.id, _simulees(appels)) == "a_verifier"
-    assert appels == ["audio", "transcription"]
+    # Vérification et son sont refaits (fichiers de travail), le reste reprend.
+    assert appels == ["verification", "audio", "transcription", "indexation"]
 
 
 def test_etape_pas_encore_ecrite_passee_sans_erreur(db):

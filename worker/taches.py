@@ -25,6 +25,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 PAS_ENCORE = "Pas encore disponible dans ce prototype : étape passée."
+# Elles préparent les fichiers de travail (copie vérifiée, son) dans un dossier
+# temporaire : à chaque relance, on les refait pour que les étapes suivantes les aient.
+TOUJOURS_REJOUEES = ("verification", "audio")
 
 
 class EtapeIndisponible(Exception):
@@ -158,8 +161,10 @@ def executer(
         ctx = Contexte(db=db, archive=archive, dossier=Path(dossier))
         for nom in ETAPES:
             tache = _taches(db, archive_id).get(nom)
-            if tache is None or tache.statut == "terminee":
-                continue  # non choisie, ou déjà faite lors d'un essai précédent
+            if tache is None:
+                continue  # non choisie par l'archiveur
+            if tache.statut == "terminee" and nom not in TOUJOURS_REJOUEES:
+                continue  # déjà faite lors d'un essai précédent
             tache.statut, tache.progression, tache.message = "en_cours", 0, None
             db.commit()
             try:
