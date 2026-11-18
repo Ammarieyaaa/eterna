@@ -1,0 +1,71 @@
+# Déploiement continu d'Eterna sur la VM de démo.
+# Se lance tout seul quand la CI de main est verte. Peut être relancé à la main avec un commit précis :
+#   gh workflow run CD -f ref=<sha>        (c'est aussi la procédure de retour arrière)
+# Tant que la variable DEMO_HOTE n'existe pas (ticket CD-02), le job est sauté.
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit à déployer (vide = dernier commit de main)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploiement-demo
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    name: Déployer sur la VM de démo
+    if: >-
+      vars.DEMO_HOTE != '' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: demo
+      url: https://${{ vars.DEMO_DOMAINE }}
+    env:
+      COMMIT: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Mettre à jour et relancer la pile
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ vars.DEMO_HOTE }}
+          username: ${{ vars.DEMO_UTILISATEUR }}
+          key: ${{ secrets.DEMO_CLE_SSH }}
+          fingerprint: ${{ secrets.DEMO_EMPREINTE_SSH }}
+          envs: COMMIT
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            cd /opt/eterna
+            git fetch --depth 1 origin "$COMMIT"
+            git checkout --force --detach FETCH_HEAD
+            echo "$COMMIT" > .version-deployee
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
+            docker image prune -f
+
+      - name: Test de fumée
+        env:
+          DOMAINE: ${{ vars.DEMO_DOMAINE }}
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS "https://$DOMAINE/api/health" | grep -q '"ok"'; then ok=1; break; fi
+            sleep 10
+          done
+          if [ "${ok:-0}" != 1 ]; then
+            echo "::error::L'API ne répond pas sur https://$DOMAINE/api/health. Retour arrière : gh workflow run CD -f ref=<commit précédent>"
+            exit 1
+          fi
+          echo "API en ligne."
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAINE/")
+          echo "Interface : HTTP $code"
+          echo "### Déployé : \`$COMMIT\` sur https://$DOMAINE" >> "$GITHUB_STEP_SUMMARY"
