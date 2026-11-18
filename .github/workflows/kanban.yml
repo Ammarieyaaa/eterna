@@ -1,0 +1,66 @@
+# Tableau Kanban (GitHub Projects) mis à jour tout seul.
+# - nouvelle issue           → ajoutée au projet
+# - branche <type>/<ID>-...  → la carte du ticket passe « En cours »
+# - PR ouverte               → « En revue »
+# - PR fusionnée             → « Fait »
+# Prérequis (ticket CI-04) : secret PROJECT_TOKEN (jeton avec les droits repo et project) et variable PROJET_URL.
+name: Kanban
+
+on:
+  issues:
+    types: [opened, reopened]
+  create:
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  ajouter:
+    name: Ajouter l'issue au projet
+    if: github.event_name == 'issues' && vars.PROJET_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/add-to-project@v1.0.2
+        with:
+          project-url: ${{ vars.PROJET_URL }}
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+
+  deplacer:
+    name: Déplacer la carte du ticket
+    if: github.event_name != 'issues' && vars.PROJET_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Mettre à jour le statut
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PROJET_URL: ${{ vars.PROJET_URL }}
+          EVENEMENT: ${{ github.event_name }}
+          TYPE_REF: ${{ github.event.ref_type }}
+          REF: ${{ github.event.ref }}
+          BRANCHE_PR: ${{ github.event.pull_request.head.ref }}
+          ACTION: ${{ github.event.action }}
+          FUSIONNEE: ${{ github.event.pull_request.merged }}
+          BROUILLON: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENEMENT" = "create" ]; then
+            [ "$TYPE_REF" = "branch" ] || exit 0
+            branche="$REF"; statut="En cours"
+          elif [ "$ACTION" = "closed" ]; then
+            [ "$FUSIONNEE" = "true" ] || exit 0
+            branche="$BRANCHE_PR"; statut="Fait"
+          else
+            [ "$BROUILLON" != "true" ] || exit 0
+            branche="$BRANCHE_PR"; statut="En revue"
+          fi
+          if ! id=$(python3 scripts/kanban.py id-depuis-branche "$branche"); then
+            echo "La branche $branche ne correspond à aucun ticket : rien à faire."
+            exit 0
+          fi
+          python3 scripts/kanban.py statut "$id" "$statut"

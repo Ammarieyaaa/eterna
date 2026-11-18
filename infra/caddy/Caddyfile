@@ -1,0 +1,22 @@
+# Entrée unique de la démo : HTTPS automatique (Let's Encrypt) sur le domaine de la VM.
+# /api/*  → API FastAPI (le préfixe /api est retiré)
+# le reste → interface Next.js (service « web », ajouté par le ticket CI-03)
+{$DOMAINE} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
