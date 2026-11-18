@@ -34,6 +34,9 @@ services:
     env_file: .env
     # Applique les migrations puis démarre l'API : la base est prête dès le premier lancement.
     command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    volumes:
+      # Même poids que le worker : l'API vectorise les requêtes de recherche (P-06).
+      - modeles:/srv/modeles
     depends_on:
       db:
         condition: service_healthy
