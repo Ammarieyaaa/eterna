@@ -90,3 +90,10 @@
     cursor: pointer;
   }
 }
+
+/* Sous-titres du lecteur (B3) : seul usage du jaune, réservé aux sous-titres sur la vidéo. */
+.lecteur-eterna::cue {
+  color: var(--color-sous-titre);
+  background-color: rgb(0 0 0 / 0.55);
+  font-family: var(--font-sans);
+}
