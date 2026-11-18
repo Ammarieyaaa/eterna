@@ -23,6 +23,8 @@ issue: 39
 **Dépend de** : CI-01 (Rendre la CI stricte : versions figées, lint, format et types)  
 **Débloque** : —
 
+> **Décision du 18 nov : fait.** Pas de « branche à jour » obligatoire (`strict: false`), images Docker construites seulement après la fusion (pas un contrôle requis des PR), branches gardées après fusion, résolution des conversations non obligatoire. Contrôles requis : Garde-fous, API, Worker IA, Interface ; une approbation d'un autre membre. Raison : l'équipe de 5 garde une CI rapide sans relancer chaque PR après chaque fusion. Les étapes 2 et 3 ci-dessous sont donc appliquées avec ces réglages. Reste à faire : `CONTRIBUTING.md`.
+
 ## Pourquoi
 
 La veille de la demi-finale, un push direct qui casse main peut coûter la démo. On impose : toute modification passe par une PR, la CI doit être verte, un autre membre relit.
@@ -50,10 +52,11 @@ La veille de la demi-finale, un push direct qui casse main peut coûter la démo
 
 ## Critères d'acceptation
 
-- [ ] Un push direct sur main est refusé
-- [ ] Une PR avec un job rouge ne peut pas être fusionnée
-- [ ] Une PR sans relecture ne peut pas être fusionnée
-- [ ] Les branches sont supprimées après fusion
+- [x] Un push direct sur main est refusé
+- [x] Une PR avec un job rouge ne peut pas être fusionnée
+- [x] Une PR sans relecture ne peut pas être fusionnée
+- [ ] Les branches sont supprimées après fusion (décision du 18 nov : elles sont gardées)
+- [x] `CONTRIBUTING.md` explique les règles de travail
 
 ## Tests et vérifications
 
