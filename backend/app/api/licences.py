@@ -183,9 +183,12 @@ def demander_licence_education(
             )
         import io
 
-        cle = f"justificatifs/{utilisateur.id}/{sequence_id}/{justificatif.filename}"
-        stockage.deposer_derive(io.BytesIO(contenu), cle)
-        cle_justificatif = cle
+        # Rangé à part, jamais avec les couches produites par l'IA ; lu par l'équipe (D2).
+        cle_justificatif = stockage.deposer_document(
+            io.BytesIO(contenu),
+            justificatif.filename,
+            f"justificatifs/{utilisateur.id}",
+        )
 
     try:
         return svc_licences.creer_demande_education(
