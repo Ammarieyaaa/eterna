@@ -495,3 +495,17 @@ def test_accords_ajout_modification_retrait(db, connecte):
         {"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}
     ]
     assert db.query(AccordPersonne).filter_by(sequence_id=sequence.id).count() == 1
+
+
+def test_sous_titres_avec_le_texte_original_au_meme_moment(db, connecte):
+    """C7 : chaque ligne de sous-titre porte l'original prononcé au même moment."""
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur, sous_titres=True)
+    client = connecte(archiveur)
+    premiere = _sequences(db, archive)[0]
+
+    lignes = client.get(f"/sequences/{premiere.id}/sous-titres").json()
+    assert lignes[0]["texte"] == "traduction 0"
+    assert lignes[0]["original"] == "parole 0-0"
+    assert lignes[0]["langue_originale"] == "derja"
+    assert lignes[0]["mots_incertains"] == []

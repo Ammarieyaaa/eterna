@@ -100,13 +100,22 @@ def decider_retrait(
         nouveau_statut = "active"
     else:  # une autre demande attend encore : la séquence reste bloquée
         nouveau_statut = None
+    suspendues = list(
+        db.scalars(
+            select(Licence).where(
+                Licence.sequence_id == sequence.id, Licence.statut == "suspendue"
+            )
+        )
+    )
     changees = 0
     if nouveau_statut:
-        changees = db.execute(
-            update(Licence)
-            .where(Licence.sequence_id == sequence.id, Licence.statut == "suspendue")
-            .values(statut=nouveau_statut)
-        ).rowcount
+        for licence in suspendues:
+            licence.statut = nouveau_statut
+        changees = len(suspendues)
+    # Retirée : les licences en cours sont remboursées (paiement simulé : remboursement simulé).
+    rembourse = (
+        sum(lic.prix_millimes for lic in suspendues) if decision == "retiree" else 0
+    )
     db.flush()
     journal.ecrire(
         db,
@@ -116,6 +125,7 @@ def decider_retrait(
         details={
             "demande_id": str(demande.id),
             "licences": {nouveau_statut: changees} if nouveau_statut else {},
+            "remboursement_simule_millimes": rembourse,
             "piece_identite_supprimee": bool(piece),
         },
     )
