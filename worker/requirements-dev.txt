@@ -1,0 +1,6 @@
+# Outils de développement et de test du worker — versions exactes figées.
+# Inclut toutes les dépendances d'exécution.
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.5

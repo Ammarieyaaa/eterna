@@ -180,9 +180,7 @@ def test_sequence_sous_demande_de_retrait_ne_se_licencie_pas(db):
     createur = _utilisateur(db)
     seq = _sequence_publiee(db)
     db.add(
-        DemandeRetrait(
-            sequence_id=seq.id, qui="personne", message="Je ne veux plus apparaître."
-        )
+        DemandeRetrait(sequence_id=seq.id, qui="personne", message="Je ne veux plus apparaître.")
     )
     db.flush()
     try:
@@ -404,7 +402,7 @@ def test_liste_licences_propres(db):
         client = _client(db, createur1)
         r = client.get("/licences")
         assert r.status_code == 200
-        ids = [l["id"] for l in r.json()]
+        ids = [licence["id"] for licence in r.json()]
         # Seulement la licence de createur1
         assert len(ids) == 1
     finally:

@@ -203,9 +203,7 @@ def enregistrer_segments(
     au travail déjà découpé ou relu. Rien n'est validé ici (`db.commit()` par l'appelant).
     """
     db.execute(
-        delete(Segment).where(
-            Segment.archive_id == archive_id, Segment.sequence_id.is_(None)
-        )
+        delete(Segment).where(Segment.archive_id == archive_id, Segment.sequence_id.is_(None))
     )
     lignes = [
         Segment(
@@ -225,11 +223,7 @@ def enregistrer_segments(
 
 
 def _tache(db: Session, archive_id: uuid.UUID) -> TachePreparation:
-    tache = (
-        db.query(TachePreparation)
-        .filter_by(archive_id=archive_id, etape=ETAPE)
-        .one_or_none()
-    )
+    tache = db.query(TachePreparation).filter_by(archive_id=archive_id, etape=ETAPE).one_or_none()
     if tache is None:
         tache = TachePreparation(archive_id=archive_id, etape=ETAPE)
         db.add(tache)
@@ -260,9 +254,7 @@ def transcrire_archive(
         segments = transcrire(chemin_audio, langue=langue, modele=modele)
         enregistrer_segments(db, archive_id, segments)
         tache.statut, tache.progression = "terminee", 100
-        tache.message = (
-            f"{len(segments)} passages transcrits, à relire par l'archiveur."
-        )
+        tache.message = f"{len(segments)} passages transcrits, à relire par l'archiveur."
         journal.ecrire(
             db,
             acteur="ia",
@@ -290,15 +282,11 @@ def telecharger_modele(nom: str) -> None:
     """Télécharge les poids une fois (seul moment où le réseau sert), avant toute archive."""
     from faster_whisper import WhisperModel
 
-    WhisperModel(
-        nom, device="cpu", compute_type="int8", download_root=settings.dossier_modeles
-    )
+    WhisperModel(nom, device="cpu", compute_type="int8", download_root=settings.dossier_modeles)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Transcription locale (faster-whisper)."
-    )
+    parser = argparse.ArgumentParser(description="Transcription locale (faster-whisper).")
     parser.add_argument("audio", nargs="?", help="fichier audio ou vidéo à transcrire")
     parser.add_argument("--langue", help="fr, ar, derja… (détectée si absente)")
     parser.add_argument(

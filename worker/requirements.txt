@@ -1,15 +1,16 @@
-# Versions à figer avant la démonstration.
-# pydantic-settings : lu par app.core (modèles partagés avec l'API).
+# Dépendances du worker IA — versions exactes figées.
 # PyTorch en version CPU (~200 Mo au lieu de ~2,5 Go avec CUDA) : tout tourne sur CPU.
 --extra-index-url https://download.pytorch.org/whl/cpu
-pydantic-settings
-rq
-redis
-boto3
-sqlalchemy
-psycopg[binary]
-pgvector
-faster-whisper
-scenedetect[opencv]
-sentence-transformers
-codecarbon
+torch==2.7.0+cpu
+# pydantic-settings : lu par app.core (modèles partagés avec l'API).
+pydantic-settings==2.16.3
+rq==2.3.3
+redis==8.1.0
+boto3==1.38.37
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+faster-whisper==1.1.1
+scenedetect[opencv]==0.6.6
+sentence-transformers==4.1.0
+codecarbon==2.9.3

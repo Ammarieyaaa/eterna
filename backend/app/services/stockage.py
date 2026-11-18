@@ -93,9 +93,7 @@ def assurer_buckets(s3: Any | None = None) -> None:
     if settings.s3_bucket_originaux not in existants:
         try:
             # Le verrouillage d'objet active aussi les versions.
-            s3.create_bucket(
-                Bucket=settings.s3_bucket_originaux, ObjectLockEnabledForBucket=True
-            )
+            s3.create_bucket(Bucket=settings.s3_bucket_originaux, ObjectLockEnabledForBucket=True)
         except ClientError:
             s3.create_bucket(Bucket=settings.s3_bucket_originaux)
             s3.put_bucket_versioning(
@@ -116,9 +114,7 @@ def _buckets_prets() -> bool:
 # --- Vérification du fichier -------------------------------------------------------
 
 
-def copier_et_hacher(
-    flux: BinaryIO, destination: Path, taille_max: int
-) -> tuple[int, str]:
+def copier_et_hacher(flux: BinaryIO, destination: Path, taille_max: int) -> tuple[int, str]:
     """Copie le flux par morceaux en calculant le SHA-256 ; s'arrête au-delà de la taille."""
     empreinte = hashlib.sha256()
     taille = 0
@@ -127,8 +123,7 @@ def copier_et_hacher(
             taille += len(morceau)
             if taille > taille_max:
                 raise FichierRefuse(
-                    f"Le fichier dépasse la taille maximale de "
-                    f"{settings.taille_max_envoi_mo} Mo."
+                    f"Le fichier dépasse la taille maximale de {settings.taille_max_envoi_mo} Mo."
                 )
             empreinte.update(morceau)
             sortie.write(morceau)
@@ -171,9 +166,7 @@ def analyser_media(chemin: Path) -> float:
             "Ce fichier n'est ni une vidéo ni un enregistrement audio lisible."
         ) from None
     if not any(p.get("codec_type") == "audio" for p in infos.get("streams", [])):
-        raise FichierRefuse(
-            "Ce fichier n'a pas de piste son : rien ne pourrait être transcrit."
-        )
+        raise FichierRefuse("Ce fichier n'a pas de piste son : rien ne pourrait être transcrit.")
     try:
         duree = float(infos.get("format", {}).get("duration", 0))
     except (TypeError, ValueError):
@@ -198,9 +191,7 @@ def verifier_fichier(
     if type_mime not in FORMATS_AUTORISES[extension] + TYPES_GENERIQUES:
         raise FichierRefuse("Le type du fichier ne correspond pas à son extension.")
     chemin = dossier / f"depot{extension}"
-    taille, empreinte = copier_et_hacher(
-        flux, chemin, settings.taille_max_envoi_mo * 1024 * 1024
-    )
+    taille, empreinte = copier_et_hacher(flux, chemin, settings.taille_max_envoi_mo * 1024 * 1024)
     duree = analyser_media(chemin)
     return FichierVerifie(chemin, extension, taille, empreinte, duree)
 
@@ -226,26 +217,20 @@ def deposer_original(fichier: FichierVerifie, s3: Any | None = None) -> str:
     return cle
 
 
-def deposer_document(
-    flux: BinaryIO, nom: str | None, prefixe: str, s3: Any | None = None
-) -> str:
+def deposer_document(flux: BinaryIO, nom: str | None, prefixe: str, s3: Any | None = None) -> str:
     """Formulaire d'accord signé (PDF, image) : rangé avec les originaux, jamais modifié."""
     if s3 is None:
         _buckets_prets()
         s3 = client()
     extension = Path(nom or "").suffix.lower()[:10]
     cle = f"{prefixe}/{uuid.uuid4()}{extension}"
-    s3.put_object(
-        Bucket=settings.s3_bucket_originaux, Key=cle, Body=flux, IfNoneMatch="*"
-    )
+    s3.put_object(Bucket=settings.s3_bucket_originaux, Key=cle, Body=flux, IfNoneMatch="*")
     return cle
 
 
 def telecharger(cle: str, destination: Path, bucket: str | None = None) -> Path:
     """Copie locale d'un objet (le worker travaille sur une copie, jamais sur l'original)."""
-    client().download_file(
-        bucket or settings.s3_bucket_originaux, cle, str(destination)
-    )
+    client().download_file(bucket or settings.s3_bucket_originaux, cle, str(destination))
     return destination
 
 

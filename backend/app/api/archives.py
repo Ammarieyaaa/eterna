@@ -70,9 +70,9 @@ def file_preparation() -> Any:
 
 
 def _langues(texte: str | None) -> list[str]:
-    return list(
-        dict.fromkeys(v.strip().lower() for v in (texte or "").split(",") if v.strip())
-    )[:10]
+    return list(dict.fromkeys(v.strip().lower() for v in (texte or "").split(",") if v.strip()))[
+        :10
+    ]
 
 
 def _options(texte: str | None) -> OptionsIA:
@@ -94,9 +94,7 @@ def deposer(
     file: Annotated[Any, Depends(file_preparation)],
     annee: Annotated[int | None, Form(ge=1880, le=2100)] = None,
     lieu: Annotated[str | None, Form(max_length=200)] = None,
-    langues: Annotated[
-        str | None, Form(description="Codes séparés par des virgules")
-    ] = None,
+    langues: Annotated[str | None, Form(description="Codes séparés par des virgules")] = None,
     description: Annotated[str | None, Form(max_length=5000)] = None,
     options: Annotated[str | None, Form(description="Options de l'IA, en JSON")] = None,
     droits_detenus: Annotated[bool, Form()] = False,
@@ -122,8 +120,7 @@ def deposer(
 
     archive_id = uuid.uuid4()
     cles_formulaires = [
-        stockage.deposer_document(f.file, f.filename, f"accords/{archive_id}")
-        for f in formulaires
+        stockage.deposer_document(f.file, f.filename, f"accords/{archive_id}") for f in formulaires
     ]
     etapes = etapes_prevues(options_ia)
     archive = Archive(
@@ -206,9 +203,7 @@ def mes_archives(
         select(
             Sequence.archive_id,
             func.count(Licence.id).label("total_licences"),
-            func.coalesce(func.sum(Licence.part_archiveur_millimes), 0).label(
-                "total_revenus"
-            ),
+            func.coalesce(func.sum(Licence.part_archiveur_millimes), 0).label("total_revenus"),
         )
         .join(Licence, Licence.sequence_id == Sequence.id)
         .where(Sequence.archive_id.in_(archive_ids))
@@ -284,9 +279,7 @@ def preparation(
         for e in ETAPES
         if e in taches
     ]
-    progression = (
-        round(sum(e.progression for e in etapes) / len(etapes)) if etapes else 0
-    )
+    progression = round(sum(e.progression for e in etapes) / len(etapes)) if etapes else 0
     return Preparation(
         archive_id=archive.id,
         statut_archive=archive.statut,
@@ -328,10 +321,7 @@ def sequences_a_verifier(
     db: Annotated[Session, Depends(get_db)],
 ) -> list[dict]:
     """Séquences proposées par l'IA, avec leurs validations et accords (C5 à C9)."""
-    return [
-        verification.resume_sequence(db, s)
-        for s in verification.sequences_de(db, archive.id)
-    ]
+    return [verification.resume_sequence(db, s) for s in verification.sequences_de(db, archive.id)]
 
 
 @router.get("/{archive_id}/verification")

@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 from app.models import Archive, Journal, Segment, TachePreparation, Utilisateur
+from sqlalchemy import select
+
 from pipelines import transcription
 from pipelines.transcription import (
     MotIncertain,
@@ -19,7 +21,6 @@ from pipelines.transcription import (
     transcrire,
     transcrire_archive,
 )
-from sqlalchemy import select
 
 
 def _mot(texte: str, probabilite: float = 0.9) -> SimpleNamespace:
@@ -165,9 +166,7 @@ def test_modele_charge_une_fois_et_hors_ligne(monkeypatch):
 
     import sys
 
-    monkeypatch.setitem(
-        sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=WhisperSimule)
-    )
+    monkeypatch.setitem(sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=WhisperSimule))
     transcription.charger_modele.cache_clear()
     try:
         premier = transcription.charger_modele("small")
@@ -224,9 +223,7 @@ def test_segments_enregistres_rattaches_a_l_archive_et_non_relus(db):
     enregistrer_segments(db, archive.id, segments)
 
     lignes = db.scalars(
-        select(Segment)
-        .where(Segment.archive_id == archive.id)
-        .order_by(Segment.debut_s)
+        select(Segment).where(Segment.archive_id == archive.id).order_by(Segment.debut_s)
     ).all()
     assert [s.texte for s in lignes] == ["Ça faisait trois jours", "qu'il neigeait"]
     # Règle 6 : pas encore de séquence, donc aucune validation possible.
@@ -241,21 +238,15 @@ def test_relance_remplace_la_transcription_non_decoupee(db):
     archive = _archive(db)
     enregistrer_segments(db, archive.id, [SegmentTranscrit(0, 1, "ancien", "fr", 0.5)])
     enregistrer_segments(db, archive.id, [SegmentTranscrit(0, 1, "nouveau", "fr", 0.9)])
-    textes = db.scalars(
-        select(Segment.texte).where(Segment.archive_id == archive.id)
-    ).all()
+    textes = db.scalars(select(Segment.texte).where(Segment.archive_id == archive.id)).all()
     assert textes == ["nouveau"]
 
 
 def test_tache_complete_journalisee(db):
     archive = _archive(db)
-    modele = ModeleSimule(
-        [_segment(0, 1, [_mot(" Bonjour")]), _segment(1, 2, [_mot(" Tunis")])]
-    )
+    modele = ModeleSimule([_segment(0, 1, [_mot(" Bonjour")]), _segment(1, 2, [_mot(" Tunis")])])
 
-    assert (
-        transcrire_archive(db, archive.id, "film.mp4", langue="fr", modele=modele) == 2
-    )
+    assert transcrire_archive(db, archive.id, "film.mp4", langue="fr", modele=modele) == 2
 
     tache = db.scalars(
         select(TachePreparation).where(TachePreparation.archive_id == archive.id)
@@ -266,9 +257,7 @@ def test_tache_complete_journalisee(db):
         100,
     )
     ligne = db.scalars(
-        select(Journal)
-        .where(Journal.objet_id == str(archive.id))
-        .order_by(Journal.id.desc())
+        select(Journal).where(Journal.objet_id == str(archive.id)).order_by(Journal.id.desc())
     ).first()
     assert ligne.action == "transcription"
     assert ligne.acteur == "ia"

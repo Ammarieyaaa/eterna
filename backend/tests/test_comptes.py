@@ -196,7 +196,8 @@ def test_limitation_debit_connexion() -> None:
     limiter.reset()
     client = TestClient(app)
 
-    # Simule get_db pour éviter toute tentative de connexion réseau lors du test de limitation de débit
+    # Simule get_db pour éviter toute tentative de connexion réseau
+    # lors du test de limitation de débit
     class MockSession:
         def scalar(self, *args, **kwargs):
             return None
@@ -212,10 +213,7 @@ def test_limitation_debit_connexion() -> None:
             "email": "inconnu@exemple.org",
             "mot_de_passe": "MauvaisMotDePasse1!",
         }
-        statuses = [
-            client.post("/comptes/connexion", json=payload).status_code
-            for _ in range(6)
-        ]
+        statuses = [client.post("/comptes/connexion", json=payload).status_code for _ in range(6)]
         assert statuses[:5] == [401, 401, 401, 401, 401]
         assert statuses[5] == 429
     finally:
@@ -302,17 +300,13 @@ def test_connexion_admin_journalisee(db: Session, client_db: TestClient) -> None
     from app.models.journal import Journal
 
     ligne = (
-        db.query(Journal)
-        .filter_by(objet_id=str(admin.id), action="connexion.equipe")
-        .one_or_none()
+        db.query(Journal).filter_by(objet_id=str(admin.id), action="connexion.equipe").one_or_none()
     )
     assert ligne is not None
     assert ligne.acteur == str(admin.id)
 
 
-def test_seed_comptes_demo_avec_variable(
-    db: Session, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_seed_comptes_demo_avec_variable(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
     """python -m app.seed crée les 3 comptes de démo sans mot de passe dans le code."""
     mdp_test = "DemoTestPass2026!"
     monkeypatch.setenv("DEMO_MOT_DE_PASSE", mdp_test)

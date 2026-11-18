@@ -1,23 +1,22 @@
-# Versions à figer avant la démonstration.
+# Dépendances d'exécution de l'API — versions exactes figées.
+# Les outils de test (pytest, httpx, ruff) sont dans requirements-dev.txt.
 # PyTorch en version CPU (~200 Mo au lieu de ~2,5 Go avec CUDA) : tout tourne sur CPU.
 --extra-index-url https://download.pytorch.org/whl/cpu
-fastapi
-uvicorn[standard]
-pydantic-settings
+fastapi==0.138.0
+uvicorn[standard]==0.49.0
+pydantic-settings==2.16.3
 # EmailStr (schémas des comptes, S-02).
-email-validator
-sqlalchemy
-alembic
-psycopg[binary]
-pgvector
-redis
-rq
-boto3
-argon2-cffi
-slowapi
-python-multipart
-pytest
-httpx
+email-validator==2.3.0
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+redis==8.1.0
+rq==2.3.3
+boto3==1.38.37
+argon2-cffi==25.1.0
+slowapi==0.1.10
+python-multipart==0.0.34
 # Vecteurs des requêtes de recherche (app.services.embeddings, P-06).
-sentence-transformers
-reportlab
+sentence-transformers==4.1.0
+reportlab==5.1.0

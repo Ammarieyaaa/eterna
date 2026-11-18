@@ -21,9 +21,7 @@ def url_base() -> str:
     url = context.get_x_argument(as_dictionary=True).get("url")
     url = url or os.environ.get("DATABASE_URL") or settings.database_url
     if not url:
-        raise RuntimeError(
-            "DATABASE_URL n'est pas définie : impossible de lancer la migration."
-        )
+        raise RuntimeError("DATABASE_URL n'est pas définie : impossible de lancer la migration.")
     return url
 
 
