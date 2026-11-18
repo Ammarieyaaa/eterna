@@ -26,9 +26,9 @@ type Chargement =
   | { etat: "pret"; fiche: FicheSequence; devis: Partial<Record<Usage, Devis>> }
   | { etat: "erreur"; message: string };
 
-/** Après le paiement simulé : confirmation (B6). */
-export function urlConfirmation(licenceId: string): string {
-  return `/licences/${licenceId}/confirmation`;
+/** Après le choix de la licence : paiement simulé (B5), puis confirmation (B6). */
+export function urlPaiement(licenceId: string): string {
+  return `/paiement/${licenceId}`;
 }
 
 /** B4 · Usage, récapitulatif venu de l'API (prix et partage), conditions, paiement simulé ou demande éducation. */
@@ -125,9 +125,8 @@ export function PageLicenceClient({ sequenceId, connecte }: { sequenceId: string
         usage,
         conditions_acceptees: true,
       });
-      // B5 (paiement) n'existe pas encore : paiement simulé, annoncé à l'écran.
-      await api.creer(`/licences/${licence.id}/paiement`, { moyen: "carte" });
-      router.push(urlConfirmation(licence.id));
+      // B5 : la page de paiement (simulé, annoncé à l'écran) puis la confirmation B6.
+      router.push(urlPaiement(licence.id));
     } catch (e) {
       setEnvoi(false);
       setErreur(
@@ -285,7 +284,7 @@ export function PageLicenceClient({ sequenceId, connecte }: { sequenceId: string
                     </p>
                   )}
                   <Bouton className="mt-4 w-full" disabled={!conditions || envoi} onClick={payer}>
-                    {envoi ? "Paiement simulé en cours…" : "Continuer vers le paiement"}
+                    {envoi ? "Un instant…" : "Continuer vers le paiement"}
                   </Bouton>
                 </>
               )}
