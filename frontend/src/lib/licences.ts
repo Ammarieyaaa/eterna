@@ -36,18 +36,6 @@ export type Licence = {
   archiveur?: string | null;
 };
 
-export type DemandeEducation = {
-  id: string;
-  sequence_id: string;
-  etablissement: string;
-  statut_personne: string;
-  projet: string;
-  decision: "en_attente" | "acceptee" | "refusee" | string;
-  cree_le: string;
-  motif_refus?: string | null;
-  sequence_titre?: string | null;
-};
-
 export type Facture = {
   numero: string;
   licence_id: string;

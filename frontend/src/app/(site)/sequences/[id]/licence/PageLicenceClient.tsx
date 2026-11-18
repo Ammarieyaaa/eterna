@@ -317,7 +317,7 @@ function FormulaireEducation({
   const [fichier, setFichier] = useState<File | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [envoyee, setEnvoyee] = useState(false);
+  const [envoyee, setEnvoyee] = useState<string | null>(null);
   const pret = etablissement.trim() && statut.trim() && projet.trim() && !envoi;
 
   async function envoyer(e: React.FormEvent) {
@@ -332,8 +332,8 @@ function FormulaireEducation({
     corps.append("projet", projet.trim());
     if (fichier) corps.append("justificatif", fichier);
     try {
-      await api.creer("/licences/education", corps);
-      setEnvoyee(true);
+      const demande = await api.creer<{ id: string }>("/licences/education", corps);
+      setEnvoyee(demande.id);
     } catch (x) {
       setErreur(x instanceof Error ? x.message : "La demande n'a pas pu être envoyée.");
     } finally {
@@ -349,6 +349,9 @@ function FormulaireEducation({
           L&apos;équipe Eterna vérifie votre justificatif. La licence éducation vous sera accordée après cette
           vérification.
         </p>
+        <Link href={`/demandes/${envoyee}`} className="mt-3 inline-block text-petit text-encre underline">
+          Suivre ma demande
+        </Link>
       </div>
     );
   }
