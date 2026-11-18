@@ -12,4 +12,5 @@ WORKDIR /srv/worker
 RUN useradd --create-home eterna \
     && mkdir -p /srv/modeles && chown eterna /srv/modeles
 USER eterna
-CMD ["rq", "worker", "--url", "redis://redis:6379/0", "eterna"]
+# REDIS_URL vient du .env (docker compose).
+CMD ["sh", "-c", "exec rq worker --url \"$REDIS_URL\" eterna"]
