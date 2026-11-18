@@ -433,8 +433,7 @@ def similaires(
     """Séquences visibles proches de celle-ci (centre de ses segments)."""
     centre = db.execute(
         text(
-            "SELECT avg(vecteur)::text FROM segment "
-            "WHERE sequence_id = :id AND vecteur IS NOT NULL"
+            "SELECT avg(vecteur)::text FROM segment WHERE sequence_id = :id AND vecteur IS NOT NULL"
         ),
         {"id": sequence_id},
     ).scalar()

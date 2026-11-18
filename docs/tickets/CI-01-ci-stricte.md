@@ -55,11 +55,11 @@ Le jury note l'avancement technique (35 %). Une CI qui vérifie le style, les ty
 
 ## Critères d'acceptation
 
-- [ ] Toutes les dépendances Python ont une version exacte
-- [ ] `ruff check` et `ruff format --check` passent sur backend et worker
-- [ ] `npm run lint` et `npm run typecheck` passent
-- [ ] La CI utilise `npm ci` et le cache npm
-- [ ] Aucun comportement de l'application n'a changé
+- [x] Toutes les dépendances Python ont une version exacte
+- [x] `ruff check` et `ruff format --check` passent sur backend et worker
+- [x] `npm run lint` et `npm run typecheck` passent
+- [x] La CI utilise `npm ci` et le cache npm
+- [x] Aucun comportement de l'application n'a changé
 - [ ] La CI est verte sur la PR
 
 ## Tests et vérifications

@@ -7,9 +7,10 @@ import uuid
 from pathlib import Path
 
 import pytest
-import taches
 from app.models import Archive, Journal, TachePreparation, Utilisateur
 from app.services.preparation import OptionsIA, etapes_prevues
+
+import taches
 from taches import PAS_ENCORE, Contexte, EtapeIndisponible, executer
 
 

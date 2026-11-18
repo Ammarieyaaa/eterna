@@ -403,8 +403,7 @@ def test_aucune_route_ne_publie_sans_signature(db, connecte):
                 essayees += 1
                 publiees = db.scalar(
                     text(
-                        "SELECT count(*) FROM sequence "
-                        "WHERE archive_id = :a AND statut = 'publiee'"
+                        "SELECT count(*) FROM sequence WHERE archive_id = :a AND statut = 'publiee'"
                     ),
                     {"a": archive.id},
                 )

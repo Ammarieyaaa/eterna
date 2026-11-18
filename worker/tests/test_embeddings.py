@@ -21,8 +21,9 @@ from app.services.embeddings import (
     vecteur_requete,
     vecteurs_passages,
 )
-from pipelines.embeddings import indexer_archive, texte_a_indexer
 from sqlalchemy import select, text
+
+from pipelines.embeddings import indexer_archive, texte_a_indexer
 
 DIM = 768
 # Le modèle simulé place chaque thème sur son propre axe.
@@ -245,8 +246,7 @@ def test_recherche_par_le_sens_utilise_l_index_hnsw(db):
     db.execute(text("SET LOCAL enable_seqscan = off"))
     plan = db.execute(
         text(
-            "EXPLAIN SELECT id FROM segment "
-            "ORDER BY vecteur <=> CAST(:q AS vector) LIMIT 10"
+            "EXPLAIN SELECT id FROM segment ORDER BY vecteur <=> CAST(:q AS vector) LIMIT 10"
         ),
         {"q": requete},
     ).scalars()
