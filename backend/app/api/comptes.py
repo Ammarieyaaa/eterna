@@ -208,6 +208,11 @@ def modifier_moi(
         utilisateur.organisation = body.organisation.strip()
     if body.telephone is not None:
         utilisateur.telephone = body.telephone.strip()
+    if body.preferences is not None:
+        utilisateur.preferences = {
+            **(utilisateur.preferences or {}),
+            **body.preferences,
+        }
 
     db.commit()
     db.refresh(utilisateur)
