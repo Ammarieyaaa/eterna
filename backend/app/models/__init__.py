@@ -6,6 +6,7 @@ Importer ce paquet enregistre toutes les tables dans `Base.metadata` (utilisé p
 from app.models.archives import Archive, TachePreparation
 from app.models.base import Base
 from app.models.comptes import Session, Utilisateur
+from app.models.contact import MessageContact
 from app.models.journal import Journal
 from app.models.licences import DemandeEducation, Facture, Favori, Licence, Paiement
 from app.models.sequences import AccordPersonne, Segment, Sequence, SousTitre
@@ -23,6 +24,7 @@ __all__ = [
     "Favori",
     "Journal",
     "Licence",
+    "MessageContact",
     "Paiement",
     "Segment",
     "Sequence",

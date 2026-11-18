@@ -140,7 +140,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
       - name: Installer ffmpeg (ffprobe vérifie les fichiers déposés)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        run: |
+          # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
+          for essai in 1 2 3; do
+            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
+          done
+          ffmpeg -version | head -1
       - name: Extension pgvector
         run: psql "postgresql://eterna:eterna-ci@localhost:5432/eterna_test" -f ../infra/db/init.sql
       - name: Lint (ruff)
@@ -179,7 +185,13 @@ jobs:
         run: ruff format --check worker
       - name: Installer ffmpeg
         if: hashFiles('worker/tests/**/*.py') != ''
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        run: |
+          # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
+          for essai in 1 2 3; do
+            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
+          done
+          ffmpeg -version | head -1
       - name: Tests (modèles simulés, sans téléchargement)
         if: hashFiles('worker/tests/**/*.py') != ''
         env:
@@ -242,8 +254,6 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Installer ffmpeg (génère la vidéo de test)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Préparer .env (mode démo, modèles d'IA simulés)
         run: |
           set -euo pipefail
@@ -279,10 +289,19 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: ffmpeg de l'image worker (vidéo de test, sans apt)
+        run: |
+          cat > "$RUNNER_TEMP/ffmpeg" <<'SCRIPT'
+          #!/usr/bin/env bash
+          cd "$GITHUB_WORKSPACE" && exec docker compose run --rm --no-deps -T -u "$(id -u):$(id -g)" -v /tmp:/tmp worker ffmpeg "$@"
+          SCRIPT
+          chmod +x "$RUNNER_TEMP/ffmpeg"
+          "$RUNNER_TEMP/ffmpeg" -version | head -1
       - name: Parcours de démo
         working-directory: frontend
         env:
           CI: "true"
+          FFMPEG: ${{ runner.temp }}/ffmpeg
         run: npx playwright test
       - name: Journaux de la pile (en cas d'échec)
         if: failure()
