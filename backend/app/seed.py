@@ -56,7 +56,9 @@ def seed() -> list[Utilisateur]:
 
     with SessionLocal() as db:
         for donnees in COMPTES_DEMO:
-            existant = db.scalar(select(Utilisateur).where(Utilisateur.email == donnees["email"]))
+            existant = db.scalar(
+                select(Utilisateur).where(Utilisateur.email == donnees["email"])
+            )
             if existant:
                 existant.nom = donnees["nom"]
                 existant.role = donnees["role"]

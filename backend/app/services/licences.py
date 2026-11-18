@@ -66,7 +66,9 @@ def prix_pour_usage(sequence: Sequence, usage: str) -> int:
     if usage == "education":
         return 0
     if sequence.prix_documentaire_millimes is None:
-        raise ValueError("Cette séquence n'a pas de prix documentaire défini par l'archiveur.")
+        raise ValueError(
+            "Cette séquence n'a pas de prix documentaire défini par l'archiveur."
+        )
     prix_doc = sequence.prix_documentaire_millimes
     if usage == "documentaire":
         return prix_doc
@@ -100,7 +102,9 @@ def _prochain_numero_licence(db: Session) -> str:
     """Génère le prochain numéro ETR-AAAA-NNNNN (séquentiel, sans trou)."""
     annee = datetime.now(UTC).year
     prefixe = f"ETR-{annee}-"
-    compte = db.scalar(select(func.count()).where(Licence.numero.startswith(prefixe))) or 0
+    compte = (
+        db.scalar(select(func.count()).where(Licence.numero.startswith(prefixe))) or 0
+    )
     return f"{prefixe}{compte + 1:05d}"
 
 
@@ -108,7 +112,9 @@ def _prochain_numero_facture(db: Session) -> str:
     """Génère le prochain numéro F-AAAA-NNNNN."""
     annee = datetime.now(UTC).year
     prefixe = f"F-{annee}-"
-    compte = db.scalar(select(func.count()).where(Facture.numero.startswith(prefixe))) or 0
+    compte = (
+        db.scalar(select(func.count()).where(Facture.numero.startswith(prefixe))) or 0
+    )
     return f"{prefixe}{compte + 1:05d}"
 
 
@@ -187,7 +193,9 @@ def creer_licence(
     part_archiveur, part_eterna = calculer_partage(prix)
     debut, fin = duree_pour_usage(usage)
 
-    statut = "en_attente_justificatif" if usage == "education" else "en_attente_paiement"
+    statut = (
+        "en_attente_justificatif" if usage == "education" else "en_attente_paiement"
+    )
     # Le modèle Licence utilise les statuts du ticket : on adapte au modèle existant.
     # Le statut BD est « en_attente » ; on stocke le détail dans journal.
     statut_bd = "en_attente"
@@ -244,7 +252,9 @@ def payer_licence(
     if licence.statut != "en_attente":
         raise ValueError(f"La licence est déjà dans l'état « {licence.statut} ».")
     if licence.usage == "education":
-        raise ValueError("Les licences éducation sont gratuites et ne nécessitent pas de paiement.")
+        raise ValueError(
+            "Les licences éducation sont gratuites et ne nécessitent pas de paiement."
+        )
 
     paiement = Paiement(
         licence_id=licence.id,

@@ -33,7 +33,9 @@ def _entete(elements: list, titre: str, sous_titre: str) -> None:
     if not REPORTLAB_DISPONIBLE:
         return
     styles = getSampleStyleSheet()
-    elements.append(Paragraph("Eterna — Plateforme d'archives audiovisuelles", styles["Normal"]))
+    elements.append(
+        Paragraph("Eterna — Plateforme d'archives audiovisuelles", styles["Normal"])
+    )
     elements.append(Spacer(1, 0.3 * cm))
     elements.append(Paragraph(titre, styles["Title"]))
     elements.append(Paragraph(sous_titre, styles["Normal"]))

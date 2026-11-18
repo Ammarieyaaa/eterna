@@ -32,7 +32,9 @@ def _url_test() -> str | None:
 def moteur() -> Iterator[Engine]:
     url = _url_test()
     if not url:
-        pytest.skip("TEST_DATABASE_URL n'est pas définie : tests de base de données ignorés.")
+        pytest.skip(
+            "TEST_DATABASE_URL n'est pas définie : tests de base de données ignorés."
+        )
     moteur = create_engine(url, connect_args={"options": "-c timezone=UTC"})
     try:
         with moteur.connect():

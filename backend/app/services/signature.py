@@ -98,7 +98,9 @@ def _cle(archive_id: uuid.UUID, utilisateur_id: uuid.UUID) -> str:
 
 
 def _empreinte_code(archive_id: uuid.UUID, code: str) -> str:
-    return hashlib.sha256(f"{settings.secret_key}:{archive_id}:{code}".encode()).hexdigest()
+    return hashlib.sha256(
+        f"{settings.secret_key}:{archive_id}:{code}".encode()
+    ).hexdigest()
 
 
 @dataclass
@@ -108,7 +110,9 @@ class CodeEnvoye:
     code: str | None  # seulement en mode démo : aucun SMS n'est envoyé
 
 
-def envoyer_code(magasin: MagasinCodes, archive: Archive, utilisateur: Utilisateur) -> CodeEnvoye:
+def envoyer_code(
+    magasin: MagasinCodes, archive: Archive, utilisateur: Utilisateur
+) -> CodeEnvoye:
     """Nouveau code à 6 chiffres, valable 10 minutes, 5 essais ; remplace l'ancien."""
     if not settings.mode_demo:
         raise SignatureImpossible(
@@ -133,7 +137,9 @@ def verifier_code(
         raise CodeRefuse("Code expiré ou absent : demandez un nouveau code.")
     if etat["essais"] >= ESSAIS_MAX:
         raise TropDEssais("Trop d'essais : demandez un nouveau code.")
-    if not secrets.compare_digest(etat["empreinte"], _empreinte_code(archive.id, code.strip())):
+    if not secrets.compare_digest(
+        etat["empreinte"], _empreinte_code(archive.id, code.strip())
+    ):
         etat["essais"] += 1
         magasin.ecrire(cle, etat, DUREE_CODE_S)
         raise CodeRefuse("Code incorrect.")
@@ -167,13 +173,18 @@ def texte_engagement(
 
 
 def empreinte_recapitulatif(recapitulatif: dict[str, Any]) -> str:
-    canonique = json.dumps(recapitulatif, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    canonique = json.dumps(
+        recapitulatif, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
     return hashlib.sha256(canonique.encode("utf-8")).hexdigest()
 
 
 def attestation_intacte(attestation: Attestation) -> bool:
     """L'empreinte enregistrée correspond-elle toujours au récapitulatif ?"""
-    return empreinte_recapitulatif(attestation.recapitulatif) == attestation.empreinte_sha256
+    return (
+        empreinte_recapitulatif(attestation.recapitulatif)
+        == attestation.empreinte_sha256
+    )
 
 
 def signer(
@@ -197,7 +208,9 @@ def signer(
             "Toutes les étapes doivent être validées avant de signer.", manquantes
         )
     if not certifie:
-        raise SignatureImpossible("Cochez « Je certifie l'exactitude de ces informations ».")
+        raise SignatureImpossible(
+            "Cochez « Je certifie l'exactitude de ces informations »."
+        )
     nom_complet = nom_complet.strip()
     if not nom_complet:
         raise SignatureImpossible("Écrivez votre nom complet.")
@@ -229,7 +242,9 @@ def signer(
         relus.insert(0, "les titres, les descriptions")
     if any(e == "sous_titres" for e in (sequences[0].validations or {})):
         relus.append("les sous-titres")
-    prix = [s.prix_documentaire_millimes for s in sequences if s.prix_documentaire_millimes]
+    prix = [
+        s.prix_documentaire_millimes for s in sequences if s.prix_documentaire_millimes
+    ]
     signe_le = maintenant_utc()
     recapitulatif = {
         "archive": {

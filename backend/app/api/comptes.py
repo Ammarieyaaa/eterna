@@ -48,7 +48,9 @@ def inscription(
     l'organisation, le téléphone et la garantie de détention des droits
     sont exigés. L'inscription administrateur n'est pas publique.
     """
-    existant = db.scalar(select(Utilisateur).where(Utilisateur.email == body.email.lower().strip()))
+    existant = db.scalar(
+        select(Utilisateur).where(Utilisateur.email == body.email.lower().strip())
+    )
     if existant:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

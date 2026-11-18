@@ -180,7 +180,9 @@ def test_sequence_sous_demande_de_retrait_ne_se_licencie_pas(db):
     createur = _utilisateur(db)
     seq = _sequence_publiee(db)
     db.add(
-        DemandeRetrait(sequence_id=seq.id, qui="personne", message="Je ne veux plus apparaître.")
+        DemandeRetrait(
+            sequence_id=seq.id, qui="personne", message="Je ne veux plus apparaître."
+        )
     )
     db.flush()
     try:

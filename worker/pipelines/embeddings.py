@@ -31,7 +31,9 @@ def texte_a_indexer(segment: Segment, sous_titres_fr: list[SousTitre]) -> str:
     return " ".join(m for m in morceaux if m)
 
 
-def _sous_titres_fr(db: Session, segments: list[Segment]) -> dict[uuid.UUID, list[SousTitre]]:
+def _sous_titres_fr(
+    db: Session, segments: list[Segment]
+) -> dict[uuid.UUID, list[SousTitre]]:
     sequences = {s.sequence_id for s in segments if s.sequence_id}
     if not sequences:
         return {}
@@ -58,7 +60,9 @@ def indexer_segments(
         texte_a_indexer(s, sous_titres.get(s.sequence_id, []) if s.sequence_id else [])
         for s in segments
     ]
-    for segment, vecteur in zip(segments, vecteurs_passages(textes, modele), strict=True):
+    for segment, vecteur in zip(
+        segments, vecteurs_passages(textes, modele), strict=True
+    ):
         segment.vecteur = vecteur
     db.flush()
     return len(segments)
@@ -96,7 +100,9 @@ def indexer_archive(
     try:
         segments = list(
             db.scalars(
-                select(Segment).where(Segment.archive_id == archive_id).order_by(Segment.debut_s)
+                select(Segment)
+                .where(Segment.archive_id == archive_id)
+                .order_by(Segment.debut_s)
             )
         )
         nombre = indexer_segments(db, segments, modele)

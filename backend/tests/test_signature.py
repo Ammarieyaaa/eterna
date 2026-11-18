@@ -110,7 +110,9 @@ def archive_a_verifier(
 def _sequences(db, archive):
     return list(
         db.scalars(
-            select(Sequence).where(Sequence.archive_id == archive.id).order_by(Sequence.debut_s)
+            select(Sequence)
+            .where(Sequence.archive_id == archive.id)
+            .order_by(Sequence.debut_s)
         )
     )
 
@@ -354,7 +356,9 @@ def test_un_autre_archiveur_recoit_404(db, connecte):
         ).status_code
         == 404
     )
-    assert autre.patch(f"/sequences/{sequence.id}", json={"titre": "x"}).status_code == 404
+    assert (
+        autre.patch(f"/sequences/{sequence.id}", json={"titre": "x"}).status_code == 404
+    )
     assert autre.delete(f"/sequences/{sequence.id}").status_code == 404
 
 
@@ -407,7 +411,12 @@ def test_aucune_route_ne_publie_sans_signature(db, connecte):
     assert essayees >= 8
     # Le parcours a pu supprimer ou fusionner des séquences : on en prend une qui reste.
     restante = _sequences(db, archive)[0]
-    assert client.patch(f"/sequences/{restante.id}", json={"statut": "publiee"}).status_code == 422
+    assert (
+        client.patch(
+            f"/sequences/{restante.id}", json={"statut": "publiee"}
+        ).status_code
+        == 422
+    )
 
 
 # --- Séquences (C5) ---------------------------------------------------------------------
@@ -443,8 +452,12 @@ def test_fusion_recoupe_suppression(db, connecte):
         2,
     )
     # Seuls les segments qui commencent après la coupe passent dans la nouvelle.
-    assert db.query(Segment).filter_by(sequence_id=uuid.UUID(nouvelle["id"])).count() == 1
-    assert client.post(f"/sequences/{s1.id}/recoupe", json={"a_s": 99}).status_code == 409
+    assert (
+        db.query(Segment).filter_by(sequence_id=uuid.UUID(nouvelle["id"])).count() == 1
+    )
+    assert (
+        client.post(f"/sequences/{s1.id}/recoupe", json={"a_s": 99}).status_code == 409
+    )
 
     assert client.delete(f"/sequences/{s3.id}").status_code == 204
     # La transcription reste, rattachée à l'archive seule.
@@ -472,7 +485,11 @@ def test_accords_ajout_modification_retrait(db, connecte):
     vendeuse = next(a for a in resume["accords"] if a["description"] == "Vendeuse")
     resume = client.patch(
         f"/sequences/{sequence.id}/accords",
-        json={"personnes": [{"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}]},
+        json={
+            "personnes": [
+                {"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}
+            ]
+        },
     ).json()
     assert resume["accords"] == [
         {"id": vendeuse["id"], "description": "Vendeuse", "statut": "accord"}

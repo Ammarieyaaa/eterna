@@ -77,7 +77,9 @@ class Paiement(AvecId, AvecCreation, Base):
     moyen: Mapped[str] = mapped_column(String(30))
     montant_millimes: Mapped[int] = mapped_column(BigInteger)
     # Pour la démonstration, aucun paiement réel n'est effectué.
-    simule: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    simule: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
 
 
 class DemandeEducation(AvecId, AvecCreation, Base):
@@ -86,7 +88,9 @@ class DemandeEducation(AvecId, AvecCreation, Base):
     __tablename__ = "demande_education"
     __table_args__ = (
         choix("decision", DECISIONS_EDUCATION),
-        CheckConstraint("decision <> 'refusee' OR motif_refus IS NOT NULL", name="refus_motive"),
+        CheckConstraint(
+            "decision <> 'refusee' OR motif_refus IS NOT NULL", name="refus_motive"
+        ),
     )
 
     createur_id: Mapped[uuid.UUID] = mapped_column(
