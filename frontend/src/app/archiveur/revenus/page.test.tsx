@@ -92,7 +92,8 @@ describe("C12 · Revenus de l'archiveur", () => {
 
     expect(screen.getByText("Prochain virement")).toBeInTheDocument();
     expect(screen.getByText("1er décembre")).toBeInTheDocument();
-    expect(screen.getByText("sur votre compte bancaire")).toBeInTheDocument();
+    // Paiements simulés : la carte ne doit jamais laisser croire à un vrai virement.
+    expect(screen.getByText("Mode démo : aucun virement réel n'est effectué.")).toBeInTheDocument();
 
     // Section tableau
     expect(screen.getByRole("heading", { name: "Dernières licences vendues", level: 2 })).toBeInTheDocument();
