@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     database_url: str = ""
     redis_url: str = ""
     s3_endpoint: str = ""
+    # Adresse de MinIO vue du navigateur : les liens signés pointent ici.
+    s3_endpoint_public: str = "http://localhost:9000"
+    # Identifiants MinIO (mêmes variables que le conteneur minio).
+    minio_root_user: str = ""
+    minio_root_password: str = ""
     s3_bucket_originaux: str = "originaux"
     s3_bucket_derives: str = "derives"
     lien_signe_duree_secondes: int = 300
