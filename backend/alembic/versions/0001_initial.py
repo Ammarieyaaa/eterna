@@ -89,9 +89,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "utilisateur",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("email", sa.String(length=320), nullable=False),
         sa.Column("nom", sa.String(length=200), nullable=False),
         sa.Column("role", sa.String(length=20), nullable=False),
@@ -113,9 +111,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "archive",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("proprietaire_id", sa.Uuid(), nullable=False),
         sa.Column("titre", sa.String(length=300), nullable=False),
         sa.Column("annee", sa.Integer(), nullable=True),
@@ -183,9 +179,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "session",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("jeton_hash", sa.String(length=128), nullable=False),
         sa.Column("utilisateur_id", sa.Uuid(), nullable=False),
         sa.Column("expire_le", sa.DateTime(timezone=True), nullable=False),
@@ -206,16 +200,12 @@ def upgrade() -> None:
     )
     op.create_table(
         "attestation",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("archive_id", sa.Uuid(), nullable=False),
         sa.Column("signataire_id", sa.Uuid(), nullable=False),
         sa.Column("nom_complet", sa.String(length=200), nullable=False),
         sa.Column("texte_engagement", sa.Text(), nullable=False),
-        sa.Column(
-            "recapitulatif", postgresql.JSONB(astext_type=sa.Text()), nullable=False
-        ),
+        sa.Column("recapitulatif", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
         sa.Column("empreinte_sha256", sa.String(length=64), nullable=False),
         sa.Column(
             "signe_le",
@@ -239,9 +229,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "sequence",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("archive_id", sa.Uuid(), nullable=False),
         sa.Column("numero", sa.Integer(), nullable=False),
         sa.Column("debut_s", sa.Float(), nullable=False),
@@ -289,9 +277,7 @@ def upgrade() -> None:
             "statut IN ('brouillon', 'publiee', 'bloquee')",
             name=op.f("ck_sequence_statut_valide"),
         ),
-        sa.CheckConstraint(
-            "fin_s > debut_s", name=op.f("ck_sequence_bornes_ordonnees")
-        ),
+        sa.CheckConstraint("fin_s > debut_s", name=op.f("ck_sequence_bornes_ordonnees")),
         sa.CheckConstraint(
             "prix_documentaire_millimes IS NULL OR prix_documentaire_millimes >= 0",
             name=op.f("ck_sequence_prix_positif"),
@@ -303,15 +289,11 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_sequence")),
-        sa.UniqueConstraint(
-            "archive_id", "numero", name=op.f("uq_sequence_archive_id_numero")
-        ),
+        sa.UniqueConstraint("archive_id", "numero", name=op.f("uq_sequence_archive_id_numero")),
     )
     op.create_table(
         "tache_preparation",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("archive_id", sa.Uuid(), nullable=False),
         sa.Column("etape", sa.String(length=40), nullable=False),
         sa.Column(
@@ -320,9 +302,7 @@ def upgrade() -> None:
             server_default=sa.text("'en_attente'"),
             nullable=False,
         ),
-        sa.Column(
-            "progression", sa.Integer(), server_default=sa.text("0"), nullable=False
-        ),
+        sa.Column("progression", sa.Integer(), server_default=sa.text("0"), nullable=False),
         sa.Column("message", sa.Text(), nullable=True),
         sa.Column(
             "modifie_le",
@@ -357,9 +337,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "accord_personne",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("description", sa.Text(), nullable=False),
         sa.Column(
@@ -389,9 +367,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "demande_education",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("createur_id", sa.Uuid(), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("etablissement", sa.String(length=300), nullable=False),
@@ -443,9 +419,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "demande_retrait",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("qui", sa.String(length=20), nullable=False),
         sa.Column("moment", sa.String(length=100), nullable=True),
@@ -493,9 +467,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "favori",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("utilisateur_id", sa.Uuid(), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column(
@@ -525,9 +497,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "licence",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("numero", sa.String(length=14), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("createur_id", sa.Uuid(), nullable=False),
@@ -566,9 +536,7 @@ def upgrade() -> None:
             "usage IN ('documentaire', 'education', 'reseaux')",
             name=op.f("ck_licence_usage_valide"),
         ),
-        sa.CheckConstraint(
-            "fin IS NULL OR fin > debut", name=op.f("ck_licence_periode_ordonnee")
-        ),
+        sa.CheckConstraint("fin IS NULL OR fin > debut", name=op.f("ck_licence_periode_ordonnee")),
         sa.CheckConstraint(
             "part_archiveur_millimes + part_eterna_millimes = prix_millimes",
             name=op.f("ck_licence_parts_egales_prix"),
@@ -594,9 +562,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "segment",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("debut_s", sa.Float(), nullable=False),
         sa.Column("fin_s", sa.Float(), nullable=False),
@@ -610,9 +576,7 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("vecteur", Vector(768), nullable=True),
-        sa.CheckConstraint(
-            "fin_s >= debut_s", name=op.f("ck_segment_bornes_ordonnees")
-        ),
+        sa.CheckConstraint("fin_s >= debut_s", name=op.f("ck_segment_bornes_ordonnees")),
         sa.ForeignKeyConstraint(
             ["sequence_id"],
             ["sequence.id"],
@@ -623,9 +587,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "signalement",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("type", sa.String(length=50), nullable=False),
         sa.Column("message", sa.Text(), nullable=False),
@@ -655,23 +617,15 @@ def upgrade() -> None:
     )
     op.create_table(
         "sous_titre",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("sequence_id", sa.Uuid(), nullable=False),
         sa.Column("langue", sa.String(length=10), nullable=False),
         sa.Column("debut_s", sa.Float(), nullable=False),
         sa.Column("fin_s", sa.Float(), nullable=False),
         sa.Column("texte", sa.Text(), nullable=False),
-        sa.Column(
-            "a_verifier", sa.Boolean(), server_default=sa.text("true"), nullable=False
-        ),
-        sa.Column(
-            "relu", sa.Boolean(), server_default=sa.text("false"), nullable=False
-        ),
-        sa.CheckConstraint(
-            "fin_s >= debut_s", name=op.f("ck_sous_titre_bornes_ordonnees")
-        ),
+        sa.Column("a_verifier", sa.Boolean(), server_default=sa.text("true"), nullable=False),
+        sa.Column("relu", sa.Boolean(), server_default=sa.text("false"), nullable=False),
+        sa.CheckConstraint("fin_s >= debut_s", name=op.f("ck_sous_titre_bornes_ordonnees")),
         sa.ForeignKeyConstraint(
             ["sequence_id"],
             ["sequence.id"],
@@ -682,24 +636,18 @@ def upgrade() -> None:
     )
     op.create_table(
         "paiement",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("licence_id", sa.Uuid(), nullable=False),
         sa.Column("moyen", sa.String(length=30), nullable=False),
         sa.Column("montant_millimes", sa.BigInteger(), nullable=False),
-        sa.Column(
-            "simule", sa.Boolean(), server_default=sa.text("true"), nullable=False
-        ),
+        sa.Column("simule", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column(
             "cree_le",
             sa.DateTime(timezone=True),
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.CheckConstraint(
-            "montant_millimes >= 0", name=op.f("ck_paiement_montant_positif")
-        ),
+        sa.CheckConstraint("montant_millimes >= 0", name=op.f("ck_paiement_montant_positif")),
         sa.ForeignKeyConstraint(
             ["licence_id"],
             ["licence.id"],
@@ -710,9 +658,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "facture",
-        sa.Column(
-            "id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False
-        ),
+        sa.Column("id", sa.Uuid(), server_default=sa.text("gen_random_uuid()"), nullable=False),
         sa.Column("numero", sa.String(length=30), nullable=False),
         sa.Column("licence_id", sa.Uuid(), nullable=False),
         sa.Column("paiement_id", sa.Uuid(), nullable=True),
@@ -724,9 +670,7 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.CheckConstraint(
-            "montant_millimes >= 0", name=op.f("ck_facture_montant_positif")
-        ),
+        sa.CheckConstraint("montant_millimes >= 0", name=op.f("ck_facture_montant_positif")),
         sa.ForeignKeyConstraint(
             ["licence_id"],
             ["licence.id"],
@@ -746,21 +690,15 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_archive_proprietaire_id"), "archive", ["proprietaire_id"], unique=False
     )
-    op.create_index(
-        op.f("ix_session_utilisateur_id"), "session", ["utilisateur_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_attestation_archive_id"), "attestation", ["archive_id"], unique=False
-    )
+    op.create_index(op.f("ix_session_utilisateur_id"), "session", ["utilisateur_id"], unique=False)
+    op.create_index(op.f("ix_attestation_archive_id"), "attestation", ["archive_id"], unique=False)
     op.create_index(
         op.f("ix_attestation_signataire_id"),
         "attestation",
         ["signataire_id"],
         unique=False,
     )
-    op.create_index(
-        op.f("ix_sequence_archive_id"), "sequence", ["archive_id"], unique=False
-    )
+    op.create_index(op.f("ix_sequence_archive_id"), "sequence", ["archive_id"], unique=False)
     op.create_index(
         op.f("ix_tache_preparation_archive_id"),
         "tache_preparation",
@@ -791,21 +729,11 @@ def upgrade() -> None:
         ["sequence_id"],
         unique=False,
     )
-    op.create_index(
-        op.f("ix_favori_sequence_id"), "favori", ["sequence_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_favori_utilisateur_id"), "favori", ["utilisateur_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_licence_createur_id"), "licence", ["createur_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_licence_sequence_id"), "licence", ["sequence_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_segment_sequence_id"), "segment", ["sequence_id"], unique=False
-    )
+    op.create_index(op.f("ix_favori_sequence_id"), "favori", ["sequence_id"], unique=False)
+    op.create_index(op.f("ix_favori_utilisateur_id"), "favori", ["utilisateur_id"], unique=False)
+    op.create_index(op.f("ix_licence_createur_id"), "licence", ["createur_id"], unique=False)
+    op.create_index(op.f("ix_licence_sequence_id"), "licence", ["sequence_id"], unique=False)
+    op.create_index(op.f("ix_segment_sequence_id"), "segment", ["sequence_id"], unique=False)
     op.create_index(
         "ix_segment_vecteur_hnsw",
         "segment",
@@ -817,15 +745,9 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_signalement_sequence_id"), "signalement", ["sequence_id"], unique=False
     )
-    op.create_index(
-        op.f("ix_sous_titre_sequence_id"), "sous_titre", ["sequence_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_paiement_licence_id"), "paiement", ["licence_id"], unique=False
-    )
-    op.create_index(
-        op.f("ix_facture_licence_id"), "facture", ["licence_id"], unique=False
-    )
+    op.create_index(op.f("ix_sous_titre_sequence_id"), "sous_titre", ["sequence_id"], unique=False)
+    op.create_index(op.f("ix_paiement_licence_id"), "paiement", ["licence_id"], unique=False)
+    op.create_index(op.f("ix_facture_licence_id"), "facture", ["licence_id"], unique=False)
 
     op.execute(VUE_SEQUENCES_VISIBLES)
     op.execute(FONCTION_JOURNAL_IMMUABLE)

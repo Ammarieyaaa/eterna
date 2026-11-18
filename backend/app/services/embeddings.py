@@ -99,17 +99,13 @@ def telecharger_modele(nom: str | None = None) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Vecteurs multilingues (E5), en local."
-    )
+    parser = argparse.ArgumentParser(description="Vecteurs multilingues (E5), en local.")
     parser.add_argument("--telecharger", action="store_true")
     parser.add_argument("requete", nargs="?", help="afficher le début d'un vecteur")
     args = parser.parse_args()
     if args.telecharger:
         telecharger_modele()
-        print(
-            f"Modèle « {settings.embeddings_modele} » prêt dans {settings.dossier_modeles}."
-        )
+        print(f"Modèle « {settings.embeddings_modele} » prêt dans {settings.dossier_modeles}.")
         return
     if not args.requete:
         parser.error("indiquer une requête, ou --telecharger")

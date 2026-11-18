@@ -160,17 +160,14 @@ def test_options_enregistrees_et_seules_ces_etapes_prevues(db, connecte, tmp_pat
     archiveur = _utilisateur(db, "archiveur")
     options = {"sequences": False, "sous_titres": False, "titres": False, "prix": True}
 
-    reponse = _deposer(
-        connecte(archiveur), _media(tmp_path), options=json.dumps(options)
-    )
+    reponse = _deposer(connecte(archiveur), _media(tmp_path), options=json.dumps(options))
 
     assert reponse.status_code == 201, reponse.text
     corps = reponse.json()
     assert corps["options_ia"]["sequences"] is False
     assert corps["options_ia"]["restauration"] is False  # décochée par défaut
     etapes = {
-        t.etape
-        for t in db.query(TachePreparation).filter_by(archive_id=uuid.UUID(corps["id"]))
+        t.etape for t in db.query(TachePreparation).filter_by(archive_id=uuid.UUID(corps["id"]))
     }
     assert etapes == {"verification", "audio", "transcription", "prix", "indexation"}
 
@@ -202,9 +199,7 @@ def test_fichier_ni_video_ni_audio_refuse(
 
 @ffmpeg_absent
 def test_video_sans_son_refusee(db, connecte, tmp_path):
-    reponse = _deposer(
-        connecte(_utilisateur(db, "archiveur")), _media(tmp_path, son=False)
-    )
+    reponse = _deposer(connecte(_utilisateur(db, "archiveur")), _media(tmp_path, son=False))
     assert reponse.status_code == 422
     assert "piste son" in reponse.json()["detail"]
 

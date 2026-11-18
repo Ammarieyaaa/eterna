@@ -433,8 +433,7 @@ def similaires(
     """Séquences visibles proches de celle-ci (centre de ses segments)."""
     centre = db.execute(
         text(
-            "SELECT avg(vecteur)::text FROM segment "
-            "WHERE sequence_id = :id AND vecteur IS NOT NULL"
+            "SELECT avg(vecteur)::text FROM segment WHERE sequence_id = :id AND vecteur IS NOT NULL"
         ),
         {"id": sequence_id},
     ).scalar()
@@ -459,9 +458,7 @@ def fiche(db: Session, sequence_id: uuid.UUID) -> dict[str, Any] | None:
         if verificateur:
             verifiee_par = verificateur.organisation or verificateur.nom
 
-    segments = (
-        db.query(Segment).filter_by(sequence_id=sequence_id).order_by(Segment.debut_s)
-    )
+    segments = db.query(Segment).filter_by(sequence_id=sequence_id).order_by(Segment.debut_s)
     langues_sous_titres = sorted(
         {
             langue

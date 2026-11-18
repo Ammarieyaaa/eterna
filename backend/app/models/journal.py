@@ -19,9 +19,7 @@ from app.models.base import Base
 class Journal(Base):
     __tablename__ = "journal"
 
-    id: Mapped[int] = mapped_column(
-        BigInteger, Identity(always=False), primary_key=True
-    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=False), primary_key=True)
     horodatage: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )

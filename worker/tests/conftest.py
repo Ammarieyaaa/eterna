@@ -8,9 +8,7 @@ Lancer depuis la racine du dépôt :
 import importlib.util
 from pathlib import Path
 
-_CONFTEST_API = (
-    Path(__file__).resolve().parents[2] / "backend" / "tests" / "conftest.py"
-)
+_CONFTEST_API = Path(__file__).resolve().parents[2] / "backend" / "tests" / "conftest.py"
 _spec = importlib.util.spec_from_file_location("conftest_api", _CONFTEST_API)
 assert _spec and _spec.loader
 _conftest_api = importlib.util.module_from_spec(_spec)
@@ -21,6 +19,4 @@ db = _conftest_api.db
 
 
 def pytest_configure(config):
-    config.addinivalue_line(
-        "markers", "lent: test avec le vrai modèle Whisper (exclu de la CI)"
-    )
+    config.addinivalue_line("markers", "lent: test avec le vrai modèle Whisper (exclu de la CI)")

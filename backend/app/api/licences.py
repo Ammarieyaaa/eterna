@@ -57,9 +57,7 @@ def calculer_devis(
     try:
         return svc_licences.etablir_devis(db, corps.sequence_id, corps.usage)
     except LookupError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -92,9 +90,7 @@ def creer_licence(
             corps.conditions_acceptees,
         )
     except LookupError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -122,18 +118,12 @@ def payer_licence(
     L'API refuse tout champ numéro de carte, CVV ou date d'expiration (422).
     """
     try:
-        licence, facture = svc_licences.payer_licence(
-            db, utilisateur, licence_id, corps.moyen
-        )
+        licence, facture = svc_licences.payer_licence(db, utilisateur, licence_id, corps.moyen)
         return {"licence": licence, "facture": facture}
     except LookupError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except PermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -196,9 +186,7 @@ def demander_licence_education(
             cle_justificatif,
         )
     except LookupError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -238,13 +226,9 @@ def detail_licence(
     """Renvoie la licence si elle appartient à l'utilisateur connecté."""
     licence = db.scalar(select(Licence).where(Licence.id == licence_id))
     if licence is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable.")
     if licence.createur_id != utilisateur.id and utilisateur.role != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit.")
     return licence
 
 
@@ -274,13 +258,9 @@ def attestation_pdf(
 
     licence = db.scalar(select(Licence).where(Licence.id == licence_id))
     if licence is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable.")
     if licence.createur_id != utilisateur.id and utilisateur.role != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit.")
 
     sequence = db.scalar(select(Sequence).where(Sequence.id == licence.sequence_id))
     octets = generer_attestation(
@@ -298,9 +278,7 @@ def attestation_pdf(
     return Response(
         content=octets,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="attestation-{licence.numero}.pdf"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="attestation-{licence.numero}.pdf"'},
     )
 
 
@@ -324,13 +302,9 @@ def facture_pdf(
 
     licence = db.scalar(select(Licence).where(Licence.id == licence_id))
     if licence is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Licence introuvable.")
     if licence.createur_id != utilisateur.id and utilisateur.role != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit.")
 
     facture = db.scalar(select(Facture).where(Facture.licence_id == licence_id))
     if facture is None:
@@ -352,7 +326,5 @@ def facture_pdf(
     return Response(
         content=octets,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="facture-{facture.numero}.pdf"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="facture-{facture.numero}.pdf"'},
     )

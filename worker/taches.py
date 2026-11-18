@@ -58,9 +58,7 @@ def etape_verification(ctx: Contexte) -> str:
     stockage.telecharger(ctx.archive.cle_original, ctx.original)
     empreinte = stockage.sha256_fichier(ctx.original)
     if empreinte != ctx.archive.empreinte_sha256:
-        raise RuntimeError(
-            "L'empreinte de l'original ne correspond plus à celle du dépôt."
-        )
+        raise RuntimeError("L'empreinte de l'original ne correspond plus à celle du dépôt.")
     return "Original intact : empreinte SHA-256 identique à celle du dépôt."
 
 
@@ -177,9 +175,7 @@ def executer(
             try:
                 message = etapes[nom](ctx)
                 # M-03 : temps de chaque étape, pour docs/mesures.md.
-                _journaliser_duree_etape(
-                    str(archive_id), nom, time.monotonic() - debut_etape
-                )
+                _journaliser_duree_etape(str(archive_id), nom, time.monotonic() - debut_etape)
             except EtapeIndisponible:
                 db.rollback()
                 tache = _taches(db, archive_id)[nom]

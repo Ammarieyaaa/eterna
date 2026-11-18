@@ -1,6 +1,16 @@
 [tool.ruff]
-line-length = 88
+line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
+# E : style PEP8, F : pyflakes, W : avertissements, I : isort, B : bugbear, UP : pyupgrade
+select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "lent: test qui prend plus de 10 secondes (saut en CI rapide)",
+    "demo: test réservé à la démonstration en direct",
+]

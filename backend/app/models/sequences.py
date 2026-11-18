@@ -130,12 +130,8 @@ class SousTitre(AvecId, Base):
     debut_s: Mapped[float] = mapped_column(Float)
     fin_s: Mapped[float] = mapped_column(Float)
     texte: Mapped[str] = mapped_column(Text)
-    a_verifier: Mapped[bool] = mapped_column(
-        Boolean, default=True, server_default=text("true")
-    )
-    relu: Mapped[bool] = mapped_column(
-        Boolean, default=False, server_default=text("false")
-    )
+    a_verifier: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    relu: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
 
 class AccordPersonne(AvecId, AvecCreation, Base):

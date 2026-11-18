@@ -188,9 +188,7 @@ CACHEES = {
     "bloquee": lambda db, s: setattr(s, "statut", "bloquee"),
     "retrait_en_cours": lambda db, s: _retrait(db, s, "a_decider"),
     "personne_sans_accord": lambda db, s: db.add(
-        AccordPersonne(
-            sequence_id=s.id, description="Femme au foulard", statut="manquant"
-        )
+        AccordPersonne(sequence_id=s.id, description="Femme au foulard", statut="manquant")
     ),
     "droits_non_confirmes": lambda db, s: setattr(
         db.get(Archive, s.archive_id), "droits_detenus", False
@@ -270,15 +268,11 @@ def test_filtre_usage_payant_exige_un_prix(client, db):
     avec_prix = publier(db, ["Musique au café"], prix=40000)
     sans_prix = publier(db, ["Musique dans la rue"], prix=None)
 
-    payant = _ids(
-        client.get("/recherche", params={"q": "musique", "usage": "documentaire"})
-    )
+    payant = _ids(client.get("/recherche", params={"q": "musique", "usage": "documentaire"}))
     # La base peut contenir d'autres séquences publiées : on ne regarde que les nôtres.
     assert str(avec_prix.id) in payant
     assert str(sans_prix.id) not in payant
-    education = _ids(
-        client.get("/recherche", params={"q": "musique", "usage": "education"})
-    )
+    education = _ids(client.get("/recherche", params={"q": "musique", "usage": "education"}))
     assert {str(avec_prix.id), str(sans_prix.id)} <= set(education)
 
 
@@ -299,9 +293,7 @@ def test_pagination_par_vingt(client, db):
     total = deja + 25
     assert (page1["total"], len(page1["resultats"])) == (total, 20)
     assert (page2["page"], len(page2["resultats"])) == (2, min(20, total - 20))
-    assert not {r["id"] for r in page1["resultats"]} & {
-        r["id"] for r in page2["resultats"]
-    }
+    assert not {r["id"] for r in page1["resultats"]} & {r["id"] for r in page2["resultats"]}
 
 
 # --- Récentes et fiche --------------------------------------------------------------
@@ -324,14 +316,8 @@ def test_fiche_transcription_non_relue_puis_verifiee(client, db):
         ],
         titre="Premier hiver à Montréal",
     )
-    db.add(
-        SousTitre(
-            sequence_id=sequence.id, langue="en", debut_s=0, fin_s=4, texte="Snow"
-        )
-    )
-    db.add(
-        AccordPersonne(sequence_id=sequence.id, description="Enfant", statut="accord")
-    )
+    db.add(SousTitre(sequence_id=sequence.id, langue="en", debut_s=0, fin_s=4, texte="Snow"))
+    db.add(AccordPersonne(sequence_id=sequence.id, description="Enfant", statut="accord"))
     db.flush()
 
     fiche = client.get(f"/sequences/{sequence.id}").json()
@@ -345,9 +331,7 @@ def test_fiche_transcription_non_relue_puis_verifiee(client, db):
     assert transcription["relue"] is False
     assert transcription["verifiee_par"] is None
     # Timecodes relatifs au début de la séquence (le lecteur commence à 0).
-    assert [
-        (ligne["debut_s"], ligne["texte"][:8]) for ligne in transcription["lignes"]
-    ] == [
+    assert [(ligne["debut_s"], ligne["texte"][:8]) for ligne in transcription["lignes"]] == [
         (0.0, "Ça faisa"),
         (5.0, "Mon père"),
     ]
@@ -400,9 +384,7 @@ def test_sous_titres_vtt(client, db):
     )
     db.flush()
 
-    vtt = client.get(
-        f"/sequences/{sequence.id}/sous-titres.vtt", params={"langue": "en"}
-    )
+    vtt = client.get(f"/sequences/{sequence.id}/sous-titres.vtt", params={"langue": "en"})
     assert vtt.status_code == 200
     assert vtt.headers["content-type"].startswith("text/vtt")
     assert vtt.text.splitlines()[:4] == [
