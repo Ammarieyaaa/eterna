@@ -1,0 +1,36 @@
+"""Comptes : utilisateurs et sessions."""
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import AvecCreation, AvecId, Base, choix
+
+ROLES = ("createur", "archiveur", "admin")
+
+
+class Utilisateur(AvecId, AvecCreation, Base):
+    __tablename__ = "utilisateur"
+    __table_args__ = (choix("role", ROLES),)
+
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    nom: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(20))
+    organisation: Mapped[str | None] = mapped_column(String(200))
+    telephone: Mapped[str | None] = mapped_column(String(30))
+    # Haché avec Argon2 (ticket S-02). Jamais le mot de passe en clair.
+    mot_de_passe_hash: Mapped[str] = mapped_column(String(255))
+
+
+class Session(AvecId, AvecCreation, Base):
+    """Session de connexion. Seule l'empreinte du jeton est stockée."""
+
+    __tablename__ = "session"
+
+    jeton_hash: Mapped[str] = mapped_column(String(128), unique=True)
+    utilisateur_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="CASCADE"), index=True
+    )
+    expire_le: Mapped[datetime] = mapped_column(DateTime(timezone=True))
