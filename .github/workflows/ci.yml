@@ -143,7 +143,7 @@ jobs:
         run: |
           # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
           for essai in 1 2 3; do
-            timeout 180 sudo apt-get update -o Acquire::Retries=3 \n              && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
             echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
           done
           ffmpeg -version | head -1
@@ -188,7 +188,7 @@ jobs:
         run: |
           # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
           for essai in 1 2 3; do
-            timeout 180 sudo apt-get update -o Acquire::Retries=3 \n              && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
             echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
           done
           ffmpeg -version | head -1
