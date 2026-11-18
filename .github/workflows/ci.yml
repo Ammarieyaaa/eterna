@@ -41,6 +41,10 @@ jobs:
             worker:
               - 'worker/**'
               - 'backend/app/**'
+              - 'notebooks/**'
+              - 'scripts/mesure_*.py'
+              - 'scripts/tests/**'
+              - 'docs/mesures/**'
               - 'docker-compose*.yml'
               - '.github/workflows/ci.yml'
             frontend:
@@ -181,6 +185,14 @@ jobs:
         env:
           PYTHONPATH: backend:worker
         run: python -m pytest -q worker/tests -m "not lent"
+      - name: Scripts des mesures M-01 à M-03 (lint et tests, sans modèle ni audio)
+        env:
+          PYTHONPATH: notebooks:scripts
+        run: |
+          pip install $(grep '^jiwer' notebooks/requirements-mesures.txt)
+          ruff check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
+          ruff format --check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
+          python -m pytest -q notebooks/tests scripts/tests
 
   frontend:
     name: Interface (lint, types, build)
