@@ -31,7 +31,7 @@ const SEQUENCES = [
   },
 ];
 
-function fausseApi() {
+function fausseApi(sequences: unknown[] = SEQUENCES) {
   const envois: Array<{ url: string; corps: unknown }> = [];
   vi.stubGlobal(
     "fetch",
@@ -43,7 +43,7 @@ function fausseApi() {
       }
       if (u.endsWith("/verification"))
         return Promise.resolve(Response.json({ archive_id: "a1", statut_archive: "a_verifier", etapes: ETAPES, signature_possible: false }));
-      if (u.endsWith("/sequences")) return Promise.resolve(Response.json(SEQUENCES));
+      if (u.endsWith("/sequences")) return Promise.resolve(Response.json(sequences));
       return Promise.resolve(Response.json({ id: "a1", titre: "Médina de Tunis, 1990", options_ia: {} }));
     }),
   );
@@ -54,6 +54,31 @@ beforeEach(() => pousser.mockClear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("C9 · valider les prix", () => {
+  it("affiche la proposition de l'IA (prix, fourchette, raison) sans la valider à la place de l'archiveur", async () => {
+    fausseApi([
+      {
+        ...SEQUENCES[0],
+        prix_propose: {
+          prix_documentaire_millimes: 94000,
+          fourchette_basse_millimes: 75000,
+          fourchette_haute_millimes: 113000,
+          prix_reseaux_millimes: 42000,
+          raison: "2 min 30 (longue), années 1970 (ancienne), aucune séquence proche publiée",
+          propose_par: "ia",
+        },
+      },
+    ]);
+    render(<PagePrixClient archiveId="a1" />);
+    expect(await screen.findByRole("columnheader", { name: "Proposé par l'IA" })).toBeInTheDocument();
+    expect(screen.getByText("94 DT")).toBeInTheDocument();
+    expect(screen.getByText("entre 75 et 113 DT")).toBeInTheDocument();
+    expect(screen.getByText(/2 min 30 \(longue\), années 1970/)).toBeInTheDocument();
+    expect(screen.getByText(/L'IA propose un prix pour un usage documentaire/)).toBeInTheDocument();
+    expect(screen.queryByText(/Aucune proposition de prix de l'IA/)).not.toBeInTheDocument();
+    // Règle 8 : c'est l'archiveur qui coche « Validé ».
+    expect(screen.getByLabelText("Prix validé, séquence 1")).not.toBeChecked();
+  });
+
   it("prix existant, part de l'archiveur, séquence bloquée sans prix, aucune proposition de l'IA inventée", async () => {
     fausseApi();
     render(<PagePrixClient archiveId="a1" />);

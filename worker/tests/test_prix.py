@@ -33,8 +33,10 @@ from pipelines.prix import (
 def _sequence(
     duree_secondes: float = 45.0, annee_tournage: int | None = 1990
 ) -> SimpleNamespace:
-    """Crée un faux objet séquence pour les tests."""
-    return SimpleNamespace(duree_secondes=duree_secondes, annee_tournage=annee_tournage)
+    """Faux objet séquence, avec les champs du vrai modèle (`debut_s`, `fin_s`, `annee`)."""
+    return SimpleNamespace(
+        debut_s=10.0, fin_s=10.0 + duree_secondes, annee=annee_tournage
+    )
 
 
 # ─── Tests utilitaires ─────────────────────────────────────────────────────────
@@ -249,3 +251,95 @@ class TestProposerPrix:
         assert (
             prop_inc.prix_documentaire_millimes == prop_mod.prix_documentaire_millimes
         )
+
+
+# ─── Avec la base : ce que l'étape « prix » du worker écrit vraiment ─────────
+
+
+def _archive_avec_sequences(db, lieu="Tunis"):
+    import uuid
+
+    from app.models import Archive, Sequence, Utilisateur
+
+    archiveur = Utilisateur(
+        email=f"archiveur-{uuid.uuid4().hex[:8]}@exemple.org",
+        nom="Fonds Mémoire du Sud",
+        role="archiveur",
+        mot_de_passe_hash="x",
+    )
+    db.add(archiveur)
+    db.flush()
+    archive = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Médina de Tunis, 1973",
+        langues=["fr"],
+        cle_original="o.mp4",
+        empreinte_sha256="0" * 64,
+        statut="en_preparation",
+    )
+    db.add(archive)
+    db.flush()
+    sequences = [
+        Sequence(
+            archive_id=archive.id,
+            numero=1,
+            debut_s=0.0,
+            fin_s=150.0,
+            lieu=lieu,
+            annee=1973,
+        ),
+        Sequence(
+            archive_id=archive.id,
+            numero=2,
+            debut_s=150.0,
+            fin_s=170.0,
+            lieu=lieu,
+            annee=1973,
+        ),
+    ]
+    db.add_all(sequences)
+    db.flush()
+    return archive, sequences
+
+
+def test_etape_prix_avec_les_vrais_champs_de_la_sequence(db):
+    from app.models import Journal
+    from sqlalchemy import select
+
+    from pipelines.prix import proposer_prix_archive
+
+    archive, (longue, courte) = _archive_avec_sequences(db)
+    courte.prix_documentaire_millimes = 35_000  # déjà fixé par l'archiveur
+
+    assert proposer_prix_archive(db, archive.id) == 2
+
+    # 2 min 30, années 1970, aucune séquence proche publiée : 60 × 1,3 × 1,2 = 93,6 → 94 DT
+    assert longue.prix_propose["prix_documentaire_millimes"] == 94_000
+    assert longue.prix_propose["raison"] == (
+        "2 min 30 (longue), années 1970 (ancienne), aucune séquence proche publiée"
+    )
+    assert longue.prix_propose["propose_par"] == "ia"
+    assert longue.prix_documentaire_millimes == 94_000  # « Votre prix » prérempli
+    # Un prix déjà fixé par l'archiveur n'est jamais écrasé.
+    assert courte.prix_documentaire_millimes == 35_000
+    assert courte.prix_propose["prix_documentaire_millimes"] == 50_000  # 60 × 0,7 × 1,2
+    # Règle 8 : rien n'est validé à la place de l'archiveur.
+    assert "prix" not in (longue.validations or {})
+    ligne = db.scalars(
+        select(Journal)
+        .where(Journal.action == "prix.propose")
+        .order_by(Journal.id.desc())
+    ).first()
+    assert ligne is not None and ligne.acteur == "ia"
+
+
+def test_sequences_proches_deja_publiees_baissent_le_prix(db):
+    from pipelines.prix import _nb_proches
+
+    _, (publiee, _) = _archive_avec_sequences(db, lieu="Sfax")
+    publiee.statut = "publiee"
+    _, (nouvelle, _) = _archive_avec_sequences(db, lieu="Sfax")
+    db.flush()
+    assert _nb_proches(db, nouvelle) == 1
+    nouvelle.lieu, nouvelle.annee = None, None
+    assert _nb_proches(db, nouvelle) == 0
