@@ -116,6 +116,15 @@ def etape_decoupage(ctx: Contexte) -> str:
     return f"{nombre} séquences proposées."
 
 
+def etape_sous_titres(ctx: Contexte) -> str:
+    """P-04 : sous-titres traduits en local (M2M-100), tous « non relus »."""
+    from pipelines.sous_titres import generer_sous_titres
+
+    nombre = generer_sous_titres(ctx.db, ctx.archive.id)
+    langues = ", ".join((ctx.archive.options_ia or {}).get("langues_sous_titres") or [])
+    return f"{nombre} lignes de sous-titres ({langues}), à relire."
+
+
 def etape_indexation(ctx: Contexte) -> str:
     from pipelines.embeddings import indexer_archive
 
@@ -133,7 +142,7 @@ ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
     "restauration": etape_indisponible,
     "transcription": etape_transcription,
     "decoupage": etape_decoupage,
-    "sous_titres": etape_indisponible,  # P-04
+    "sous_titres": etape_sous_titres,
     "titres": etape_indisponible,  # P-12
     "prix": etape_indisponible,  # P-05
     "indexation": etape_indexation,
