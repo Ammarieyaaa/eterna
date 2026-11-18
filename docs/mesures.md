@@ -2,6 +2,58 @@
 
 > Ticket M-03 · issue #68
 
+---
+
+## Mesure M-02 — Qualité de la recherche (top 3 / rang moyen)
+
+> Ticket M-02 · issue #67
+
+### Protocole
+
+- **Date de la mesure** : à mesurer (serveur local non actif au moment de la rédaction)
+- **Données utilisées** : jeu de données de démonstration chargé dans la base locale (`seed.py`)
+- **Modèle d'embeddings** : `multilingual-e5-base` (pipeline P-08, local)
+- **Nombre de requêtes** : 20 (texte uniquement, aucun média) — voir [`docs/mesures/requetes.json`](mesures/requetes.json)
+- **Critère top 3** : la séquence attendue figure parmi les 3 premiers résultats de la page 1
+
+### Résultats
+
+| Indicateur | Valeur |
+|------------|--------|
+| Score top 3 (séquence attendue dans les 3 premiers résultats) | à mesurer |
+| Rang moyen (pénalité = 21 si absente de la page 1) | à mesurer |
+| Requêtes dans le top 3 | à mesurer / 20 |
+| Requêtes ratées | à mesurer |
+
+> **À mesurer.** Le serveur local (backend + pgvector) n'était pas actif lors
+> de la rédaction de ce fichier. Relancer une fois Docker Compose démarré :
+>
+> ```powershell
+> python scripts/mesure_recherche.py --url http://localhost:8000
+> ```
+>
+> Aucun chiffre n'est inventé ; les valeurs ci-dessus seront complétées à la
+> première mesure réelle.
+
+### Requêtes ratées (analyse qualitative)
+
+> À compléter après la mesure. Les requêtes ratées seront listées ici avec
+> le titre attendu, le premier résultat obtenu et une explication honnête
+> (thème absent de la base de démo, ambiguïté de la requête, etc.).
+
+### Reproductibilité
+
+```powershell
+# Depuis la racine du dépôt
+docker compose up -d backend db
+# Attendre que la base soit prête, puis :
+python scripts/mesure_recherche.py --url http://localhost:8000
+# Tests unitaires seuls (sans réseau) :
+python scripts/mesure_recherche.py --test
+```
+
+---
+
 ## Machine de référence
 
 | Composant | Détail |
