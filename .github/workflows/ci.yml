@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: read
+  # paths-filter et gitleaks lisent la liste des fichiers et des commits de la PR.
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
