@@ -270,7 +270,9 @@ def dossier_temporaire() -> tempfile.TemporaryDirectory[str]:
     return tempfile.TemporaryDirectory(prefix="eterna-")
 
 
-def lien_signe(cle: str | None, bucket: str | None = None) -> str | None:
+def lien_signe(
+    cle: str | None, bucket: str | None = None, nom_fichier: str | None = None
+) -> str | None:
     """Lien de lecture valable `LIEN_SIGNE_DUREE_SECONDES`, ou None sans fichier.
 
     La signature est calculée localement : aucun appel réseau.
@@ -279,6 +281,15 @@ def lien_signe(cle: str | None, bucket: str | None = None) -> str | None:
         return None
     return _client_public().generate_presigned_url(
         "get_object",
-        Params={"Bucket": bucket or settings.s3_bucket_derives, "Key": cle},
+        Params={
+            "Bucket": bucket or settings.s3_bucket_derives,
+            "Key": cle,
+            # Avec un nom : le navigateur enregistre le fichier au lieu de l'ouvrir.
+            **(
+                {"ResponseContentDisposition": f'attachment; filename="{nom_fichier}"'}
+                if nom_fichier
+                else {}
+            ),
+        },
         ExpiresIn=settings.lien_signe_duree_secondes,
     )
