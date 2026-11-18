@@ -1,0 +1,4 @@
+# Outils des mesures (M-01) — versions exactes figées. Pas dans l'image du worker :
+# on les installe seulement le temps de la mesure (voir docs/mesures.md).
+jiwer==4.0.0
+vosk==0.3.45

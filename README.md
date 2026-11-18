@@ -23,11 +23,12 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 8. [Sécurité](#sécurité)
 9. [Structure du dépôt](#structure-du-dépôt)
 10. [Démarrage](#démarrage)
-11. [Feuille de route](#feuille-de-route)
-12. [Modèle économique](#modèle-économique)
-13. [Limites](#limites)
-14. [Équipe](#équipe)
-15. [Sources](#sources)
+11. [Mesures](#mesures)
+12. [Feuille de route](#feuille-de-route)
+13. [Modèle économique](#modèle-économique)
+14. [Limites](#limites)
+15. [Équipe](#équipe)
+16. [Sources](#sources)
 
 ---
 
@@ -241,6 +242,18 @@ cd frontend && npm install && npm run dev
 ```
 
 Elle s'ouvre aussi sur http://localhost:3000 (arrêter le service `web` avant : `docker compose stop web`).
+
+## Mesures
+
+Trois mesures, faites sur nos propres données, en local. Méthode, machine et procédure :
+[docs/mesures.md](docs/mesures.md). Aucun chiffre n'est écrit à la main : chaque résultat
+est la sortie d'un script du dépôt.
+
+| Mesure | Résultat | Script |
+|---|---|---|
+| WER sur 5 min de derja : Whisper / LinTO tunisien | à mesurer | `notebooks/mesure_wer.py` |
+| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance | à mesurer | `scripts/mesure_recherche.py` |
+| Temps et kWh (CodeCarbon) pour 1 h d'audio | à mesurer | `scripts/mesure_cout.py` |
 
 ## Feuille de route
 

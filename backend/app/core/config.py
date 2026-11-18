@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     modeles_simules: bool = False
     # Recherche par le sens : vecteurs multilingues de 768 dimensions (P-06).
     embeddings_modele: str = "intfloat/multilingual-e5-base"
+    # Sous-titres traduits (P-04) : M2M-100 418M (Meta, licence MIT), converti pour
+    # CTranslate2 en int8. Révision figée : une mise à jour du dépôt ne change rien.
+    # (NLLB-200 écarté : licence CC-BY-NC, incompatible avec les licences payantes.)
+    traduction_modele: str = "jncraton/m2m100_418M-ct2-int8"
+    traduction_revision: str = "7c1b2620a4e58dacecbd8bf89cfd6da7eb9eb7b0"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
     dossier_modeles: str = "/srv/modeles"
 
