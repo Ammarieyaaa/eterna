@@ -316,4 +316,4 @@ recherche et vignettes servies.
   `.env.example`, et Caddy ne relaie pas MinIO. Sur la VM, le navigateur d'un visiteur ne peut donc
   pas ouvrir les liens signés (aperçus, vignettes, téléchargement). À traiter avant la démo si ces
   écrans doivent marcher en ligne (hors du périmètre de CD-01).
-- **Base de départ vide.** Aucune archive n'est chargée par CD-01 : voir « Archives de démo (CD-03) » plus haut.
+- **Base de départ vide.** Aucune archive n'est chargée par ce ticket : voir CD-03.
