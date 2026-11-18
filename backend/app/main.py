@@ -12,6 +12,7 @@ from app.api.licences import router as licences_router
 from app.api.recherche import router as recherche_router
 from app.api.sequences import router as sequences_router
 from app.api.signalements import router as signalements_router
+from app.api.telechargement import router as telechargement_router
 from app.core.config import settings
 from app.core.limiter import limiter
 
@@ -42,6 +43,7 @@ app.include_router(sequences_router)
 app.include_router(signalements_router)
 app.include_router(recherche_router)
 app.include_router(licences_router)
+app.include_router(telechargement_router)
 app.include_router(favoris_router)
 
 # Alias avec préfixe /api pour les appels directs sans proxy
@@ -51,4 +53,5 @@ app.include_router(sequences_router, prefix="/api")
 app.include_router(signalements_router, prefix="/api")
 app.include_router(recherche_router, prefix="/api")
 app.include_router(licences_router, prefix="/api")
+app.include_router(telechargement_router, prefix="/api")
 app.include_router(favoris_router, prefix="/api")
