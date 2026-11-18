@@ -99,6 +99,34 @@ export const EXEMPLES_RECHERCHE = [
   "des chants kabyles",
 ] as const;
 
+/** Phrases d'exemple de la barre de l'accueil (B1), dans l'ordre de la maquette. */
+export const EXEMPLES_ACCUEIL = [
+  "un marché à Dakar en 1974",
+  "la neige à Montréal",
+  "un carnaval en Haïti",
+  "des chants kabyles",
+] as const;
+
+/** « Explorer les archives » de l'accueil (B1), par langue : code envoyé à l'API et nom affiché. */
+export const LANGUES_EXPLORER = [
+  { code: "wo", libelle: "wolof" },
+  { code: "derja", libelle: "derja" },
+  { code: "ht", libelle: "créole haïtien" },
+  { code: "ber", libelle: "amazigh" },
+  { code: "ln", libelle: "lingala" },
+  { code: "apc", libelle: "arabe libanais" },
+  { code: "fr", libelle: "français" },
+] as const;
+
+/** « Explorer les archives » de l'accueil (B1), par thème : envoyé comme recherche par le sens. */
+export const THEMES = [
+  "Fêtes et mariages",
+  "Musique",
+  "Marchés et métiers",
+  "Radio et télévision",
+  "Vie quotidienne",
+] as const;
+
 export function nomLangue(code: string | null | undefined): string | null {
   if (!code) return null;
   return LANGUES[code.toLowerCase()] ?? code;
