@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 from datetime import UTC, datetime
 from typing import Any
+from xml.sax.saxutils import escape
 
 # reportlab est optionnel : si absent, les routes PDF renvoient 503.
 try:
@@ -186,5 +187,75 @@ def generer_facture(
         )
     )
 
+    doc.build(elements)
+    return tampon.getvalue()
+
+
+def _sur_deux_lignes(empreinte: str) -> str:
+    """Une empreinte SHA-256 (64 caractères) tient sur deux lignes dans le tableau."""
+    milieu = len(empreinte) // 2
+    return empreinte[:milieu] + chr(10) + empreinte[milieu:]
+
+
+def generer_attestation_signature(
+    *,
+    titre_archive: str,
+    nom_signataire: str,
+    signe_le: datetime,
+    texte_engagement: str,
+    publiees: int,
+    bloquees: list[str],
+    empreinte_sha256: str,
+    empreinte_original_sha256: str,
+) -> bytes:
+    """Attestation signée par l'archiveur (règle 9), en PDF.
+
+    Elle reprend ce qui a été signé et l'empreinte qui permet de vérifier que le
+    récapitulatif n'a pas changé depuis (règle 12 : on ajoute, on ne modifie pas).
+    """
+    if not REPORTLAB_DISPONIBLE:
+        raise RuntimeError(
+            "reportlab n'est pas installé. Ajoutez-le aux dépendances pour générer des PDF."
+        )
+
+    tampon = io.BytesIO()
+    doc = SimpleDocTemplate(tampon, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm)
+    elements: list[Any] = []
+
+    _entete(elements, "Attestation de publication", f"« {escape(titre_archive)} »")
+    _tableau(
+        elements,
+        [
+            ["Archive", titre_archive],
+            ["Signée par", nom_signataire],
+            ["Le", signe_le.astimezone(UTC).strftime("%d/%m/%Y à %H:%M UTC")],
+            ["Séquences publiées", str(publiees)],
+            ["Séquences bloquées", str(len(bloquees)) if bloquees else "aucune"],
+            ["Empreinte de l'attestation", _sur_deux_lignes(empreinte_sha256)],
+            [
+                "Empreinte de l'original",
+                _sur_deux_lignes(empreinte_original_sha256),
+            ],
+        ],
+    )
+
+    styles = getSampleStyleSheet()
+    elements.append(Spacer(1, 0.5 * cm))
+    elements.append(Paragraph("Engagement de l'archiveur", styles["Heading3"]))
+    elements.append(Paragraph(escape(texte_engagement), styles["Normal"]))
+    if bloquees:
+        elements.append(Spacer(1, 0.4 * cm))
+        elements.append(Paragraph("Séquences restées bloquées", styles["Heading3"]))
+        for ligne in bloquees:
+            elements.append(Paragraph(f"• {escape(ligne)}", styles["Normal"]))
+    elements.append(Spacer(1, 0.5 * cm))
+    elements.append(
+        Paragraph(
+            "Transcription, sous-titres et restauration sont des couches produites par "
+            "l'IA, séparées de l'original, qui n'a jamais été modifié (règle éthique 2). "
+            "Cette signature est inscrite au journal d'Eterna (règle éthique 12).",
+            styles["Normal"],
+        )
+    )
     doc.build(elements)
     return tampon.getvalue()

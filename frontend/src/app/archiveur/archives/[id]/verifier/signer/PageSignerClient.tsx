@@ -28,9 +28,9 @@ type Code = { expire_dans_s: number; mode_demo: boolean; code: string | null };
 
 type Etat = { etat: "chargement" } | { etat: "pret"; donnees: Donnees } | { etat: "erreur"; message: string };
 
-/** Après la signature : C11 n'existe pas encore, on revient à « Mes archives » (C2). */
+/** Après la signature : C11, la confirmation de publication et la preuve de la signature. */
 export function urlApresSignature(archiveId: string): string {
-  return `/archiveur/archives?publiee=${archiveId}`;
+  return `/archiveur/archives/${archiveId}/publiee`;
 }
 
 /** C10 · Dernière étape : récapitulatif, engagement, signature (case, nom, code), puis publication. */
