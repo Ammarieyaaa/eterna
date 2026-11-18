@@ -6,14 +6,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.limites import limiteur
+from app.core.limiter import limiter
 from app.services import recherche as service
 
 router = APIRouter(prefix="/recherche", tags=["recherche"])
 
 
 @router.get("")
-@limiteur.limit("30/minute")
+@limiter.limit("30/minute")
 def rechercher(
     request: Request,
     q: Annotated[str, Query(min_length=1, max_length=300)],
