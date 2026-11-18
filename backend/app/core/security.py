@@ -32,6 +32,8 @@ from app.models.comptes import Utilisateur
 NOM_COOKIE_SESSION = "eterna_session"
 DUREE_SESSION_LONGUE_JOURS = 7
 DUREE_SESSION_COURTE_HEURES = 24
+# Message renvoyé à un membre de l'équipe qui n'a pas encore entré son code (A4).
+CODE_EQUIPE_REQUIS = "Code de sécurité requis"
 
 _hasher = PasswordHasher()
 
@@ -124,10 +126,14 @@ def supprimer_cookie_session(response: Response) -> None:
     )
 
 
-def utilisateur_courant(request: Request, db: Session = Depends(get_db)) -> Utilisateur:
-    """Dépendance FastAPI : récupère l'utilisateur actuellement connecté.
+def utilisateur_authentifie(
+    request: Request, db: Session = Depends(get_db)
+) -> Utilisateur:
+    """Dépendance FastAPI : compte dont la session est valide, code d'équipe ou non.
 
-    Lève HTTP 401 si aucun jeton valide n'est fourni ou si la session a expiré.
+    Réservée aux routes qu'un membre de l'équipe doit joindre avant son code (A4) :
+    profil, déconnexion, demande et vérification du code. Partout ailleurs, utiliser
+    `utilisateur_courant`. Lève HTTP 401 sans jeton valide ou si la session a expiré.
     """
     jeton = request.cookies.get(NOM_COOKIE_SESSION)
     if not jeton:
@@ -163,6 +169,31 @@ def utilisateur_courant(request: Request, db: Session = Depends(get_db)) -> Util
             detail="Utilisateur introuvable",
         )
 
+    request.state.session_eterna = session
+    return utilisateur
+
+
+def code_equipe_requis(utilisateur: Utilisateur, session: SessionModel | None) -> bool:
+    """Un compte de l'équipe Eterna doit encore entrer son code de sécurité (A4)."""
+    return utilisateur.role == "admin" and (
+        session is None or session.code_valide_le is None
+    )
+
+
+def utilisateur_courant(
+    request: Request, utilisateur: Utilisateur = Depends(utilisateur_authentifie)
+) -> Utilisateur:
+    """Dépendance FastAPI : récupère l'utilisateur actuellement connecté.
+
+    Lève HTTP 401 si aucun jeton valide n'est fourni ou si la session a expiré.
+    Un compte de l'équipe Eterna sans code de sécurité validé reçoit HTTP 403 sur
+    toutes les routes (A4) : sans second facteur, la session ne donne accès à rien.
+    """
+    if code_equipe_requis(utilisateur, getattr(request.state, "session_eterna", None)):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=CODE_EQUIPE_REQUIS,
+        )
     return utilisateur
 
 

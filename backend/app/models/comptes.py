@@ -34,3 +34,6 @@ class Session(AvecId, AvecCreation, Base):
         ForeignKey("utilisateur.id", ondelete="CASCADE"), index=True
     )
     expire_le: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Équipe Eterna (A4) : moment où le code de sécurité a été validé pour cette session.
+    # Tant qu'il est vide, une session admin ne donne accès à aucune route.
+    code_valide_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

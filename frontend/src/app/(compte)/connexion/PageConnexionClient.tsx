@@ -16,6 +16,7 @@ type ReponseConnexion = {
   role: Role;
   organisation?: string | null;
   telephone?: string | null;
+  code_requis?: boolean;
 };
 
 export function PageConnexionClient() {
@@ -55,6 +56,11 @@ export function PageConnexionClient() {
         destination = "/admin";
       } else {
         destination = "/";
+      }
+
+      // Équipe Eterna : le code de sécurité d'abord (A4), puis la page demandée.
+      if (utilisateur.code_requis) {
+        destination = `/equipe/code?suite=${encodeURIComponent(destination)}`;
       }
 
       router.push(destination);
