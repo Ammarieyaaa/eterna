@@ -5,6 +5,7 @@ ses licences vendues). Les montants sont en millimes ; la part de l'archiveur es
 celle enregistrée sur chaque licence par l'API (règle 11 : 70 %).
 """
 
+import uuid
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -18,6 +19,7 @@ from app.core.security import exiger_role
 from app.models import Archive, Licence, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.signatures import Attestation
+from app.services import stockage
 
 router = APIRouter(prefix="/archiveur", tags=["archiveur"])
 
@@ -94,4 +96,124 @@ def resume(utilisateur: Archiveur, db: Base) -> Resume:
         sequences_publiees_semaine=int(publiees_semaine or 0),
         sequences_a_verifier=int(a_verifier or 0),
         revenus_mois_millimes=int(revenus or 0),
+    )
+
+
+MOIS_FR = {
+    1: "janvier",
+    2: "février",
+    3: "mars",
+    4: "avril",
+    5: "mai",
+    6: "juin",
+    7: "juillet",
+    8: "août",
+    9: "septembre",
+    10: "octobre",
+    11: "novembre",
+    12: "décembre",
+}
+
+
+class LigneRevenu(BaseModel):
+    id: uuid.UUID
+    date: datetime
+    sequence_id: uuid.UUID
+    sequence_titre: str
+    vignette_url: str | None = None
+    usage: str
+    prix_millimes: int
+    part_archiveur_millimes: int
+    part_eterna_millimes: int
+
+
+class RevenusArchiveur(BaseModel):
+    ce_mois_ci_millimes: int
+    licences_vendues_mois: int
+    prochain_virement_date: datetime
+    prochain_virement_texte: str
+    part_archiveur_pourcent: int = 70
+    lignes: list[LigneRevenu]
+
+
+def prochain_virement_info(maintenant: datetime) -> tuple[datetime, str]:
+    if maintenant.month == 12:
+        date_virement = maintenant.replace(
+            year=maintenant.year + 1,
+            month=1,
+            day=1,
+            hour=0,
+            minute=0,
+            second=0,
+            microsecond=0,
+        )
+    else:
+        date_virement = maintenant.replace(
+            month=maintenant.month + 1,
+            day=1,
+            hour=0,
+            minute=0,
+            second=0,
+            microsecond=0,
+        )
+    texte = f"1er {MOIS_FR[date_virement.month]}"
+    return date_virement, texte
+
+
+@router.get("/revenus", response_model=RevenusArchiveur)
+def revenus(utilisateur: Archiveur, db: Base) -> RevenusArchiveur:
+    """Revenus et détail des licences vendues pour l'archiveur connecté (C12)."""
+    maintenant = maintenant_utc()
+    debut_mois = debut_du_mois(maintenant)
+    date_virement, texte_virement = prochain_virement_info(maintenant)
+
+    mes_archives = select(Archive.id).where(Archive.proprietaire_id == utilisateur.id)
+
+    # Récupérer les licences vendues pour les séquences de l'archiveur
+    requete = (
+        select(Licence, Sequence)
+        .join(Sequence, Sequence.id == Licence.sequence_id)
+        .where(
+            Sequence.archive_id.in_(mes_archives),
+            Licence.statut == "active",
+        )
+        .order_by(Licence.cree_le.desc())
+    )
+    resultats = db.execute(requete).all()
+
+    lignes: list[LigneRevenu] = []
+    ce_mois_ci = 0
+    licences_mois = 0
+
+    for licence, sequence in resultats:
+        if licence.cree_le >= debut_mois:
+            ce_mois_ci += licence.part_archiveur_millimes
+            licences_mois += 1
+
+        vignette = (
+            stockage.lien_signe(sequence.cle_vignette)
+            if sequence.cle_vignette
+            else None
+        )
+        lignes.append(
+            LigneRevenu(
+                id=licence.id,
+                date=licence.cree_le,
+                sequence_id=sequence.id,
+                sequence_titre=sequence.titre or "Sans titre",
+                vignette_url=vignette,
+                usage=licence.usage,
+                prix_millimes=licence.prix_millimes,
+                part_archiveur_millimes=licence.part_archiveur_millimes,
+                part_eterna_millimes=licence.part_eterna_millimes,
+            )
+        )
+
+    return RevenusArchiveur(
+        ce_mois_ci_millimes=ce_mois_ci,
+        licences_vendues_mois=licences_mois,
+        prochain_virement_date=date_virement,
+        prochain_virement_texte=texte_virement,
+        part_archiveur_pourcent=70,
+        lignes=lignes,
     )

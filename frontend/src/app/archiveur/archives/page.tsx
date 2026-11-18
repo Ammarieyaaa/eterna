@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageMesArchivesClient, SqueletteMesArchives } from "./PageMesArchivesClient";
 
 export const metadata: Metadata = {
-  title: "Mes archives · Espace archiveur · Eterna",
+  title: "Mes archives · Espace archiveur",
   description: "Retrouvez la liste complète de vos archives déposées et leur état.",
 };
 
