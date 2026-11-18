@@ -8,9 +8,9 @@ import { Avatar } from "./Avatar";
 import { seDeconnecter } from "./deconnexion";
 
 export const ENTREES_MENU_COMPTE = [
-  { libelle: "Mon espace", href: "/compte" },
-  { libelle: "Mes licences", href: "/compte/licences" },
-  { libelle: "Mes demandes", href: "/compte/demandes" },
+  { libelle: "Mon espace", href: "/mon-espace" },
+  { libelle: "Mes licences", href: "/mon-espace#licences" },
+  { libelle: "Mes demandes", href: "/mon-espace#demandes" },
   { libelle: "Paramètres du compte", href: "/compte/parametres" },
 ] as const;
 

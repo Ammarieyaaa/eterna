@@ -10,6 +10,7 @@ from app.api.archiveur import router as archiveur_router
 from app.api.comptes import router as comptes_router
 from app.api.favoris import router as favoris_router
 from app.api.licences import router as licences_router
+from app.api.licences import routeur_factures
 from app.api.recherche import router as recherche_router
 from app.api.sequences import router as sequences_router
 from app.core.config import settings
@@ -41,6 +42,7 @@ app.include_router(archives_router)
 app.include_router(sequences_router)
 app.include_router(recherche_router)
 app.include_router(licences_router)
+app.include_router(routeur_factures)
 app.include_router(favoris_router)
 app.include_router(archiveur_router)
 
@@ -50,5 +52,6 @@ app.include_router(archives_router, prefix="/api")
 app.include_router(sequences_router, prefix="/api")
 app.include_router(recherche_router, prefix="/api")
 app.include_router(licences_router, prefix="/api")
+app.include_router(routeur_factures, prefix="/api")
 app.include_router(favoris_router, prefix="/api")
 app.include_router(archiveur_router, prefix="/api")
