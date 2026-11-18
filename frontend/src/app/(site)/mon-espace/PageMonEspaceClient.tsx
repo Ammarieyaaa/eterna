@@ -230,6 +230,9 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
                     ) : d.decision === "en_attente" ? (
                       <span className="text-secondaire">Vérification par l&apos;équipe Eterna en cours</span>
                     ) : null}
+                    <Link href={`/demandes/${d.id}`} className="ml-3 text-encre underline">
+                      Voir ma demande
+                    </Link>
                   </td>
                 </tr>
               ))}

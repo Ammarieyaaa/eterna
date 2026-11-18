@@ -36,18 +36,6 @@ export type Licence = {
   archiveur?: string | null;
 };
 
-export type DemandeEducation = {
-  id: string;
-  sequence_id: string;
-  etablissement: string;
-  statut_personne: string;
-  projet: string;
-  decision: "en_attente" | "acceptee" | "refusee" | string;
-  cree_le: string;
-  motif_refus?: string | null;
-  sequence_titre?: string | null;
-};
-
 export type Facture = {
   numero: string;
   licence_id: string;
@@ -122,3 +110,35 @@ export const USAGE_PHRASE: Record<Usage, string> = {
   reseaux: "sur vos réseaux sociaux",
   education: "en classe ou pour une recherche",
 };
+
+export type DecisionEducation = "en_attente" | "acceptee" | "refusee";
+
+export type DemandeEducation = {
+  id: string;
+  sequence_id: string;
+  etablissement: string;
+  statut_personne: string;
+  projet: string;
+  decision: DecisionEducation;
+  cree_le: string;
+  sequence_titre?: string | null;
+  nom_justificatif?: string | null;
+  motif_refus?: string | null;
+  decide_le?: string | null;
+  licence_id?: string | null;
+};
+
+/** Formate une date ISO en « Le 17 novembre 2026 à 23 h 05 ». */
+export function formaterDateHeure(iso: string): string {
+  const d = new Date(iso);
+  const dateStr = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+  const heures = String(d.getUTCHours()).padStart(2, "0");
+  const minutes = String(d.getUTCMinutes()).padStart(2, "0");
+  return `Le ${dateStr} à ${heures} h ${minutes}`;
+}
+
