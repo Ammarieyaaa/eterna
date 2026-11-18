@@ -64,6 +64,9 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
   const bloquees = sequences.length - publiables.length;
   const validees = publiables.filter((s) => lignes[s.id]?.valide).length;
   const pret = publiables.length > 0 && validees === publiables.length;
+  // P-05 : proposition de l'IA, affichée à côté du prix ; l'archiveur décide (règle 8).
+  const avecProposition = sequences.some((s) => s.prix_propose);
+  const colonnes = avecProposition ? 4 : 3;
 
   async function passerALaSignature() {
     setOccupe(true);
@@ -89,7 +92,11 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
     <CadreEtape
       etape="prix"
       titre="Validez les prix"
-      intro="Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %."
+      intro={
+        avecProposition
+          ? "L'IA propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence."
+          : "Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %."
+      }
       donnees={etat.donnees}
       pied={
         <>
@@ -105,8 +112,10 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       <p className="flex items-start gap-3 rounded-xl bg-surface p-4 text-petit text-encre">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
         <span>
-          Aucune proposition de prix de l&apos;IA pour l&apos;instant : c&apos;est vous qui fixez le prix. Réseaux sociaux : 45 % du
-          prix documentaire. Éducation : toujours gratuit.
+          {avecProposition
+            ? "L'IA s'appuie sur la durée, l'époque et le nombre de séquences proches déjà publiées (même lieu, même décennie)."
+            : "Aucune proposition de prix de l'IA pour l'instant : c'est vous qui fixez le prix."}{" "}
+          Réseaux sociaux : 45 % du prix documentaire. Éducation : toujours gratuit.
         </span>
       </p>
 
@@ -117,6 +126,9 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
           <thead>
             <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
               <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
+              {avecProposition && (
+                <th scope="col" className="py-2 pr-4 font-normal">Proposé par l&apos;IA</th>
+              )}
               <th scope="col" className="py-2 pr-4 font-normal">Votre prix</th>
               <th scope="col" className="py-2 pr-4 font-normal">Votre part</th>
               <th scope="col" className="py-2 font-normal">Validé</th>
@@ -132,7 +144,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                 <tr key={s.id} className={cx("border-b border-bordure", bloque && "text-secondaire")}>
                   <td className="py-3 pr-4 text-corps">{nom}</td>
                   {bloque ? (
-                    <td colSpan={3} className="py-3 text-petit">
+                    <td colSpan={colonnes} className="py-3 text-petit">
                       <span className="inline-flex items-center gap-2">
                         <Lock aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Bloquée, accord manquant : elle ne sera pas mise en vente.
@@ -140,6 +152,24 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                     </td>
                   ) : (
                     <>
+                      {avecProposition && (
+                        <td className="py-3 pr-4">
+                          {s.prix_propose ? (
+                            <>
+                              <span className="block text-corps text-encre">
+                                {formaterPrix(s.prix_propose.prix_documentaire_millimes)}
+                              </span>
+                              <span className="block font-narrow text-meta text-secondaire">
+                                entre {s.prix_propose.fourchette_basse_millimes / 1000} et{" "}
+                                {formaterPrix(s.prix_propose.fourchette_haute_millimes)}
+                              </span>
+                              <span className="block font-narrow text-meta text-secondaire">{s.prix_propose.raison}</span>
+                            </>
+                          ) : (
+                            <span className="text-petit text-secondaire">—</span>
+                          )}
+                        </td>
+                      )}
                       <td className="py-3 pr-4">
                         <input
                           aria-label={`Votre prix, séquence ${s.numero}`}
