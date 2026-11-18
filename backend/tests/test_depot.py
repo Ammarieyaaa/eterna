@@ -284,3 +284,41 @@ def test_preparation_et_propriete(db, connecte, tmp_path):
     assert client_autre.get(f"/archives/{archive_id}").status_code == 404
     assert client_autre.get(f"/archives/{archive_id}/preparation").status_code == 404
     assert client_autre.get("/archives").json() == []
+
+
+def test_mes_archives_recherche(db, connecte):
+    archiveur = _utilisateur(db, "archiveur")
+    client = connecte(archiveur)
+
+    a1 = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Marché central de Tunis",
+        lieu="Tunis",
+        cle_original="mock1",
+        empreinte_sha256="0" * 64,
+        statut="a_verifier",
+    )
+    a2 = Archive(
+        proprietaire_id=archiveur.id,
+        titre="Fête des moissons",
+        lieu="Béja",
+        cle_original="mock2",
+        empreinte_sha256="1" * 64,
+        statut="publiee",
+    )
+    db.add_all([a1, a2])
+    db.commit()
+
+    toutes = client.get("/archives").json()
+    assert len(toutes) >= 2
+
+    res1 = client.get("/archives?q=Tunis").json()
+    assert any(a["id"] == str(a1.id) for a in res1)
+    assert not any(a["id"] == str(a2.id) for a in res1)
+
+    res2 = client.get("/archives?q=Béja").json()
+    assert any(a["id"] == str(a2.id) for a in res2)
+    assert not any(a["id"] == str(a1.id) for a in res2)
+
+    res_vide = client.get("/archives?q=InexistantXYZ").json()
+    assert res_vide == []
