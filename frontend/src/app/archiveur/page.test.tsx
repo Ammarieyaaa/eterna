@@ -21,7 +21,7 @@ const ARCHIVES = [
   { id: "a3", titre: "Archive publiée", annee: null, lieu: null, langues: [], statut: "publiee", duree_s: 60 },
 ];
 
-function fausseApi(archives = ARCHIVES) {
+function fausseApi(archives = ARCHIVES, preparation: unknown = { progression: 64 }) {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockImplementation((url: string) => {
@@ -29,7 +29,7 @@ function fausseApi(archives = ARCHIVES) {
       if (u.endsWith("/comptes/moi")) return Promise.resolve(Response.json({ nom: "Amel Haddad", organisation: "Fonds Mémoire du Sud" }));
       if (u.endsWith("/archiveur/resume")) return Promise.resolve(Response.json(RESUME));
       if (u.endsWith("/archives")) return Promise.resolve(Response.json(archives));
-      if (u.endsWith("/a1/preparation")) return Promise.resolve(Response.json({ progression: 64 }));
+      if (u.endsWith("/a1/preparation")) return Promise.resolve(Response.json(preparation));
       if (u.endsWith("/a2/sequences"))
         return Promise.resolve(
           Response.json([
@@ -45,6 +45,18 @@ function fausseApi(archives = ARCHIVES) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("C1 · tableau de bord", () => {
+  it("une préparation interrompue le dit, avec son message et un lien pour relancer", async () => {
+    fausseApi(ARCHIVES, {
+      progression: 25,
+      etapes: [{ statut: "echouee", message: "Transcription : échec (modèle absent)." }],
+    });
+    render(<TableauDeBordClient />);
+    const lien = await screen.findByRole("link", { name: "Préparation interrompue : voir et relancer" });
+    expect(lien).toHaveAttribute("href", "/archiveur/archives/a1/preparation");
+    expect(screen.getByText("Transcription : échec (modèle absent).")).toBeInTheDocument();
+    expect(screen.queryByText(/En préparation, 25 %/)).not.toBeInTheDocument();
+  });
+
   it("salue l'organisation et affiche les indicateurs de l'API", async () => {
     fausseApi();
     render(<TableauDeBordClient />);

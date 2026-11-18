@@ -4,7 +4,7 @@ import { Check, CircleAlert, Clock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
-import { LienBouton } from "@/components/Bouton";
+import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
@@ -61,6 +61,19 @@ export function preparationArretee(p: Preparation): boolean {
 export function PagePreparationClient({ archiveId }: { archiveId: string }) {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
+  const [relance, setRelance] = useState<{ occupe: boolean; erreur: string | null }>({ occupe: false, erreur: null });
+
+  async function relancer() {
+    setRelance({ occupe: true, erreur: null });
+    try {
+      await api.creer(`/archives/${archiveId}/relancer`);
+      setRelance({ occupe: false, erreur: null });
+      setEssai((n) => n + 1);
+    } catch (e) {
+      const detail = (e as { details?: { detail?: unknown } }).details?.detail;
+      setRelance({ occupe: false, erreur: typeof detail === "string" ? detail : "La relance a échoué. Réessayez dans un instant." });
+    }
+  }
 
   useEffect(() => {
     let annule = false;
@@ -152,15 +165,21 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
           </>
         )}
         {enErreur && (
-          <button
-            type="button"
-            onClick={() => setEssai((n) => n + 1)}
-            className="text-petit text-encre underline hover:no-underline"
-          >
-            Actualiser
-          </button>
+          <Bouton variante="secondaire" onClick={relancer} disabled={relance.occupe}>
+            {relance.occupe ? "Relance…" : "Relancer la préparation"}
+          </Bouton>
         )}
       </div>
+      {enErreur && (
+        <p className="mt-3 text-petit text-secondaire">
+          Seules les étapes en échec sont refaites ; ce qui est déjà prêt est gardé.
+        </p>
+      )}
+      {relance.erreur && (
+        <p role="alert" className="mt-3 text-petit text-erreur">
+          {relance.erreur}
+        </p>
+      )}
     </div>
   );
 }

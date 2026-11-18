@@ -298,6 +298,51 @@ def preparation(
     )
 
 
+@router.post("/{archive_id}/relancer", response_model=Preparation)
+@limiter.limit("10/hour")
+def relancer_preparation(
+    request: Request,
+    archive: Annotated[Archive, Depends(exiger_proprietaire_archive)],
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+    db: Annotated[Session, Depends(get_db)],
+    file: Annotated[Any, Depends(file_preparation)],
+) -> Preparation:
+    """Relance les étapes échouées (C4). Les étapes terminées ne sont pas refaites."""
+    if archive.proprietaire_id != utilisateur.id:
+        raise HTTPException(404, "Archive introuvable")
+    if archive.statut != "en_preparation":
+        raise HTTPException(409, "Cette archive n'est plus en préparation.")
+    echouees = list(
+        db.scalars(
+            select(TachePreparation).where(
+                TachePreparation.archive_id == archive.id,
+                TachePreparation.statut == "echouee",
+            )
+        )
+    )
+    if not echouees:
+        raise HTTPException(
+            409, "Aucune étape n'a échoué : la préparation suit son cours."
+        )
+    for tache in echouees:
+        tache.statut, tache.progression, tache.message = "en_attente", 0, None
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="archive.relance",
+        objet=archive,
+        details={"etapes": sorted(t.etape for t in echouees)},
+    )
+    db.commit()
+    try:
+        file.enqueue(TACHE_PREPARER, str(archive.id), job_timeout=6 * 3600)
+    except (RedisError, OSError):
+        raise HTTPException(
+            503, "La file de préparation est indisponible. Réessayez dans un instant."
+        ) from None
+    return preparation(archive, db)
+
+
 # --- Vérification et signature (P-07) ------------------------------------------------
 
 
