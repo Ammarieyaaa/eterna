@@ -25,6 +25,7 @@ Ticket demandé : **$ARGUMENTS**
    - `gh pr create --base main --title "<type>(<ID>): <titre du ticket>" --body-file <fichier>` avec le modèle
      `.github/pull_request_template.md` rempli : « Fixes #<numéro> », ce qui change, comment vérifier, captures si c'est un écran.
    - `python3 scripts/kanban.py statut $ARGUMENTS "En revue"`
+   - En cas de conflit avec main : `git pull origin main` sur la branche (ou bouton « Update branch » de la PR), résoudre, relancer les vérifications, repousser.
 9. **Ne fusionne pas toi-même.** Donne le lien de la PR et dis qui doit relire (un autre membre de l'équipe).
 
 Si `$ARGUMENTS` est vide, lance `python3 scripts/kanban.py prets` et propose les 3 premiers tickets P0 prêts.

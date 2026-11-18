@@ -66,9 +66,9 @@ Le worker partage les modèles SQLAlchemy de `backend/app/models/`.
 
 Les tickets sont des issues GitHub (dépôt `Ammarieyaaa/eterna`). Chaque issue contient tout : dépendances, maquette, étapes, critères d'acceptation et règles concernées.
 
-1. Lire le ticket : `gh issue view <numéro>`. Ignorer les étapes qui citent `docs/tickets/`, `docs/maquettes/*.jpg` ou `scripts/kanban.py` : ces fichiers ne sont pas dans le dépôt.
+1. Lire le ticket : `gh issue view <numéro>`. Le fichier du ticket est aussi dans `docs/tickets/<ID>-*.md`.
 2. Vérifier que les tickets dont il « dépend » sont fermés. Sinon, s'arrêter et dire lequel bloque.
-3. Maquette : utiliser le lien Figma du ticket (le numéro de nœud est indiqué). Ouvrir Figma une seule fois par écran.
+3. Maquette : `docs/maquettes/<ID>.jpg` fait foi. Figma seulement si un détail manque, une seule fois, avec le nœud du ticket.
 4. Branche : `git switch main && git pull --ff-only && git switch -c <branche du ticket>` (`feat/B3-fiche-sequence`, `chore/CI-00-…`).
 5. Rester dans le périmètre du ticket. Si un autre fichier doit changer, l'expliquer dans la PR.
 6. Vérifier avant de livrer :
