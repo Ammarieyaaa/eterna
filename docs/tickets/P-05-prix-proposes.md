@@ -46,10 +46,10 @@ L'archiveur fixe ses prix, mais une proposition argumentée l'aide (écran C9). 
 
 ## Critères d'acceptation
 
-- [ ] Le prix réseaux sociaux vaut 45 % du documentaire
-- [ ] L'éducation est toujours gratuite
-- [ ] Chaque proposition a une fourchette et une raison
-- [ ] Aucun prix n'est publié sans validation de l'archiveur
+- [x] Le prix réseaux sociaux vaut 45 % du documentaire
+- [x] L'éducation est toujours gratuite
+- [x] Chaque proposition a une fourchette et une raison
+- [x] Aucun prix n'est publié sans validation de l'archiveur
 
 ## Tests et vérifications
 
