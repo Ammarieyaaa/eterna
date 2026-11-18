@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ArchiveResume(BaseModel):
@@ -37,3 +37,17 @@ class Preparation(BaseModel):
     statut_archive: str
     progression: int
     etapes: list[EtapePreparation]
+
+
+class DemandeValidation(BaseModel):
+    etapes: list[str] = Field(min_length=1)
+
+
+class DemandeFusion(BaseModel):
+    ids: list[uuid.UUID] = Field(min_length=2, max_length=2)
+
+
+class DemandeSignature(BaseModel):
+    certifie: bool
+    nom_complet: str = Field(max_length=200)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")

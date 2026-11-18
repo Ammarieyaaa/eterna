@@ -1,10 +1,12 @@
-"""Routes des archives : dépôt (C3), liste (C2), fiche et préparation (C4).
+"""Routes des archives : dépôt (C3), liste (C2), préparation (C4), vérification (C5 à
+C9) et signature (C10).
 
 Réservées aux archiveurs ; un archiveur ne voit que ses propres archives (404 sinon).
 """
 
 import json
 import uuid
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -26,10 +28,21 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.limiter import limiter
-from app.core.security import exiger_proprietaire_archive, exiger_role
+from app.core.security import (
+    exiger_proprietaire_archive,
+    exiger_role,
+    utilisateur_courant,
+)
 from app.models import Archive, TachePreparation, Utilisateur
-from app.schemas.archives import ArchiveResume, EtapePreparation, Preparation
-from app.services import journal, stockage
+from app.schemas.archives import (
+    ArchiveResume,
+    DemandeFusion,
+    DemandeSignature,
+    DemandeValidation,
+    EtapePreparation,
+    Preparation,
+)
+from app.services import journal, signature, stockage, verification
 from app.services.preparation import ETAPES, OptionsIA, etapes_prevues
 
 router = APIRouter(prefix="/archives", tags=["archives"])
@@ -215,3 +228,149 @@ def preparation(
         progression=progression,
         etapes=etapes,
     )
+
+
+# --- Vérification et signature (P-07) ------------------------------------------------
+
+
+def archive_de_l_archiveur(
+    archive: Annotated[Archive, Depends(exiger_proprietaire_archive)],
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+) -> Archive:
+    """Seul le propriétaire vérifie et signe (pas même l'équipe Eterna)."""
+    if archive.proprietaire_id != utilisateur.id:
+        raise HTTPException(404, "Archive introuvable")
+    return archive
+
+
+@lru_cache(maxsize=1)
+def _magasin_redis() -> signature.MagasinRedis:
+    return signature.MagasinRedis(settings.redis_url)
+
+
+def magasin_codes() -> signature.MagasinCodes:
+    """Codes de signature (Redis). Remplacé par un magasin en mémoire dans les tests."""
+    return _magasin_redis()
+
+
+def _conflit(erreur: Exception) -> HTTPException:
+    return HTTPException(409, str(erreur))
+
+
+@router.get("/{archive_id}/sequences")
+def sequences_a_verifier(
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[dict]:
+    """Séquences proposées par l'IA, avec leurs validations et accords (C5 à C9)."""
+    return [
+        verification.resume_sequence(db, s)
+        for s in verification.sequences_de(db, archive.id)
+    ]
+
+
+@router.get("/{archive_id}/verification")
+def etat_verification(
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Fil d'étapes : chaque étape, si elle est requise et si elle est validée."""
+    etapes = verification.etat(db, archive)
+    return {
+        "archive_id": str(archive.id),
+        "statut_archive": archive.statut,
+        "etapes": [e.__dict__ for e in etapes],
+        "signature_possible": archive.statut == "a_verifier"
+        and all(e.validee for e in etapes if e.requise),
+    }
+
+
+@router.post("/{archive_id}/verification")
+def valider_etapes(
+    demande: DemandeValidation,
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Valide des étapes pour toute l'archive (écrans C5 à C9, ou cases de C10)."""
+    try:
+        verification.valider(db, archive, demande.etapes, utilisateur)
+    except verification.VerificationImpossible as erreur:
+        raise _conflit(erreur) from None
+    except ValueError as erreur:
+        raise HTTPException(422, str(erreur)) from None
+    db.commit()
+    return etat_verification(archive, db)
+
+
+@router.post("/{archive_id}/sequences/fusion")
+def fusionner_sequences(
+    demande: DemandeFusion,
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Fusionne deux séquences voisines (C5) ; la séquence obtenue est à revalider."""
+    try:
+        fusionnee = verification.fusionner(db, archive, demande.ids)
+    except verification.VerificationImpossible as erreur:
+        raise _conflit(erreur) from None
+    db.commit()
+    return verification.resume_sequence(db, fusionnee)
+
+
+@router.post("/{archive_id}/signature/code", status_code=status.HTTP_201_CREATED)
+@limiter.limit("5/minute")
+def demander_code(
+    request: Request,
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+    magasin: Annotated[Any, Depends(magasin_codes)],
+) -> dict:
+    """Code à 6 chiffres (10 min, 5 essais). En MODE_DEMO, renvoyé ici, sans SMS."""
+    try:
+        envoi = signature.envoyer_code(magasin, archive, utilisateur)
+    except signature.SignatureImpossible as erreur:
+        raise HTTPException(503, str(erreur)) from None
+    return {
+        "expire_dans_s": envoi.expire_dans_s,
+        "mode_demo": envoi.mode_demo,
+        "code": envoi.code,
+        "message": "Mode démo : code simulé" if envoi.mode_demo else None,
+    }
+
+
+@router.post("/{archive_id}/signature", status_code=status.HTTP_201_CREATED)
+def signer_et_publier(
+    demande: DemandeSignature,
+    archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+    magasin: Annotated[Any, Depends(magasin_codes)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """Signe et publie (règle 9) : la seule route qui rend des séquences visibles."""
+    try:
+        attestation = signature.signer(
+            db,
+            magasin,
+            archive,
+            utilisateur,
+            certifie=demande.certifie,
+            nom_complet=demande.nom_complet,
+            code=demande.code,
+        )
+    except signature.SignatureImpossible as erreur:
+        raise HTTPException(
+            409, {"message": str(erreur), "etapes_manquantes": erreur.etapes}
+        ) from None
+    except signature.TropDEssais as erreur:
+        raise HTTPException(429, str(erreur)) from None
+    except signature.CodeRefuse as erreur:
+        raise HTTPException(400, str(erreur)) from None
+    db.commit()
+    return {
+        "attestation_id": str(attestation.id),
+        "signe_le": attestation.signe_le.isoformat(),
+        "texte_engagement": attestation.texte_engagement,
+        "recapitulatif": attestation.recapitulatif,
+        "empreinte_sha256": attestation.empreinte_sha256,
+    }
