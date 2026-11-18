@@ -1,15 +1,9 @@
-import { LienBouton } from "@/components/Bouton";
-import { EtatEcran } from "@/components/EtatEcran";
+import type { Metadata } from "next";
+import { TableauDeBordClient } from "./TableauDeBordClient";
 
-// Tableau de bord provisoire : l'écran complet est le ticket C1.
+export const metadata: Metadata = { title: "Tableau de bord" };
+
+/** C1 · Tableau de bord de l'archiveur (maquette docs/maquettes/C1.jpg). Réservé au rôle archiveur (layout). */
 export default function TableauDeBordArchiveur() {
-  return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-h1 font-semibold">Tableau de bord</h1>
-        <LienBouton href="/archiveur/deposer">Déposer une archive</LienBouton>
-      </div>
-      <EtatEcran etat="vide" message="Le tableau de bord arrive avec le ticket C1." />
-    </div>
-  );
+  return <TableauDeBordClient />;
 }
