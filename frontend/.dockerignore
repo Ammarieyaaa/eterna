@@ -5,3 +5,6 @@ node_modules
 .env.*
 coverage
 *.log
+e2e
+test-results
+playwright-report
