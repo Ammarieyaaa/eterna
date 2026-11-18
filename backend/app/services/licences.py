@@ -15,7 +15,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import Utilisateur
@@ -98,8 +98,23 @@ def territoire_pour_usage(_usage: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+class SequenceIndisponible(Exception):
+    """La séquence n'est plus visible (retrait, blocage) : 409."""
+
+
+# Verrous de transaction PostgreSQL : deux achats simultanés ne peuvent pas compter
+# les numéros existants en même temps, donc jamais de numéro en double.
+_VERROU_NUMERO_LICENCE = 0x4C494345  # « LICE »
+_VERROU_NUMERO_FACTURE = 0x46414354  # « FACT »
+
+
+def _verrouiller(db: Session, cle: int) -> None:
+    db.execute(text("SELECT pg_advisory_xact_lock(:cle)"), {"cle": cle})
+
+
 def _prochain_numero_licence(db: Session) -> str:
     """Génère le prochain numéro ETR-AAAA-NNNNN (séquentiel, sans trou)."""
+    _verrouiller(db, _VERROU_NUMERO_LICENCE)
     annee = datetime.now(UTC).year
     prefixe = f"ETR-{annee}-"
     compte = (
@@ -110,6 +125,7 @@ def _prochain_numero_licence(db: Session) -> str:
 
 def _prochain_numero_facture(db: Session) -> str:
     """Génère le prochain numéro F-AAAA-NNNNN."""
+    _verrouiller(db, _VERROU_NUMERO_FACTURE)
     annee = datetime.now(UTC).year
     prefixe = f"F-{annee}-"
     compte = (
@@ -244,11 +260,20 @@ def payer_licence(
     if moyen not in MOYENS_PAIEMENT:
         raise ValueError(f"Moyen de paiement inconnu : {moyen!r}")
 
-    licence = db.scalar(select(Licence).where(Licence.id == licence_id))
+    # Verrou sur la ligne : deux paiements simultanés de la même licence sont impossibles.
+    licence = db.scalar(
+        select(Licence).where(Licence.id == licence_id).with_for_update()
+    )
     if licence is None:
         raise LookupError("Licence introuvable.")
     if licence.createur_id != createur.id:
         raise PermissionError("Vous ne pouvez payer que vos propres licences.")
+    # Règle 10 : une demande de retrait arrivée depuis la création de la licence
+    # bloque la séquence, et donc son paiement.
+    if sequence_visible(db, licence.sequence_id) is None:
+        raise SequenceIndisponible(
+            "Cette séquence n'est plus disponible : aucun paiement n'a été effectué."
+        )
     if licence.statut != "en_attente":
         raise ValueError(f"La licence est déjà dans l'état « {licence.statut} ».")
     if licence.usage == "education":

@@ -6,6 +6,7 @@ chaque réponse. Règle de sécurité : aucune donnée bancaire n'est acceptée 
 
 from __future__ import annotations
 
+import io
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -35,7 +36,12 @@ router = APIRouter(prefix="/licences", tags=["licences"])
 
 # Taille maximale du justificatif éducation : 10 Mo.
 TAILLE_MAX_JUSTIFICATIF = 10 * 1024 * 1024
-TYPES_ACCEPTES_JUSTIFICATIF = {"application/pdf", "image/jpeg", "image/png"}
+# Type accepté → (extension stockée, premiers octets attendus).
+TYPES_ACCEPTES_JUSTIFICATIF = {
+    "application/pdf": (".pdf", b"%PDF"),
+    "image/jpeg": (".jpg", b"\xff\xd8\xff"),
+    "image/png": (".png", b"\x89PNG"),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -136,6 +142,10 @@ def payer_licence(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
         ) from exc
+    except svc_licences.SequenceIndisponible as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -167,9 +177,15 @@ def demander_licence_education(
     La décision est prise par l'administration (D2). La séquence reste accessible
     pendant l'instruction.
     """
-    cle_justificatif: str | None = None
+    # Règles 1 et 10 : rien n'est envoyé au stockage pour une séquence invisible.
+    if svc_licences.sequence_visible(db, sequence_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Séquence introuvable ou non publiée.",
+        )
 
-    if justificatif is not None:
+    cle_justificatif: str | None = None
+    if justificatif is not None and justificatif.filename:
         if justificatif.content_type not in TYPES_ACCEPTES_JUSTIFICATIF:
             raise HTTPException(
                 status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -181,12 +197,18 @@ def demander_licence_education(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail="Le justificatif ne peut pas dépasser 10 Mo.",
             )
-        import io
-
-        # Rangé à part, jamais avec les couches produites par l'IA ; lu par l'équipe (D2).
+        extension, signature = TYPES_ACCEPTES_JUSTIFICATIF[justificatif.content_type]
+        # Le type annoncé par le navigateur peut mentir : on lit les premiers octets.
+        if not contenu.startswith(signature):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Le justificatif doit être un PDF, JPG ou PNG.",
+            )
+        # Pièce justificative : gardée intacte avec les originaux (écriture unique),
+        # sous un nom généré par le serveur. Le nom envoyé n'est jamais utilisé.
         cle_justificatif = stockage.deposer_document(
             io.BytesIO(contenu),
-            justificatif.filename,
+            f"justificatif{extension}",
             f"justificatifs/{utilisateur.id}",
         )
 
