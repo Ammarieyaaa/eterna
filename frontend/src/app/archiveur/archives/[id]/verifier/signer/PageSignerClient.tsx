@@ -156,7 +156,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
         Votre signature confirme que vous avez tout vérifié. Elle engage votre responsabilité.
       </p>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby="titre-recap" className="rounded-xl border border-bordure p-6">
             <h2 id="titre-recap" className="text-h3 font-semibold">
@@ -340,7 +340,7 @@ function Squelette() {
       <div className="h-4 w-1/3 rounded bg-surface" />
       <div className="mt-6 h-6 w-2/3 rounded bg-surface" />
       <div className="mt-10 h-10 w-1/3 rounded bg-surface" />
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
         <div className="h-64 rounded-xl bg-surface" />
         <div className="h-64 rounded-xl bg-surface" />
       </div>

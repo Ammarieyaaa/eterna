@@ -122,7 +122,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
             </p>
           )}
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
             <button
               type="button"
               aria-expanded={filtresOuverts}
