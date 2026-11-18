@@ -4,6 +4,8 @@
 fastapi
 uvicorn[standard]
 pydantic-settings
+# EmailStr (schémas des comptes, S-02).
+email-validator
 sqlalchemy
 alembic
 psycopg[binary]

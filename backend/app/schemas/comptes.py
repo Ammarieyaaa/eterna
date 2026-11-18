@@ -18,7 +18,9 @@ class Inscription(BaseModel):
     """Demande d'inscription. Pas d'inscription publique pour le rôle admin."""
 
     email: EmailStr
-    mot_de_passe: str = Field(min_length=8, description="Mot de passe robuste")
+    mot_de_passe: str = Field(
+        min_length=8, max_length=128, description="Mot de passe robuste"
+    )
     nom: str = Field(min_length=1, max_length=200)
     role: str = Field(description="createur ou archiveur")
     conditions_acceptees: bool = Field(
@@ -70,7 +72,7 @@ class Connexion(BaseModel):
     """Demande de connexion avec email et mot de passe."""
 
     email: EmailStr
-    mot_de_passe: str
+    mot_de_passe: str = Field(max_length=128)
     rester_connecte: bool = False
 
 
