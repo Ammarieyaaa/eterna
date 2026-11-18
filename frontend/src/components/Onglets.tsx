@@ -11,14 +11,21 @@ type Props = {
   initial?: string;
   /** Nom accessible de la liste d'onglets. */
   libelle: string;
+  /** Appelé à chaque changement d'onglet avec l'id du nouvel onglet actif. */
+  onChangement?: (id: string) => void;
   className?: string;
 };
 
 /** Onglets accessibles (motif WAI-ARIA) : flèches gauche/droite, Début et Fin. */
-export function Onglets({ onglets, initial, libelle, className }: Props) {
+export function Onglets({ onglets, initial, libelle, onChangement, className }: Props) {
   const prefixe = useId();
   const [actif, setActif] = useState(initial ?? onglets[0]?.id);
   const boutons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function changerOnglet(id: string) {
+    setActif(id);
+    onChangement?.(id);
+  }
 
   function auClavier(evenement: KeyboardEvent, index: number) {
     const dernier = onglets.length - 1;
@@ -30,7 +37,7 @@ export function Onglets({ onglets, initial, libelle, className }: Props) {
     }[evenement.key];
     if (cible === undefined) return;
     evenement.preventDefault();
-    setActif(onglets[cible]!.id);
+    changerOnglet(onglets[cible]!.id);
     boutons.current[cible]?.focus();
   }
 
@@ -51,7 +58,7 @@ export function Onglets({ onglets, initial, libelle, className }: Props) {
               aria-selected={selectionne}
               aria-controls={`${prefixe}-panneau-${onglet.id}`}
               tabIndex={selectionne ? 0 : -1}
-              onClick={() => setActif(onglet.id)}
+              onClick={() => changerOnglet(onglet.id)}
               onKeyDown={(evenement) => auClavier(evenement, index)}
               className={cx(
                 "-mb-px border-b-2 pt-1 pb-3 text-corps transition-colors",
