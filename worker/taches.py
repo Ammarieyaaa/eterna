@@ -9,14 +9,18 @@ restent faites, et l'archive ne passe pas « à vérifier ».
 
 M-03 : CodeCarbon mesure la consommation d'énergie (kWh) et le temps de chaque
 appel à `preparer_archive`. Le rapport est écrit dans le dossier indiqué par la
-variable d'environnement `CODECARBON_OUTPUT_DIR` (hors du dépôt par défaut).
+variable d'environnement `CODECARBON_OUTPUT_DIR`, sinon dans `/srv/mesures` (volume
+Docker `mesures`, hors du dépôt). Les temps par étape sortent dans les logs du worker
+(une ligne JSON par étape), lus par `scripts/mesure_cout.py`.
 """
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from collections.abc import Callable
@@ -31,6 +35,25 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 PAS_ENCORE = "Pas encore disponible dans ce prototype : étape passée."
+# M-03 : dossier du rapport CodeCarbon (volume `mesures` du docker-compose).
+DOSSIER_MESURES = "/srv/mesures"
+
+
+def _logger_mesure() -> logging.Logger:
+    """Logger des mesures M-03, configuré au premier usage.
+
+    Le worker RQ ne configure que ses propres logs : sans ce gestionnaire, les lignes
+    INFO de mesure seraient perdues. Une ligne = un objet JSON, rien d'autre.
+    """
+    logger = logging.getLogger("eterna.mesure")
+    if not logger.handlers:
+        sortie = logging.StreamHandler(sys.stdout)
+        sortie.setFormatter(logging.Formatter("%(message)s"))
+        logger.addHandler(sortie)
+        logger.setLevel(logging.INFO)
+    return logger
+
+
 # Elles préparent les fichiers de travail (copie vérifiée, son) dans un dossier
 # temporaire : à chaque relance, on les refait pour que les étapes suivantes les aient.
 TOUJOURS_REJOUEES = ("verification", "audio")
@@ -229,7 +252,7 @@ def preparer_archive(archive_id: str) -> str:
 
     M-03 : la mesure CodeCarbon est activée si le paquet est installé.
     Le rapport CSV est écrit dans CODECARBON_OUTPUT_DIR (variable d'env.),
-    ou dans le répertoire courant si la variable est absente.
+    ou dans DOSSIER_MESURES si la variable est vide ou absente.
     Aucune archive, aucun secret n'est envoyé à l'extérieur : CodeCarbon
     s'appuie uniquement sur les compteurs locaux du système d'exploitation.
     """
@@ -238,7 +261,9 @@ def preparer_archive(archive_id: str) -> str:
         # situer la machine. Le pays est donné ici, rien ne sort de la machine.
         from codecarbon import OfflineEmissionsTracker
 
-        sortie = Path(os.environ.get("CODECARBON_OUTPUT_DIR", "."))
+        # Variable vide ou absente : le volume prévu, où l'utilisateur du conteneur
+        # peut écrire (et non le dossier du code, en lecture seule pour lui).
+        sortie = Path(os.environ.get("CODECARBON_OUTPUT_DIR") or DOSSIER_MESURES)
         sortie.mkdir(parents=True, exist_ok=True)
         tracker: OfflineEmissionsTracker | None = OfflineEmissionsTracker(
             project_name="eterna",
@@ -271,9 +296,8 @@ def preparer_archive(archive_id: str) -> str:
 def _journaliser_duree_etape(archive_id: str, etape: str, duree_s: float) -> None:
     """Écrit le temps d'une étape (M-03), dans les logs seulement."""
     import json
-    import logging
 
-    logging.getLogger("eterna.mesure").info(
+    _logger_mesure().info(
         json.dumps(
             {"archive_id": archive_id, "etape": etape, "duree_s": round(duree_s, 2)},
             ensure_ascii=False,
@@ -289,9 +313,8 @@ def _journaliser_mesure(
 ) -> None:
     """Écrit une ligne de log structurée pour M-03 (sans toucher au journal BD)."""
     import json
-    import logging
 
-    logging.getLogger("eterna.mesure").info(
+    _logger_mesure().info(
         json.dumps(
             {
                 "archive_id": archive_id,
