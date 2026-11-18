@@ -267,6 +267,22 @@ Elle s'ouvre aussi sur http://localhost:3000 (arrêter le service `web` avant : 
 - **Une licence automatique ne couvre pas tout.** Le droit à l'image et à la voix des personnes filmées peut exiger un accord distinct.
 - **L'accès à de vraies archives** dépend d'accords avec leurs détenteurs.
 
+## Mesures
+
+Les chiffres mesurés, leur méthode et leurs limites sont dans [docs/mesures.md](docs/mesures.md).
+
+### M-01 — WER de la transcription en derja
+
+| Modèle | WER |
+|--------|-----|
+| `faster-whisper` | à mesurer |
+| `linagora/linto-asr-ar-tn-0.1` (LinTO tunisien, [arXiv 2504.02604](https://arxiv.org/abs/2504.02604)) | à mesurer |
+
+> Les audios et la transcription de référence restent hors du dépôt (règle éthique n° 5 : traitement local).  
+> Script de calcul : [`notebooks/mesure_wer.py`](notebooks/mesure_wer.py)
+
+---
+
 ## Équipe
 
 - **AMMARI Eya**

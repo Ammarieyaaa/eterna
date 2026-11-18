@@ -1,5 +1,48 @@
 # Mesures de performance et d'énergie — Eterna
 
+---
+
+## M-01 — WER de la transcription en derja
+
+> Ticket M-01 · issue #66  
+> Script : `notebooks/mesure_wer.py`  
+> Référence : transcription manuelle de 5 minutes de derja, relue par deux personnes.  
+> Les audios et la transcription de référence **restent hors du dépôt** (règle éthique n° 5).
+
+### Résultats
+
+| Modèle | WER | Durée de traitement | Machine |
+|--------|-----|---------------------|---------|
+| `faster-whisper` (modèle : à préciser selon `WHISPER_MODELE`) | à mesurer | à mesurer | à renseigner lors de la mesure |
+| `linagora/linto-asr-ar-tn-0.1` (LinTO tunisien, arXiv 2504.02604) | à mesurer | à mesurer | à renseigner lors de la mesure |
+
+### Date et conditions
+
+| Champ | Valeur |
+|-------|--------|
+| Date de la mesure | à renseigner lors de la mesure |
+| Durée du corpus de test | 5 minutes de derja |
+| Nombre de relecteurs de la référence | 2 |
+| Machine | à renseigner lors de la mesure (CPU, RAM, OS) |
+| GPU | aucun — traitement local sur CPU (règle éthique n° 5) |
+
+### Méthode
+
+1. **Corpus** : 5 minutes de derja extraites d'enregistrements faits avec accord.  
+2. **Référence** : transcription manuelle, relue par deux personnes.  
+3. **Normalisation avant WER** : minuscules, suppression de la ponctuation et des chiffres (latins et arabes étendus), suppression des diacritiques arabes (tashkeel), réduction des espaces multiples.  
+4. **Calcul** : bibliothèque [jiwer](https://github.com/jitsi/jiwer), `jiwer.wer(référence_normalisée, hypothèse_normalisée)`.  
+5. **Les deux modèles sont évalués sur la même référence**, dans le même ordre de normalisation.
+
+### Limites
+
+- Le corpus de test est court (5 minutes) : les chiffres ne sont pas généralisables à d'autres accents ou contextes.
+- Le modèle LinTO est affiné sur le dialecte tunisien ; faster-whisper est un modèle généraliste.
+- Les résultats dépendent de la qualité de l'enregistrement audio.
+- La durée de traitement est indicative : elle varie selon la machine et la charge système.
+
+---
+
 > Ticket M-03 · issue #68
 
 ## Machine de référence
