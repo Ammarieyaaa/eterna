@@ -11,10 +11,10 @@ from app.models import (
     SousTitre,
     Utilisateur,
 )
-from pipelines import simulation
-from pipelines.transcription import transcrire
 
 import taches
+from pipelines import simulation
+from pipelines.transcription import transcrire
 
 
 def _archive_decoupee(db, options: dict | None = None) -> tuple[Archive, Sequence]:
@@ -96,7 +96,10 @@ def test_titre_et_prix_simules_sans_ecraser_ceux_de_l_archiveur(db):
     sequence.titre, sequence.prix_documentaire_millimes = "Mon titre", 90_000
     assert simulation.titres_simules(db, archive.id) == 0
     assert simulation.prix_simules(db, archive.id) == 0
-    assert (sequence.titre, sequence.prix_documentaire_millimes) == ("Mon titre", 90_000)
+    assert (sequence.titre, sequence.prix_documentaire_millimes) == (
+        "Mon titre",
+        90_000,
+    )
 
 
 def test_les_etapes_simulees_ne_remplacent_les_vraies_que_sur_demande(monkeypatch):
