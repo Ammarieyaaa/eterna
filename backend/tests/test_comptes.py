@@ -235,12 +235,27 @@ def test_seed_sans_mot_de_passe_echoue(monkeypatch: pytest.MonkeyPatch) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_inscription_et_journal(db: Session) -> None:
+@pytest.fixture
+def client_db(db: Session):
+    """Client dont l'API lit et écrit dans la session de test.
+
+    Sans cela, l'API ouvrirait sa propre connexion : elle ne verrait pas les données
+    du test et écrirait pour de vrai dans la base (journal immuable compris).
+    """
+    from app.core.db import get_db
+
+    app.dependency_overrides[get_db] = lambda: db
+    limiter.reset()
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        limiter.reset()
+
+
+def test_inscription_et_journal(db: Session, client_db: TestClient) -> None:
     """Création d'un compte : persistance, cookie, et écriture dans le journal."""
-    client = TestClient(app)
-    app.dependency_overrides[app.dependency_overrides.get("get_db", lambda: db)] = (
-        lambda: db
-    )
+    client = client_db
 
     email = f"createur-{uuid.uuid4().hex[:8]}@exemple.org"
     payload = {
@@ -265,9 +280,8 @@ def test_inscription_et_journal(db: Session) -> None:
     assert "SuperP@ssw0rd2026!" not in utilisateur.mot_de_passe_hash
 
 
-def test_connexion_admin_journalisee(db: Session) -> None:
+def test_connexion_admin_journalisee(db: Session, client_db: TestClient) -> None:
     """Connexion d'un administrateur (équipe Eterna) inscrite au journal."""
-    limiter.reset()
     mdp = "AdminPass1234!"
     admin = Utilisateur(
         email=f"admin-{uuid.uuid4().hex[:8]}@exemple.org",
@@ -278,13 +292,22 @@ def test_connexion_admin_journalisee(db: Session) -> None:
     db.add(admin)
     db.commit()
 
-    client = TestClient(app)
-    reponse = client.post(
+    reponse = client_db.post(
         "/comptes/connexion",
         json={"email": admin.email, "mot_de_passe": mdp, "rester_connecte": True},
     )
     assert reponse.status_code == 200
     assert NOM_COOKIE_SESSION in reponse.headers.get("set-cookie", "")
+
+    from app.models.journal import Journal
+
+    ligne = (
+        db.query(Journal)
+        .filter_by(objet_id=str(admin.id), action="connexion.equipe")
+        .one_or_none()
+    )
+    assert ligne is not None
+    assert ligne.acteur == str(admin.id)
 
 
 def test_seed_comptes_demo_avec_variable(
@@ -315,3 +338,32 @@ def test_seed_comptes_demo_avec_variable(
 
     for c in comptes:
         assert verifier_mot_de_passe(c.mot_de_passe_hash, mdp_test) is True
+
+
+def test_mot_de_passe_trop_long_refuse() -> None:
+    """Argon2 sur un texte énorme ralentirait le serveur : 128 caractères au plus."""
+    client = TestClient(app)
+    reponse = client.post(
+        "/comptes/connexion",
+        json={"email": "x@exemple.org", "mot_de_passe": "a" * 129},
+    )
+    assert reponse.status_code == 422
+
+
+def test_limitation_debit_inscription(client_db: TestClient) -> None:
+    """La 11ᵉ inscription en une heure depuis la même adresse → 429."""
+    statuts = [
+        client_db.post(
+            "/comptes/inscription",
+            json={
+                "email": f"createur-{uuid.uuid4().hex[:8]}@exemple.org",
+                "mot_de_passe": "SuperP@ssw0rd2026!",
+                "nom": "Créateur",
+                "role": "createur",
+                "conditions_acceptees": True,
+            },
+        ).status_code
+        for _ in range(11)
+    ]
+    assert statuts[:10] == [201] * 10
+    assert statuts[10] == 429

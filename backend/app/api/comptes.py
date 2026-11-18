@@ -14,7 +14,7 @@ from app.core.security import (
     poser_cookie_session,
     supprimer_cookie_session,
     utilisateur_courant,
-    verifier_mot_de_passe,
+    verifier_mot_de_passe_ou_factice,
 )
 from app.models.comptes import Session as SessionModel
 from app.models.comptes import Utilisateur
@@ -35,7 +35,9 @@ router = APIRouter(prefix="/comptes", tags=["comptes"])
     status_code=status.HTTP_201_CREATED,
     summary="Inscrire un nouvel utilisateur",
 )
+@limiter.limit("10/hour")
 def inscription(
+    request: Request,
     body: Inscription,
     response: Response,
     db: Session = Depends(get_db),
@@ -103,8 +105,8 @@ def connexion(
     utilisateur = db.scalar(
         select(Utilisateur).where(Utilisateur.email == body.email.lower().strip())
     )
-    if not utilisateur or not verifier_mot_de_passe(
-        utilisateur.mot_de_passe_hash, body.mot_de_passe
+    if not verifier_mot_de_passe_ou_factice(
+        utilisateur.mot_de_passe_hash if utilisateur else None, body.mot_de_passe
     ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -33,7 +33,7 @@ COMPTES_DEMO = [
     },
     {
         "nom": "Ines",
-        "email": "ines@eterna.io",
+        "email": "ines@exemple.org",
         "role": "admin",
         "organisation": "Équipe Eterna",
         "telephone": None,
