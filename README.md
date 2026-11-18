@@ -7,7 +7,7 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 > Projet présenté au hackathon **IA Éthique 360** (5ᵉ édition), organisé par la Junior Entreprise INSAT et l'Organisation internationale de la Francophonie.
 > Sous-thématique : l'intégration de l'intelligence artificielle dans l'industrie audiovisuelle à vocation culturelle.
 
-**État du dépôt : en cours de développement.** L'architecture et le squelette du code sont posés ; les fonctionnalités sont en construction. Voir la [feuille de route](#feuille-de-route).
+**État du dépôt : prototype fonctionnel.** Le parcours de démo (déposer, préparer par l'IA, vérifier, signer, retrouver par une recherche, obtenir une licence) marche de bout en bout et il est testé en CI. Ce qui reste est dans la [feuille de route](#feuille-de-route) ; les mesures sont dans [Mesures](#mesures).
 
 ---
 
@@ -217,31 +217,93 @@ eterna/
 
 ## Démarrage
 
-> Le projet est en construction. La pile Docker n'a pas encore été testée de bout en bout, et la plupart des routes ne sont pas écrites.
+Toute la pile tourne avec Docker Compose. Le parcours de démo (déposer, vérifier, signer, retrouver par une recherche, obtenir une licence) est testé de bout en bout dans un navigateur à chaque pull request (Playwright, ticket CI-05).
 
-Prérequis : Docker et Docker Compose, Node.js pour l'interface.
+**Prérequis :** Docker Desktop (virtualisation activée dans le BIOS) et Git. Node.js seulement pour travailler sur l'interface avec rechargement à chaud.
+
+### 1. Récupérer le code
+
+```bash
+git clone git@github.com:Ammarieyaaa/eterna.git
+cd eterna
+```
+
+### 2. Créer le fichier `.env` (jamais commité)
 
 ```bash
 cp .env.example .env
 ```
 
-Remplacez les valeurs d'exemple dans `.env`, puis lancez les services :
+Dans `.env` :
+
+- `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `SECRET_KEY` : des valeurs longues et aléatoires (par exemple `openssl rand -hex 32`). Le mot de passe de PostgreSQL se répète dans `DATABASE_URL`.
+- `MODE_DEMO=true` : le code de signature s'affiche à l'écran au lieu d'un SMS, et le paiement est simulé. Les écrans l'annoncent toujours.
+- `DEMO_MOT_DE_PASSE=…` : mot de passe des comptes de démonstration (étape 5).
+
+### 3. Lancer la pile
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
+
+La première construction prend quelques minutes. L'API applique elle-même les migrations de la base au démarrage.
+
+### 4. Télécharger les modèles d'IA (une seule fois par machine)
+
+Tout le traitement est local (règle 5) : les modèles sont téléchargés une fois dans le volume `modeles`, puis lus sans réseau.
+
+```bash
+docker compose run --rm worker python -m pipelines.transcription --telecharger   # transcription (Whisper)
+docker compose run --rm api python -m app.services.embeddings --telecharger      # recherche par le sens (E5)
+docker compose run --rm worker python -m pipelines.sous_titres --telecharger     # sous-titres traduits (M2M-100, 491 Mo)
+```
+
+Sans le modèle de traduction, l'étape « sous-titres » échoue, et l'indexation pour la recherche, qui vient après, ne tourne pas.
+
+### 5. Créer les comptes de démonstration
+
+```bash
+docker compose exec api python -m app.seed
+```
+
+| Compte | Rôle |
+|---|---|
+| `amel.haddad@exemple.org` | archiveur : dépose, vérifie et signe |
+| `nadia.benali@exemple.org` | créateur : cherche et obtient une licence |
+| `ines@exemple.org` | équipe Eterna : admin |
+
+Les trois comptes utilisent le mot de passe `DEMO_MOT_DE_PASSE`.
+
+### 6. Ouvrir
 
 - Interface : http://localhost:3000 (l'API est jointe à travers `/api/…`)
 - API : http://localhost:8000 (documentation sur `/docs`, état sur `/health`)
 - Console MinIO : http://localhost:9001
 
-Pour travailler sur l'interface sans reconstruire son image (rechargement à chaud), lancez-la à part, les autres services restant dans Docker :
+### Commandes utiles
+
+| Besoin | Commande |
+|---|---|
+| Voir les services | `docker compose ps` |
+| Suivre la préparation par l'IA | `docker compose logs -f worker` |
+| Arrêter | `docker compose down` |
+| Tout remettre à zéro (efface les données) | `docker compose down -v` |
+| Interface avec rechargement à chaud | `docker compose stop web`, puis `cd frontend && npm install && npm run dev` |
+
+### Tests
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend && npm test && npm run lint   # interface
 ```
 
-Elle s'ouvre aussi sur http://localhost:3000 (arrêter le service `web` avant : `docker compose stop web`).
+Les tests de l'API et du worker ont besoin d'une base PostgreSQL de test (avec pgvector) : la CI les lance à chaque pull request, avec le parcours de démo complet dans un navigateur (voir `.github/workflows/ci.yml`).
+
+### Problèmes fréquents
+
+- **« Port already in use » sur 5432 ou 5433** : un PostgreSQL local occupe le port. Arrêtez-le, ou créez un `docker-compose.override.yml` (non commité) qui retire les ports publiés de `db` (`ports: !reset []`).
+- **Docker ne démarre pas** : la virtualisation est désactivée dans le BIOS.
+
+La VM de démonstration en ligne (HTTPS, pare-feu, déploiement) est décrite dans [docs/deploiement.md](docs/deploiement.md).
 
 ## Mesures
 
@@ -260,18 +322,24 @@ est la sortie d'un script du dépôt.
 - [x] Problème formulé, verrous identifiés
 - [x] Sondage rédigé et publié
 - [x] Architecture et stack choisies
-- [x] Palette et maquette de l'écran de recherche
-- [x] Squelette du dépôt
+- [x] Palette et maquettes des écrans
 - [ ] Entretiens de terrain et dépouillement du sondage
-- [ ] Dépôt d'une archive et stockage de l'original
-- [ ] Transcription et sous-titres (français, arabe, derja)
-- [ ] Découpage en séquences
-- [ ] Recherche sémantique
+- [x] Dépôt d'une archive, original conservé tel quel avec son empreinte SHA-256
+- [x] Transcription avec timecodes (faster-whisper, en local)
+- [x] Découpage en séquences, aperçus filigranés
+- [x] Sous-titres traduits en local (M2M-100), marqués « à vérifier »
+- [x] Prix proposés par une formule transparente, validés par l'archiveur
+- [x] Vérification et signature de l'archiveur (attestation datée, journal)
+- [x] Recherche par le sens, avec « pourquoi ce résultat », filtrée par les droits
+- [x] Licence et paiement simulés, part de 70 % pour l'archiveur
+- [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
+- [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
+- [ ] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
+- [x] Parcours de démo testé de bout en bout (Playwright, en CI)
+- [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
+- [ ] Titres et descriptions proposés par un modèle local
 - [ ] Restauration de l'image et du son
-- [ ] Fiche de droits et conditions d'accès
 - [ ] Fiche culturelle sourcée
-- [ ] Espace personnel
-- [ ] Démonstration de bout en bout
 
 ## Limites
 
