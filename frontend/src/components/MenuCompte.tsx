@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { cx } from "@/lib/classes";
+import type { Utilisateur } from "@/lib/utilisateur";
+import { Avatar } from "./Avatar";
+import { seDeconnecter } from "./deconnexion";
+
+export const ENTREES_MENU_COMPTE = [
+  { libelle: "Mon espace", href: "/compte" },
+  { libelle: "Mes licences", href: "/compte/licences" },
+  { libelle: "Mes demandes", href: "/compte/demandes" },
+  { libelle: "Paramètres du compte", href: "/compte/parametres" },
+] as const;
+
+const classesEntree = "flex w-full rounded-lg px-3 py-2.5 text-left text-corps text-encre hover:bg-surface focus-visible:bg-surface";
+
+/** Bouton « Mon espace » et son menu (maquette En-tête, variante Menu=Ouvert). */
+export function MenuCompte({ utilisateur }: { utilisateur: Utilisateur }) {
+  const [ouvert, setOuvert] = useState(false);
+  const idMenu = useId();
+  const racine = useRef<HTMLDivElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // Fermeture au clic extérieur.
+  useEffect(() => {
+    if (!ouvert) return;
+    function clic(evenement: MouseEvent) {
+      if (!racine.current?.contains(evenement.target as Node)) setOuvert(false);
+    }
+    document.addEventListener("mousedown", clic);
+    return () => document.removeEventListener("mousedown", clic);
+  }, [ouvert]);
+
+  // À l'ouverture, le focus va sur la première entrée.
+  useEffect(() => {
+    if (ouvert) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [ouvert]);
+
+  function fermer() {
+    setOuvert(false);
+    bouton.current?.focus();
+  }
+
+  function auClavier(evenement: KeyboardEvent) {
+    const entrees = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const index = entrees.indexOf(document.activeElement as HTMLElement);
+    const cible = {
+      ArrowDown: (index + 1) % entrees.length,
+      ArrowUp: (index - 1 + entrees.length) % entrees.length,
+      Home: 0,
+      End: entrees.length - 1,
+    }[evenement.key];
+    if (evenement.key === "Escape") {
+      evenement.preventDefault();
+      fermer();
+    } else if (evenement.key === "Tab") {
+      setOuvert(false);
+    } else if (cible !== undefined) {
+      evenement.preventDefault();
+      entrees[cible]?.focus();
+    }
+  }
+
+  return (
+    <div ref={racine} className="relative">
+      <button
+        ref={bouton}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={ouvert}
+        aria-controls={ouvert ? idMenu : undefined}
+        onClick={() => setOuvert((valeur) => !valeur)}
+        className={cx(
+          "flex items-center gap-2.5 rounded-full py-1 pr-3.5 pl-1 text-corps font-medium text-encre hover:bg-surface",
+          ouvert && "bg-surface",
+        )}
+      >
+        <Avatar nom={utilisateur.nom} />
+        Mon espace
+      </button>
+      {ouvert && (
+        <div
+          ref={menu}
+          id={idMenu}
+          role="menu"
+          aria-label="Mon compte"
+          onKeyDown={auClavier}
+          className="absolute top-[calc(100%+10px)] right-0 z-30 flex w-[280px] flex-col gap-0.5 rounded-xl border border-bordure bg-fond p-2 shadow-menu"
+        >
+          <div className="flex flex-col gap-0.5 px-3 py-2.5">
+            <p className="text-corps font-medium text-encre">{utilisateur.nom}</p>
+            <p className="truncate text-petit text-secondaire">{utilisateur.courriel}</p>
+          </div>
+          <div role="separator" className="h-px bg-bordure" />
+          {ENTREES_MENU_COMPTE.map((entree) => (
+            <Link key={entree.href} href={entree.href} role="menuitem" tabIndex={-1} className={classesEntree} onClick={() => setOuvert(false)}>
+              {entree.libelle}
+            </Link>
+          ))}
+          <div role="separator" className="h-px bg-bordure" />
+          <button type="button" role="menuitem" tabIndex={-1} className={classesEntree} onClick={seDeconnecter}>
+            Se déconnecter
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
