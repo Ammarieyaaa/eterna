@@ -20,6 +20,15 @@ export type EtatVerification = {
   signature_possible: boolean;
 };
 
+export type PrixPropose = {
+  prix_documentaire_millimes: number;
+  fourchette_basse_millimes: number;
+  fourchette_haute_millimes: number;
+  prix_reseaux_millimes: number;
+  raison: string;
+  propose_par: "ia";
+};
+
 export type SequenceAVerifier = {
   id: string;
   numero: number;
@@ -32,6 +41,8 @@ export type SequenceAVerifier = {
   annee?: number | null;
   mots_cles?: string[] | null;
   prix_documentaire_millimes: number | null;
+  /** Proposition de l'IA (P-05), en millimes ; l'archiveur l'accepte ou la change en C9. */
+  prix_propose?: PrixPropose | null;
   statut: string;
   validations: string[];
   accords: Array<{ id: string; description: string | null; statut: string }>;
