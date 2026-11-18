@@ -54,6 +54,3 @@ docs/reports/
 # PDF de travail à la racine (cahier des charges, présentations, export des maquettes) :
 # trop lourds, la référence visuelle est docs/maquettes/*.jpg
 /*.pdf
-
-# ignore the ignore folder
-ignore/
