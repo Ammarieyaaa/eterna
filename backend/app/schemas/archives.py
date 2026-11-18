@@ -22,6 +22,9 @@ class ArchiveResume(BaseModel):
     droits_detenus: bool
     accord_personnes: bool
     cree_le: datetime
+    licences_vendues: int = 0
+    revenus_millimes: int = 0
+    motif_blocage: str | None = None
 
 
 class EtapePreparation(BaseModel):

@@ -22,7 +22,7 @@ from fastapi import (
 )
 from pydantic import ValidationError
 from redis.exceptions import RedisError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -33,7 +33,13 @@ from app.core.security import (
     exiger_role,
     utilisateur_courant,
 )
-from app.models import Archive, TachePreparation, Utilisateur
+from app.models import (
+    Archive,
+    Licence,
+    Sequence,
+    TachePreparation,
+    Utilisateur,
+)
 from app.schemas.archives import (
     ArchiveResume,
     DemandeFusion,
@@ -178,15 +184,74 @@ def deposer(
 def mes_archives(
     utilisateur: Annotated[Utilisateur, Depends(archiveur)],
     db: Annotated[Session, Depends(get_db)],
-) -> list[Archive]:
+    q: str | None = None,
+) -> list[ArchiveResume]:
     """Archives de l'archiveur connecté, les plus récentes d'abord (C2)."""
-    return list(
-        db.scalars(
-            select(Archive)
-            .where(Archive.proprietaire_id == utilisateur.id)
-            .order_by(Archive.cree_le.desc())
+    requete = select(Archive).where(Archive.proprietaire_id == utilisateur.id)
+    if q and q.strip():
+        terme = f"%{q.strip()}%"
+        requete = requete.where(
+            (Archive.titre.ilike(terme))
+            | (Archive.lieu.ilike(terme))
+            | (Archive.description.ilike(terme))
         )
-    )
+    requete = requete.order_by(Archive.cree_le.desc())
+    archives = list(db.scalars(requete))
+
+    if not archives:
+        return []
+
+    archive_ids = [a.id for a in archives]
+    stats_lignes = db.execute(
+        select(
+            Sequence.archive_id,
+            func.count(Licence.id).label("total_licences"),
+            func.coalesce(func.sum(Licence.part_archiveur_millimes), 0).label(
+                "total_revenus"
+            ),
+        )
+        .join(Licence, Licence.sequence_id == Sequence.id)
+        .where(Sequence.archive_id.in_(archive_ids))
+        .where(Licence.statut == "active")
+        .group_by(Sequence.archive_id)
+    ).all()
+    stats_par_archive = {
+        ligne.archive_id: (int(ligne.total_licences), int(ligne.total_revenus))
+        for ligne in stats_lignes
+    }
+
+    resultats: list[ArchiveResume] = []
+    for a in archives:
+        licences, revenus = stats_par_archive.get(a.id, (0, 0))
+        motif = None
+        if a.statut == "bloquee":
+            motif = (
+                "accord manquant"
+                if (not a.accord_personnes or not a.droits_detenus)
+                else "droits ou accords manquants"
+            )
+
+        resultats.append(
+            ArchiveResume(
+                id=a.id,
+                titre=a.titre,
+                annee=a.annee,
+                lieu=a.lieu,
+                langues=a.langues,
+                description=a.description,
+                statut=a.statut,
+                duree_s=a.duree_s,
+                empreinte_sha256=a.empreinte_sha256,
+                options_ia=a.options_ia,
+                droits_detenus=a.droits_detenus,
+                accord_personnes=a.accord_personnes,
+                cree_le=a.cree_le,
+                licences_vendues=licences,
+                revenus_millimes=revenus,
+                motif_blocage=motif,
+            )
+        )
+    return resultats
 
 
 @router.get("/{archive_id}", response_model=ArchiveResume)
