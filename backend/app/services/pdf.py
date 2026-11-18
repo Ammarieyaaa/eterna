@@ -1,0 +1,190 @@
+"""Génération PDF : attestation de licence et facture (reportlab).
+
+Les documents sont produits en mémoire et renvoyés directement dans la réponse HTTP.
+Aucun fichier temporaire n'est écrit sur disque (sauf si MinIO est utilisé).
+"""
+
+from __future__ import annotations
+
+import io
+from datetime import UTC, datetime
+from typing import Any
+
+# reportlab est optionnel : si absent, les routes PDF renvoient 503.
+try:
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    REPORTLAB_DISPONIBLE = True
+except ImportError:  # pragma: no cover
+    REPORTLAB_DISPONIBLE = False
+
+
+def _entete(elements: list, titre: str, sous_titre: str) -> None:
+    """Ajoute un en-tête commun aux documents Eterna."""
+    if not REPORTLAB_DISPONIBLE:
+        return
+    styles = getSampleStyleSheet()
+    elements.append(
+        Paragraph("Eterna — Plateforme d'archives audiovisuelles", styles["Normal"])
+    )
+    elements.append(Spacer(1, 0.3 * cm))
+    elements.append(Paragraph(titre, styles["Title"]))
+    elements.append(Paragraph(sous_titre, styles["Normal"]))
+    elements.append(Spacer(1, 0.5 * cm))
+
+
+def _tableau(elements: list, donnees: list[list[str]]) -> None:
+    """Ajoute un tableau simple à deux colonnes (libellé / valeur)."""
+    if not REPORTLAB_DISPONIBLE:
+        return
+    tableau = Table(donnees, colWidths=[7 * cm, 10 * cm])
+    tableau.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ROWBACKGROUNDS", (0, 0), (-1, -1), ["#F5F5F5", "#FFFFFF"]),
+                ("GRID", (0, 0), (-1, -1), 0.3, "#CCCCCC"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    elements.append(tableau)
+
+
+def _millimes_en_dt(millimes: int) -> str:
+    """Formate un montant en millimes sous la forme « 90,000 DT »."""
+    dt = millimes / 1000
+    return f"{dt:,.3f} DT".replace(",", "\u202f")  # espace fine comme séparateur
+
+
+def generer_attestation(
+    *,
+    numero_licence: str,
+    usage: str,
+    territoire: str,
+    debut: datetime,
+    fin: datetime | None,
+    prix_millimes: int,
+    part_archiveur_millimes: int,
+    part_eterna_millimes: int,
+    sequence_titre: str | None,
+    createur_nom: str,
+) -> bytes:
+    """Génère l'attestation de licence en PDF et renvoie les octets."""
+    if not REPORTLAB_DISPONIBLE:
+        raise RuntimeError(
+            "reportlab n'est pas installé. Ajoutez-le aux dépendances pour générer des PDF."
+        )
+
+    tampon = io.BytesIO()
+    doc = SimpleDocTemplate(tampon, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm)
+    elements: list[Any] = []
+
+    _entete(elements, "Attestation de licence", f"N° {numero_licence}")
+
+    donnees = [
+        ["Numéro", numero_licence],
+        ["Bénéficiaire", createur_nom],
+        ["Séquence", sequence_titre or "(sans titre)"],
+        ["Usage", usage],
+        ["Territoire", territoire],
+        ["Début", debut.astimezone(UTC).strftime("%d/%m/%Y")],
+        ["Fin", fin.astimezone(UTC).strftime("%d/%m/%Y") if fin else "Sans limite"],
+        ["Montant total", _millimes_en_dt(prix_millimes)],
+        ["Part archiveur (70 %)", _millimes_en_dt(part_archiveur_millimes)],
+        ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
+        ["Paiement", "Simulé — démo prototype Eterna"],
+    ]
+    _tableau(elements, donnees)
+
+    styles = getSampleStyleSheet()
+    elements.append(Spacer(1, 0.5 * cm))
+    elements.append(
+        Paragraph(
+            "Ce document atteste que la licence ci-dessus a été accordée conformément "
+            "aux conditions générales d'utilisation d'Eterna. La commission (30 %) "
+            "est visible des deux parties (règle éthique 11).",
+            styles["Normal"],
+        )
+    )
+    elements.append(Spacer(1, 0.3 * cm))
+    elements.append(
+        Paragraph(
+            f"Généré le {datetime.now(UTC).strftime('%d/%m/%Y à %H:%M UTC')}",
+            styles["Normal"],
+        )
+    )
+
+    doc.build(elements)
+    return tampon.getvalue()
+
+
+def generer_facture(
+    *,
+    numero_facture: str,
+    numero_licence: str,
+    moyen: str,
+    montant_millimes: int,
+    part_archiveur_millimes: int,
+    part_eterna_millimes: int,
+    createur_nom: str,
+    emise_le: datetime,
+) -> bytes:
+    """Génère la facture en PDF et renvoie les octets."""
+    if not REPORTLAB_DISPONIBLE:
+        raise RuntimeError(
+            "reportlab n'est pas installé. Ajoutez-le aux dépendances pour générer des PDF."
+        )
+
+    tampon = io.BytesIO()
+    doc = SimpleDocTemplate(tampon, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm)
+    elements: list[Any] = []
+
+    _entete(elements, "Facture", f"N° {numero_facture}")
+
+    donnees = [
+        ["Numéro facture", numero_facture],
+        ["Licence", numero_licence],
+        ["Client", createur_nom],
+        ["Montant total", _millimes_en_dt(montant_millimes)],
+        ["Part archiveur (70 %)", _millimes_en_dt(part_archiveur_millimes)],
+        ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
+        ["Moyen de paiement", moyen],
+        ["Date", emise_le.astimezone(UTC).strftime("%d/%m/%Y")],
+        ["Statut", "Paiement simulé — prototype Eterna"],
+    ]
+    _tableau(elements, donnees)
+
+    styles = getSampleStyleSheet()
+    elements.append(Spacer(1, 0.5 * cm))
+    elements.append(
+        Paragraph(
+            "⚠ Ce paiement est simulé dans le cadre d'un prototype de démonstration. "
+            "Aucune transaction financière réelle n'a eu lieu.",
+            styles["Normal"],
+        )
+    )
+    elements.append(Spacer(1, 0.3 * cm))
+    elements.append(
+        Paragraph(
+            f"Émise le {emise_le.astimezone(UTC).strftime('%d/%m/%Y à %H:%M UTC')}",
+            styles["Normal"],
+        )
+    )
+
+    doc.build(elements)
+    return tampon.getvalue()
