@@ -1,6 +1,7 @@
 # Entrée unique de la démo : HTTPS automatique (Let's Encrypt) sur le domaine de la VM.
-# /api/*  → API FastAPI (le préfixe /api est retiré)
-# le reste → interface Next.js (service « web », ajouté par le ticket CI-03)
+# /api/*                     → API FastAPI (le préfixe /api est retiré)
+# /derives/*, /originaux/*   → MinIO, lecture seule, liens signés uniquement
+# le reste                   → interface Next.js (service « web », ajouté par le ticket CI-03)
 {$DOMAINE} {
 	encode zstd gzip
 
@@ -14,6 +15,26 @@
 
 	handle_path /api/* {
 		reverse_proxy api:8000
+	}
+
+	# Liens signés de MinIO (aperçus, vignettes, téléchargements, justificatifs).
+	# L'API signe pour https://{$DOMAINE} (S3_ENDPOINT_PUBLIC, docker-compose.prod.yml) ;
+	# Caddy transmet le Host d'origine, donc la signature reste valable. Les buckets
+	# restent privés : sans signature valide et non expirée, MinIO répond 403.
+	# Seuls ces deux buckets, en lecture : ni console, ni API d'administration de MinIO.
+	@stockage {
+		path /derives/* /originaux/*
+		method GET HEAD
+	}
+	handle @stockage {
+		reverse_proxy minio:9000
+	}
+	@stockage_ecriture {
+		path /derives/* /originaux/*
+		not method GET HEAD
+	}
+	handle @stockage_ecriture {
+		respond 405
 	}
 
 	handle {
