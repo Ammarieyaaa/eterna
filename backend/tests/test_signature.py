@@ -48,7 +48,11 @@ def _utilisateur(db: Session, role: str = "archiveur") -> Utilisateur:
 
 
 def archive_a_verifier(
-    db: Session, archiveur: Utilisateur, *, sous_titres: bool = False
+    db: Session,
+    archiveur: Utilisateur,
+    *,
+    sous_titres: bool = False,
+    sans_parole: tuple[int, ...] = (),
 ) -> Archive:
     """Archive préparée : 3 séquences de 20 s, 2 segments chacune, droits détenus."""
     archive = Archive(
@@ -93,7 +97,7 @@ def archive_a_verifier(
                     langue="derja",
                 )
             )
-        if sous_titres:
+        if sous_titres and n not in sans_parole:
             db.add(
                 SousTitre(
                     sequence_id=sequence.id,
@@ -209,6 +213,49 @@ def test_signature_refusee_tant_que_les_sous_titres_ne_sont_pas_relus(db, connec
         assert corrige.json()[0]["relu"] is True
 
     assert _signer(client, archive, _code(client, archive)).status_code == 201
+
+
+def test_sequence_sans_sous_titres_ne_bloque_pas_l_etape(db, connecte):
+    """La séquence 2 n'a aucune parole : C7 ne la montre pas, elle ne doit pas bloquer."""
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur, sous_titres=True, sans_parole=(1,))
+    client = connecte(archiveur)
+    _tout_valider(client, archive, [e for e in TOUTES if e != "sous_titres"])
+    sequences = _sequences(db, archive)
+
+    # Comme C7 : on relit puis valide seulement les séquences qui ont des sous-titres.
+    for sequence in (sequences[0], sequences[2]):
+        lignes = client.get(f"/sequences/{sequence.id}/sous-titres").json()
+        client.patch(
+            f"/sequences/{sequence.id}/sous-titres",
+            json={"lignes": [{"id": lignes[0]["id"], "texte": "Traduction relue"}]},
+        )
+        client.patch(
+            f"/sequences/{sequence.id}", json={"valide": {"sous_titres": True}}
+        )
+
+    etat = client.get(f"/archives/{archive.id}/verification").json()
+    etape = next(e for e in etat["etapes"] if e["etape"] == "sous_titres")
+    assert etape["validee"] is True
+    assert _signer(client, archive, _code(client, archive)).status_code == 201
+
+
+def test_sequence_sous_titree_non_validee_bloque_encore(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur, sous_titres=True, sans_parole=(1,))
+    client = connecte(archiveur)
+    _tout_valider(client, archive, [e for e in TOUTES if e != "sous_titres"])
+    sequence = _sequences(db, archive)[0]
+    lignes = client.get(f"/sequences/{sequence.id}/sous-titres").json()
+    client.patch(
+        f"/sequences/{sequence.id}/sous-titres",
+        json={"lignes": [{"id": lignes[0]["id"], "texte": "Traduction relue"}]},
+    )
+    client.patch(f"/sequences/{sequence.id}", json={"valide": {"sous_titres": True}})
+
+    reponse = _signer(client, archive, _code(client, archive))
+    assert reponse.status_code == 409
+    assert reponse.json()["detail"]["etapes_manquantes"] == ["sous_titres"]
 
 
 def test_validation_par_sequence_avec_patch(db, connecte):
