@@ -15,7 +15,7 @@ describe("MenuCompte", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("s'ouvre et propose les 5 entrées dans l'ordre", async () => {
+  it("s'ouvre et propose les 6 entrées dans l'ordre (un onglet de « Mon espace » par entrée)", async () => {
     const utilisateur = userEvent.setup();
     render(<MenuCompte utilisateur={nadia} />);
     await utilisateur.click(screen.getByRole("button", { name: /mon espace/i }));
@@ -23,9 +23,10 @@ describe("MenuCompte", () => {
     expect(screen.getByRole("button", { name: /mon espace/i })).toHaveAttribute("aria-expanded", "true");
     const entrees = screen.getAllByRole("menuitem");
     expect(entrees.map((entree) => entree.textContent)).toEqual([
-      "Mon espace",
       "Mes licences",
       "Mes demandes",
+      "Mes factures",
+      "Mes favoris",
       "Paramètres du compte",
       "Se déconnecter",
     ]);
@@ -39,7 +40,7 @@ describe("MenuCompte", () => {
     const bouton = screen.getByRole("button", { name: /mon espace/i });
     await utilisateur.click(bouton);
     await utilisateur.keyboard("{ArrowDown}");
-    expect(screen.getByRole("menuitem", { name: "Mes licences" })).toHaveFocus();
+    expect(screen.getByRole("menuitem", { name: "Mes demandes" })).toHaveFocus();
     await utilisateur.keyboard("{ArrowUp}{ArrowUp}");
     expect(screen.getByRole("menuitem", { name: "Se déconnecter" })).toHaveFocus();
     await utilisateur.keyboard("{Escape}");

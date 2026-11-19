@@ -213,7 +213,7 @@ function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresD
   }
 
   return (
-    <section aria-labelledby="titre-retrait" className="self-start rounded-xl border border-bordure p-6">
+    <section aria-labelledby="titre-retrait" className="self-start rounded-xl border border-bordure bg-surface p-6">
       <div className="flex items-start justify-between gap-3">
         <h2 id="titre-retrait" className="text-h3 font-semibold">
           Demande de retrait
@@ -315,7 +315,7 @@ function ExamenSignalement({ signalement: s, apresDecision }: { signalement: Sig
     }
   }
   return (
-    <section aria-labelledby="titre-signalement" className="self-start rounded-xl border border-bordure p-6">
+    <section aria-labelledby="titre-signalement" className="self-start rounded-xl border border-bordure bg-surface p-6">
       <h2 id="titre-signalement" className="text-h3 font-semibold">
         {TYPES[s.type] ?? "Signalement"}
       </h2>

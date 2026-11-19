@@ -28,10 +28,14 @@ describe("EnTeteSite (maquette B2)", () => {
     expect(screen.queryByRole("link", { name: "Rechercher" })).not.toBeInTheDocument();
   });
 
-  it("n'a plus de liens vers des pages qui n'existent pas", () => {
-    render(<EnTeteSite utilisateur={nadia} />);
+  it("visiteur : les rubriques mènent seulement à des pages ou des sections qui existent", () => {
+    render(<EnTeteSite utilisateur={null} />);
     expect(screen.queryByRole("link", { name: "Collections" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Pour les archiveurs" })).not.toBeInTheDocument();
+    // Hors accueil, la barre de recherche remplace « Explorer » (même destination).
+    expect(screen.queryByRole("link", { name: "Explorer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Rechercher dans les archives" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Comment ça marche" })).toHaveAttribute("href", "/#titre-etapes");
+    expect(screen.getByRole("link", { name: "Pour les archiveurs" })).toHaveAttribute("href", "/#titre-archiveurs");
   });
 
   it("mène le logo à l'accueil", () => {
@@ -39,10 +43,11 @@ describe("EnTeteSite (maquette B2)", () => {
     expect(screen.getByRole("link", { name: "Eterna, accueil" })).toHaveAttribute("href", "/");
   });
 
-  it("créateur : « Mes licences » et le menu du compte", () => {
+  it("créateur connecté : un seul menu « Mon espace », sans rubriques de présentation ni lien en double", () => {
     render(<EnTeteSite utilisateur={nadia} />);
-    expect(screen.getByRole("link", { name: "Mes licences" })).toHaveAttribute("href", "/mon-espace#licences");
     expect(screen.getByRole("button", { name: /mon espace/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mes licences" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Rubriques" })).not.toBeInTheDocument();
   });
 
   it("archiveur : pas de « Mes licences », son menu mène à son espace", () => {

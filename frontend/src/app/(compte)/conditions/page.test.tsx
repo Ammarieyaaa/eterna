@@ -26,7 +26,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { PageConditionsClient } from "@/app/(compte)/conditions/PageConditionsClient";
-import { ONGLETS_CONDITIONS, DERNIERE_MISE_A_JOUR } from "@/contenu/conditions";
+import PageConfidentialite from "@/app/(compte)/confidentialite/page";
+import { LienDocument } from "@/components/LienDocument";
+import { ARTICLES_CONFIDENTIALITE, ONGLETS_CONDITIONS, DERNIERE_MISE_A_JOUR } from "@/contenu/conditions";
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -48,14 +50,14 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
     ).toBeInTheDocument();
   });
 
-  it("affiche les 3 onglets avec leur libellé", () => {
+  it("affiche 2 onglets (créateurs, archiveurs) : la confidentialité est un document séparé", () => {
     render(<PageConditionsClient />);
     const tablist = screen.getByRole("tablist");
     const onglets = within(tablist).getAllByRole("tab");
-    expect(onglets).toHaveLength(3);
+    expect(onglets).toHaveLength(2);
     expect(onglets[0]).toHaveTextContent("Pour les créateurs");
     expect(onglets[1]).toHaveTextContent("Pour les archiveurs");
-    expect(onglets[2]).toHaveTextContent("Confidentialité");
+    expect(screen.queryByRole("tab", { name: /Confidentialité/i })).not.toBeInTheDocument();
   });
 
   it("ouvre l'onglet « Pour les créateurs » par défaut (sans paramètre URL)", () => {
@@ -112,21 +114,14 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
     expect(screen.getByText(/70\s*%/)).toBeInTheDocument();
   });
 
-  it("passe sur l'onglet Confidentialité au clic et affiche 4 articles", async () => {
-    const utilisateur = userEvent.setup();
-    render(<PageConditionsClient />);
-
-    const tabConfi = screen.getByRole("tab", { name: /Confidentialité/i });
-    await utilisateur.click(tabConfi);
-
-    expect(tabConfi).toHaveAttribute("aria-selected", "true");
-
-    const ongletConfi = ONGLETS_CONDITIONS.find(
-      (o) => o.id === "confidentialite",
-    )!;
-    expect(ongletConfi.articles).toHaveLength(4);
-    const panneau = screen.getByRole("tabpanel", { name: /Confidentialité/i });
-    expect(panneau).toHaveTextContent(ongletConfi.articles[0]!.titre);
+  it("page Confidentialité : ses 4 articles, sans onglets", () => {
+    render(<PageConfidentialite />);
+    expect(screen.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeInTheDocument();
+    expect(ARTICLES_CONFIDENTIALITE).toHaveLength(4);
+    for (const article of ARTICLES_CONFIDENTIALITE) {
+      expect(screen.getByRole("heading", { name: article.titre })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
   });
 
   it("met à jour l'URL avec ?onglet= lors du changement d'onglet", async () => {
@@ -151,14 +146,6 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
       name: /Pour les archiveurs/i,
     });
     expect(tabArchiveurs).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("ouvre l'onglet confidentialité quand le paramètre ?onglet=confidentialite est présent", () => {
-    paramOnglet = "confidentialite";
-    render(<PageConditionsClient />);
-
-    const tabConfi = screen.getByRole("tab", { name: /Confidentialité/i });
-    expect(tabConfi).toHaveAttribute("aria-selected", "true");
   });
 
   it("ouvre le premier onglet si le paramètre ?onglet= est inconnu", () => {
@@ -193,5 +180,39 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
       name: /Pour les archiveurs/i,
     });
     expect(deuxiemeOnglet).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+describe("LienDocument – lecture dans une fenêtre", () => {
+  it("ouvre le document par-dessus la page, puis « J'ai lu » le referme", async () => {
+    const utilisateur = userEvent.setup();
+    render(
+      <LienDocument document="confidentialite" className="underline">
+        politique de confidentialité
+      </LienDocument>,
+    );
+    const lien = screen.getByRole("link", { name: "politique de confidentialité" });
+    // La vraie adresse reste sur le lien (nouvel onglet, lecteur d'écran).
+    expect(lien).toHaveAttribute("href", "/confidentialite");
+    await utilisateur.click(lien);
+    const fenetre = screen.getByRole("dialog", { name: "Confidentialité" });
+    expect(within(fenetre).getByText(ARTICLES_CONFIDENTIALITE[0]!.titre)).toBeInTheDocument();
+    await utilisateur.click(within(fenetre).getByRole("button", { name: "J'ai lu" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("conditions : ouvre l'onglet demandé (archiveurs) et se ferme avec la croix", async () => {
+    const utilisateur = userEvent.setup();
+    render(
+      <LienDocument document="conditions" onglet="archiveurs">
+        conditions pour les archiveurs
+      </LienDocument>,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/conditions?onglet=archiveurs");
+    await utilisateur.click(screen.getByRole("link"));
+    const fenetre = screen.getByRole("dialog", { name: "Conditions d'utilisation" });
+    expect(within(fenetre).getByRole("tab", { name: /Pour les archiveurs/i })).toHaveAttribute("aria-selected", "true");
+    await utilisateur.click(within(fenetre).getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

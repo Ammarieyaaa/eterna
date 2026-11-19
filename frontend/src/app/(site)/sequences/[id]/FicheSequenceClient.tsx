@@ -276,15 +276,15 @@ function Lecteur({
 
   if (!fiche.apercu) {
     return (
-      <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-encre px-6 text-center text-inverse">
+      <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-ecran px-6 text-center text-sur-ecran">
         <p className="text-corps">Aperçu en préparation.</p>
-        <p className="text-petit text-inverse/70">La transcription est déjà consultable dans l’onglet « Transcription ».</p>
+        <p className="text-petit text-sur-ecran/70">La transcription est déjà consultable dans l’onglet « Transcription ».</p>
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-encre">
+    <div className="relative overflow-hidden rounded-xl bg-ecran">
       <video
         ref={video}
         src={fiche.apercu}
@@ -305,7 +305,7 @@ function Lecteur({
           />
         ))}
       </video>
-      <p className="pointer-events-none absolute top-3 left-4 text-petit text-inverse/80">
+      <p className="pointer-events-none absolute top-3 left-4 text-petit text-sur-ecran/80">
         Aperçu Eterna, basse qualité
       </p>
       <label className="absolute top-3 right-4">
@@ -313,7 +313,7 @@ function Lecteur({
         <select
           value={langue}
           onChange={(e) => setLangue(e.target.value)}
-          className="rounded-md bg-encre/70 px-2 py-1 text-petit text-inverse"
+          className="rounded-md bg-ecran/70 px-2 py-1 text-petit text-sur-ecran"
         >
           {pistes.map((p) => (
             <option key={p} value={p}>

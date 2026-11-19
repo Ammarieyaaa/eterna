@@ -1,12 +1,14 @@
 /*
- * Jetons « table lumineuse » d'Eterna, alignés sur la maquette Figma.
- * Exposés à Tailwind v4 par @theme : bg-surface, text-encre, font-narrow, text-h1…
+ * Jetons d'Eterna, palette « Velours » (gris pierre et sang-de-bœuf), en mode clair et sombre.
+ * Exposés à Tailwind v4 par @theme : bg-surface, text-encre, bg-accent, font-narrow, text-h1…
  *
  * Règles d'usage :
- * - le rouge (erreur) sert SEULEMENT au point du logo, aux erreurs, à « Bloqué » et aux suppressions ;
+ * - « accent » : l'action principale, la rubrique active, les liens tracés ;
+ * - « rec » : seulement le point du logo et le voyant « REC » ;
+ * - « erreur » : les erreurs, « Bloqué » et les suppressions ;
  * - le jaune (sous-titre) sert SEULEMENT aux sous-titres affichés sur la vidéo ;
- * - « attenue » (#8E939A) ne passe pas le contraste AA sur fond blanc pour du texte courant :
- *   le réserver aux icônes, aux textes désactivés et aux indications non essentielles.
+ * - « attenue » : icônes, textes désactivés, indications non essentielles ;
+ * - « ecran » / « sur-ecran » : le noir et le blanc des cadres vidéo, qui ne changent jamais.
  */
 @import "tailwindcss";
 
@@ -14,25 +16,38 @@
   /* On retire la palette par défaut de Tailwind : seules les couleurs Eterna existent. */
   --color-*: initial;
 
-  /* Fonds et bordures */
-  --color-fond: #ffffff;
-  --color-surface: #f1f3f1;
-  --color-sureleve: #e6e9e6;
-  --color-bordure: #e2e5e2;
-  --color-bordure-forte: #c9cec9;
+  /* Palette « Velours » (docs/vision/palettes.html), mode CLAIR par défaut ; le mode sombre est
+     plus bas (html[data-theme="sombre"]). Contrastes vérifiés AA dans les deux modes : texte,
+     texte secondaire, accent et états sur fond, surface et « sureleve » ; texte des boutons sur l'accent.
+
+     Fonds : la page (gris pierre), les panneaux (presque blancs), les éléments surélevés. */
+  --color-fond: #e7e6e6;
+  --color-surface: #fafafa;
+  --color-sureleve: #dad8d8;
+  --color-bordure: #c9c5c5;
+  /* Bord des champs de saisie : 3:1 au moins sur le fond (WCAG 1.4.11). */
+  --color-bordure-forte: #807677;
 
   /* Textes */
-  --color-encre: #172033;
-  /* Maquette : #6B7078 (4,47:1 sur la surface #F1F3F1, sous le seuil AA) ; assombri d'un cran pour passer 4,5:1. */
-  --color-secondaire: #6a6f77;
-  --color-attenue: #8e939a;
-  --color-inverse: #ffffff;
+  --color-encre: #1f1415;
+  /* 7,4:1 sur le fond : assez foncé pour du texte courant, pas seulement des légendes. */
+  --color-secondaire: #4f4546;
+  /* Icônes, textes désactivés et indications non essentielles seulement. */
+  --color-attenue: #766b6c;
+  --color-inverse: #fafafa;
 
-  /* États. Erreur et alerte légèrement assombries (maquette : #D0382B et #A8650A) pour
-     un contraste AA (4,5:1) aussi sur les zones « surface » ; même teinte à l'œil. */
-  --color-erreur: #c93629;
-  --color-succes: #2f7d4f;
-  --color-alerte: #9d5e09;
+  /* Accent sang-de-bœuf : l'action principale (boutons), la rubrique active, les liens tracés. */
+  --color-accent: #7d0c14;
+  --color-sur-accent: #ffffff;
+
+  /* Cadres vidéo : noir de l'écran et texte posé dessus, identiques dans les deux modes. */
+  --color-ecran: #000000;
+  --color-sur-ecran: #ffffff;
+
+  /* États (erreur : aussi « Bloqué » et les suppressions). */
+  --color-erreur: #b42318;
+  --color-succes: #145a37;
+  --color-alerte: #734600;
   /* Point « REC » du logo : le rouge exact de la maquette. */
   --color-rec: #d0382b;
   --color-sous-titre: #f5d547;
@@ -72,11 +87,13 @@
   --text-parole-petite: 1.0625rem;
   --text-parole-petite--line-height: 1.625rem;
 
-  --shadow-menu: 0 12px 32px 0 rgb(23 32 51 / 0.14);
+  --shadow-menu: 0 16px 40px 0 rgb(31 20 21 / 0.16);
 }
 
 @layer base {
   html {
+    /* Champs, listes, barres de défilement et commandes natives assortis au mode. */
+    color-scheme: light;
     color: var(--color-encre);
     background: var(--color-fond);
     font-family: var(--font-sans);
@@ -122,4 +139,241 @@
   color: var(--color-sous-titre);
   background-color: rgb(0 0 0 / 0.55);
   font-family: var(--font-sans);
+}
+
+/* Les liens d'ancre (« Comment ça marche ») ne passent pas sous l'en-tête collant. */
+html {
+  scroll-padding-top: 88px;
+}
+
+/* ===================== Mode sombre et salle de cinéma =====================
+ * Mode sombre : choisi avec le bouton de l'en-tête (BoutonTheme), retenu dans le navigateur,
+ * posé sur <html> avant l'affichage (app/layout.tsx), donc sans éclair de la mauvaise couleur. */
+html[data-theme="sombre"] {
+  --color-fond: #140c0d;
+  --color-surface: #1e1416;
+  --color-sureleve: #2a1c1f;
+  --color-bordure: #3e2a2e;
+  --color-bordure-forte: #7d686b;
+  --color-encre: #f1e8e8;
+  --color-secondaire: #b9a8aa;
+  --color-attenue: #8f7f81;
+  --color-inverse: #140c0d;
+  --color-accent: #e5646e;
+  --color-sur-accent: #140c0d;
+  --color-erreur: #f2796d;
+  --color-succes: #5cc28a;
+  --color-alerte: #e3a84a;
+  --shadow-menu: 0 16px 40px 0 rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+/* Salle de cinéma du haut de l'accueil (.salle) : elle suit le mode. Le grain, les rideaux, le vignettage
+   et les rayures sont dessinés pour le noir ; en mode clair on les adoucit pour qu'ils restent une
+   ambiance et pas une tache. La bande de pellicule, elle, reste noire dans les deux modes. */
+html:not([data-theme="sombre"]) .salle .pellicule-rideau { opacity: 0.35; }
+html:not([data-theme="sombre"]) .salle .pellicule-vignette {
+  background: radial-gradient(ellipse at center, transparent 60%, rgb(31 20 21 / 0.1) 100%);
+}
+html:not([data-theme="sombre"]) .salle .pellicule-grain { opacity: 0.05; mix-blend-mode: multiply; }
+html:not([data-theme="sombre"]) .salle .pellicule-rayure { background: rgb(31 20 21 / 0.1); }
+html:not([data-theme="sombre"]) .salle #titre-accueil { text-shadow: none; }
+
+/* Grain de pellicule fixe et discret, en mode sombre seulement (en clair, il salirait le gris).
+   Au-dessus du contenu mais transparent aux clics ; à 4 %, il ne change pas les contrastes. */
+html[data-theme="sombre"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Grain de pellicule, rayures et vignettage : décor, jamais devant le texte interactif. */
+.pellicule-grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: eterna-grain 0.5s steps(4) infinite;
+}
+@keyframes eterna-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+}
+.pellicule-rayure {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: rgb(236 232 225 / 0.16);
+  animation: eterna-rayure 3s steps(1) infinite;
+}
+@keyframes eterna-rayure {
+  0%, 100% { opacity: 0; }
+  10% { opacity: 1; transform: translateX(0); }
+  14% { opacity: 0; }
+  55% { opacity: 0.8; transform: translateX(14px); }
+  58% { opacity: 0; }
+}
+.pellicule-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+}
+
+/* Lumière rouge des rideaux de velours, sur les bords de la salle. Décor. */
+.pellicule-rideau {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 14% 70% at 0% 55%, rgb(176 28 18 / 0.55), transparent 100%),
+    radial-gradient(ellipse 14% 70% at 100% 55%, rgb(176 28 18 / 0.55), transparent 100%),
+    linear-gradient(90deg, rgb(120 16 10 / 0.35), transparent 9%, transparent 91%, rgb(120 16 10 / 0.35));
+}
+
+/* Point rouge « REC » : clignote devant « Se connecter » et le timecode. */
+.point-rec {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-rec);
+  box-shadow: 0 0 6px rgb(208 56 43 / 0.7);
+  /* Clignote comme le voyant « REC » d'une caméra : allumé, éteint, sans fondu. */
+  animation: eterna-clignote 1.2s steps(1, end) infinite;
+}
+@keyframes eterna-clignote {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Un morceau de la bande de pellicule (une image et sa ligne de cadre). Les morceaux se touchent
+   bord à bord sur la courbe. Motif de 20 px : la largeur d'un morceau (320 ou 220 px) en est
+   un multiple, donc les perforations restent régulières d'un morceau à l'autre. */
+.bande-pellicule {
+  padding: 30px 3px;
+  background: #0b0907;
+}
+.bande-pellicule::before,
+.bande-pellicule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Crect x='4' width='12' height='12' rx='2' fill='%23ece8e1' fill-opacity='.82'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 12px;
+}
+.bande-pellicule::before { top: 9px; }
+.bande-pellicule::after { bottom: 9px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pellicule-grain, .pellicule-rayure, .point-rec { animation: none; }
+}
+
+/* --- Accueil : réponses au pointeur (micro-animations) --- */
+
+/* Carte : se soulève de 2 px au survol. */
+.carte-salle {
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.carte-salle:hover {
+  transform: translateY(-2px);
+}
+
+/* Lien : un trait rouge se dessine de gauche à droite. */
+.lien-trace {
+  background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 100% / 0 2px;
+  transition: background-size 0.3s ease, color 0.2s ease;
+  padding-bottom: 2px;
+}
+.lien-trace:hover,
+.lien-trace:focus-visible {
+  background-size: 100% 2px;
+}
+.lien-trace:focus-visible {
+  outline: 2px solid var(--color-encre);
+  outline-offset: 4px;
+}
+
+/* Bouton : monte au survol, s'enfonce au clic. */
+.bouton-salle {
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.bouton-salle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.5);
+}
+.bouton-salle:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Fragments des étapes : chacun boucle en 3,6 s. */
+.fragment-frappe {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 1.5px solid var(--color-encre);
+  animation: eterna-frappe 3.6s steps(26, end) infinite;
+}
+@keyframes eterna-frappe {
+  0% { max-width: 0; }
+  /* Jamais plus large que la barre : sur mobile, la phrase s'arrête au bord au lieu d'être coupée. */
+  60%, 100% { max-width: min(26ch, 100%); }
+}
+.fragment-licence li {
+  animation: eterna-option 3.6s infinite;
+}
+.fragment-licence li:nth-child(2) { animation-delay: 1.2s; }
+.fragment-licence li:nth-child(3) { animation-delay: 2.4s; }
+.fragment-licence li:nth-child(1) { animation-delay: 0s; }
+@keyframes eterna-option {
+  0%, 30% { background: var(--color-sureleve); }
+  34%, 100% { background: transparent; }
+}
+.fragment-licence li .fragment-radio {
+  animation: eterna-radio 3.6s infinite;
+  animation-delay: inherit;
+}
+@keyframes eterna-radio {
+  0%, 30% { background: var(--color-rec); border-color: var(--color-rec); }
+  34%, 100% { background: transparent; border-color: var(--color-bordure-forte); }
+}
+.fragment-fichiers .fragment-coche {
+  animation: eterna-coche 3.6s infinite both;
+}
+.fragment-fichiers li:nth-child(2) .fragment-coche { animation-delay: 0.4s; }
+.fragment-fichiers li:nth-child(3) .fragment-coche { animation-delay: 0.8s; }
+@keyframes eterna-coche {
+  0%, 15% { opacity: 0; transform: scale(0.6); }
+  25%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte-salle, .lien-trace, .bouton-salle { transition: none; }
+  .carte-salle:hover, .bouton-salle:hover, .bouton-salle:active { transform: none; }
+  .fragment-frappe, .fragment-licence li, .fragment-licence li .fragment-radio, .fragment-fichiers .fragment-coche { animation: none; }
+  .fragment-frappe { max-width: 100%; border-right: 0; }
+}
+
+/* Rangées « Explorer les archives » : défilement de côté sans barre visible, bord droit fondu. */
+.rangee-explorer {
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.rangee-explorer::-webkit-scrollbar {
+  display: none;
+}
+.carte-explorer:focus-visible {
+  outline: 2px solid var(--color-encre);
+  outline-offset: -4px;
 }

@@ -6,6 +6,8 @@ type Props = {
   href?: string;
   /** Nom accessible du lien (« Eterna, accueil »…). */
   libelle?: string;
+  /** Symbole sans le mot « eterna » (en-tête de l'accueil). Le nom reste lu par les lecteurs d'écran. */
+  symboleSeul?: boolean;
   className?: string;
 };
 
@@ -45,11 +47,11 @@ export function SymboleEterna({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ href, libelle = "Eterna, accueil", className }: Props) {
+export function Logo({ href, libelle = "Eterna, accueil", symboleSeul = false, className }: Props) {
   const contenu = (
     <>
       <SymboleEterna className="h-[30px] w-[72px] shrink-0" />
-      <span className="font-logo text-[22px] leading-none font-semibold text-encre">eterna</span>
+      {!symboleSeul && <span className="font-logo text-[22px] leading-none font-semibold text-encre">eterna</span>}
     </>
   );
   const classes = cx("inline-flex items-center gap-2.5 rounded-md", className);

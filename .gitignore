@@ -35,6 +35,10 @@ models/
 *.webm
 *.avi
 *.m4v
+*.ogv
+*.mpg
+*.mpeg
+*.3gp
 
 # Divers
 .DS_Store
@@ -54,3 +58,7 @@ docs/reports/
 # PDF de travail à la racine (cahier des charges, présentations, export des maquettes) :
 # trop lourds, la référence visuelle est docs/maquettes/*.jpg
 /*.pdf
+
+# Copie locale de skills installée par « npx skills add » (outil personnel, hors dépôt)
+.agents/
+skills-lock.json

@@ -152,7 +152,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
             etat="vide"
             message={chargement.message}
             action={
-              <Link href="/mon-espace#licences" className="text-petit text-encre underline">
+              <Link href="/mon-espace?onglet=licences" className="text-petit text-encre underline">
                 Voir mes licences
               </Link>
             }
@@ -172,7 +172,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
-      <Link href="/mon-espace#licences" className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre">
+      <Link href="/mon-espace?onglet=licences" className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre">
         <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
         Mes licences
       </Link>
@@ -183,7 +183,8 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
-        <div className="flex min-w-0 flex-col gap-8">
+        {/* Les choix sur un panneau, le récapitulatif à côté : deux blocs qu'on distingue d'un coup d'œil. */}
+        <div className="flex min-w-0 flex-col gap-10 rounded-2xl border border-bordure bg-surface p-6 sm:p-8">
           <Groupe titre="Qualité">
             {options.qualites.map((q) => (
               <Choix
@@ -257,7 +258,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
           </section>
         </div>
 
-        <aside aria-labelledby="titre-fichier" className="self-start rounded-xl border border-bordure p-7">
+        <aside aria-labelledby="titre-fichier" className="self-start rounded-2xl border border-bordure bg-surface p-7 lg:sticky lg:top-24">
           <h2 id="titre-fichier" className="text-h3 font-semibold">
             Votre fichier
           </h2>
@@ -348,7 +349,7 @@ function Choix({
       className={cx(
         "flex cursor-pointer items-center gap-4 rounded-xl border px-5 py-4",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre",
-        actif ? "border-encre bg-surface" : "border-bordure",
+        actif ? "border-encre bg-sureleve" : "border-bordure bg-fond hover:border-bordure-forte",
         desactive && "cursor-not-allowed opacity-50",
       )}
     >

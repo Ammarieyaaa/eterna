@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { AjouteesCetteSemaine } from "@/app/(site)/_accueil/AjouteesCetteSemaine";
+import { ExplorerArchives } from "@/app/(site)/_accueil/ExplorerArchives";
 import { BarreRechercheAccueil, DELAI_EXEMPLE_MS } from "@/app/(site)/_accueil/BarreRechercheAccueil";
 import type { ResultatRecherche } from "@/lib/recherche";
 
@@ -28,6 +29,7 @@ const SEQUENCE: ResultatRecherche = {
   personnes_filmees: 1,
   vignette: null,
 };
+const AVEC_IMAGE: ResultatRecherche = { ...SEQUENCE, vignette: "https://stockage.exemple.org/vignette.jpg" };
 
 function repondre(corps: unknown, statut = 200) {
   return vi.fn().mockResolvedValue(
@@ -62,16 +64,6 @@ describe("barre de recherche de l'accueil", () => {
     expect(champ.closest("form")).toHaveAttribute("method", "get");
   });
 
-  it("chaque exemple mène à sa recherche", () => {
-    mouvementReduit(true);
-    render(<BarreRechercheAccueil />);
-    expect(screen.getByRole("link", { name: "un carnaval en Haïti" })).toHaveAttribute(
-      "href",
-      "/recherche?q=un+carnaval+en+Ha%C3%AFti",
-    );
-    expect(screen.getAllByRole("link")).toHaveLength(4);
-  });
-
   it("la phrase d'exemple change toutes les 3 s", () => {
     vi.useFakeTimers();
     mouvementReduit(false);
@@ -93,15 +85,31 @@ describe("barre de recherche de l'accueil", () => {
 
 describe("Ajoutées cette semaine", () => {
   it("affiche les séquences renvoyées par l'API", async () => {
-    const fetch = repondre([SEQUENCE]);
+    const fetch = repondre([AVEC_IMAGE]);
     vi.stubGlobal("fetch", fetch);
     render(<AjouteesCetteSemaine connecte={false} />);
     expect(await screen.findByRole("link", { name: "Témoignage d'un archiviste" })).toHaveAttribute(
       "href",
       "/sequences/s1",
     );
-    expect(String(fetch.mock.calls[0][0])).toContain("/api/recherche/recentes?limite=3");
+    expect(String(fetch.mock.calls[0][0])).toContain("/api/recherche/recentes?limite=12");
     expect(screen.getByText("dès 40 DT")).toBeInTheDocument();
+  });
+
+  it("ne montre que les séquences qui ont une image, trois au plus", async () => {
+    const autres = [2, 3, 4].map((n) => ({ ...AVEC_IMAGE, id: `s${n}`, titre: `Séquence ${n}` }));
+    vi.stubGlobal("fetch", repondre([SEQUENCE, AVEC_IMAGE, ...autres]));
+    render(<AjouteesCetteSemaine connecte={false} />);
+    expect(await screen.findByRole("link", { name: "Témoignage d'un archiviste" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Séquence 3" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Séquence 4" })).not.toBeInTheDocument();
+  });
+
+  it("séquences publiées mais toutes sans image : le dit, sans prétendre qu'il n'y en a aucune", async () => {
+    vi.stubGlobal("fetch", repondre([SEQUENCE]));
+    render(<AjouteesCetteSemaine connecte={false} />);
+    expect(await screen.findByText(/n'ont pas encore d'image/)).toBeInTheDocument();
+    expect(screen.queryByText(/Aucune séquence publiée/)).not.toBeInTheDocument();
   });
 
   it("état vide : une phrase utile", async () => {
@@ -115,12 +123,30 @@ describe("Ajoutées cette semaine", () => {
       .fn()
       .mockResolvedValueOnce(new Response("{}", { status: 500 }))
       .mockResolvedValueOnce(
-        new Response(JSON.stringify([SEQUENCE]), { status: 200, headers: { "Content-Type": "application/json" } }),
+        new Response(JSON.stringify([AVEC_IMAGE]), { status: 200, headers: { "Content-Type": "application/json" } }),
       );
     vi.stubGlobal("fetch", fetch);
     render(<AjouteesCetteSemaine connecte={false} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Une erreur est survenue de notre côté");
     await userEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     await waitFor(() => expect(screen.getByRole("link", { name: "Témoignage d'un archiviste" })).toBeInTheDocument());
+  });
+});
+
+describe("Explorer les archives", () => {
+  it("une rangée par entrée, et chaque carte lance la bonne recherche", () => {
+    render(<ExplorerArchives />);
+    expect(screen.getByRole("group", { name: "Par région" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Maghreb/ })).toHaveAttribute("href", "/recherche?q=Maghreb&region=Maghreb");
+    expect(screen.getByRole("link", { name: "Archives en derja" })).toHaveAttribute(
+      "href",
+      "/recherche?q=archives+en+derja&langue=derja",
+    );
+    expect(screen.getByRole("link", { name: /Musique/ })).toHaveAttribute("href", "/recherche?q=Musique");
+  });
+
+  it("au début, la flèche « précédents » est désactivée", () => {
+    render(<ExplorerArchives />);
+    expect(screen.getByRole("button", { name: "Par région : précédents" })).toBeDisabled();
   });
 });

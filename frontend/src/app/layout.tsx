@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 // Polices servies par l'application (paquets @fontsource) : aucun appel à Google
 // au démarrage, la démo marche même avec un réseau lent ou coupé.
 // Interface
@@ -13,15 +13,26 @@ import "@fontsource/newsreader/latin-400.css";
 // Mot « eterna » du logo uniquement (Montserrat SemiBold dans la maquette)
 import "@fontsource/montserrat/latin-600.css";
 import "../styles/tokens.css";
+import { SCRIPT_THEME } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: { default: "Eterna", template: "%s · Eterna" },
   description: "Retrouvez la scène exacte dans les archives filmées de la francophonie.",
 };
 
+/** Barre du navigateur (mobile) : le gris pierre du mode clair, mode par défaut. */
+export const viewport: Viewport = {
+  themeColor: "#e7e6e6",
+  colorScheme: "light dark",
+};
+
 export default function RacineLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    // suppressHydrationWarning : SCRIPT_THEME peut poser data-theme avant React (mode sombre retenu).
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
+      </head>
       <body className="min-h-screen bg-fond font-sans text-corps text-encre antialiased">
         {/* Premier élément au clavier : aller droit au contenu, sans parcourir l'en-tête. */}
         <a
