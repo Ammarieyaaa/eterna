@@ -39,6 +39,9 @@ class Archive(AvecId, AvecCreation, Base):
     titre: Mapped[str] = mapped_column(String(300))
     annee: Mapped[int | None] = mapped_column(Integer)
     lieu: Mapped[str | None] = mapped_column(String(200))
+    # Version restaurée (FFmpeg, couche à part, règle 2) et traitements appliqués.
+    cle_restauree: Mapped[str | None] = mapped_column(String(500))
+    traitements_restauration: Mapped[list[str] | None] = mapped_column(JSONB)
     langues: Mapped[list[str]] = mapped_column(
         ARRAY(String(10)), default=list, server_default=text("'{}'")
     )
