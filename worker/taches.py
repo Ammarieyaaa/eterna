@@ -170,6 +170,16 @@ def etape_prix_simules(ctx: Contexte) -> str:
     return f"{nombre} prix simulés, à valider."
 
 
+def etape_restauration(ctx: Contexte) -> str:
+    """Version restaurée à côté de l'original, jamais à sa place (règle 2)."""
+    from pipelines.restauration import restaurer_archive, traitements
+
+    restaurer_archive(ctx.db, ctx.archive, ctx.original, ctx.dossier)
+    return (
+        f"Version restaurée prête ({len(traitements())} traitements, original intact)."
+    )
+
+
 def etape_titres(ctx: Contexte) -> str:
     """P-12 : titres, descriptions et mots-clés proposés par un modèle local."""
     from pipelines.fiches import ModeleInjoignable, proposer_fiches
@@ -203,7 +213,7 @@ def etape_indisponible(ctx: Contexte) -> str:
 ETAPES_EXECUTABLES: dict[str, Callable[[Contexte], str]] = {
     "verification": etape_verification,
     "audio": etape_audio,
-    "restauration": etape_indisponible,
+    "restauration": etape_restauration,
     "transcription": etape_transcription,
     "decoupage": etape_decoupage,
     "sous_titres": etape_sous_titres,
