@@ -195,7 +195,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
             className={cx(
               "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-petit font-medium",
               estEnAttente
-                ? "border border-bordure-forte text-attenue"
+                ? "border border-bordure-forte text-secondaire"
                 : "bg-encre text-inverse",
             )}
           >
@@ -203,7 +203,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
           </span>
           <div className="flex-1">
             <p className="text-corps font-medium text-encre">Réponse par e-mail</p>
-            <p className={cx("mt-0.5 text-petit", estEnAttente ? "text-attenue" : "text-secondaire")}>
+            <p className={cx("mt-0.5 text-petit", "text-secondaire")}>
               {estEnAttente ? "À venir" : "Affichée ici et dans Mon espace (mode démo : pas d'e-mail)"}
             </p>
           </div>

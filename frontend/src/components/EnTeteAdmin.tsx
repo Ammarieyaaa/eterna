@@ -14,14 +14,14 @@ import { Logo } from "./Logo";
 export function EnTeteAdmin({ utilisateur, className }: { utilisateur: Utilisateur; className?: string }) {
   return (
     <header className={cx("border-b border-bordure bg-fond", className)}>
-      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6">
+      <div className="flex h-[72px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:gap-6">
         <Logo href="/admin" libelle="Eterna, tableau de bord de l'équipe" />
-        <span className="hidden border-l border-bordure pl-5 text-petit text-secondaire sm:inline">Équipe Eterna</span>
+        <span className="hidden whitespace-nowrap border-l border-bordure pl-5 text-petit text-secondaire sm:inline">Équipe Eterna</span>
         <div className="flex-1" />
-        <Link href="/" className="hidden rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
+        <Link href="/" className="hidden whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
           Voir le site
         </Link>
-        <button type="button" onClick={seDeconnecter} className="rounded-sm text-corps font-medium text-encre hover:underline">
+        <button type="button" onClick={seDeconnecter} className="whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline">
           Se déconnecter
         </button>
         <span className="flex items-center gap-2.5">

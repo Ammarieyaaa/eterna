@@ -149,7 +149,7 @@ describe("D6 · journal", () => {
     });
     const u = userEvent.setup();
     render(<PageJournalClient />);
-    expect(await screen.findByText("Connexion de l'équipe avec code de sécurité")).toBeInTheDocument();
+    expect(await screen.findByText("Connexion de l'équipe (mot de passe)")).toBeInTheDocument();
     expect(screen.getByText(/Chaîne d'empreintes vérifiée/)).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Connexions" }));
     await waitFor(() => expect(appels.some((a) => a.url.includes("categorie=connexions"))).toBe(true));
