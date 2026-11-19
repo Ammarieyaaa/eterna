@@ -74,6 +74,7 @@ class DemandeTelechargement(BaseModel):
     sous_titres: Literal["incrustes", "fichier", "sans"] = "sans"
     langue: str | None = Field(default=None, max_length=10)
     marge: bool = False
+    restauree: bool = False
 
 
 @router.post("/{licence_id}/telechargement", status_code=status.HTTP_202_ACCEPTED)
@@ -88,6 +89,10 @@ def demander(
     _avec_droit(licence)
     if corps.sous_titres != "sans" and not corps.langue:
         raise HTTPException(422, "Choisissez la langue des sous-titres.")
+    if corps.restauree and not svc.options(db, licence)["restauration_disponible"]:
+        raise HTTPException(
+            422, "Aucune version restaurée n'existe pour cette séquence."
+        )
     tache = file.enqueue(
         TACHE_TELECHARGEMENT, str(licence.id), corps.model_dump(), job_timeout=900
     )

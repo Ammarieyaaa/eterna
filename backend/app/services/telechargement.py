@@ -40,6 +40,8 @@ class Choix:
     sous_titres: SousTitres = "sans"
     langue: str | None = None
     marge: bool = False
+    # Version restaurée, livrée à côté de l'original (seulement si elle existe).
+    restauree: bool = False
 
 
 def verifier_droit(licence: Licence) -> None:
@@ -143,8 +145,9 @@ def options(db: Session, licence: Licence) -> dict:
         # Seuls les sous-titres relus par l'archiveur sont livrés (règle 6).
         "sous_titres": {"langues": langues, "modes": ["incrustes", "fichier", "sans"]},
         "marge_s": MARGE_S,
-        # Aucune version restaurée n'est encore produite (restauration : Perspective).
-        "restauration_disponible": False,
+        # Seulement si l'archiveur l'a demandée au dépôt (C3) et qu'elle a été produite.
+        "restauration_disponible": bool(archive.cle_restauree),
+        "traitements_restauration": archive.traitements_restauration or [],
     }
 
 
@@ -256,6 +259,21 @@ def produire(db: Session, licence_id: uuid.UUID, choix: Choix, dossier: Path) ->
 
     prefixe = f"telechargements/{licence.id}/{uuid.uuid4()}"
     cles = {"video": stockage.deposer_derive(sortie, f"{prefixe}/{sortie.name}")}
+    if choix.restauree and archive.cle_restauree:
+        # À côté de l'original, jamais à sa place ; marquée dans son nom (règle 2).
+        restauree = stockage.telecharger(
+            archive.cle_restauree, dossier / "restauree.mp4"
+        )
+        sortie_restauree = dossier / f"sequence-{sequence.numero}-restauree-IA.mp4"
+        subprocess.run(
+            commande_ffmpeg(
+                restauree, sortie_restauree, debut, fin, choix.qualite, incruster
+            ),
+            check=True,
+        )
+        cles["restauree"] = stockage.deposer_derive(
+            sortie_restauree, f"{prefixe}/{sortie_restauree.name}"
+        )
     if fichier_srt is not None and choix.sous_titres == "fichier":
         cles["srt"] = stockage.deposer_derive(
             fichier_srt, f"{prefixe}/sous-titres-{choix.langue}.srt"

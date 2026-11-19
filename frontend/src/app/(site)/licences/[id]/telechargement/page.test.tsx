@@ -96,13 +96,27 @@ describe("B7 · télécharger la vidéo", () => {
     await u.click(screen.getByRole("radio", { name: /Fichier séparé/ }));
     await u.click(screen.getByRole("radio", { name: /Avec 5 secondes/ }));
     await u.click(screen.getByRole("button", { name: "Télécharger" }));
-    expect(envois[0]).toEqual({ qualite: "720p", sous_titres: "fichier", langue: "fr", marge: true });
+    expect(envois[0]).toEqual({ qualite: "720p", sous_titres: "fichier", langue: "fr", marge: true, restauree: false });
     expect(await screen.findByText(/Découpe depuis l'original, sans le modifier/)).toBeInTheDocument();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(INTERVALLE_SUIVI_MS);
     });
     await waitFor(() => expect(screen.getByRole("link", { name: "Sous-titres (.srt)" })).toHaveAttribute("href", "https://signe/s.srt"));
     expect(assign).toHaveBeenCalledWith("https://signe/v.mp4");
+  });
+
+  it("version restaurée autorisée : case à cocher, traitements listés, envoyée avec les choix", async () => {
+    const envois = fausseApi([{ statut: "en_cours" }], false, {
+      ...OPTIONS,
+      restauration_disponible: true,
+      traitements_restauration: ["débruitage léger de l'image", "volume rendu constant"],
+    });
+    const u = userEvent.setup();
+    render(<PageTelechargementClient licenceId="lic-1" />);
+    await u.click(await screen.findByLabelText("Ajouter la version restaurée"));
+    expect(screen.getByText(/débruitage léger de l'image, volume rendu constant/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Télécharger" }));
+    expect(envois[0]).toMatchObject({ restauree: true });
   });
 
   it("licence suspendue : la raison et un lien vers Mon espace", async () => {
