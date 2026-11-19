@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LienDocument } from "@/components/LienDocument";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -237,13 +238,9 @@ export function PageInscriptionClient() {
                 libelle={
                   <span>
                     J&apos;accepte les{" "}
-                    <Link
-                      href="/conditions?onglet=createurs"
-                      target="_blank"
-                      className="font-medium underline hover:text-encre/80 focus-visible:rounded"
-                    >
+                    <LienDocument document="conditions" onglet="createurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
                       conditions d&apos;utilisation pour les créateurs
-                    </Link>
+                    </LienDocument>
                   </span>
                 }
               />
@@ -255,13 +252,9 @@ export function PageInscriptionClient() {
                 libelle={
                   <span>
                     J&apos;accepte la{" "}
-                    <Link
-                      href="/conditions?onglet=confidentialite"
-                      target="_blank"
-                      className="font-medium underline hover:text-encre/80 focus-visible:rounded"
-                    >
+                    <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
                       politique de confidentialité
-                    </Link>
+                    </LienDocument>
                   </span>
                 }
               />
@@ -275,13 +268,9 @@ export function PageInscriptionClient() {
                 libelle={
                   <span>
                     J&apos;accepte les{" "}
-                    <Link
-                      href="/conditions?onglet=archiveurs"
-                      target="_blank"
-                      className="font-medium underline hover:text-encre/80 focus-visible:rounded"
-                    >
+                    <LienDocument document="conditions" onglet="archiveurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
                       conditions d&apos;utilisation pour les archiveurs
-                    </Link>
+                    </LienDocument>
                   </span>
                 }
               />
@@ -293,13 +282,9 @@ export function PageInscriptionClient() {
                 libelle={
                   <span>
                     J&apos;accepte la{" "}
-                    <Link
-                      href="/conditions?onglet=confidentialite"
-                      target="_blank"
-                      className="font-medium underline hover:text-encre/80 focus-visible:rounded"
-                    >
+                    <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
                       politique de confidentialité
-                    </Link>
+                    </LienDocument>
                   </span>
                 }
               />

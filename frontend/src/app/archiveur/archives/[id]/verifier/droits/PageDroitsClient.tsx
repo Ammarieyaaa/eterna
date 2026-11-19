@@ -118,7 +118,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
       }
     >
       <div className="flex flex-col gap-5">
-        <section aria-labelledby="titre-detenteur" className="rounded-xl border border-bordure p-6">
+        <section aria-labelledby="titre-detenteur" className="rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-detenteur" className="text-h3 font-semibold">
             Détenteur des droits
           </h2>
@@ -141,7 +141,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
           )}
         </section>
 
-        <section aria-labelledby="titre-personnes" className="rounded-xl border border-bordure p-6">
+        <section aria-labelledby="titre-personnes" className="rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-personnes" className="text-h3 font-semibold">
             Personnes filmées
           </h2>
@@ -224,7 +224,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
         </section>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <section aria-labelledby="titre-usages" className="rounded-xl border border-bordure p-6">
+          <section aria-labelledby="titre-usages" className="rounded-xl border border-bordure bg-surface p-6">
             <h2 id="titre-usages" className="text-h3 font-semibold">
               Usages autorisés
             </h2>

@@ -69,10 +69,10 @@ function Contenu({ licence, courriel }: { licence: Licence; courriel?: string })
   const titre = licence.sequence_titre ?? "cette séquence";
   const usage = USAGE_PHRASE[licence.usage] ?? "";
   return (
-    <>
+    <div className="rounded-2xl border border-bordure bg-surface p-8 sm:p-10">
       <span
         aria-hidden="true"
-        className="inline-flex size-14 items-center justify-center rounded-full bg-surface text-succes"
+        className="inline-flex size-14 items-center justify-center rounded-full bg-sureleve text-succes"
       >
         <Check className="size-6" strokeWidth={2} />
       </span>
@@ -86,7 +86,7 @@ function Contenu({ licence, courriel }: { licence: Licence; courriel?: string })
         <LienBouton href={`/licences/${licence.id}/telechargement`}>Télécharger la vidéo</LienBouton>
       </div>
 
-      <ul className="mt-5 flex flex-col gap-1 rounded-xl bg-surface px-6 py-3">
+      <ul className="mt-5 flex flex-col gap-1 rounded-xl border border-bordure bg-fond px-6 py-3">
         <Document
           icone={<FileCheck aria-hidden="true" className="size-5 text-secondaire" strokeWidth={1.75} />}
           libelle={`Attestation de licence n° ${licence.numero} (PDF)`}
@@ -114,7 +114,7 @@ function Contenu({ licence, courriel }: { licence: Licence; courriel?: string })
           Retour à la recherche
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -93,7 +93,7 @@ export function PagePublieeClient({ archiveId }: { archiveId: string }) {
           : `« ${a.archive.titre} » est maintenant visible sur Eterna.`}
       </p>
 
-      <section aria-label="Attestation de signature" className="mt-8 rounded-xl border border-bordure px-6 py-4">
+      <section aria-label="Attestation de signature" className="mt-8 rounded-xl border border-bordure bg-surface px-6 py-4">
         <dl className="flex flex-col">
           <Ligne terme="Signée par" valeur={a.nom_complet} />
           <Ligne terme="Le" valeur={dateSignature(a.signe_le)} />

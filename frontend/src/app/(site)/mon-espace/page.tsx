@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { lireSession, urlConnexion } from "@/lib/session";
 import { PageMonEspaceClient } from "./PageMonEspaceClient";
 
@@ -9,5 +10,10 @@ export const metadata: Metadata = { title: "Mon espace" };
 export default async function MonEspace() {
   const utilisateur = await lireSession();
   if (!utilisateur) redirect(urlConnexion("/mon-espace"));
-  return <PageMonEspaceClient />;
+  // L'onglet ouvert vient de l'adresse (?onglet=) : useSearchParams demande un Suspense.
+  return (
+    <Suspense fallback={null}>
+      <PageMonEspaceClient />
+    </Suspense>
+  );
 }
