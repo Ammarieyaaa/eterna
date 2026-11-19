@@ -354,6 +354,22 @@ export function Confidentialite({ texteSuppression }: { texteSuppression: string
 /** Menu de la page (ancres) puis « Se déconnecter », comme la maquette B10. */
 export function MenuParametres({ sections }: { sections: ReadonlyArray<{ id: string; libelle: string }> }) {
   const [actif, setActif] = useState(sections[0]?.id);
+  // L'onglet en surbrillance suit la section lue pendant le défilement :
+  // la dernière section dont le haut est passé sous l'en-tête, ou la dernière tout court en bas de page.
+  useEffect(() => {
+    function suivre() {
+      const enBas = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let courante = sections[0]?.id;
+      for (const s of sections) {
+        const el = document.getElementById(s.id);
+        if (el && el.getBoundingClientRect().top <= 160) courante = s.id;
+      }
+      if (enBas) courante = sections[sections.length - 1]?.id;
+      if (courante) setActif(courante);
+    }
+    window.addEventListener("scroll", suivre, { passive: true });
+    return () => window.removeEventListener("scroll", suivre);
+  }, [sections]);
   return (
     <nav aria-label="Sections des paramètres" className="sticky top-[72px] z-10 -mx-6 bg-fond px-6 py-2 lg:top-28 lg:mx-0 lg:self-start lg:px-0 lg:py-0">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col">
