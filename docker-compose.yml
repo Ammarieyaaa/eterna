@@ -68,6 +68,28 @@ services:
       # M-03 : rapport CodeCarbon (emissions.csv), hors du dépôt.
       - mesures:/srv/mesures
 
+  llm:
+    # Titres et descriptions proposés (P-12) : llama.cpp, CPU seul (~310 Mo ; l'image
+    # Ollama, avec CUDA, en pèse 3,4 Go). Qwen2.5 1,5B Instruct (Apache 2.0), lu depuis
+    # le volume « modeles » (python -m pipelines.fiches --telecharger, une fois).
+    # Règle 5 : joignable seulement par le worker et depuis la machine (127.0.0.1).
+    image: ghcr.io/ggml-org/llama.cpp:server-b12063
+    command:
+      - -m
+      - /srv/modeles/llm/qwen2.5-1.5b-instruct-q4_k_m.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --threads
+      - "2"
+    volumes:
+      - modeles:/srv/modeles:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
   web:
     # Interface Next.js (CI-03). Le navigateur appelle /api/… sur la même origine.
     build:

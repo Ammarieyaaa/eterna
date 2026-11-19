@@ -43,6 +43,7 @@ jobs:
               - 'backend/app/**'
               - 'notebooks/**'
               - 'scripts/mesure_*.py'
+              - 'scripts/charger_demo.py'
               - 'scripts/tests/**'
               - 'docs/mesures/**'
               - 'docker-compose*.yml'
@@ -141,9 +142,11 @@ jobs:
           pip install -r requirements-dev.txt
       - name: Installer ffmpeg (ffprobe vérifie les fichiers déposés)
         run: |
-          # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
+          # Les dépôts tiers préinstallés sur les runners (Microsoft, etc.) bloquent parfois
+          # « apt-get update » : seuls les dépôts Ubuntu servent ici. Délai maximal, trois essais.
+          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           for essai in 1 2 3; do
-            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            timeout 120 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
             echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
           done
           ffmpeg -version | head -1
@@ -186,9 +189,11 @@ jobs:
       - name: Installer ffmpeg
         if: hashFiles('worker/tests/**/*.py') != ''
         run: |
-          # Le miroir apt des runners bloque parfois : délai maximal et trois essais.
+          # Les dépôts tiers préinstallés sur les runners (Microsoft, etc.) bloquent parfois
+          # « apt-get update » : seuls les dépôts Ubuntu servent ici. Délai maximal, trois essais.
+          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           for essai in 1 2 3; do
-            timeout 180 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
+            timeout 120 sudo apt-get update -o Acquire::Retries=3 && timeout 300 sudo apt-get install -y --no-install-recommends ffmpeg && break
             echo "apt a échoué (essai $essai), nouvelle tentative…"; sleep 10
           done
           ffmpeg -version | head -1
@@ -202,8 +207,8 @@ jobs:
           PYTHONPATH: notebooks:scripts
         run: |
           pip install $(grep '^jiwer' notebooks/requirements-mesures.txt)
-          ruff check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
-          ruff format --check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
+          ruff check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/charger_demo.py scripts/tests
+          ruff format --check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/charger_demo.py scripts/tests
           python -m pytest -q notebooks/tests scripts/tests
 
   frontend:

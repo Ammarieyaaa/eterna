@@ -36,7 +36,8 @@ COMPTES_DEMO = [
         "email": "ines@exemple.org",
         "role": "admin",
         "organisation": "Équipe Eterna",
-        "telephone": None,
+        # A4 : le code de sécurité de l'équipe part sur ce numéro (simulé en démo).
+        "telephone": "+216 71 000 117",
     },
 ]
 

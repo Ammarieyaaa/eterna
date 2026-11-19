@@ -1,18 +1,24 @@
 """Routes : gestion des comptes et authentification."""
 
+from typing import Annotated, Any
+
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.archives import magasin_codes
 from app.core.db import get_db
 from app.core.limiter import limiter
 from app.core.security import (
     NOM_COOKIE_SESSION,
+    code_equipe_requis,
     creer_session,
     hacher_jeton,
     hacher_mot_de_passe,
     poser_cookie_session,
     supprimer_cookie_session,
+    utilisateur_authentifie,
     utilisateur_courant,
     verifier_mot_de_passe_ou_factice,
 )
@@ -24,7 +30,7 @@ from app.schemas.comptes import (
     MiseAJourUtilisateur,
     UtilisateurPublic,
 )
-from app.services import journal
+from app.services import code_equipe, journal
 
 router = APIRouter(prefix="/comptes", tags=["comptes"])
 
@@ -65,6 +71,8 @@ def inscription(
         organisation=body.organisation.strip() if body.organisation else None,
         telephone=body.telephone.strip() if body.telephone else None,
         mot_de_passe_hash=mot_de_passe_hash,
+        # D3 : un nouvel archiveur est vérifié par l'équipe avant de publier.
+        statut_verification="a_verifier" if body.role == "archiveur" else "verifie",
     )
     db.add(nouvel_utilisateur)
     db.flush()
@@ -96,7 +104,7 @@ def connexion(
     body: Connexion,
     response: Response,
     db: Session = Depends(get_db),
-) -> Utilisateur:
+) -> UtilisateurPublic:
     """Authentifie un utilisateur avec son email et mot de passe.
 
     Limite : 5 tentatives par minute et par adresse IP.
@@ -122,10 +130,13 @@ def connexion(
             objet=utilisateur,
         )
 
-    _, jeton = creer_session(db, utilisateur.id, rester_connecte=body.rester_connecte)
+    session, jeton = creer_session(
+        db, utilisateur.id, rester_connecte=body.rester_connecte
+    )
     poser_cookie_session(response, jeton, rester_connecte=body.rester_connecte)
     db.commit()
-    return utilisateur
+    # L'équipe Eterna passe ensuite par le code de sécurité (A4, /equipe/code).
+    return _public(utilisateur, code_equipe_requis(utilisateur, session))
 
 
 @router.post(
@@ -170,10 +181,16 @@ def deconnexion(
     summary="Profil de l'utilisateur connecté",
 )
 def moi(
-    utilisateur: Utilisateur = Depends(utilisateur_courant),
-) -> Utilisateur:
-    """Renvoie les données publiques de l'utilisateur connecté."""
-    return utilisateur
+    request: Request,
+    utilisateur: Utilisateur = Depends(utilisateur_authentifie),
+) -> UtilisateurPublic:
+    """Renvoie les données publiques de l'utilisateur connecté.
+
+    Joignable avant le code de sécurité de l'équipe : `code_requis` dit à l'interface
+    d'envoyer un compte admin vers /equipe/code (A4).
+    """
+    session = getattr(request.state, "session_eterna", None)
+    return _public(utilisateur, code_equipe_requis(utilisateur, session))
 
 
 @router.patch(
@@ -202,3 +219,84 @@ def modifier_moi(
     db.commit()
     db.refresh(utilisateur)
     return utilisateur
+
+
+def _public(utilisateur: Utilisateur, code_requis: bool) -> UtilisateurPublic:
+    return UtilisateurPublic.model_validate(utilisateur).model_copy(
+        update={"code_requis": code_requis}
+    )
+
+
+# --- A4 · Code de sécurité de l'équipe Eterna ----------------------------------------
+
+
+class VerificationCode(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+def _session_equipe(
+    request: Request,
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_authentifie)],
+) -> tuple[Utilisateur, SessionModel]:
+    """Session d'un compte de l'équipe Eterna, code validé ou non ; 403 pour les autres."""
+    if utilisateur.role != "admin":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Réservé aux comptes de l'équipe Eterna."
+        )
+    return utilisateur, request.state.session_eterna
+
+
+SessionEquipe = Annotated[tuple[Utilisateur, SessionModel], Depends(_session_equipe)]
+
+
+@router.post(
+    "/code",
+    status_code=status.HTTP_201_CREATED,
+    summary="Envoyer le code de sécurité de l'équipe Eterna",
+)
+@limiter.limit("10/hour")
+def envoyer_code_equipe(
+    request: Request,
+    equipe: SessionEquipe,
+    magasin: Annotated[Any, Depends(magasin_codes)],
+) -> dict:
+    """Code à 6 chiffres (10 min, 5 essais). En MODE_DEMO, renvoyé ici, sans SMS."""
+    utilisateur, session = equipe
+    try:
+        envoi = code_equipe.envoyer_code(magasin, session, utilisateur)
+    except code_equipe.EnvoiImpossible as erreur:
+        raise HTTPException(503, str(erreur)) from None
+    return {
+        "expire_dans_s": envoi.expire_dans_s,
+        "telephone_fin": envoi.telephone_fin,
+        "mode_demo": envoi.mode_demo,
+        "code": envoi.code,
+        "message": "Mode démo : code simulé" if envoi.mode_demo else None,
+    }
+
+
+@router.post(
+    "/code/verification",
+    summary="Valider le code de sécurité de l'équipe Eterna",
+)
+@limiter.limit("20/hour")
+def verifier_code_equipe(
+    request: Request,
+    corps: VerificationCode,
+    equipe: SessionEquipe,
+    magasin: Annotated[Any, Depends(magasin_codes)],
+    db: Session = Depends(get_db),
+) -> dict:
+    """Code juste : la session ouvre l'espace admin. Faux : message ; 5 essais au plus."""
+    utilisateur, session = equipe
+    try:
+        code_equipe.verifier_code(db, magasin, session, utilisateur, corps.code)
+    except code_equipe.TropDEssais as erreur:
+        db.commit()  # le blocage reste inscrit au journal
+        raise HTTPException(429, str(erreur)) from None
+    except code_equipe.CodeRefuse as erreur:
+        raise HTTPException(400, str(erreur)) from None
+    db.commit()
+    return {"statut": "valide", "destination": "/admin"}
