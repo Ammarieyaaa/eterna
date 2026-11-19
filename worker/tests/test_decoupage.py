@@ -21,13 +21,16 @@ from pipelines.decoupage import (
     RAISON_DUREE_MAX,
     RAISON_FIN,
     TEXTE_FILIGRANE,
+    ChangementSujet,
     SegmentParole,
+    changements_de_sujet,
     creer_apercu,
     decouper,
     decouper_archive,
     empreinte_sha256,
     filtre_apercu,
     formater_timecode,
+    sujets_de,
 )
 
 TOLERANCE = 0.01
@@ -209,6 +212,101 @@ class TestPasDeCoupeDansUnePhrase:
         sequences = decouper(segs, [], 120.0)
         for seq in sequences[:-1]:
             assert not any(s.debut_s < seq.fin_s < s.fin_s for s in segs)
+
+
+def _deux_sujets(n_par_sujet: int = 6, pas: float = 5.0, silence: float = 0.6):
+    """Phrases régulières : les ``n_par_sujet`` premières parlent d'un sujet, les autres d'un autre."""
+    segments, vecteurs = [], []
+    n = 2 * n_par_sujet
+    for i in range(n):
+        debut = i * pas
+        segments.append(_seg(debut, debut + pas - silence, f"phrase {i}"))
+        # Deux axes de sujet, plus un peu de ce qui est propre à chaque phrase.
+        sujet = [1.0, 0.0] if i < n_par_sujet else [0.0, 1.0]
+        vecteurs.append(sujet + [0.3 if j == i else 0.0 for j in range(n)])
+    return segments, vecteurs
+
+
+class TestChangementsDeSujet:
+    def test_repere_le_changement_de_sujet_entre_deux_phrases(self):
+        segments, vecteurs = _deux_sujets()
+        sujets = changements_de_sujet(segments, vecteurs)
+        assert len(sujets) == 1
+        # Entre la 6e phrase (fin à 29,4 s) et la 7e (début à 30 s).
+        assert sujets[0].debut_s == pytest.approx(29.4)
+        assert sujets[0].fin_s == pytest.approx(30.0)
+
+    def test_trop_peu_de_parole_aucun_changement(self):
+        segments, vecteurs = _deux_sujets(n_par_sujet=3)
+        assert changements_de_sujet(segments, vecteurs) == []
+
+    def test_meme_sujet_partout_aucun_changement(self):
+        segments = [_seg(5.0 * i, 5.0 * i + 4) for i in range(10)]
+        assert changements_de_sujet(segments, [[1.0, 0.0]] * 10) == []
+
+    def test_un_vecteur_par_phrase(self):
+        with pytest.raises(ValueError):
+            changements_de_sujet([_seg(0, 1)] * 6, [[1.0]] * 5)
+
+    def test_le_changement_de_sujet_passe_avant_la_pause(self):
+        segments, vecteurs = _deux_sujets()
+        # Une longue pause de 3 s à 40 s, dans la même fenêtre que le changement de sujet.
+        segments += [_seg(63.0, 70.0), _seg(73.0, 100.0)]
+        sujets = changements_de_sujet(segments[:12], vecteurs)
+        sequences = decouper(segments, [], 100.0, sujets)
+        assert sequences[0].fin_s == pytest.approx(29.7)
+        assert sequences[0].raison_coupure == "changement de sujet à 00:29"
+
+    def test_sur_un_plan_s_il_tombe_dans_le_silence(self):
+        segments, vecteurs = _deux_sujets()
+        sujets = changements_de_sujet(segments, vecteurs)
+        sequences = decouper(segments, [29.8], 60.0 + 30.0, sujets)
+        assert sequences[0].fin_s == pytest.approx(29.8)
+
+    def test_hors_de_la_fenetre_de_20_a_60_s_ignore(self):
+        segments = [_seg(0, 9.0), _seg(9.5, 30.0), _seg(33.0, 90.0)]
+        trop_tot = ChangementSujet(debut_s=9.0, fin_s=9.5, ressemblance=0.1)
+        sequences = decouper(segments, [], 90.0, [trop_tot])
+        assert sequences[0].raison_coupure == "pause de 3,0 s"
+
+    def test_jamais_dans_une_phrase(self):
+        segments, vecteurs = _deux_sujets()
+        sujets = changements_de_sujet(segments, vecteurs)
+        for seq in decouper(segments, [], 60.0, sujets):
+            for seg in seq.segments:
+                assert seq.debut_s - TOLERANCE <= seg.debut_s
+                assert seg.fin_s <= seq.fin_s + TOLERANCE
+
+
+class TestSujetsDe:
+    def test_modele_absent_le_decoupage_continue(self):
+        segments, _ = _deux_sujets()
+
+        def en_panne(_textes):
+            raise OSError("modèle introuvable")
+
+        sujets, avertissement = sujets_de(segments, en_panne)
+        assert sujets == []
+        assert avertissement == "changements de sujet non repérés (OSError)"
+
+    def test_peu_de_parole_le_modele_n_est_pas_charge(self):
+        appels = []
+        sujets, avertissement = sujets_de(
+            [_seg(0, 1), _seg(2, 3)], lambda t: appels.append(t) or []
+        )
+        assert (sujets, avertissement, appels) == ([], None, [])
+
+    def test_vecteurs_du_texte_de_chaque_phrase(self):
+        segments, vecteurs = _deux_sujets()
+        recus = []
+
+        def vectoriseur(textes):
+            recus.extend(textes)
+            return vecteurs
+
+        sujets, avertissement = sujets_de(segments, vectoriseur)
+        assert recus == [f"phrase {i}" for i in range(12)]
+        assert len(sujets) == 1 and avertissement is None
 
 
 class TestRaisons:
