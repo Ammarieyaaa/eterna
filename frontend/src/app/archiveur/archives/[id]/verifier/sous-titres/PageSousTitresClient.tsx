@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LecteurRelecture } from "./LecteurRelecture";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -150,12 +151,14 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
     >
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,420px)_1fr]">
         <div className="flex flex-col gap-3">
-          <div
-            aria-hidden="true"
-            className="flex aspect-[16/9] items-end justify-center rounded-xl bg-sureleve p-4 text-center"
-          >
-            <span className="text-corps text-sous-titre">{textes[lignes[0]?.id ?? ""] ?? ""}</span>
-          </div>
+          <LecteurRelecture
+            apercu={page.sequence.apercu}
+            vignette={page.sequence.vignette}
+            numero={page.sequence.numero}
+            debutSequence={page.sequence.debut_s ?? 0}
+            lignes={lignes}
+            textes={textes}
+          />
           <p className="text-petit text-secondaire">Langue des sous-titres</p>
           <p className="rounded-lg bg-surface px-4 py-3 text-corps text-encre">{nomLangue(page.langue) ?? page.langue}</p>
           {autres.length > 0 && (
