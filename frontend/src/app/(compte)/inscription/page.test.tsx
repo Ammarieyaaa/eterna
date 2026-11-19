@@ -252,3 +252,14 @@ describe("PageInscriptionClient – Inscription (A2)", () => {
     expect(alerte).toHaveTextContent("Cette adresse e-mail est déjà utilisée.");
   });
 });
+
+describe("courrielValide", () => {
+  it("accepte une adresse complète et refuse les formes incomplètes", async () => {
+    const { courrielValide } = await import("@/app/(compte)/inscription/PageInscriptionClient");
+    expect(courrielValide("nadia.benali@exemple.org")).toBe(true);
+    expect(courrielValide(" amel@fonds.tn ")).toBe(true);
+    for (const faux of ["nadia", "nadia@", "nadia@exemple", "@exemple.org", "na dia@exemple.org", "nadia@exemple.o", "nadia@@exemple.org"]) {
+      expect(courrielValide(faux), faux).toBe(false);
+    }
+  });
+});

@@ -43,6 +43,7 @@ export function PageInscriptionClient() {
 
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [erreurEmail, setErreurEmail] = useState<string | null>(null);
 
   const conditionsRemplies =
     profil === "createur"
@@ -52,6 +53,11 @@ export function PageInscriptionClient() {
   async function gererSoumission(e: FormEvent) {
     e.preventDefault();
     if (!conditionsRemplies) return;
+    if (!courrielValide(email)) {
+      setErreurEmail("Adresse e-mail invalide. Exemple : nom@exemple.com");
+      document.getElementById("inscription-email")?.focus();
+      return;
+    }
 
     setErreur(null);
     setChargement(true);
@@ -82,6 +88,8 @@ export function PageInscriptionClient() {
       if (err instanceof ErreurApi) {
         if (err.statut === 409) {
           setErreur("Cette adresse e-mail est déjà utilisée.");
+        } else if (err.statut === 422 && JSON.stringify(err.details ?? "").includes("email")) {
+          setErreurEmail("Adresse e-mail invalide. Exemple : nom@exemple.com");
         } else if (err.statut === 422) {
           setErreur(
             "Vérifiez les informations saisies et assurez-vous d'avoir accepté les conditions requises.",
@@ -180,7 +188,12 @@ export function PageInscriptionClient() {
           autoComplete="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setErreurEmail(null);
+          }}
+          onBlur={() => setErreurEmail(email.trim() && !courrielValide(email) ? "Adresse e-mail invalide. Exemple : nom@exemple.com" : null)}
+          erreur={erreurEmail ?? undefined}
           placeholder="nom@exemple.com"
         />
 
@@ -338,4 +351,9 @@ export function PageInscriptionClient() {
       </form>
     </div>
   );
+}
+
+/** Forme d'une adresse e-mail (le serveur vérifie aussi, avec EmailStr). */
+export function courrielValide(email: string): boolean {
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(email.trim());
 }

@@ -18,12 +18,15 @@ import {
   formaterTimecode,
   nomLangue,
 } from "@/lib/recherche";
+import { MentionIA } from "@/components/MentionIA";
+import { MENTIONS } from "@/lib/transparence";
 
 type Etat =
   | { etat: "chargement" }
   | { etat: "introuvable" }
   | { etat: "erreur"; message: string }
   | { etat: "pret"; fiche: FicheSequence };
+
 
 export function FicheSequenceClient({ id, connecte }: { id: string; connecte: boolean }) {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
@@ -108,6 +111,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
     <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
       <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
         <Lecteur fiche={fiche} video={video} surTemps={setTemps} />
+        {fiche.langues_sous_titres.length > 0 && <MentionIA className="mt-2">{MENTIONS.sousTitres}</MentionIA>}
       </div>
       <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
         <Onglets
@@ -148,6 +152,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
                       : "Texte proposé par l'IA, pas encore relu par l'archiveur."}
                     {languesSousTitres && ` Sous-titres en ${languesSousTitres}.`}
                   </p>
+                  <MentionIA className="mt-2">{MENTIONS.transcription}</MentionIA>
                 </div>
               ),
             },
@@ -166,6 +171,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
               libelle: "Vidéos similaires",
               contenu: (
                 <div className="pt-2">
+                  {fiche.similaires.length > 0 && <MentionIA className="pt-4 pb-2">{MENTIONS.similaires}</MentionIA>}
                   {fiche.similaires.length === 0 ? (
                     <p className="pt-4 text-corps text-secondaire">Pas encore de séquence proche.</p>
                   ) : (
@@ -231,16 +237,14 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
 
         <div className="flex flex-col gap-3">
           <LienBouton href={`/sequences/${fiche.id}/licence`}>Choisir une licence</LienBouton>
-          <div className="flex items-center justify-center gap-2 rounded-full border border-bordure-forte">
-            <BoutonFavori
-              sequenceId={fiche.id}
-              titre={fiche.titre}
-              connecte={connecte}
-              actif={favori}
-              retour={`/sequences/${fiche.id}`}
-            />
-            <span className="pr-4 text-corps text-encre">Ajouter aux favoris</span>
-          </div>
+          <BoutonFavori
+            sequenceId={fiche.id}
+            titre={fiche.titre}
+            connecte={connecte}
+            actif={favori}
+            retour={`/sequences/${fiche.id}`}
+            avecTexte
+          />
         </div>
 
         <p className="mt-6 text-petit text-secondaire">

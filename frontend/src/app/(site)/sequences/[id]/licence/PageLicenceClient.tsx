@@ -313,7 +313,10 @@ function FormulaireEducation({
   const idProjet = useId();
   const idFichier = useId();
   const [etablissement, setEtablissement] = useState("");
-  const [statut, setStatut] = useState("");
+  const [choixStatut, setChoixStatut] = useState("");
+  const [autreStatut, setAutreStatut] = useState("");
+  const statut = choixStatut === AUTRE ? autreStatut : choixStatut;
+  const idStatut = useId();
   const [projet, setProjet] = useState("");
   const [fichier, setFichier] = useState<File | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -361,12 +364,30 @@ function FormulaireEducation({
     <form onSubmit={envoyer} className="flex flex-col gap-4 rounded-xl border border-bordure p-6" noValidate>
       <h2 className="text-h3 font-semibold">Votre justificatif</h2>
       <Champ libelle="Établissement" value={etablissement} onChange={(e) => setEtablissement(e.target.value)} />
-      <Champ
-        libelle="Votre statut"
-        aide="Par exemple : enseignante, étudiant, chercheuse"
-        value={statut}
-        onChange={(e) => setStatut(e.target.value)}
-      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={idStatut} className="text-petit font-medium text-encre">
+          Votre statut
+        </label>
+        <select
+          id={idStatut}
+          value={choixStatut}
+          onChange={(e) => setChoixStatut(e.target.value)}
+          className={classesSaisie}
+        >
+          <option value="" disabled>
+            Choisissez votre statut
+          </option>
+          {STATUTS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+          <option value={AUTRE}>Autre</option>
+        </select>
+      </div>
+      {choixStatut === AUTRE && (
+        <Champ libelle="Précisez votre statut" value={autreStatut} maxLength={100} onChange={(e) => setAutreStatut(e.target.value)} />
+      )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={idProjet} className="text-petit font-medium text-encre">
           Cours ou projet
@@ -380,16 +401,30 @@ function FormulaireEducation({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={idFichier} className="text-petit font-medium text-encre">
-          Justificatif (PDF ou photo, 10 Mo au plus)
-        </label>
+        <span className="text-petit font-medium text-encre">Justificatif</span>
         <input
           id={idFichier}
           type="file"
           accept=".pdf,image/jpeg,image/png"
           onChange={(e) => setFichier(e.target.files?.[0] ?? null)}
-          className="text-petit"
+          className="peer sr-only"
         />
+        <label
+          htmlFor={idFichier}
+          className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-dashed border-bordure-forte px-4 py-4 hover:bg-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-encre"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-corps text-encre">
+              {fichier ? fichier.name : "Carte d'étudiant, attestation de l'établissement…"}
+            </span>
+            <span className="block text-petit text-secondaire">
+              {fichier ? `${(fichier.size / 1_000_000).toFixed(1).replace(".", ",")} Mo` : "PDF, JPEG ou PNG, 10 Mo au plus"}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full border border-bordure-forte bg-fond px-4 py-2 text-petit font-medium text-encre">
+            {fichier ? "Changer" : "Choisir un fichier"}
+          </span>
+        </label>
       </div>
       {erreur && (
         <p role="alert" className="text-petit text-erreur">
@@ -402,6 +437,16 @@ function FormulaireEducation({
     </form>
   );
 }
+
+const AUTRE = "__autre__";
+const STATUTS = [
+  "Enseignant ou enseignante",
+  "Étudiant ou étudiante",
+  "Chercheur ou chercheuse",
+  "Bibliothécaire ou documentaliste",
+  "Médiateur ou médiatrice culturelle",
+  "Association éducative",
+];
 
 function LigneRecap({ terme, valeur }: { terme: string; valeur: string }) {
   return (

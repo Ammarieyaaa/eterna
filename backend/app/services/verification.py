@@ -107,12 +107,20 @@ def etat(db: Session, archive: Archive) -> list[EtatEtape]:
     if options.get("sous_titres", True):
         if sous_titres:
             non_relus = sum(1 for st in sous_titres if not st.relu)
+            # Une séquence sans parole n'a aucun sous-titre : rien à relire, elle ne bloque pas
+            # l'étape (C7 ne l'affiche pas). Seules les séquences sous-titrées doivent être validées.
+            avec_sous_titres = {st.sequence_id for st in sous_titres}
+            relues = all(
+                "sous_titres" in (s.validations or {})
+                for s in sequences
+                if s.id in avec_sous_titres
+            )
             etats.append(
                 EtatEtape(
                     "sous_titres",
                     LIBELLES["sous_titres"],
                     True,
-                    validee("sous_titres") and non_relus == 0,
+                    relues and non_relus == 0,
                     f"{non_relus} lignes à relire." if non_relus else None,
                 )
             )

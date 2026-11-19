@@ -19,6 +19,8 @@ import {
   USAGES,
   type PageResultats,
 } from "@/lib/recherche";
+import { MentionIA } from "@/components/MentionIA";
+import { MENTIONS } from "@/lib/transparence";
 
 const FILTRES = ["usage", "region", "langue", "de", "a"] as const;
 
@@ -187,6 +189,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               )}
               {etat.etat === "pret" && etat.donnees.resultats.length > 0 && (
                 <>
+                  <MentionIA className="mb-3">{MENTIONS.recherche}</MentionIA>
                   <div className="border-t border-bordure">
                     {etat.donnees.resultats.map((r) => (
                       <Resultat
