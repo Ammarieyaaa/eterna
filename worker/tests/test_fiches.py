@@ -185,7 +185,7 @@ def test_rien_si_l_option_n_est_pas_cochee(db):
     assert generateur.messages == []
 
 
-def test_sequence_validee_ou_sans_parole_non_touchee(db):
+def test_sequence_validee_non_touchee_et_sans_parole_sourcee(db):
     archive, [validee, muette] = _archive(db, sequences=2)
     validee.titre = "Titre de l'archiveur"
     validee.validations = {"titres": {"par": "x", "le": "2026-11-18"}}
@@ -194,9 +194,14 @@ def test_sequence_validee_ou_sans_parole_non_touchee(db):
     db.flush()
     generateur = Generateur([])
 
-    assert proposer_fiches(db, archive.id, generateur) == 0
+    # Sans parole : aucun appel au modèle (rien à lire), mais une proposition tirée
+    # de l'archive (titre, lieu, année, minutage), jamais inventée (règle 7).
+    assert proposer_fiches(db, archive.id, generateur) == 1
     assert generateur.messages == []
     assert validee.titre == "Titre de l'archiveur"
+    assert muette.titre == f"{archive.titre}, partie {muette.numero}"
+    assert archive.titre in muette.description
+    assert "Aucune parole transcrite" in muette.description
 
 
 # --- Appel au serveur et étape du pipeline ---------------------------------------------
