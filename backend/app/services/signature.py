@@ -207,6 +207,11 @@ def signer(
     code: str,
 ) -> Attestation:
     """Vérifie tout, puis publie : la seule voie vers « publiee »."""
+    if utilisateur.statut_verification != "verifie":
+        raise SignatureImpossible(
+            "Votre compte doit être vérifié par l'équipe Eterna avant votre première "
+            "publication. Vos archives restent prêtes : vous pourrez signer ensuite."
+        )
     if archive.statut != "a_verifier":
         raise SignatureImpossible(
             f"Cette archive ne peut pas être signée (statut : {archive.statut})."
