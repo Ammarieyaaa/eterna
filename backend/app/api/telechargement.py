@@ -121,7 +121,7 @@ def suivre(
         raise HTTPException(
             404, "Préparation introuvable : relancez le téléchargement."
         ) from None
-    if tache.args and tache.args[0] != str(licence.id):
+    if not tache.args or tache.args[0] != str(licence.id):
         raise HTTPException(404, "Préparation introuvable.")
     # rq renvoie une énumération (JobStatus) : on compare sa valeur, pas son nom.
     brut = tache.get_status()
