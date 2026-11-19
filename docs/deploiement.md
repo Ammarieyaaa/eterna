@@ -219,8 +219,11 @@ Copiez ensuite les sauvegardes hors de la VM (`scp`), la VM étant elle-même le
 
 ## Limites connues
 
-- **Liens signés de MinIO.** `S3_ENDPOINT_PUBLIC` vaut `http://localhost:9000` dans
-  `.env.example`, et Caddy ne relaie pas MinIO. Sur la VM, le navigateur d'un visiteur ne peut donc
-  pas ouvrir les liens signés (aperçus, vignettes, téléchargement). À traiter avant la démo si ces
-  écrans doivent marcher en ligne (hors du périmètre de CD-01).
+- **Liens signés de MinIO : réglé.** Caddy relaie `/derives/*` et `/originaux/*` vers MinIO, en
+  lecture seule (`GET`, `HEAD` ; toute écriture → 405), et `docker-compose.prod.yml` fait signer
+  l'API pour `https://<domaine>` (`S3_ENDPOINT_PUBLIC`). Caddy transmet le `Host` d'origine, donc
+  la signature reste valable ; les buckets restent privés : sans signature valide et non expirée,
+  MinIO répond 403. La console et l'API d'administration de MinIO ne sont **pas** relayées.
+  Vérifier sur la VM : une vignette s'affiche dans la recherche, et
+  `curl -sI https://<domaine>/derives/` répond `403`.
 - **Base de départ vide.** Aucune archive n'est chargée par ce ticket : voir CD-03.
