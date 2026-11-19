@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Badge } from "@/components/Badge";
 import { Bouton } from "@/components/Bouton";
 import { Champ, classesSaisie } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -18,6 +19,9 @@ export type ParametresArchiveur = {
   rib_fin: string | null;
   frequence_virement: "mensuel" | "trimestriel";
   archives_publiees: number;
+  statut_verification: "a_verifier" | "verifie" | "refuse";
+  motif_verification: string | null;
+  document_envoye: boolean;
 };
 
 export const FREQUENCES = {
@@ -57,6 +61,7 @@ export function PageParametresArchiveurClient() {
       {etat === "erreur" && <EtatEcran etat="erreur" message="Vos paramètres n'ont pas pu être chargés." reessayer={charger} />}
       {etat === "pret" && p && (
         <>
+          <Verification p={p} miseAJour={setP} />
           <Carte id="organisation" titre="Organisation">
             <LigneModifiable
               libelle="Nom"
@@ -250,5 +255,68 @@ function RetirerTout({ publiees }: { publiees: number }) {
         </form>
       )}
     </>
+  );
+}
+
+function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p: ParametresArchiveur) => void }) {
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function envoyer(fichier: File | undefined) {
+    if (!fichier) return;
+    setOccupe(true);
+    setErreur(null);
+    const donnees = new FormData();
+    donnees.append("document", fichier);
+    try {
+      miseAJour(await api.creer<ParametresArchiveur>("/archiveur/document", donnees));
+    } catch (e) {
+      setErreur(message(e, "Le document n'a pas pu être envoyé. Réessayez."));
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  const statut =
+    p.statut_verification === "verifie" ? (
+      <Badge etat="valide">Compte vérifié</Badge>
+    ) : p.statut_verification === "refuse" ? (
+      <Badge etat="bloque">Vérification refusée</Badge>
+    ) : (
+      <Badge etat="non-relu">En cours de vérification</Badge>
+    );
+  return (
+    <Carte
+      id="verification"
+      titre="Vérification du compte"
+      intro="L'équipe Eterna vérifie chaque archiveur avant sa première publication : statuts, preuve de droits ou pièce d'identité."
+    >
+      <Ligne libelle="Statut" valeur={statut} />
+      {p.statut_verification === "refuse" && p.motif_verification && (
+        <Ligne libelle="Motif" valeur={p.motif_verification} />
+      )}
+      {p.statut_verification !== "verifie" && (
+        <div className="flex flex-col gap-2 py-4">
+          <label htmlFor="document-verification" className="text-corps text-secondaire">
+            {p.document_envoye ? "Remplacer le document envoyé" : "Envoyer un document (PDF, JPEG ou PNG, 10 Mo au plus)"}
+          </label>
+          <input
+            id="document-verification"
+            type="file"
+            accept="application/pdf,image/jpeg,image/png"
+            disabled={occupe}
+            onChange={(e) => envoyer(e.target.files?.[0])}
+            className="text-petit file:mr-4 file:h-10 file:rounded-full file:border file:border-bordure-forte file:bg-fond file:px-4 file:text-petit file:font-medium file:text-encre"
+          />
+          {p.document_envoye && !occupe && <p className="text-petit text-succes">Document reçu : l&apos;équipe l&apos;examine.</p>}
+          {occupe && <p className="text-petit text-secondaire">Envoi…</p>}
+          {erreur && (
+            <p role="alert" className="text-petit text-erreur">
+              {erreur}
+            </p>
+          )}
+        </div>
+      )}
+    </Carte>
   );
 }

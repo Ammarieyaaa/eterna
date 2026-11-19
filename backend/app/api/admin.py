@@ -72,6 +72,12 @@ def resume(admin: Admin, db: Base) -> dict:
             "messages": db.scalar(
                 select(func.count()).where(MessageContact.statut == "nouveau")
             ),
+            "archiveurs": db.scalar(
+                select(func.count()).where(
+                    Utilisateur.role == "archiveur",
+                    Utilisateur.statut_verification == "a_verifier",
+                )
+            ),
         },
         "activite": [
             {

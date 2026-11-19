@@ -1,11 +1,9 @@
-import { EtatEcran } from "@/components/EtatEcran";
+import type { Metadata } from "next";
+import { PageTableauAdminClient } from "./PageTableauAdminClient";
 
-// Tableau de bord provisoire : l'écran complet est le ticket D1.
+export const metadata: Metadata = { title: "Tableau de bord · Équipe Eterna" };
+
+/** D1 · Tableau de bord de l'équipe Eterna (maquette docs/maquettes/D1.jpg). */
 export default function TableauDeBordAdmin() {
-  return (
-    <div className="flex flex-col gap-8">
-      <h1 className="text-h1 font-semibold">Tableau de bord</h1>
-      <EtatEcran etat="vide" message="Le tableau de bord de l'équipe arrive avec le ticket D1." />
-    </div>
-  );
+  return <PageTableauAdminClient />;
 }
