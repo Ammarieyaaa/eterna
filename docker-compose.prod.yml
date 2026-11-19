@@ -17,17 +17,22 @@ services:
       # Jamais de modèles simulés en ligne (CI-05) : ce qu'ils produisent n'est pas réel.
       MODELES_SIMULES: "false"
       ORIGINES_AUTORISEES: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
+      # Liens signés vers MinIO via Caddy (/derives/*, /originaux/*) : le navigateur
+      # d'un visiteur ne peut pas joindre localhost:9000.
+      S3_ENDPOINT_PUBLIC: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
   worker:
     restart: unless-stopped
     environment:
       MODELES_SIMULES: "false"
+  llm:
+    restart: unless-stopped
   web:
     restart: unless-stopped
 
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
-    depends_on: [api, web]
+    depends_on: [api, web, minio]
     ports:
       - "80:80"
       - "443:443"
