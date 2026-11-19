@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bouton } from "@/components/Bouton";
+import { CaseACocher } from "@/components/CaseACocher";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
@@ -20,6 +21,7 @@ export type Options = {
   sous_titres: { langues: string[]; modes: ModeSousTitres[] };
   marge_s: number;
   restauration_disponible: boolean;
+  traitements_restauration?: string[];
 };
 
 /** Rafraîchissement du suivi de la préparation du fichier. */
@@ -60,6 +62,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
   const [mode, setMode] = useState<ModeSousTitres>("sans");
   const [langue, setLangue] = useState<string>("");
   const [marge, setMarge] = useState(false);
+  const [restauree, setRestauree] = useState(false);
   const [preparation, setPreparation] = useState<Preparation>({ etat: "repos" });
   const minuteur = useRef<number | undefined>(undefined);
 
@@ -104,6 +107,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
         sous_titres: mode,
         langue: mode === "sans" ? null : langue,
         marge,
+        restauree,
       });
       const suivre = async () => {
         const suivi = await api.lire<{ statut: string; liens?: Record<string, string>; message?: string }>(
@@ -231,11 +235,25 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
             <h2 id="titre-restauree" className="text-h3 font-semibold">
               Version restaurée
             </h2>
-            <p className="mt-2 text-petit text-secondaire">
-              {options.restauration_disponible
-                ? "Livrée à côté de l'original, marquée « restaurée par IA »."
-                : "Indisponible pour cette séquence : aucune version restaurée par l'IA n'a été préparée ni autorisée par l'archiveur."}
-            </p>
+            {options.restauration_disponible ? (
+              <div className="mt-3 flex flex-col gap-2">
+                <CaseACocher
+                  libelle="Ajouter la version restaurée"
+                  aide="Livrée à côté de l'original, jamais à sa place, et marquée « restaurée » dans son nom. L'archiveur l'a autorisée."
+                  checked={restauree}
+                  onChange={(e) => setRestauree(e.target.checked)}
+                />
+                {(options.traitements_restauration?.length ?? 0) > 0 && (
+                  <p className="text-petit text-secondaire">
+                    Traitements appliqués : {options.traitements_restauration!.join(", ")}. Aucun détail n&apos;est inventé.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-2 text-petit text-secondaire">
+                Indisponible pour cette séquence : l&apos;archiveur n&apos;a pas demandé de version restaurée.
+              </p>
+            )}
           </section>
         </div>
 
@@ -278,6 +296,11 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
               {preparation.liens.srt && (
                 <a href={preparation.liens.srt} className="text-encre underline">
                   Sous-titres (.srt)
+                </a>
+              )}
+              {preparation.liens.restauree && (
+                <a href={preparation.liens.restauree} className="text-encre underline">
+                  Version restaurée (à côté de l&apos;original)
                 </a>
               )}
             </div>
