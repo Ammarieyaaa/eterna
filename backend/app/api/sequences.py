@@ -66,7 +66,14 @@ def sous_titres_vtt(
             .where(SousTitre.sequence_id == sequence_id, SousTitre.langue == langue)
             .order_by(SousTitre.debut_s)
         ).all()
-    blocs = ["WEBVTT", ""]
+    # Transparence (règles 2 et 6) : le fichier dit lui-même qu'il vient de l'IA.
+    # Un bloc NOTE n'est jamais affiché par les lecteurs.
+    mention = (
+        "Transcription faite par l'IA (Eterna) : elle peut se tromper."
+        if langue == "original"
+        else "Sous-titres générés par l'IA (Eterna) : elle peut se tromper."
+    )
+    blocs = ["WEBVTT", "", f"NOTE {mention}", ""]
     for ligne in lignes:
         debut = _horodatage_vtt(ligne.debut_s - sequence.debut_s)
         fin = _horodatage_vtt(ligne.fin_s - sequence.debut_s)

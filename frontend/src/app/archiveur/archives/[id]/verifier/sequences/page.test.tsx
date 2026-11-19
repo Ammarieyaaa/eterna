@@ -62,7 +62,8 @@ describe("C5 · vérifier les séquences", () => {
   it("tableau : début et fin, durée, raison de la coupure", async () => {
     fausseApi();
     render(<PageSequencesClient archiveId="a1" />);
-    expect(await screen.findByText("L'IA a découpé la vidéo en 2 séquences. Gardez, fusionnez, recoupez ou supprimez.")).toBeInTheDocument();
+    expect(await screen.findByText("La vidéo a été découpée automatiquement en 2 séquences. Gardez, fusionnez, recoupez ou supprimez.")).toBeInTheDocument();
+    expect(screen.getByText(/Découpage automatique d'après les changements de plan, sans IA/)).toBeInTheDocument();
     const lignes = screen.getAllByRole("row").slice(1);
     expect(within(lignes[0]!).getByText("00:00 à 00:42")).toBeInTheDocument();
     expect(within(lignes[0]!).getByText("42 s")).toBeInTheDocument();
