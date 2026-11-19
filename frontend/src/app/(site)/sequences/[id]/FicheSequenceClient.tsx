@@ -104,12 +104,13 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
   const languesSousTitres = fiche.langues_sous_titres.map((l) => nomLangue(l)).join(", ");
 
   return (
-    <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_400px]">
-      <div className="min-w-0">
+    // Mobile : lecteur, encadré licence, onglets. Grand écran : l'encadré à droite (maquette B3).
+    <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+      <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
         <Lecteur fiche={fiche} video={video} surTemps={setTemps} />
-
+      </div>
+      <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
         <Onglets
-          className="mt-8"
           libelle="À propos de la séquence"
           onglets={[
             {
@@ -179,8 +180,11 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
         />
       </div>
 
-      <aside aria-label="Licence" className="h-fit rounded-xl bg-surface p-6 lg:p-8">
-        <h1 className="text-h1 font-semibold text-encre">{fiche.titre}</h1>
+      <aside
+        aria-label="Licence"
+        className="order-2 h-fit rounded-xl bg-surface p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-8"
+      >
+        <h1 className="text-h2 font-semibold text-encre lg:text-h1">{fiche.titre}</h1>
         <p className="mt-3 font-narrow text-meta text-secondaire">
           {[fiche.lieu, fiche.annee].filter(Boolean).join(", ")}
           <br />
@@ -274,7 +278,7 @@ function Lecteur({
     return (
       <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-encre px-6 text-center text-inverse">
         <p className="text-corps">Aperçu en préparation.</p>
-        <p className="text-petit text-inverse/70">La transcription ci-dessous est déjà consultable.</p>
+        <p className="text-petit text-inverse/70">La transcription est déjà consultable dans l’onglet « Transcription ».</p>
       </div>
     );
   }
@@ -337,7 +341,7 @@ function ListeDroits({ titre, elements }: { titre: string; elements: string[] })
 
 function Squelette() {
   return (
-    <div role="status" aria-label="Chargement de la séquence" className="mt-6 grid animate-pulse gap-10 lg:grid-cols-[1fr_400px]">
+    <div role="status" aria-label="Chargement de la séquence" className="mt-6 grid grid-cols-1 animate-pulse gap-10 lg:grid-cols-[1fr_400px]">
       <div className="aspect-video rounded-xl bg-sureleve" />
       <div className="h-96 rounded-xl bg-sureleve" />
     </div>
