@@ -181,6 +181,25 @@ def lire_fiche(texte: str, transcription: str, annee: int | None) -> Fiche | Non
     return Fiche(titre, description, mots_cles)
 
 
+def _minutage(secondes: float) -> str:
+    total = int(round(secondes))
+    return f"{total // 60}:{total % 60:02d}"
+
+
+def fiche_sans_parole(sequence: Sequence, archive: Archive) -> None:
+    """Titre et description sourcés pour une séquence sans parole transcrite."""
+    lieu = sequence.lieu or archive.lieu
+    annee = sequence.annee or archive.annee
+    contexte = ", ".join(str(x) for x in (lieu, annee) if x)
+    sequence.titre = f"{archive.titre}, partie {sequence.numero}"[:300]
+    sequence.description = (
+        f"Extrait de « {archive.titre} »"
+        + (f" ({contexte})" if contexte else "")
+        + f", de {_minutage(sequence.debut_s)} à {_minutage(sequence.fin_s)}."
+        " Aucune parole transcrite dans cet extrait : décrivez ce qu'on y voit."
+    )
+
+
 def proposer_fiches(
     db: Session, archive_id: uuid.UUID, generer: Generateur | None = None
 ) -> int:
@@ -216,7 +235,12 @@ def proposer_fiches(
             )
         ).strip()
         if not transcription:
-            continue  # rien de dit : rien à proposer, l'archiveur écrit
+            # Rien de dit (musique, images seules) : le modèle n'a rien à lire et ne doit
+            # rien inventer (règle 7). On propose quand même un titre tiré de ce qui est
+            # connu (titre, lieu, année de l'archive, minutage), à vérifier en C6.
+            fiche_sans_parole(sequence, archive)
+            retenues += 1
+            continue
         annee = sequence.annee or archive.annee
         reponse = generer(
             CONSIGNE, message_pour(transcription, sequence.lieu or archive.lieu, annee)
