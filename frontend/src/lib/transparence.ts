@@ -2,9 +2,9 @@
  * Mentions de transparence : ce qui est fait par l'IA, ou automatiquement sans IA, est dit
  * comme tel, avec ses limites (règles 2, 5 et 6). Mêmes mots sur tous les écrans.
  *
- * Exactitude avant tout : la restauration (filtres FFmpeg), le découpage (détection des
- * changements de plan) et la proposition de prix (formule) ne sont pas de l'IA. On les
- * présente comme « automatiques », jamais comme de l'IA.
+ * Exactitude avant tout : la restauration (filtres FFmpeg) et la proposition de prix
+ * (formule) ne sont pas de l'IA. Le découpage combine pauses, changements de plan et,
+ * quand on parle, changements de sujet repérés par l'IA (P-14).
  */
 export const MENTIONS = {
   /** Sous-titres traduits par le modèle local (M2M-100). */
@@ -20,8 +20,9 @@ export const MENTIONS = {
   similaires: "Séquences rapprochées par l'IA d'après ce qui y est dit : le lien peut être approximatif.",
   /** Titres et descriptions proposés par le modèle local (C6). */
   titres: "Titres et descriptions proposés par l'IA : elle peut se tromper ou manquer de contexte. Corrigez-les librement.",
-  /** Découpage par PySceneDetect (C5). */
-  decoupage: "Découpage automatique d'après les changements de plan, sans IA : une coupe peut tomber au mauvais endroit.",
+  /** Découpage (C5) : pauses, plans et, quand on parle, changements de sujet (P-14). */
+  decoupage:
+    "Découpage automatique d'après les pauses, les changements de plan et, quand on parle, les changements de sujet repérés par l'IA : une coupe peut tomber au mauvais endroit.",
   /** Proposition de prix (P-05, formule). */
   prix: "Prix proposé par une formule (durée, époque, séquences proches), pas par une IA : c'est vous qui décidez.",
   /** Règle 5, au dépôt. */
