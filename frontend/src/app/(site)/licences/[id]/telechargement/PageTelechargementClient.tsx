@@ -137,7 +137,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
     return (
       <div role="status" aria-label="Chargement du téléchargement" className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
         <div className="h-10 w-1/3 rounded bg-surface" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
           <div className="h-96 rounded-xl bg-surface" />
           <div className="h-72 rounded-xl bg-surface" />
         </div>
@@ -182,7 +182,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
         {licence.fin ? ` valable jusqu'au ${dateLongue(licence.fin)}` : ""}.
       </p>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
         <div className="flex min-w-0 flex-col gap-8">
           <Groupe titre="Qualité">
             {options.qualites.map((q) => (

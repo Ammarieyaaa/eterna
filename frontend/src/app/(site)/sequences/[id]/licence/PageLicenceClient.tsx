@@ -160,7 +160,7 @@ export function PageLicenceClient({ sequenceId, connecte }: { sequenceId: string
           message="Aucune licence n'est proposée pour cette séquence pour l'instant : son archiveur n'a pas encore fixé de prix."
         />
       ) : (
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
           <div className="flex min-w-0 flex-col gap-4">
             <fieldset>
               <legend className="text-h3 font-semibold">Pour quel usage ?</legend>
@@ -416,7 +416,7 @@ function Squelette() {
     <div role="status" aria-label="Chargement de la licence" className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
       <div className="h-4 w-40 rounded bg-surface" />
       <div className="mt-5 h-10 w-1/3 rounded bg-surface" />
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-20 rounded-xl bg-surface" />

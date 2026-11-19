@@ -28,10 +28,13 @@
   --color-attenue: #8e939a;
   --color-inverse: #ffffff;
 
-  /* États */
-  --color-erreur: #d0382b;
+  /* États. Erreur et alerte légèrement assombries (maquette : #D0382B et #A8650A) pour
+     un contraste AA (4,5:1) aussi sur les zones « surface » ; même teinte à l'œil. */
+  --color-erreur: #c93629;
   --color-succes: #2f7d4f;
-  --color-alerte: #a8650a;
+  --color-alerte: #9d5e09;
+  /* Point « REC » du logo : le rouge exact de la maquette. */
+  --color-rec: #d0382b;
   --color-sous-titre: #f5d547;
 
   /* Polices (fichiers chargés par app/layout.tsx via @fontsource) */
@@ -88,6 +91,29 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+  }
+
+  /* Petits écrans : un tableau trop large défile dans son cadre, la page ne s'élargit pas. */
+  @media (max-width: 767px) {
+    main table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      /* Contient aussi les textes réservés aux lecteurs d'écran (sr-only, en absolu). */
+      position: relative;
+    }
+  }
+
+  /* Mouvement réduit : pas d'animation ni de défilement animé pour qui l'a demandé. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 

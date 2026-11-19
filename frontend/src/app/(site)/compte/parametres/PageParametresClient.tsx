@@ -60,7 +60,7 @@ export function PageParametresClient() {
         <EtatEcran etat="erreur" message="Vos paramètres n'ont pas pu être chargés." reessayer={charger} className="mt-10" />
       )}
       {etat === "pret" && compte && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
           <MenuParametres sections={SECTIONS} />
           <div className="flex min-w-0 flex-col gap-6">
             <Carte id="profil" titre="Profil">
