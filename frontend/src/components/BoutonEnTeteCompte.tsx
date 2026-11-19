@@ -16,7 +16,8 @@ export function BoutonEnTeteCompte() {
   }
 
   // Code de sécurité de l'équipe (A4) : logo seul, comme la maquette.
-  if (chemin === "/equipe/code") return null;
+  // Documents légaux : pas de « Retour au site », le logo suffit (et le site les ouvre en fenêtre).
+  if (chemin === "/equipe/code" || chemin === "/conditions" || chemin === "/confidentialite") return null;
 
   if (chemin === "/inscription" || chemin.startsWith("/mot-de-passe")) {
     return (

@@ -9,11 +9,12 @@ import type { ResultatRecherche } from "@/lib/recherche";
 
 type Etat =
   | { etat: "chargement" }
-  | { etat: "pret"; sequences: ResultatRecherche[] }
+  | { etat: "pret"; sequences: ResultatRecherche[]; sansImage: number }
   | { etat: "erreur"; message: string };
 
 /**
- * « Ajoutées cette semaine » (B1) : les 3 dernières séquences publiées, renvoyées par l'API.
+ * « Ajoutées cette semaine » (B1) : les 3 dernières séquences publiées qui ont une image,
+ * comme la bande de pellicule au-dessus. Les autres restent trouvables par la recherche.
  * L'API ne renvoie que des séquences visibles (règle 1 : droits inconnus = séquence bloquée).
  */
 export function AjouteesCetteSemaine({ connecte, className }: { connecte: boolean; className?: string }) {
@@ -25,8 +26,12 @@ export function AjouteesCetteSemaine({ connecte, className }: { connecte: boolea
     let annule = false;
     setEtat({ etat: "chargement" });
     api
-      .lire<ResultatRecherche[]>("/recherche/recentes?limite=3")
-      .then((sequences) => !annule && setEtat({ etat: "pret", sequences }))
+      .lire<ResultatRecherche[]>("/recherche/recentes?limite=12")
+      .then((liste) => {
+        if (annule) return;
+        const avecImage = liste.filter((s) => s.vignette);
+        setEtat({ etat: "pret", sequences: avecImage.slice(0, 3), sansImage: liste.length - avecImage.length });
+      })
       .catch((e: unknown) => {
         if (annule) return;
         setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
@@ -47,15 +52,15 @@ export function AjouteesCetteSemaine({ connecte, className }: { connecte: boolea
   return (
     <section aria-labelledby="titre-recentes" className={className}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="titre-recentes" className="text-h2 font-semibold">
+        <h2 id="titre-recentes" className="text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]">
           Ajoutées cette semaine
         </h2>
-        <Link href="/recherche?q=archives" className="shrink-0 whitespace-nowrap rounded-sm text-petit text-encre underline hover:no-underline">
+        <Link href="/recherche?q=archives" className="lien-trace shrink-0 whitespace-nowrap rounded-sm text-corps text-encre">
           Tout voir
         </Link>
       </div>
 
-      <div className="mt-6" aria-busy={etat.etat === "chargement"}>
+      <div className="mt-10" aria-busy={etat.etat === "chargement"}>
         {etat.etat === "chargement" && <BlocsGris />}
         {etat.etat === "erreur" && (
           <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />
@@ -63,7 +68,11 @@ export function AjouteesCetteSemaine({ connecte, className }: { connecte: boolea
         {etat.etat === "pret" && etat.sequences.length === 0 && (
           <EtatEcran
             etat="vide"
-            message="Aucune séquence publiée pour l'instant. Les archives apparaissent ici dès que leur archiveur les a vérifiées et signées."
+            message={
+              etat.sansImage > 0
+                ? "Les dernières séquences publiées n'ont pas encore d'image. Retrouvez-les avec « Tout voir »."
+                : "Aucune séquence publiée pour l'instant. Les archives apparaissent ici dès que leur archiveur les a vérifiées et signées."
+            }
           />
         )}
         {etat.etat === "pret" &&

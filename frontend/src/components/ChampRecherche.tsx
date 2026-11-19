@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { cx } from "@/lib/classes";
-import { classesBouton } from "./Bouton";
+import { classesBouton, type VarianteBouton } from "./Bouton";
 
 type Props = {
   /** Page de résultats (formulaire GET). */
@@ -11,6 +11,8 @@ type Props = {
   valeur?: string;
   /** « grand » : barre de l'accueil avec bouton Chercher ; « compact » : en-têtes. */
   taille?: "grand" | "compact";
+  /** Couleur du bouton « Chercher » (barre « grand »). */
+  bouton?: VarianteBouton;
   className?: string;
 };
 
@@ -21,6 +23,7 @@ export function ChampRecherche({
   placeholder = "un marché à Dakar en 1974",
   valeur,
   taille = "grand",
+  bouton = "primaire",
   className,
 }: Props) {
   const grand = taille === "grand";
@@ -51,7 +54,7 @@ export function ChampRecherche({
         )}
       />
       {grand && (
-        <button type="submit" className={classesBouton("primaire", "petit")}>
+        <button type="submit" className={classesBouton(bouton, "petit")}>
           Chercher
         </button>
       )}

@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Check, Info } from "lucide-react";
 import Link from "next/link";
+import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -270,9 +271,9 @@ export function PageLicenceClient({ sequenceId, connecte }: { sequenceId: string
                     libelle={
                       <>
                         J&apos;accepte les{" "}
-                        <Link href="/conditions" target="_blank" className="underline hover:no-underline">
+                        <LienDocument document="conditions" className="underline hover:no-underline">
                           conditions de la licence
-                        </Link>
+                        </LienDocument>
                       </>
                     }
                     checked={conditions}

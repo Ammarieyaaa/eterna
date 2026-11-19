@@ -27,12 +27,14 @@ export function ElementNavigation({ libelle, href, icone, compteur, styleCompteu
   const actif = exact ? chemin === href : chemin === href || chemin.startsWith(`${href}/`);
   const aCompteur = compteur !== undefined && compteur > 0;
   return (
-    <li>
+    <li className="shrink-0 lg:shrink">
       <Link
         href={href}
         aria-current={actif ? "page" : undefined}
         className={cx(
-          "flex items-center gap-2.5 rounded-lg border py-2.5 pr-2 pl-3 text-corps transition-colors",
+          "relative flex items-center gap-2.5 rounded-lg border py-2.5 pr-2 pl-3 text-corps transition-colors",
+          // Rubrique active : un trait sang-de-bœuf (accent).
+          actif && "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent",
           actif
             ? styleActif === "sureleve"
               ? "border-transparent bg-sureleve font-medium text-encre"
@@ -45,7 +47,7 @@ export function ElementNavigation({ libelle, href, icone, compteur, styleCompteu
         )}
       >
         {icone}
-        <span className="flex-1">
+        <span className="flex-1 whitespace-nowrap">
           {libelle}
           {aCompteur && styleCompteur === "parentheses" && ` (${compteur})`}
         </span>

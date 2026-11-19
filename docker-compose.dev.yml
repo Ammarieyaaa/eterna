@@ -1,0 +1,29 @@
+# Interface en mode développement : chaque modification de frontend/src apparaît en
+# quelques secondes dans le navigateur, sans reconstruire l'image.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d web
+# Le premier démarrage installe les dépendances (une minute) ; les suivants sont immédiats.
+services:
+  web:
+    build: !reset null
+    image: node:24-alpine
+    working_dir: /app
+    user: root
+    command:
+      - sh
+      - -c
+      - "[ -x node_modules/.bin/next ] || npm ci --no-audit --no-fund; exec npx next dev -H 0.0.0.0 -p 3000"
+    environment:
+      API_URL_INTERNE: http://api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Sous Windows, les changements de fichiers ne sont pas signalés au conteneur : on interroge.
+      WATCHPACK_POLLING: "true"
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      # Les modules natifs (Tailwind, SWC) sont ceux de Linux, pas ceux du poste Windows.
+      - web_node_modules:/app/node_modules
+      - web_next:/app/.next
+
+volumes:
+  web_node_modules:
+  web_next:

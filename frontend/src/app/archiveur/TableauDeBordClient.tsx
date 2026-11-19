@@ -7,6 +7,7 @@ import { Badge } from "@/components/Badge";
 import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
+import { separerMessage } from "@/lib/messages";
 import { cx } from "@/lib/classes";
 import { formaterPrix, nomLangue } from "@/lib/recherche";
 
@@ -85,7 +86,9 @@ export function TableauDeBordClient() {
               `/archives/${archive.id}/preparation`,
             );
             const echouee = (p.etapes ?? []).find((e) => e.statut === "echouee");
-            return { archive, progression: p.progression, echec: echouee ? (echouee.message ?? "Une étape a échoué.") : null };
+            // Phrase lisible seulement ; le détail technique est sur la page de préparation.
+            const echec = echouee ? separerMessage(echouee.message ?? "Une étape a échoué.").resume : null;
+            return { archive, progression: p.progression, echec };
           }),
       );
       const aVerifier = await Promise.all(
