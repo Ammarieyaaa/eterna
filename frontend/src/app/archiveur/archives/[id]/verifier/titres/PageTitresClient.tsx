@@ -17,6 +17,7 @@ import {
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { etapeSuivante, minutesSecondes, urlEtape, type SequenceAVerifier } from "@/lib/verification";
+import { MENTIONS } from "@/lib/transparence";
 
 type Brouillon = { titre: string; description: string; lieu: string; annee: string; mots: string; valide: boolean };
 
@@ -89,6 +90,7 @@ export function PageTitresClient({ archiveId }: { archiveId: string }) {
       etape="titres"
       titre="Vérifiez les titres et les descriptions"
       intro="L'IA propose un titre, une description et des mots-clés pour chaque séquence. Corrigez ce qui ne va pas, puis validez."
+      mention={MENTIONS.titres}
       donnees={etat.donnees}
       pied={
         <>

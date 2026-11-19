@@ -46,7 +46,7 @@ const EXPLICATIONS: Record<string, string> = {
   audio: "Le son est extrait pour la transcription.",
   restauration: "Une version restaurée à part ; l'original ne change pas.",
   transcription: "Le texte de ce qui est dit, avec les timecodes.",
-  decoupage: "La vidéo est découpée en séquences de 20 à 60 s.",
+  decoupage: "La vidéo est découpée en séquences de 20 s à 5 min.",
   sous_titres: "Traduits sur nos serveurs, à relire par vous.",
   titres: "Une proposition par séquence.",
   prix: "D'après la durée, la rareté et des séquences proches.",

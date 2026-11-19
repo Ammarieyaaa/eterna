@@ -73,8 +73,10 @@ describe("C9 · valider les prix", () => {
     expect(screen.getByText("94 DT")).toBeInTheDocument();
     expect(screen.getByText("entre 75 et 113 DT")).toBeInTheDocument();
     expect(screen.getByText(/2 min 30 \(longue\), années 1970/)).toBeInTheDocument();
-    expect(screen.getByText(/L'IA propose un prix pour un usage documentaire/)).toBeInTheDocument();
-    expect(screen.queryByText(/Aucune proposition de prix de l'IA/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Eterna propose un prix pour un usage documentaire/)).toBeInTheDocument();
+    expect(screen.queryByText(/Aucune proposition de prix pour l'instant/)).not.toBeInTheDocument();
+    // Transparence : la proposition vient d'une formule, pas d'une IA.
+    expect(screen.getByText(/Prix proposé par une formule/)).toBeInTheDocument();
     // Règle 8 : c'est l'archiveur qui coche « Validé ».
     expect(screen.getByLabelText("Prix validé, séquence 1")).not.toBeChecked();
   });
@@ -85,7 +87,7 @@ describe("C9 · valider les prix", () => {
     expect(await screen.findByDisplayValue("90")).toBeInTheDocument();
     expect(screen.getByText("63 DT")).toBeInTheDocument();
     expect(screen.getByText("Bloquée, accord manquant : elle ne sera pas mise en vente.")).toBeInTheDocument();
-    expect(screen.getByText(/Aucune proposition de prix de l'IA pour l'instant/)).toBeInTheDocument();
+    expect(screen.getByText(/Aucune proposition de prix pour l'instant/)).toBeInTheDocument();
     expect(screen.getByText("0 prix validé sur 2")).toBeInTheDocument();
   });
 

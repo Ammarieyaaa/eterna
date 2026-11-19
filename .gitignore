@@ -62,3 +62,10 @@ docs/reports/
 # Copie locale de skills installée par « npx skills add » (outil personnel, hors dépôt)
 .agents/
 skills-lock.json
+
+# ignore the ignore folder
+ignore/
+
+# Sorties locales des outils de design (captures, essais de maquette) : hors dépôt
+.taste-skill/
+docs/vision/
