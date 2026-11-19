@@ -50,7 +50,7 @@ export function AjouteesCetteSemaine({ connecte, className }: { connecte: boolea
         <h2 id="titre-recentes" className="text-h2 font-semibold">
           Ajoutées cette semaine
         </h2>
-        <Link href="/recherche?q=archives" className="rounded-sm text-petit text-encre underline hover:no-underline">
+        <Link href="/recherche?q=archives" className="shrink-0 whitespace-nowrap rounded-sm text-petit text-encre underline hover:no-underline">
           Tout voir
         </Link>
       </div>

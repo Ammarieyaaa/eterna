@@ -130,7 +130,7 @@ export function PageSignalementsClient() {
         (visibles.length === 0 ? (
           <EtatEcran etat="vide" className="mt-6" message={filtre === "a_traiter" ? "Rien à traiter. Tout est à jour." : "Rien dans cette liste."} />
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_460px]">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_460px]">
             <table className="w-full self-start text-left">
               <thead>
                 <tr className="font-narrow text-meta text-secondaire">

@@ -22,7 +22,16 @@ export const metadata: Metadata = {
 export default function RacineLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-screen bg-fond font-sans text-corps text-encre antialiased">{children}</body>
+      <body className="min-h-screen bg-fond font-sans text-corps text-encre antialiased">
+        {/* Premier élément au clavier : aller droit au contenu, sans parcourir l'en-tête. */}
+        <a
+          href="#contenu"
+          className="sr-only z-50 rounded-lg bg-encre px-4 py-3 text-corps font-medium text-inverse focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Aller au contenu
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

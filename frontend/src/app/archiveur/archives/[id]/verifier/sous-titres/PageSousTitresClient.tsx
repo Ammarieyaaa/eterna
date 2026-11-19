@@ -148,7 +148,7 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
         </>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,420px)_1fr]">
         <div className="flex flex-col gap-3">
           <div
             aria-hidden="true"

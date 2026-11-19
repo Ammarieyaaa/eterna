@@ -96,12 +96,13 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
         aria-controls={ouvert ? idMenu : undefined}
         onClick={() => setOuvert((valeur) => !valeur)}
         className={cx(
-          "flex items-center gap-2.5 rounded-full py-1 pr-3.5 pl-1 text-corps font-medium text-encre hover:bg-surface",
+          "flex items-center gap-2.5 rounded-full p-1 text-corps font-medium text-encre hover:bg-surface sm:pr-3.5",
           ouvert && "bg-surface",
         )}
       >
         <Avatar nom={libelle === "Mon espace" ? utilisateur.nom : libelle} />
-        <span className="max-w-[220px] truncate">{libelle}</span>
+        {/* Sur petit écran, l'avatar seul : le libellé reste lu par les lecteurs d'écran. */}
+        <span className="sr-only sm:not-sr-only sm:max-w-[220px] sm:truncate">{libelle}</span>
       </button>
       {ouvert && (
         <div
