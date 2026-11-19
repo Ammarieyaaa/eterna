@@ -17,14 +17,26 @@ from app.services import recherche, retraits, stockage
 
 
 class FauxS3:
+    """Bucket versionné, comme `originaux` : supprimer sans version garde les octets."""
+
     def __init__(self):
         self.objets: dict[str, bytes] = {}
 
     def put_object(self, Bucket, Key, Body, **_):
-        self.objets[Key] = Body.read()
+        self.objets[Key] = Body if isinstance(Body, bytes) else Body.read()
 
-    def delete_object(self, Bucket, Key):
-        self.objets.pop(Key, None)
+    def list_object_versions(self, Bucket, Prefix):
+        return {
+            "Versions": [
+                {"Key": k, "VersionId": "v1"}
+                for k in self.objets
+                if k.startswith(Prefix)
+            ]
+        }
+
+    def delete_object(self, Bucket, Key, VersionId=None):
+        if VersionId is not None:
+            self.objets.pop(Key, None)
 
 
 @pytest.fixture

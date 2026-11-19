@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -160,6 +161,10 @@ def analyser_media(chemin: Path) -> tuple[float, int | None]:
                 "ffprobe",
                 "-v",
                 "error",
+                # Seulement des fichiers locaux : un média piégé ne peut ouvrir aucune
+                # adresse réseau (liste de lecture HLS ou concat cachée dans un .mp4).
+                "-protocol_whitelist",
+                "file",
                 "-print_format",
                 "json",
                 "-show_format",
@@ -239,31 +244,81 @@ def deposer_original(fichier: FichierVerifie, s3: Any | None = None) -> str:
     return cle
 
 
+# Documents joints (formulaires d'accord, pièces, justificatifs) : le type est lu dans
+# les premiers octets, jamais pris au nom ou au type annoncés par le navigateur. Un
+# fichier HTML ou SVG renommé « .pdf » ne peut donc jamais être servi comme une page.
+TAILLE_MAX_DOCUMENT = 10 * 1024 * 1024
+TYPES_DOCUMENT = {
+    ".pdf": (b"%PDF", "application/pdf"),
+    ".jpg": (b"\xff\xd8\xff", "image/jpeg"),
+    ".png": (b"\x89PNG", "image/png"),
+}
+
+
+def type_document(contenu: bytes) -> str | None:
+    """Extension (.pdf, .jpg, .png) reconnue aux premiers octets, sinon None."""
+    for extension, (signature, _) in TYPES_DOCUMENT.items():
+        if contenu.startswith(signature):
+            return extension
+    return None
+
+
 def deposer_document(
     flux: BinaryIO, nom: str | None, prefixe: str, s3: Any | None = None
 ) -> str:
-    """Formulaire d'accord signé (PDF, image) : rangé avec les originaux, jamais modifié."""
+    """Document joint (PDF, image) : rangé avec les originaux, jamais modifié.
+
+    10 Mo au plus. Extension et type choisis par le serveur d'après le contenu ; un
+    contenu non reconnu est gardé en `.bin`, servi seulement en pièce jointe.
+    Le nom envoyé par le navigateur n'est jamais utilisé.
+    """
+    contenu = flux.read(TAILLE_MAX_DOCUMENT + 1)
+    if len(contenu) > TAILLE_MAX_DOCUMENT:
+        raise FichierRefuse("Le document dépasse 10 Mo.")
     if s3 is None:
         _buckets_prets()
         s3 = client()
-    extension = Path(nom or "").suffix.lower()[:10]
+    extension = type_document(contenu) or ".bin"
+    type_mime = (
+        TYPES_DOCUMENT[extension][1]
+        if extension in TYPES_DOCUMENT
+        else ("application/octet-stream")
+    )
     cle = f"{prefixe}/{uuid.uuid4()}{extension}"
     s3.put_object(
-        Bucket=settings.s3_bucket_originaux, Key=cle, Body=flux, IfNoneMatch="*"
+        Bucket=settings.s3_bucket_originaux,
+        Key=cle,
+        Body=contenu,
+        ContentType=type_mime,
+        IfNoneMatch="*",
     )
     return cle
 
 
 def supprimer_document(cle: str, s3: Any | None = None) -> None:
-    """Supprime un document gardé temporairement (pièce d'identité d'un retrait, P-11).
+    """Supprime pour de bon un document gardé temporairement (pièce d'identité, P-11).
 
+    Le bucket des originaux garde des versions : supprimer la clé seule laisserait la
+    pièce en version ancienne. On efface donc chaque version de cette clé.
     Jamais utilisé pour un original d'archive : l'original n'est jamais modifié (règle 2).
     """
     if not cle.startswith("pieces/"):
         raise ValueError(
             "Seules les pièces d'identité des retraits peuvent être supprimées."
         )
-    (s3 or client()).delete_object(Bucket=settings.s3_bucket_originaux, Key=cle)
+    s3 = s3 or client()
+    bucket = settings.s3_bucket_originaux
+    versions = s3.list_object_versions(Bucket=bucket, Prefix=cle)
+    a_effacer = [
+        v["VersionId"]
+        for groupe in ("Versions", "DeleteMarkers")
+        for v in versions.get(groupe, [])
+        if v.get("Key") == cle and v.get("VersionId")
+    ]
+    for version in a_effacer:
+        s3.delete_object(Bucket=bucket, Key=cle, VersionId=version)
+    if not a_effacer:
+        s3.delete_object(Bucket=bucket, Key=cle)
 
 
 def telecharger(cle: str, destination: Path, bucket: str | None = None) -> Path:
@@ -300,10 +355,36 @@ def lien_signe(
             "Key": cle,
             # Avec un nom : le navigateur enregistre le fichier au lieu de l'ouvrir.
             **(
-                {"ResponseContentDisposition": f'attachment; filename="{nom_fichier}"'}
+                {
+                    "ResponseContentDisposition": "attachment; filename="
+                    f'"{re.sub(r"[^A-Za-z0-9._-]", "_", nom_fichier)}"'
+                }
                 if nom_fichier
                 else {}
             ),
         },
+        ExpiresIn=settings.lien_signe_duree_secondes,
+    )
+
+
+def lien_document(cle: str | None) -> str | None:
+    """Lien signé vers un document joint, lu par l'équipe (justificatif, vérification).
+
+    Le type de la réponse est imposé d'après l'extension choisie par le serveur ; tout
+    autre fichier (ancien dépôt, `.bin`) est livré en pièce jointe, jamais affiché.
+    """
+    if not cle or not settings.minio_root_user:
+        return None
+    extension = Path(cle).suffix.lower()
+    if extension in TYPES_DOCUMENT:
+        reponse = {"ResponseContentType": TYPES_DOCUMENT[extension][1]}
+    else:
+        reponse = {
+            "ResponseContentType": "application/octet-stream",
+            "ResponseContentDisposition": 'attachment; filename="document.bin"',
+        }
+    return _client_public().generate_presigned_url(
+        "get_object",
+        Params={"Bucket": settings.s3_bucket_originaux, "Key": cle, **reponse},
         ExpiresIn=settings.lien_signe_duree_secondes,
     )

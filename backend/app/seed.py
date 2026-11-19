@@ -3,11 +3,15 @@
 Usage :
     python -m app.seed
 
-Le mot de passe de ces comptes est lu dans la variable d'environnement
-`DEMO_MOT_DE_PASSE`. Aucun mot de passe n'est écrit dans le code.
+Le mot de passe de Nadia et d'Amel est lu dans `DEMO_MOT_DE_PASSE`. Celui d'Ines
+(équipe Eterna) est **différent** : `DEMO_MOT_DE_PASSE_EQUIPE`, ou, s'il manque, un mot
+de passe tiré au hasard et affiché une seule fois. Donner le mot de passe de démo au jury
+ne donne donc jamais accès à l'espace de l'équipe. Aucun mot de passe n'est écrit dans
+le code.
 """
 
 import os
+import secrets
 import sys
 
 from sqlalchemy import select
@@ -52,7 +56,22 @@ def seed() -> list[Utilisateur]:
         )
         sys.exit(1)
 
+    mot_de_passe_equipe = os.environ.get("DEMO_MOT_DE_PASSE_EQUIPE") or ""
+    if mot_de_passe_equipe == mot_de_passe:
+        print(
+            "Erreur : DEMO_MOT_DE_PASSE_EQUIPE doit être différent de DEMO_MOT_DE_PASSE.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if not mot_de_passe_equipe:
+        mot_de_passe_equipe = secrets.token_urlsafe(12)
+        print(
+            "Mot de passe d'Ines (équipe), tiré au hasard, à noter maintenant : "
+            f"{mot_de_passe_equipe}"
+        )
+
     hash_mdp = hacher_mot_de_passe(mot_de_passe)
+    hash_equipe = hacher_mot_de_passe(mot_de_passe_equipe)
     resultats: list[Utilisateur] = []
 
     with SessionLocal() as db:
@@ -65,7 +84,9 @@ def seed() -> list[Utilisateur]:
                 existant.role = donnees["role"]
                 existant.organisation = donnees["organisation"]
                 existant.telephone = donnees["telephone"]
-                existant.mot_de_passe_hash = hash_mdp
+                existant.mot_de_passe_hash = (
+                    hash_equipe if donnees["role"] == "admin" else hash_mdp
+                )
                 resultats.append(existant)
                 print(f"Compte mis à jour : {donnees['email']} ({donnees['role']})")
             else:
@@ -75,7 +96,9 @@ def seed() -> list[Utilisateur]:
                     role=donnees["role"],
                     organisation=donnees["organisation"],
                     telephone=donnees["telephone"],
-                    mot_de_passe_hash=hash_mdp,
+                    mot_de_passe_hash=(
+                        hash_equipe if donnees["role"] == "admin" else hash_mdp
+                    ),
                 )
                 db.add(nouveau)
                 resultats.append(nouveau)

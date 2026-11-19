@@ -44,6 +44,8 @@ def commande(source: Path, sortie: Path) -> list[str]:
         "-v",
         "error",
         "-y",
+        "-protocol_whitelist",
+        "file",
         "-i",
         str(source),
         "-vf",

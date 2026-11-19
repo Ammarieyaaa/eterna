@@ -257,6 +257,11 @@ def recouper(db: Session, archive: Archive, sequence: Sequence, a_s: float) -> S
             )
         )
     sequence.fin_s = a_s
+    # L'aperçu et la vignette couvraient les deux moitiés : on les efface pour qu'une
+    # moitié bloquée ne soit jamais visible dans l'aperçu de l'autre (règles 1 et 10).
+    # Le worker les refait aux nouvelles bornes (`apercus.regenerer_apercus`).
+    sequence.cle_apercu = None
+    sequence.cle_vignette = None
     devalider(sequence)
     db.flush()
     renumeroter(db, archive.id)

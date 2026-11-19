@@ -7,6 +7,7 @@ import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
 import { Champ } from "@/components/Champ";
 import { api, ErreurApi } from "@/lib/api";
+import { suiteInterne } from "@/lib/redirection";
 import type { Role } from "@/lib/utilisateur";
 
 type ReponseConnexion = {
@@ -46,10 +47,10 @@ export function PageConnexionClient() {
       );
 
       // Redirection selon le rôle et le paramètre ?suite=
-      const suite = searchParams.get("suite");
+      const suite = suiteInterne(searchParams.get("suite"));
       let destination: string;
 
-      if (suite && suite.startsWith("/") && !suite.startsWith("//")) {
+      if (suite) {
         destination = suite;
       } else if (utilisateur.role === "archiveur") {
         destination = "/archiveur";

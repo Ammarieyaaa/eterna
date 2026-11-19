@@ -316,7 +316,9 @@ def test_seed_comptes_demo_avec_variable(
 ) -> None:
     """python -m app.seed crée les 3 comptes de démo sans mot de passe dans le code."""
     mdp_test = "DemoTestPass2026!"
+    mdp_equipe = "EquipeTestPass2026!"
     monkeypatch.setenv("DEMO_MOT_DE_PASSE", mdp_test)
+    monkeypatch.setenv("DEMO_MOT_DE_PASSE_EQUIPE", mdp_equipe)
 
     # Remplace SessionLocal par la session de test
     class MockSessionContext:
@@ -337,8 +339,12 @@ def test_seed_comptes_demo_avec_variable(
     assert "Amel Haddad" in noms
     assert "Ines" in noms
 
+    # Le mot de passe de démo n'ouvre jamais l'espace de l'équipe (audit SEC-01).
     for c in comptes:
-        assert verifier_mot_de_passe(c.mot_de_passe_hash, mdp_test) is True
+        attendu = mdp_equipe if c.role == "admin" else mdp_test
+        assert verifier_mot_de_passe(c.mot_de_passe_hash, attendu) is True
+        if c.role == "admin":
+            assert verifier_mot_de_passe(c.mot_de_passe_hash, mdp_test) is False
 
 
 def test_mot_de_passe_trop_long_refuse() -> None:

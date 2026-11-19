@@ -101,9 +101,7 @@ def _archiveur(db: Session, u: Utilisateur, noms: dict[str, str]) -> dict:
         "motif": u.motif_verification,
         "verifie_le": u.verifie_le,
         "verifie_par": noms.get(str(u.verifie_par)) if u.verifie_par else None,
-        "document": stockage.lien_signe(
-            u.cle_document_verification, bucket=settings.s3_bucket_originaux
-        )
+        "document": stockage.lien_document(u.cle_document_verification)
         if u.cle_document_verification
         else None,
         "archives": db.scalar(
@@ -310,14 +308,17 @@ def lancer_virements(corps: LancementVirements, admin: Admin, db: Base) -> dict:
     return {"periode": resume["periode"], "virements": len(faits), "simule": True}
 
 
+def _formule(c: object) -> bool:
+    """Cellule qu'un tableur lirait comme une formule (injection CSV, OWASP)."""
+    return isinstance(c, str) and c[:1] != "" and c[0] in "=+-@\t\r"
+
+
 def _csv(lignes: list[list[object]], nom: str) -> Response:
     tampon = io.StringIO()
     # Point-virgule : le relevé s'ouvre directement dans un tableur en français.
     ecrivain = csv.writer(tampon, delimiter=";")
     for ligne in lignes:
-        ecrivain.writerow(
-            ["'" + c if isinstance(c, str) and c[:1] in "=+-@" else c for c in ligne]
-        )
+        ecrivain.writerow(["'" + c if _formule(c) else c for c in ligne])
     return Response(
         content="﻿" + tampon.getvalue(),
         media_type="text/csv; charset=utf-8",
