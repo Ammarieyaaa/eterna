@@ -1,5 +1,6 @@
 "use client";
 
+import { ApercuSequence } from "@/components/ApercuSequence";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -101,6 +102,7 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
           <table className="mt-6 w-full text-left">
             <thead>
               <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
+                <th scope="col" className="py-2 pr-4 font-normal">Aperçu</th>
                 <th scope="col" className="py-2 pr-4 font-normal">N°</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Début et fin</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Durée</th>
@@ -185,6 +187,9 @@ function Ligne({
   const lien = "text-petit text-encre underline hover:no-underline disabled:text-secondaire disabled:no-underline";
   return (
     <tr className={cx("border-b border-bordure align-top", choisie && "bg-surface")} onClick={choisir}>
+      <td className="w-40 py-3 pr-4">
+        <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={`Aperçu de la séquence ${s.numero}`} />
+      </td>
       <td className="py-3 pr-4 text-corps">{s.numero}</td>
       <td className="py-3 pr-4 text-corps whitespace-nowrap">
         {minutesSecondes(debut)} à {minutesSecondes(fin)}

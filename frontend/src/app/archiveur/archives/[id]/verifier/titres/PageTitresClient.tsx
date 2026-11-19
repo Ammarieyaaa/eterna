@@ -1,5 +1,6 @@
 "use client";
 
+import { ApercuSequence } from "@/components/ApercuSequence";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
@@ -118,7 +119,7 @@ export function PageTitresClient({ archiveId }: { archiveId: string }) {
                 )}
               >
                 <div>
-                  <div aria-hidden="true" className="aspect-[16/9] rounded-md bg-sureleve" />
+                  <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={`Aperçu de la séquence ${s.numero}`} />
                   <h2 id={`titre-seq-${s.id}`} className="mt-3 text-corps font-medium">
                     Séquence {s.numero}
                   </h2>

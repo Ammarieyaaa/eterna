@@ -44,6 +44,9 @@ export type SequenceAVerifier = {
   /** Proposition de l'IA (P-05), en millimes ; l'archiveur l'accepte ou la change en C9. */
   prix_propose?: PrixPropose | null;
   statut: string;
+  /** Liens signés courts vers la vignette et l'aperçu de la séquence (pour choisir et relire). */
+  vignette?: string | null;
+  apercu?: string | null;
   validations: string[];
   accords: Array<{ id: string; description: string | null; statut: string }>;
 };
