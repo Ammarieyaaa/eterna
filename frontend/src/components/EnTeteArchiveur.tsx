@@ -3,6 +3,7 @@ import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
 import { ChampRecherche } from "./ChampRecherche";
 import { Logo } from "./Logo";
+import { BoutonTheme } from "./BoutonTheme";
 import { MenuCompte } from "./MenuCompte";
 
 /**
@@ -12,21 +13,21 @@ import { MenuCompte } from "./MenuCompte";
 export function EnTeteArchiveur({ utilisateur, className }: { utilisateur: Utilisateur; className?: string }) {
   const nom = utilisateur.organisation?.trim() || utilisateur.nom;
   return (
-    <header className={cx("border-b border-bordure bg-fond", className)}>
-      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-6">
-        <Logo href="/archiveur" libelle="Eterna, tableau de bord" />
-        <span className="hidden whitespace-nowrap border-l border-bordure pl-5 text-petit text-secondaire sm:inline">Espace archiveur</span>
+    <header className={cx("border-b border-bordure bg-fond lg:col-start-2 lg:row-start-1", className)}>
+      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-12">
+        <Logo href="/archiveur" libelle="Eterna, tableau de bord" className="lg:hidden" />
         <ChampRecherche
           taille="compact"
           action="/archiveur/archives"
           libelle="Rechercher dans mes archives"
           placeholder="Rechercher dans mes archives"
-          className="hidden w-full max-w-[260px] lg:flex xl:max-w-[360px]"
+          className="hidden w-full max-w-[260px] lg:flex xl:max-w-[420px]"
         />
         <div className="flex-1" />
         <Link href="/" className="hidden whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
           Voir le site
         </Link>
+        <BoutonTheme />
         <MenuCompte utilisateur={utilisateur} libelle={nom} />
       </div>
     </header>

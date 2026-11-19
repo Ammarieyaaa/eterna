@@ -97,7 +97,7 @@ export function PageParametresClient() {
                 libelle="Factures"
                 valeur="Une facture PDF par licence achetée"
                 action={
-                  <Link href="/mon-espace#factures" className={lienClasse}>
+                  <Link href="/mon-espace?onglet=factures" className={lienClasse}>
                     Voir mes factures
                   </Link>
                 }

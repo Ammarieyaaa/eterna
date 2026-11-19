@@ -1,22 +1,31 @@
 import Link from "next/link";
-import { LienBouton } from "@/components/Bouton";
+import { Check, FileText, Search } from "lucide-react";
+import { cx } from "@/lib/classes";
 import { lireSession } from "@/lib/session";
-import { LANGUES_EXPLORER, REGIONS, THEMES } from "@/lib/recherche";
 import { AjouteesCetteSemaine } from "./_accueil/AjouteesCetteSemaine";
 import { BarreRechercheAccueil } from "./_accueil/BarreRechercheAccueil";
+import { BandePellicule } from "./_accueil/BandePellicule";
+import { ExplorerArchives } from "./_accueil/ExplorerArchives";
+import { Timecode } from "./_accueil/Timecode";
+
+/** Bloc de section : mêmes bords que l'en-tête et le haut de page, grand espace vertical. */
+const BLOC = "mx-auto max-w-[1440px] px-6 py-24 sm:py-32 lg:px-16";
 
 const ETAPES = [
   {
-    titre: "Cherchez",
-    texte: "Décrivez la scène avec vos mots. La recherche comprend les vidéos dans leur langue.",
+    titre: "Cherchez une scène",
+    texte: "Décrivez-la avec vos mots. La recherche comprend les vidéos dans leur langue.",
+    fragment: <FragmentRecherche />,
   },
   {
     titre: "Choisissez votre licence",
     texte: "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation, sur justificatif.",
+    fragment: <FragmentLicence />,
   },
   {
-    titre: "Téléchargez",
+    titre: "Téléchargez la séquence",
     texte: "La vidéo en haute qualité, ses sous-titres et votre attestation de licence.",
+    fragment: <FragmentFichiers />,
   },
 ];
 
@@ -25,102 +34,149 @@ export default async function Accueil() {
   const utilisateur = await lireSession();
 
   return (
-    <div className="mx-auto max-w-[1440px] px-6 pt-24 pb-28 lg:px-16">
-      <section aria-labelledby="titre-accueil">
-        <h1 id="titre-accueil" className="text-display font-semibold">
-          Retrouvez la scène exacte.
-        </h1>
-        <p className="mt-5 max-w-[640px] text-corps-large text-secondaire">
-          Des archives filmées de toute la francophonie. Décrivez ce que vous cherchez avec vos mots, regardez, puis
-          obtenez la licence.
-        </p>
-        <BarreRechercheAccueil className="mt-8 max-w-[760px]" />
-      </section>
-
-      <section aria-labelledby="titre-explorer" className="mt-28">
-        <h2 id="titre-explorer" className="text-h2 font-semibold">
-          Explorer les archives
-        </h2>
-        <div className="mt-8 grid gap-10 sm:grid-cols-3">
-          <ListeExplorer
-            titre="Par région"
-            liens={REGIONS.map((region) => ({
-              libelle: region,
-              href: `/recherche?${new URLSearchParams({ q: region, region })}`,
-            }))}
-          />
-          <ListeExplorer
-            titre="Par langue"
-            liens={LANGUES_EXPLORER.map(({ code, libelle }) => ({
-              libelle,
-              href: `/recherche?${new URLSearchParams({ q: `archives en ${libelle}`, langue: code })}`,
-            }))}
-          />
-          <ListeExplorer
-            titre="Par thème"
-            liens={THEMES.map((theme) => ({
-              libelle: theme,
-              href: `/recherche?${new URLSearchParams({ q: theme })}`,
-            }))}
-          />
+    <>
+      {/* Salle de cinéma : grain, rayures, coins de viseur et timecode ; l'en-tête est posé dessus. */}
+      <section aria-labelledby="titre-accueil" className="salle relative isolate bg-fond text-encre flex min-h-svh flex-col justify-center overflow-hidden pt-[120px] pb-10 sm:pt-[136px]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="pellicule-grain" />
+          <div className="pellicule-vignette" />
+          <div className="pellicule-rideau" />
+          <span className="pellicule-rayure left-[18%] [animation-delay:-.4s]" />
+          <span className="pellicule-rayure left-[63%] [animation-delay:-1.7s]" />
+          <span className="pellicule-rayure left-[84%] [animation-delay:-2.3s]" />
         </div>
-      </section>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-4 hidden sm:block">
+          <span className="absolute bottom-0 left-0 size-8 border-b-[1.5px] border-l-[1.5px] border-encre/50" />
+          <span className="absolute right-0 bottom-0 size-8 border-r-[1.5px] border-b-[1.5px] border-encre/50" />
+        </span>
+        <Timecode className="absolute right-10 bottom-8 z-10 hidden items-center gap-2 text-petit text-encre sm:flex" />
 
-      <AjouteesCetteSemaine connecte={utilisateur !== null} className="mt-24" />
-
-      <section aria-labelledby="titre-etapes" className="mt-24">
-        <h2 id="titre-etapes" className="text-h2 font-semibold">
-          Comment obtenir une séquence
-        </h2>
-        <ol className="mt-8 grid gap-10 sm:grid-cols-3">
-          {ETAPES.map((etape, i) => (
-            <li key={etape.titre}>
-              <span
-                aria-hidden="true"
-                className="inline-flex size-7 items-center justify-center rounded-full bg-surface text-petit font-medium"
-              >
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-h3 font-semibold">{etape.titre}</h3>
-              <p className="mt-2 max-w-[380px] text-corps text-secondaire">{etape.texte}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section
-        aria-labelledby="titre-archiveurs"
-        className="mt-24 flex flex-col gap-6 rounded-xl bg-surface px-8 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-11"
-      >
-        <div>
-          <h2 id="titre-archiveurs" className="text-h2 font-semibold">
-            Vous gardez des films ou des enregistrements ?
-          </h2>
-          <p className="mt-3 max-w-[560px] text-corps-large text-secondaire">
-            Déposez-les : vous vérifiez tout, vous fixez le prix et vous recevez 70 % de chaque licence.
+        {/* w-full : dans la colonne flex, mx-auto seul rétrécit le bloc à son contenu et le fait déborder sur mobile. */}
+        <div className="mx-auto w-full max-w-[1440px] px-6 text-center lg:px-16">
+          <h1
+            id="titre-accueil"
+            className="text-[44px] leading-[1] font-bold tracking-[-0.045em] sm:text-[72px] lg:text-[104px] [text-shadow:0_0_40px_rgb(236_232_225/0.12)]"
+          >
+            Retrouvez la scène exacte.
+          </h1>
+          <p className="mx-auto mt-5 max-w-[640px] text-corps-large text-secondaire">
+            Des archives filmées de toute la francophonie. Décrivez ce que vous cherchez avec vos mots, regardez, puis
+            obtenez la licence.
           </p>
+          <BarreRechercheAccueil className="mx-auto mt-8 max-w-[680px]" />
         </div>
-        <LienBouton href="/inscription?profil=archiveur" className="shrink-0">
-          Déposer des archives
-        </LienBouton>
+
+        <BandePellicule className="mt-6" />
       </section>
+
+      {/* Toute la page suit le mode choisi (clair par défaut), la salle du haut comprise. */}
+      <div>
+        <div className={BLOC}>
+          <AjouteesCetteSemaine connecte={utilisateur !== null} />
+        </div>
+
+        <section aria-labelledby="titre-etapes" className="bg-surface">
+          <div className={BLOC}>
+            <h2 id="titre-etapes" className="max-w-[720px] text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]">
+              Une séquence sous licence en trois étapes
+            </h2>
+            <ol className="mt-12 grid gap-6 lg:grid-cols-3">
+              {ETAPES.map((etape, i) => (
+                <li key={etape.titre} className="carte-salle flex min-w-0 flex-col overflow-hidden rounded-xl bg-fond p-6 sm:p-8">
+                  <div aria-hidden="true" className="flex h-[188px] items-center">
+                    {etape.fragment}
+                  </div>
+                  <p className="mt-8 font-narrow text-petit text-secondaire">Étape {i + 1}</p>
+                  <h3 className="mt-1 text-h3 font-semibold">{etape.titre}</h3>
+                  <p className="mt-2 text-corps text-secondaire">{etape.texte}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="titre-explorer">
+          <div className={BLOC}>
+            <h2 id="titre-explorer" className="text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]">
+              Explorer les archives
+            </h2>
+            <ExplorerArchives />
+          </div>
+        </section>
+
+        {/* Bande sang-de-bœuf pleine largeur, identique dans les deux modes : l'appel aux archiveurs, avec le fait qui compte (règle 11). */}
+        <section aria-labelledby="titre-archiveurs" className="bg-[#7d0c14] text-[#fff]">
+          <div className={cx(BLOC, "flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between")}>
+            <h2 id="titre-archiveurs" className="max-w-[1000px] text-[30px] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[48px]">
+              Déposez vos films et vos enregistrements.{" "}
+              <span className="text-[#fff]/70">Vous vérifiez tout, vous fixez le prix et vous recevez 70 % de chaque licence.</span>
+            </h2>
+            <Link
+              href="/inscription?profil=archiveur"
+              className="bouton-salle inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-[#fff] px-7 text-corps font-medium text-[#1f1415] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff]"
+            >
+              Déposer des archives
+            </Link>
+          </div>
+        </section>
+
+*
+      </div>
+    </>
+  );
+}
+
+/* Fragments de l'interface réelle, décoratifs (aria-hidden) : le texte de l'étape dit la même chose. */
+
+function FragmentRecherche() {
+  return (
+    <div className="w-full">
+      <div className="flex h-12 items-center gap-3 rounded-full bg-surface pr-1.5 pl-4">
+        <Search className="size-4 shrink-0 text-secondaire" strokeWidth={1.75} />
+        <span className="min-w-0 flex-1">
+          <span className="fragment-frappe text-petit text-encre">un marché à Dakar en 1974</span>
+        </span>
+        <span className="rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-medium text-sur-accent">Chercher</span>
+      </div>
     </div>
   );
 }
 
-function ListeExplorer({ titre, liens }: { titre: string; liens: Array<{ libelle: string; href: string }> }) {
+function FragmentLicence() {
+  const options = [
+    { nom: "Documentaire", detail: "Diffusion, festivals" },
+    { nom: "Réseaux sociaux", detail: "Une publication" },
+    { nom: "Éducation", detail: "Gratuit, sur justificatif" },
+  ];
   return (
-    <div>
-      <h3 className="text-corps text-secondaire">{titre}</h3>
-      <ul className="mt-3 flex flex-col gap-2.5">
-        {liens.map((lien) => (
-          <li key={lien.href}>
-            <Link href={lien.href} className="rounded-sm text-corps-large text-encre hover:underline">
-              {lien.libelle}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="fragment-licence w-full rounded-lg bg-surface p-1.5">
+      {options.map((o) => (
+        <li key={o.nom} className="flex items-center gap-3 rounded-md px-3 py-2.5">
+          <span className="fragment-radio size-3.5 shrink-0 rounded-full border border-bordure-forte" />
+          <span className="min-w-0 flex-1 truncate text-petit text-encre">{o.nom}</span>
+          <span className="min-w-0 truncate text-[13px] text-secondaire">{o.detail}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FragmentFichiers() {
+  const fichiers = [
+    { nom: "Séquence en haute qualité", type: "MP4" },
+    { nom: "Sous-titres en français", type: "SRT" },
+    { nom: "Attestation de licence", type: "PDF" },
+  ];
+  return (
+    <ul className="fragment-fichiers w-full rounded-lg bg-surface p-1.5">
+      {fichiers.map((f) => (
+        <li key={f.type} className="flex items-center gap-3 rounded-md px-3 py-2.5">
+          <FileText className="size-4 shrink-0 text-secondaire" strokeWidth={1.75} />
+          <span className="min-w-0 flex-1 truncate text-petit text-encre">{f.nom}</span>
+          <span className="font-narrow text-[13px] text-secondaire">{f.type}</span>
+          <Check className="fragment-coche size-4 shrink-0 text-succes" strokeWidth={2.25} />
+        </li>
+      ))}
+    </ul>
   );
 }

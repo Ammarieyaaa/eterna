@@ -65,7 +65,7 @@ describe("B9 · Demande éducation envoyée", () => {
     // Boutons de navigation
     expect(screen.getByRole("link", { name: "Voir mes demandes" })).toHaveAttribute(
       "href",
-      "/mon-espace#demandes",
+      "/mon-espace?onglet=demandes",
     );
     expect(screen.getByRole("link", { name: "Retour à la recherche" })).toHaveAttribute(
       "href",

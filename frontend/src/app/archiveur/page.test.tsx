@@ -53,7 +53,9 @@ describe("C1 · tableau de bord", () => {
     render(<TableauDeBordClient />);
     const lien = await screen.findByRole("link", { name: "Préparation interrompue : voir et relancer" });
     expect(lien).toHaveAttribute("href", "/archiveur/archives/a1/preparation");
-    expect(screen.getByText("Transcription : échec (modèle absent).")).toBeInTheDocument();
+    // Phrase lisible seulement : le détail technique reste sur la page de préparation.
+    expect(screen.getByText("Transcription : échec")).toBeInTheDocument();
+    expect(screen.queryByText(/modèle absent/)).not.toBeInTheDocument();
     expect(screen.queryByText(/En préparation, 25 %/)).not.toBeInTheDocument();
   });
 

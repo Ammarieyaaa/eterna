@@ -31,7 +31,7 @@ const classesLien =
 /** Carte d'une section des paramètres (maquettes B10 et C13). */
 export function Carte({ id, titre, intro, children }: { id: string; titre: string; intro?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className="scroll-mt-24 rounded-2xl border border-bordure p-7">
+    <section id={id} aria-labelledby={`${id}-titre`} className="scroll-mt-24 rounded-2xl border border-bordure bg-surface p-7">
       <h2 id={`${id}-titre`} className="text-h3 font-semibold text-encre">
         {titre}
       </h2>

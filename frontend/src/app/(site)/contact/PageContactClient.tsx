@@ -61,7 +61,7 @@ export function PageContactClient({ nom, courriel }: Props) {
       </p>
 
       {envoye ? (
-        <div role="status" className="mt-10 rounded-2xl bg-surface p-8">
+        <div role="status" className="mt-10 rounded-2xl border border-bordure bg-surface p-8">
           <CheckCircle2 aria-hidden="true" className="size-8 text-succes" strokeWidth={1.5} />
           <h2 className="mt-4 text-h2 font-semibold text-encre">Message envoyé</h2>
           <p className="mt-2 text-corps text-secondaire">
@@ -72,7 +72,7 @@ export function PageContactClient({ nom, courriel }: Props) {
           </LienBouton>
         </div>
       ) : (
-        <form onSubmit={envoyer} className="mt-10 flex flex-col gap-6" noValidate>
+        <form onSubmit={envoyer} className="mt-10 flex flex-col gap-6 rounded-2xl border border-bordure bg-surface p-6 sm:p-8" noValidate>
           <div className="grid gap-6 sm:grid-cols-2">
             <Champ libelle="Votre nom" name="nom" defaultValue={nom} required autoComplete="name" />
             <Champ libelle="Votre e-mail" name="email" type="email" defaultValue={courriel} required autoComplete="email" />

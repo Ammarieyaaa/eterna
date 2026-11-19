@@ -17,24 +17,29 @@ const amel = {
 };
 
 describe("Espace archiveur (maquette C1)", () => {
-  it("le menu de gauche ne contient que les rubriques, avec « À vérifier (1) »", () => {
+  it("le menu de gauche contient les rubriques, avec « À vérifier (1) », puis les liens d'information", () => {
     render(<NavigationArchiveur aVerifier={1} />);
     const liens = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
     expect(liens).toEqual([
+      "/archiveur", // le logo, en haut du menu
       "/archiveur",
       "/archiveur/archives",
       "/archiveur/a-verifier",
       "/archiveur/revenus",
       "/archiveur/parametres",
+      // en bas du menu, à la place du pied de page sur grand écran
+      "/conditions",
+      "/confidentialite",
+      "/contact",
     ]);
     expect(screen.getByText(/\(1\)/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Se déconnecter" })).not.toBeInTheDocument();
   });
 
-  it("l'en-tête porte l'organisation, « Voir le site » et « Se déconnecter » dans le menu du compte", async () => {
+  it("l'en-tête (sans libellé « Espace archiveur ») porte l'organisation, « Voir le site » et « Se déconnecter » dans le menu du compte", async () => {
     const u = userEvent.setup();
     render(<EnTeteArchiveur utilisateur={amel} />);
-    expect(screen.getByText("Espace archiveur")).toBeInTheDocument();
+    expect(screen.queryByText("Espace archiveur")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir le site" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("searchbox", { name: "Rechercher dans mes archives" }).closest("form")).toHaveAttribute(
       "action",

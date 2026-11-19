@@ -115,7 +115,7 @@ function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }
         <Indicateur libelle="Séquences publiées" valeur={String(t.sequences_publiees)} detail="visibles dans la recherche" />
       </div>
 
-      <section aria-labelledby="titre-a-traiter" className="rounded-xl border border-bordure p-6">
+      <section aria-labelledby="titre-a-traiter" className="rounded-xl border border-bordure bg-surface p-6">
         <h2 id="titre-a-traiter" className="text-h3 font-semibold">
           À traiter
         </h2>
@@ -140,7 +140,7 @@ function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }
         )}
       </section>
 
-      <section aria-labelledby="titre-messages" className="rounded-xl border border-bordure p-6">
+      <section aria-labelledby="titre-messages" className="rounded-xl border border-bordure bg-surface p-6">
         <h2 id="titre-messages" className="flex items-center gap-2 text-h3 font-semibold">
           <Mail aria-hidden="true" className="size-5" strokeWidth={1.5} /> Messages « Nous écrire »
           {nouveaux.length > 0 && <Badge etat="non-relu">{nouveaux.length} nouveau{nouveaux.length > 1 ? "x" : ""}</Badge>}
@@ -176,7 +176,7 @@ function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }
         )}
       </section>
 
-      <section aria-labelledby="titre-activite" className="rounded-xl border border-bordure p-6">
+      <section aria-labelledby="titre-activite" className="rounded-xl border border-bordure bg-surface p-6">
         <div className="flex items-center justify-between">
           <h2 id="titre-activite" className="text-h3 font-semibold">
             Dernières activités

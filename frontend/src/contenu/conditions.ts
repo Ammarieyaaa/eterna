@@ -7,6 +7,7 @@
  *
  * Règle éthique 11 : la commission de 30 % pour Eterna et 70 % pour
  * l'archiveur est mentionnée explicitement dans l'onglet « Pour les archiveurs ».
+ * La confidentialité est un document séparé (ARTICLES_CONFIDENTIALITE).
  */
 
 export type Article = {
@@ -23,7 +24,7 @@ export type OngletConditions = {
 /** Mise à jour affichée en haut de la page. */
 export const DERNIERE_MISE_A_JOUR = "17 novembre 2026";
 
-/** Les trois onglets et leur contenu. */
+/** Conditions d'utilisation : un onglet par profil (créateurs, archiveurs). */
 export const ONGLETS_CONDITIONS: OngletConditions[] = [
   {
     id: "createurs",
@@ -102,10 +103,10 @@ export const ONGLETS_CONDITIONS: OngletConditions[] = [
       },
     ],
   },
-  {
-    id: "confidentialite",
-    libelle: "Confidentialité",
-    articles: [
+];
+
+/** Politique de confidentialité : document à part, sans onglets. */
+export const ARTICLES_CONFIDENTIALITE: Article[] = [
       {
         titre: "1. Données collectées",
         corps:
@@ -126,6 +127,4 @@ export const ONGLETS_CONDITIONS: OngletConditions[] = [
         corps:
           "Eterna utilise un cookie de session sécurisé (HttpOnly, Secure, SameSite=Lax) pour maintenir votre connexion. Aucun cookie publicitaire ou de traçage tiers n'est utilisé. Les mots de passe sont hachés avec l'algorithme Argon2. Les connexions sont limitées en débit pour prévenir les attaques par force brute.",
       },
-    ],
-  },
-];
+    ];

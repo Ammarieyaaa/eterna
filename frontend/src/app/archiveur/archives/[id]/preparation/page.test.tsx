@@ -101,7 +101,10 @@ describe("C4 · préparation", () => {
       ]),
     );
     render(<PagePreparationClient archiveId="a1" />);
-    expect(await screen.findByText("Transcription : échec (modèle absent).")).toBeInTheDocument();
+    expect(await screen.findByText("Transcription : échec")).toBeInTheDocument();
+    // Le détail technique est replié sous « Détail technique ».
+    expect(screen.getByText("Détail technique")).toBeInTheDocument();
+    expect(screen.getByText("modèle absent")).toBeInTheDocument();
     expect(screen.getByText("Échec")).toBeInTheDocument();
     expect(screen.getByText("Préparation interrompue")).toBeInTheDocument();
   });
