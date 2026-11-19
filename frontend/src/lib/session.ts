@@ -80,5 +80,9 @@ export async function exigerRole(role: Role, repli: string): Promise<Utilisateur
   if (!utilisateur || utilisateur.role !== role) {
     redirect(urlConnexion(await cheminDemande(repli)));
   }
+  // Équipe Eterna : sans code de sécurité validé, l'API refuse tout (A4).
+  if (utilisateur.code_requis) {
+    redirect(`/equipe/code?suite=${encodeURIComponent(await cheminDemande(repli))}`);
+  }
   return utilisateur;
 }
