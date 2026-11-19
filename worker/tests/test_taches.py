@@ -192,6 +192,50 @@ def test_verification_puis_audio_16khz_mono(db, original, tmp_path, monkeypatch)
 
 
 @ffmpeg_absent
+def test_film_muet_donne_un_silence_de_meme_duree(db, tmp_path, monkeypatch):
+    """Une archive sans piste son (film muet) ne fait pas échouer la préparation."""
+    muet = tmp_path / "muet.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=64x64:d=2",
+            str(muet),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    monkeypatch.setattr(taches.stockage, "deposer_derive", lambda chemin, cle: cle)
+    archive = _archive(db, [])
+    ctx = Contexte(db=db, archive=archive, dossier=tmp_path, original=muet)
+
+    assert "Aucune piste son" in taches.etape_audio(ctx)
+
+    sortie = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "stream=sample_rate,channels:format=duration",
+            "-of",
+            "csv=p=0",
+            str(ctx.audio),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert sortie[0] == "16000,1"
+    assert abs(float(sortie[1]) - 2.0) < 0.1
+
+
+@ffmpeg_absent
 def test_original_modifie_detecte(db, original, tmp_path, monkeypatch):
     monkeypatch.setattr(
         taches.stockage,

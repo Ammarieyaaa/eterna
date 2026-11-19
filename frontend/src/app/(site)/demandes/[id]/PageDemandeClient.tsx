@@ -137,7 +137,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Link
             href={demande.licence_id ? `/licences/${demande.licence_id}/telechargement` : `/sequences/${demande.sequence_id}`}
-            className="inline-flex h-12 items-center justify-center rounded-full bg-encre px-6 text-corps font-medium text-inverse hover:opacity-90 transition"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
           >
             Télécharger la vidéo
           </Link>
@@ -259,8 +259,8 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
       {/* Boutons d'action */}
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <Link
-          href="/mon-espace#demandes"
-          className="inline-flex h-12 items-center justify-center rounded-full bg-encre px-6 text-corps font-medium text-inverse hover:opacity-90 transition"
+          href="/mon-espace?onglet=demandes"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
         >
           Voir mes demandes
         </Link>

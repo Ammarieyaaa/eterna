@@ -82,7 +82,7 @@ export function PageAVerifierClient() {
             const fil = etapesDuFil(etapes);
             const validees = fil.filter((e) => e.validee).length;
             return (
-              <li key={a.id} className="rounded-xl border border-bordure p-6">
+              <li key={a.id} className="rounded-xl border border-bordure bg-surface p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h2 className="text-h3 font-semibold text-encre">{a.titre}</h2>

@@ -8,6 +8,7 @@ import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
+import { separerMessage } from "@/lib/messages";
 
 /** Rafraîchissement de la préparation, arrêté dès que plus rien ne tourne. */
 export const INTERVALLE_MS = 3000;
@@ -139,7 +140,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       {preparation.etapes.length === 0 ? (
         <EtatEcran etat="vide" message="Aucune étape n'a été demandée pour cette archive." className="mt-8" />
       ) : (
-        <ol className="mt-8 rounded-xl border border-bordure px-6" aria-label="Étapes de la préparation">
+        <ol className="mt-8 rounded-xl border border-bordure bg-surface px-6" aria-label="Étapes de la préparation">
           {preparation.etapes.map((e) => (
             <LigneEtape key={e.etape} etape={e} />
           ))}
@@ -188,7 +189,7 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
   const termine = e.statut === "terminee";
   const enCours = e.statut === "en_cours";
   const echec = e.statut === "echouee";
-  const explication = e.message ?? EXPLICATIONS[e.etape] ?? "";
+  const { resume: explication, detail } = separerMessage(e.message ?? EXPLICATIONS[e.etape] ?? "");
   return (
     <li className="flex items-center gap-4 border-b border-bordure py-5 last:border-b-0">
       {termine ? (
@@ -206,6 +207,13 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
         <p className="text-corps font-medium text-encre">{e.libelle}</p>
         {explication && (
           <p className={cx("text-petit", echec ? "text-erreur" : "text-secondaire")}>{explication}</p>
+        )}
+        {/* Détail technique replié : utile à l'équipe, sans noyer l'archiveur. */}
+        {detail && (
+          <details className="mt-1 text-petit text-secondaire">
+            <summary className="cursor-pointer rounded-sm hover:text-encre">Détail technique</summary>
+            <p className="mt-1 font-narrow break-words">{detail}</p>
+          </details>
         )}
       </div>
       <div className="w-[200px] shrink-0 text-right">
@@ -247,7 +255,7 @@ function Squelette() {
     <div role="status" aria-label="Chargement de la préparation" className="mx-auto max-w-[1100px]">
       <div className="h-4 w-24 rounded bg-surface" />
       <div className="mt-5 h-10 w-1/2 rounded bg-surface" />
-      <div className="mt-8 rounded-xl border border-bordure px-6">
+      <div className="mt-8 rounded-xl border border-bordure bg-surface px-6">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-4 border-b border-bordure py-5 last:border-b-0">
             <div className="size-5 rounded-full bg-surface" />

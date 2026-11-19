@@ -2,6 +2,7 @@
 
 import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -288,9 +289,9 @@ export function PagePaiementClient({
           </p>
           <p className="mt-1 text-petit text-secondaire">
             En payant, vous acceptez les{" "}
-            <Link href="/conditions" target="_blank" className="underline hover:no-underline">
+            <LienDocument document="conditions" className="underline hover:no-underline">
               conditions de la licence
-            </Link>
+            </LienDocument>
             .
           </p>
         </aside>

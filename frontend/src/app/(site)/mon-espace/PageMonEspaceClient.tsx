@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { classesBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { Resultat } from "@/components/Resultat";
 import { api, BASE_API } from "@/lib/api";
+import { cx } from "@/lib/classes";
 import {
   dateCourte,
   dateLongue,
@@ -49,6 +52,21 @@ export function versResultat(f: FicheSequence): ResultatRecherche {
 export function PageMonEspaceClient() {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
+  const parametres = useSearchParams();
+  const router = useRouter();
+  const ongletAdresse = parametres.get("onglet");
+  const [actif, setActif] = useState<IdOnglet>(() => versOnglet(ongletAdresse));
+
+  // Menu du compte (« Mes licences », « Mes factures »…) alors qu'on est déjà ici : suivre l'adresse.
+  // Anciens liens en #licences, #demandes… : compris aussi.
+  useEffect(() => {
+    setActif(versOnglet(ongletAdresse ?? window.location.hash.slice(1)));
+  }, [ongletAdresse]);
+
+  function changerOnglet(id: IdOnglet) {
+    setActif(id);
+    router.replace(`/mon-espace?onglet=${id}`, { scroll: false });
+  }
 
   useEffect(() => {
     let annule = false;
@@ -77,58 +95,142 @@ export function PageMonEspaceClient() {
     };
   }, [essai]);
 
-  // « Mes licences » et « Mes demandes » du menu du compte : défiler jusqu'à la bonne section une fois chargée.
-  useEffect(() => {
-    if (etat.etat !== "pret" || !window.location.hash) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  }, [etat.etat]);
-
   return (
-    <div className="mx-auto max-w-[1440px] px-6 pt-16 pb-24 lg:px-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-h1 font-semibold">Mon espace</h1>
-          {etat.etat === "pret" && (
-            <p className="mt-2 text-corps text-secondaire">
-              {[etat.donnees.moi.nom, etat.donnees.moi.organisation].filter(Boolean).join(", ")}
-            </p>
-          )}
+    <div className="pb-24">
+      {/* Bandeau : qui je suis, mes réglages, puis les onglets de mon espace. */}
+      <div className="border-b border-bordure bg-surface">
+        <div className="mx-auto max-w-[1440px] px-6 pt-12 lg:px-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-h1 font-semibold">Mon espace</h1>
+              <p className="mt-2 min-h-6 text-corps text-secondaire">
+                {etat.etat === "pret" &&
+                  [etat.donnees.moi.nom, etat.donnees.moi.organisation].filter(Boolean).join(", ")}
+              </p>
+            </div>
+            <Link href="/compte/parametres" className={classesBouton("secondaire", "petit")}>
+              Paramètres du compte
+            </Link>
+          </div>
+          <OngletsEspace actif={actif} changer={changerOnglet} compteurs={etat.etat === "pret" ? compteurs(etat.donnees) : undefined} />
         </div>
-        <Link
-          href="/compte/parametres"
-          className="inline-flex h-11 items-center rounded-full border border-bordure-forte px-5 text-corps text-encre hover:bg-surface"
-        >
-          Paramètres du compte
-        </Link>
       </div>
 
-      {etat.etat === "chargement" && (
-        <div role="status" aria-label="Chargement de votre espace" className="mt-10 flex flex-col gap-6">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-40 rounded-xl bg-surface" />
-          ))}
-        </div>
-      )}
-      {etat.etat === "erreur" && (
-        <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} className="mt-10" />
-      )}
-      {etat.etat === "pret" && <Sections donnees={etat.donnees} />}
+      <div className="mx-auto max-w-[1440px] px-6 pt-10 lg:px-16">
+        {etat.etat === "chargement" && (
+          <div role="status" aria-label="Chargement de votre espace" className="h-64 rounded-2xl bg-surface" />
+        )}
+        {etat.etat === "erreur" && (
+          <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />
+        )}
+        {etat.etat === "pret" && (
+          <div id={`panneau-${actif}`} role="tabpanel" aria-labelledby={`onglet-${actif}`}>
+            <Sections donnees={etat.donnees} actif={actif} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function Sections({ donnees: { licences, demandes, factures, favoris } }: { donnees: Donnees }) {
+const ONGLETS = [
+  { id: "licences", libelle: "Licences" },
+  { id: "demandes", libelle: "Demandes éducation" },
+  { id: "factures", libelle: "Factures" },
+  { id: "favoris", libelle: "Favoris" },
+] as const;
+type IdOnglet = (typeof ONGLETS)[number]["id"];
+
+function versOnglet(valeur: string | null | undefined): IdOnglet {
+  return ONGLETS.find((o) => o.id === valeur)?.id ?? "licences";
+}
+
+function compteurs(d: Donnees): Record<IdOnglet, number> {
+  return { licences: d.licences.length, demandes: d.demandes.length, factures: d.factures.length, favoris: d.favoris.length };
+}
+
+/** Onglets accessibles (flèches gauche/droite) ; le trait accent marque l'onglet ouvert. */
+function OngletsEspace({
+  actif,
+  changer,
+  compteurs,
+}: {
+  actif: IdOnglet;
+  changer: (id: IdOnglet) => void;
+  compteurs?: Record<IdOnglet, number>;
+}) {
+  function auClavier(e: KeyboardEvent, index: number) {
+    const cible = { ArrowRight: (index + 1) % ONGLETS.length, ArrowLeft: (index - 1 + ONGLETS.length) % ONGLETS.length }[e.key];
+    if (cible === undefined) return;
+    e.preventDefault();
+    changer(ONGLETS[cible]!.id);
+    document.getElementById(`onglet-${ONGLETS[cible]!.id}`)?.focus();
+  }
+  return (
+    <div role="tablist" aria-label="Mon espace" className="mt-8 flex gap-8 overflow-x-auto">
+      {ONGLETS.map((o, i) => {
+        const selectionne = o.id === actif;
+        return (
+          <button
+            key={o.id}
+            id={`onglet-${o.id}`}
+            role="tab"
+            type="button"
+            aria-selected={selectionne}
+            aria-controls={`panneau-${o.id}`}
+            tabIndex={selectionne ? 0 : -1}
+            onClick={() => changer(o.id)}
+            onKeyDown={(e) => auClavier(e, i)}
+            className={cx(
+              "-mb-px flex shrink-0 items-center gap-2 border-b-2 pt-1 pb-4 text-corps whitespace-nowrap transition-colors",
+              selectionne ? "border-accent font-medium text-encre" : "border-transparent text-secondaire hover:text-encre",
+            )}
+          >
+            {o.libelle}
+            {compteurs && (
+              <span className={cx("rounded-full px-2 py-0.5 text-legende", selectionne ? "bg-encre text-inverse" : "bg-sureleve text-secondaire")}>
+                {compteurs[o.id]}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Panneau d'une rubrique : un titre, une phrase d'aide, puis son contenu sur une surface à part. */
+function Panneau({
+  id,
+  titre,
+  aide,
+  children,
+}: {
+  id: string;
+  titre: string;
+  aide: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`titre-${id}`} className="rounded-2xl border border-bordure bg-surface p-6 sm:p-8">
+      <h2 id={`titre-${id}`} className="text-h2 font-semibold">
+        {titre}
+      </h2>
+      <p className="mt-1 text-corps text-secondaire">{aide}</p>
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+function Sections({ donnees: { licences, demandes, factures, favoris }, actif }: { donnees: Donnees; actif: IdOnglet }) {
   const tete = "border-b border-bordure font-narrow text-meta text-secondaire";
   return (
     <>
-      <section id="licences" aria-labelledby="titre-licences" className="mt-14 scroll-mt-24">
-        <h2 id="titre-licences" className="text-h2 font-semibold">
-          Mes licences
-        </h2>
+      {actif === "licences" && (
+        <Panneau id="licences" titre="Mes licences" aide="Les séquences que vous pouvez utiliser, avec leur vidéo et leur attestation.">
         {licences.length === 0 ? (
           <EtatEcran
             etat="vide"
-            className="mt-4"
             message="Vous n'avez pas encore de licence. Cherchez une séquence, puis choisissez votre usage."
             action={
               <Link href="/recherche" className="text-petit text-encre underline">
@@ -137,7 +239,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
             }
           />
         ) : (
-          <table className="mt-4 w-full text-left">
+          <table className="w-full text-left">
             <thead>
               <tr className={tete}>
                 <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
@@ -168,16 +270,17 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
                   <td className="py-3 text-right">
                     {l.statut === "active" && (
                       <span className="inline-flex flex-wrap justify-end gap-2">
+                      {/* Une ligne par licence : action en bouton discret, attestation en lien, pour que rien ne crie. */}
                       <Link
                         href={`/licences/${l.id}/telechargement`}
-                        className="inline-flex h-10 items-center rounded-full bg-encre px-4 text-petit font-medium text-inverse hover:opacity-90"
+                        className={classesBouton("secondaire", "petit")}
                       >
                         Télécharger la vidéo<span className="sr-only"> : {l.sequence_titre}</span>
                       </Link>
                       <a
                         href={`${BASE_API}/licences/${l.id}/attestation.pdf`}
                         download
-                        className="inline-flex h-10 items-center rounded-full border border-bordure-forte px-4 text-petit text-encre hover:bg-surface"
+                        className="inline-flex h-10 items-center rounded-sm px-2 text-petit text-encre underline underline-offset-4 hover:text-accent"
                       >
                         Attestation (PDF)<span className="sr-only"> : {l.sequence_titre}</span>
                       </a>
@@ -189,18 +292,15 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
             </tbody>
           </table>
         )}
-      </section>
+      </Panneau>
+      )}
 
-      <section id="demandes" aria-labelledby="titre-demandes" className="mt-14 scroll-mt-24">
-        <h2 id="titre-demandes" className="text-h2 font-semibold">
-          Mes demandes de licence éducation
-        </h2>
+      {actif === "demandes" && (
+        <Panneau id="demandes" titre="Mes demandes de licence éducation" aide="La licence éducation est gratuite, sur justificatif vérifié par l'équipe Eterna.">
         {demandes.length === 0 ? (
-          <p className="mt-4 text-corps text-secondaire">
-            Aucune demande. La licence éducation est gratuite, sur justificatif vérifié par l&apos;équipe Eterna.
-          </p>
+          <p className="text-corps text-secondaire">Aucune demande pour l&apos;instant.</p>
         ) : (
-          <table className="mt-4 w-full text-left">
+          <table className="w-full text-left">
             <thead>
               <tr className={tete}>
                 <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
@@ -247,16 +347,15 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
             </tbody>
           </table>
         )}
-      </section>
+      </Panneau>
+      )}
 
-      <section id="factures" aria-labelledby="titre-factures" className="mt-14 scroll-mt-24">
-        <h2 id="titre-factures" className="text-h2 font-semibold">
-          Mes factures
-        </h2>
+      {actif === "factures" && (
+        <Panneau id="factures" titre="Mes factures" aide="Une facture par licence payante. Paiements simulés pour la démo : aucune somme n'a été prélevée.">
         {factures.length === 0 ? (
-          <p className="mt-4 text-corps text-secondaire">Aucune facture pour l&apos;instant.</p>
+          <p className="text-corps text-secondaire">Aucune facture pour l&apos;instant.</p>
         ) : (
-          <table className="mt-4 w-full text-left">
+          <table className="w-full text-left">
             <thead>
               <tr className={tete}>
                 <th scope="col" className="py-2 pr-4 font-normal">Numéro</th>
@@ -283,25 +382,22 @@ function Sections({ donnees: { licences, demandes, factures, favoris } }: { donn
             </tbody>
           </table>
         )}
-        <p className="mt-3 text-petit text-secondaire">Paiements simulés pour la démo : aucune somme n&apos;a été prélevée.</p>
-      </section>
+      </Panneau>
+      )}
 
-      <section id="favoris" aria-labelledby="titre-favoris" className="mt-14 scroll-mt-24">
-        <h2 id="titre-favoris" className="text-h2 font-semibold">
-          Mes favoris
-        </h2>
+      {actif === "favoris" && (
+        <Panneau id="favoris" titre="Mes favoris" aide="Les séquences gardées avec le marque-page, pour y revenir plus tard.">
         {favoris.length === 0 ? (
-          <p className="mt-4 text-corps text-secondaire">
-            Aucun favori. Le marque-page d&apos;une séquence l&apos;ajoute ici.
-          </p>
+          <p className="text-corps text-secondaire">Aucun favori. Le marque-page d&apos;une séquence l&apos;ajoute ici.</p>
         ) : (
-          <div className="mt-2">
+          <div>
             {favoris.map((r) => (
               <Resultat key={r.id} resultat={r} connecte favori retour="/mon-espace" />
             ))}
           </div>
         )}
-      </section>
+      </Panneau>
+      )}
     </>
   );
 }

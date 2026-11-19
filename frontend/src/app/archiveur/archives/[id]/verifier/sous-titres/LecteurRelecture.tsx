@@ -32,7 +32,7 @@ export function LecteurRelecture({
   const texte = ligne ? (textes[ligne.id] ?? ligne.texte) : "";
 
   return (
-    <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-encre">
+    <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-ecran">
       {apercu ? (
         <video
           className="size-full object-contain"
@@ -45,7 +45,7 @@ export function LecteurRelecture({
           onSeeked={(e) => setTemps(e.currentTarget.currentTime)}
         />
       ) : (
-        <div className="flex size-full items-center justify-center text-petit text-inverse/70">
+        <div className="flex size-full items-center justify-center text-petit text-sur-ecran/70">
           Aperçu en préparation
         </div>
       )}

@@ -50,7 +50,7 @@ describe("B10 · Paramètres du compte", () => {
     }
     expect(screen.getByText("nadia@exemple.org")).toBeInTheDocument();
     expect(screen.getByText(/Aucune : le paiement est simulé/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voir mes factures" })).toHaveAttribute("href", "/mon-espace#factures");
+    expect(screen.getByRole("link", { name: "Voir mes factures" })).toHaveAttribute("href", "/mon-espace?onglet=factures");
   });
 
   it("modifie le nom sur place", async () => {

@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
-import { Avatar } from "./Avatar";
+import { CompteOval } from "./CompteOval";
 import { seDeconnecter } from "./deconnexion";
 
+/** Créateur : chaque entrée ouvre l'onglet correspondant de « Mon espace ». */
 export const ENTREES_MENU_COMPTE = [
-  { libelle: "Mon espace", href: "/mon-espace" },
-  { libelle: "Mes licences", href: "/mon-espace#licences" },
-  { libelle: "Mes demandes", href: "/mon-espace#demandes" },
+  { libelle: "Mes licences", href: "/mon-espace?onglet=licences" },
+  { libelle: "Mes demandes", href: "/mon-espace?onglet=demandes" },
+  { libelle: "Mes factures", href: "/mon-espace?onglet=factures" },
+  { libelle: "Mes favoris", href: "/mon-espace?onglet=favoris" },
   { libelle: "Paramètres du compte", href: "/compte/parametres" },
 ] as const;
 
@@ -95,12 +97,13 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
         aria-expanded={ouvert}
         aria-controls={ouvert ? idMenu : undefined}
         onClick={() => setOuvert((valeur) => !valeur)}
+        // Contour permanent autour de l'icône et du nom : on voit tout de suite que c'est un bouton.
         className={cx(
-          "flex items-center gap-2.5 rounded-full p-1 text-corps font-medium text-encre hover:bg-surface sm:pr-3.5",
-          ouvert && "bg-surface",
+          "flex items-center gap-2.5 rounded-full border border-bordure-forte bg-surface p-1 text-corps font-medium text-encre transition-colors hover:bg-sureleve sm:pr-3.5",
+          ouvert && "bg-sureleve",
         )}
       >
-        <Avatar nom={libelle === "Mon espace" ? utilisateur.nom : libelle} />
+        <CompteOval />
         {/* Sur petit écran, l'avatar seul : le libellé reste lu par les lecteurs d'écran. */}
         <span className="sr-only sm:not-sr-only sm:max-w-[220px] sm:truncate">{libelle}</span>
       </button>

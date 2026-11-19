@@ -158,7 +158,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
         <div className="flex min-w-0 flex-col gap-5">
-          <section aria-labelledby="titre-recap" className="rounded-xl border border-bordure p-6">
+          <section aria-labelledby="titre-recap" className="rounded-xl border border-bordure bg-surface p-6">
             <h2 id="titre-recap" className="text-h3 font-semibold">
               Ce que vous publiez
             </h2>
@@ -182,7 +182,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
           </section>
 
           {(aCocher.length > 0 || sousTitresARelire) && (
-            <fieldset className="rounded-xl border border-bordure p-6">
+            <fieldset className="rounded-xl border border-bordure bg-surface p-6">
               <legend className="sr-only">Vérifications à confirmer</legend>
               <h2 aria-hidden="true" className="text-h3 font-semibold">
                 Vos vérifications
@@ -239,7 +239,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
           </section>
         </div>
 
-        <section aria-labelledby="titre-signature" className="flex flex-col gap-4 self-start rounded-xl border border-bordure p-6">
+        <section aria-labelledby="titre-signature" className="flex flex-col gap-4 self-start rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-signature" className="text-h3 font-semibold">
             Votre signature
           </h2>
