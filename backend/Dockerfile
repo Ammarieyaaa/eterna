@@ -9,4 +9,4 @@ COPY alembic ./alembic
 RUN useradd --create-home eterna \
     && mkdir -p /srv/modeles && chown eterna /srv/modeles
 USER eterna
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

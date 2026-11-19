@@ -44,7 +44,7 @@ from app.models import (
 )
 from app.models import Session as SessionModel
 from app.models.base import maintenant_utc
-from app.services import journal
+from app.services import journal, stockage
 
 router = APIRouter(prefix="/comptes", tags=["comptes"])
 Base = Annotated[Session, Depends(get_db)]
@@ -52,6 +52,7 @@ Connecte = Annotated[Utilisateur, Depends(utilisateur_courant)]
 
 DUREE_LIEN = timedelta(minutes=30)
 journal_courriel = logging.getLogger("eterna.courriel")
+logger = logging.getLogger(__name__)
 
 
 class Strict(BaseModel):
@@ -278,11 +279,20 @@ def supprimer_mon_compte(
     utilisateur.organisation = None
     utilisateur.telephone = None
     utilisateur.preferences = {}
+    utilisateur.rib = None
     utilisateur.mot_de_passe_hash = hacher_mot_de_passe(generer_jeton_session())
+    document = utilisateur.cle_document_verification
+    utilisateur.cle_document_verification = None
     journal.ecrire(
         db, acteur=str(utilisateur.id), action="compte.supprime", objet=utilisateur
     )
     db.commit()
+    # Pièce de vérification de l'archiveur (D3) : effacée avec le compte.
+    if document:
+        try:
+            stockage.supprimer_document(document)
+        except Exception:  # noqa: BLE001 — le compte est supprimé ; la pièce sera purgée
+            logger.warning("Pièce de vérification non effacée : %s", document)
     supprimer_cookie_session(response)
     return {"statut": "supprime"}
 

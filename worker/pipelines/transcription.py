@@ -134,6 +134,8 @@ def charger_audio(chemin: str) -> Any:
             "-nostdin",
             "-v",
             "error",
+            "-protocol_whitelist",
+            "file",
             "-i",
             chemin,
             "-f",
@@ -198,7 +200,8 @@ def transcrire(
 
 def _duree_media(chemin: str) -> float:
     resultat = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration"]
+        ["ffprobe", "-v", "error", "-protocol_whitelist", "file"]
+        + ["-show_entries", "format=duration"]
         + ["-of", "default=nw=1:nk=1", chemin],
         capture_output=True,
         text=True,
