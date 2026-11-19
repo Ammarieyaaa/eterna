@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     # (NLLB-200 écarté : licence CC-BY-NC, incompatible avec les licences payantes.)
     traduction_modele: str = "jncraton/m2m100_418M-ct2-int8"
     traduction_revision: str = "7c1b2620a4e58dacecbd8bf89cfd6da7eb9eb7b0"
+    # Titres et descriptions proposés (P-12) : Qwen2.5 1,5B Instruct (Apache 2.0), servi en
+    # local par llama.cpp (service « llm », CPU). Qwen2.5 3B écarté : licence non commerciale.
+    llm_url: str = "http://llm:8080"
+    llm_depot: str = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
+    llm_fichier: str = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    llm_revision: str = "91cad51170dc346986eccefdc2dd33a9da36ead9"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
     dossier_modeles: str = "/srv/modeles"
 

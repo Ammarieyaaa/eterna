@@ -1,5 +1,7 @@
 # Eterna
 
+[![CI](https://github.com/Ammarieyaaa/eterna/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ammarieyaaa/eterna/actions/workflows/ci.yml) [![CD](https://github.com/Ammarieyaaa/eterna/actions/workflows/cd.yml/badge.svg)](https://github.com/Ammarieyaaa/eterna/actions/workflows/cd.yml)
+
 **Restaurer, comprendre et retrouver les archives audiovisuelles, de manière éthique.**
 
 Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (derja comprise) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
