@@ -68,4 +68,9 @@ jobs:
           echo "API en ligne."
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMAINE/")
           echo "Interface : HTTP $code"
+          # L'API seule ne suffit pas : le jury voit l'interface.
+          case "$code" in
+            2*|3*) ;;
+            *) echo "::error::L'interface répond $code sur https://$DOMAINE/. Retour arrière : gh workflow run CD -f ref=<commit précédent>"; exit 1 ;;
+          esac
           echo "### Déployé : \`$COMMIT\` sur https://$DOMAINE" >> "$GITHUB_STEP_SUMMARY"
