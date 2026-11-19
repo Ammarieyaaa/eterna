@@ -447,8 +447,10 @@ def test_sous_titres_vtt(client, db):
     )
     assert vtt.status_code == 200
     assert vtt.headers["content-type"].startswith("text/vtt")
-    assert vtt.text.splitlines()[:4] == [
+    assert vtt.text.splitlines()[:6] == [
         "WEBVTT",
+        "",
+        "NOTE Sous-titres générés par l'IA (Eterna) : elle peut se tromper.",
         "",
         "00:00:00.000 --> 00:00:04.500",
         "Snow",
@@ -458,6 +460,7 @@ def test_sous_titres_vtt(client, db):
         f"/sequences/{sequence.id}/sous-titres.vtt", params={"langue": "original"}
     )
     assert "00:00:05.000 --> 00:00:09.000\nqu'il neigeait" in original.text
+    assert "NOTE Transcription faite par l'IA" in original.text
 
     sequence.statut = "brouillon"
     db.flush()

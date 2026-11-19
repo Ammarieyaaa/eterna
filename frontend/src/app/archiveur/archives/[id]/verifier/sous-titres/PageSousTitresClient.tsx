@@ -16,6 +16,8 @@ import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { nomLangue } from "@/lib/recherche";
 import { etapeSuivante, minutesSecondes, urlEtape } from "@/lib/verification";
+import { MentionIA } from "@/components/MentionIA";
+import { MENTIONS } from "@/lib/transparence";
 
 export type LigneSousTitre = {
   id: string;
@@ -166,7 +168,7 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
               Les sous-titres en {autres.map((l) => nomLangue(l) ?? l).join(", ")} seront relus après.
             </p>
           )}
-          <p className="text-petit text-secondaire">Sous-titres produits par IA : rien n&apos;est publié avant votre relecture.</p>
+          <MentionIA>{MENTIONS.sousTitres} Rien n&apos;est publié avant votre relecture.</MentionIA>
         </div>
 
         <div className="flex flex-col gap-3">
