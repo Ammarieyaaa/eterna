@@ -3,7 +3,8 @@
 import { CircleCheck, Film, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChoixLangues } from "@/components/ChoixLangues";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
 import { Champ, classesSaisie } from "@/components/Champ";
@@ -41,6 +42,14 @@ function lireDuree(fichier: File, rappel: (secondes: number | null) => void) {
 }
 
 /** C3 · Formulaire de dépôt. Rien n'est publié ici : l'archiveur vérifiera et signera ensuite. */
+/** Langues proposées au dépôt ; « Autre » reste possible pour les langues parlées. */
+const LANGUES_PARLEES = [
+  "derja", "arabe", "français", "anglais", "espagnol", "wolof", "créole haïtien",
+  "amazigh", "kabyle", "lingala", "arabe libanais",
+] as const;
+/** Sous-titres : seulement les langues que le modèle de traduction local sait produire (P-04). */
+const LANGUES_SOUS_TITRES = ["français", "arabe", "anglais", "espagnol", "wolof", "créole haïtien", "lingala"] as const;
+
 export function PageDeposerClient() {
   const router = useRouter();
   const idFichier = useId();
@@ -49,6 +58,11 @@ export function PageDeposerClient() {
 
   const [fichier, setFichier] = useState<File | null>(null);
   const [duree, setDuree] = useState<number | null>(null);
+  // Lecture locale du fichier choisi (rien n'est envoyé avant « Envoyer »).
+  const apercuLocal = useMemo(() => (fichier && typeof URL.createObjectURL === "function" ? URL.createObjectURL(fichier) : null), [fichier]);
+  useEffect(() => () => {
+    if (apercuLocal) URL.revokeObjectURL(apercuLocal);
+  }, [apercuLocal]);
   const [survol, setSurvol] = useState(false);
   const [titre, setTitre] = useState("");
   const [annee, setAnnee] = useState("");
@@ -144,10 +158,18 @@ export function PageDeposerClient() {
               survol ? "border-encre" : "border-bordure-forte",
             )}
           >
-            <Upload aria-hidden="true" className="size-6 text-encre" strokeWidth={1.75} />
-            <p className="text-corps font-medium text-encre">Glissez votre vidéo ou votre audio ici</p>
+            {apercuLocal && fichier?.type.startsWith("video/") ? (
+              <video src={apercuLocal} controls preload="metadata" aria-label={`Aperçu de ${fichier.name}`} className="aspect-video w-full rounded-lg bg-encre object-contain" />
+            ) : apercuLocal && fichier?.type.startsWith("audio/") ? (
+              <audio src={apercuLocal} controls aria-label={`Écoute de ${fichier.name}`} className="w-full" />
+            ) : (
+              <>
+                <Upload aria-hidden="true" className="size-6 text-encre" strokeWidth={1.75} />
+                <p className="text-corps font-medium text-encre">Glissez votre vidéo ou votre audio ici</p>
+              </>
+            )}
             <p id={`${idFichier}-aide`} className="text-petit text-secondaire">
-              Vidéo ou audio, jusqu&apos;à 4 Go
+              {fichier ? "Glissez un autre fichier pour le remplacer" : "Vidéo ou audio, jusqu'à 4 Go"}
             </p>
             <input
               ref={champFichier}
@@ -165,7 +187,7 @@ export function PageDeposerClient() {
               disabled={enCours}
               aria-controls={idFichier}
             >
-              Choisir un fichier
+              {fichier ? "Changer de fichier" : "Choisir un fichier"}
             </Bouton>
           </div>
 
@@ -198,12 +220,7 @@ export function PageDeposerClient() {
               onChange={(e) => setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4))}
             />
             <Champ libelle="Lieu" value={lieu} onChange={(e) => setLieu(e.target.value)} />
-            <Champ
-              libelle="Langues parlées"
-              aide="Séparées par des virgules, par exemple : derja, arabe"
-              value={langues}
-              onChange={(e) => setLangues(e.target.value)}
-            />
+            <ChoixLangues libelle="Langues parlées" options={LANGUES_PARLEES} valeur={langues} changer={setLangues} autre />
           </div>
           <ZoneTexte libelle="Description" valeur={description} changer={setDescription} />
         </div>
@@ -230,11 +247,12 @@ export function PageDeposerClient() {
                 onChange={(e) => option("sous_titres", e.target.checked)}
               />
               {options.sous_titres && (
-                <Champ
+                <ChoixLangues
                   libelle="Langues des sous-titres"
                   className="ml-8"
-                  value={languesSousTitres}
-                  onChange={(e) => setLanguesSousTitres(e.target.value)}
+                  options={LANGUES_SOUS_TITRES}
+                  valeur={languesSousTitres}
+                  changer={setLanguesSousTitres}
                 />
               )}
               <CaseACocher
