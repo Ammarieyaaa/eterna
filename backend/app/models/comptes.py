@@ -13,9 +13,15 @@ from app.models.base import AvecCreation, AvecId, Base, choix
 ROLES = ("createur", "archiveur", "admin")
 
 
+FREQUENCES_VIREMENT = ("mensuel", "trimestriel")
+
+
 class Utilisateur(AvecId, AvecCreation, Base):
     __tablename__ = "utilisateur"
-    __table_args__ = (choix("role", ROLES),)
+    __table_args__ = (
+        choix("role", ROLES),
+        choix("frequence_virement", FREQUENCES_VIREMENT),
+    )
 
     email: Mapped[str] = mapped_column(String(320), unique=True)
     nom: Mapped[str] = mapped_column(String(200))
@@ -24,6 +30,12 @@ class Utilisateur(AvecId, AvecCreation, Base):
     telephone: Mapped[str | None] = mapped_column(String(30))
     # Haché avec Argon2 (ticket S-02). Jamais le mot de passe en clair.
     mot_de_passe_hash: Mapped[str] = mapped_column(String(255))
+    # Archiveur (C13) : compte bancaire des virements (RIB ou IBAN tunisien, jamais
+    # renvoyé en entier par l'API) et fréquence des virements.
+    rib: Mapped[str | None] = mapped_column(String(34))
+    frequence_virement: Mapped[str] = mapped_column(
+        String(20), default="mensuel", server_default=text("'mensuel'")
+    )
     # Préférences de l'écran Paramètres (B10, C13) : notifications par e-mail.
     preferences: Mapped[dict[str, Any]] = mapped_column(
         JSONB, default=dict, server_default=text("'{}'::jsonb")
