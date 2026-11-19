@@ -14,6 +14,7 @@ import {
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { etapeSuivante, minutesSecondes, urlEtape, type SequenceAVerifier } from "@/lib/verification";
+import { MENTIONS } from "@/lib/transparence";
 
 /** C5 · L'IA a proposé un découpage : l'archiveur garde, fusionne, recoupe ou supprime, puis valide. */
 export function PageSequencesClient({ archiveId }: { archiveId: string }) {
@@ -62,7 +63,8 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
     <CadreEtape
       etape="sequences"
       titre="Vérifiez les séquences"
-      intro={`L'IA a découpé la vidéo en ${sequences.length} séquence${sequences.length > 1 ? "s" : ""}. Gardez, fusionnez, recoupez ou supprimez.`}
+      intro={`La vidéo a été découpée automatiquement en ${sequences.length} séquence${sequences.length > 1 ? "s" : ""}. Gardez, fusionnez, recoupez ou supprimez.`}
+      mention={MENTIONS.decoupage}
       donnees={etat.donnees}
       pied={
         <>
@@ -106,7 +108,7 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
                 <th scope="col" className="py-2 pr-4 font-normal">N°</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Début et fin</th>
                 <th scope="col" className="py-2 pr-4 font-normal">Durée</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Pourquoi l&apos;IA a coupé ici</th>
+                <th scope="col" className="py-2 pr-4 font-normal">Pourquoi la coupe est ici</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
