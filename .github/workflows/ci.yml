@@ -43,6 +43,7 @@ jobs:
               - 'backend/app/**'
               - 'notebooks/**'
               - 'scripts/mesure_*.py'
+              - 'scripts/charger_demo.py'
               - 'scripts/tests/**'
               - 'docs/mesures/**'
               - 'docker-compose*.yml'
@@ -206,8 +207,8 @@ jobs:
           PYTHONPATH: notebooks:scripts
         run: |
           pip install $(grep '^jiwer' notebooks/requirements-mesures.txt)
-          ruff check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
-          ruff format --check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/tests
+          ruff check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/charger_demo.py scripts/tests
+          ruff format --check --config worker/pyproject.toml notebooks scripts/mesure_*.py scripts/charger_demo.py scripts/tests
           python -m pytest -q notebooks/tests scripts/tests
 
   frontend:
