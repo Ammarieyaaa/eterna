@@ -278,7 +278,7 @@ function Lecteur({
     return (
       <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-encre px-6 text-center text-inverse">
         <p className="text-corps">Aperçu en préparation.</p>
-        <p className="text-petit text-inverse/70">La transcription est déjà consultable dans l'onglet « Transcription ».</p>
+        <p className="text-petit text-inverse/70">La transcription est déjà consultable dans l’onglet « Transcription ».</p>
       </div>
     );
   }
