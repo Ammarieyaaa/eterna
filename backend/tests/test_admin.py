@@ -238,4 +238,5 @@ def test_signalement_traite_et_journal_lisible_et_intact(db, connecte):
         "retraits",
         "signalements",
         "messages",
+        "archiveurs",
     }
