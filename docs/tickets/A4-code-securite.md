@@ -55,11 +55,11 @@ Les comptes de l'équipe ont accès aux justificatifs et aux décisions : un sec
 
 ## Critères d'acceptation
 
-- [ ] Fidèle à `docs/maquettes/A4.jpg` (textes, ordre, couleurs, polices)
-- [ ] Sans code valide, aucune route /admin n'est accessible
-- [ ] États chargement, vide et erreur prévus
-- [ ] Utilisable au clavier, focus visible, contrastes AA
-- [ ] Lisible à 1440 px et à 1024 px
+- [x] Fidèle à `docs/maquettes/A4.jpg` (textes, ordre, couleurs, polices)
+- [x] Sans code valide, aucune route /admin n'est accessible
+- [x] États chargement, vide et erreur prévus
+- [x] Utilisable au clavier, focus visible, contrastes AA
+- [x] Lisible à 1440 px et à 1024 px
 - [ ] Capture d'écran dans la PR, à côté de la maquette
 
 ## Tests et vérifications
