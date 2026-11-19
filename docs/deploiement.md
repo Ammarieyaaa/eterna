@@ -122,7 +122,11 @@ Pourquoi `openssl rand -hex 32` pour les mots de passe : celui de la base est au
 
 `MODE_DEMO=true` : le code de signature est affiché à l'écran au lieu d'être envoyé par SMS.
 Pour montrer des comptes de démonstration, ajoutez `DEMO_MOT_DE_PASSE=<mot de passe>` dans `.env`
-puis lancez `docker compose exec api python -m app.seed`.
+(et `DEMO_MOT_DE_PASSE_EQUIPE=<autre mot de passe>` pour le compte de l'équipe, sinon il est
+tiré au hasard et affiché une fois), puis lancez `docker compose exec api python -m app.seed`.
+
+En ligne (`COOKIE_SECURE=true`), l'API refuse de démarrer sans `SECRET_KEY` d'au moins
+32 caractères.
 
 ## 6. Premier lancement
 

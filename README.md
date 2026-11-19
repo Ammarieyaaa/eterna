@@ -241,6 +241,7 @@ Dans `.env` :
 - `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `SECRET_KEY` : des valeurs longues et aléatoires (par exemple `openssl rand -hex 32`). Le mot de passe de PostgreSQL se répète dans `DATABASE_URL`.
 - `MODE_DEMO=true` : le code de signature s'affiche à l'écran au lieu d'un SMS, et le paiement est simulé. Les écrans l'annoncent toujours.
 - `DEMO_MOT_DE_PASSE=…` : mot de passe des comptes de démonstration (étape 5).
+- `DEMO_MOT_DE_PASSE_EQUIPE=…` : mot de passe du compte de l'équipe (admin), **différent** du précédent. Laissé vide, il est tiré au hasard et affiché une seule fois par le seed.
 
 ### 3. Lancer la pile
 
@@ -274,7 +275,7 @@ docker compose exec api python -m app.seed
 | `nadia.benali@exemple.org` | créateur : cherche et obtient une licence |
 | `ines@exemple.org` | équipe Eterna : admin |
 
-Les trois comptes utilisent le mot de passe `DEMO_MOT_DE_PASSE`.
+Amel et Nadia utilisent `DEMO_MOT_DE_PASSE`. Ines (équipe) utilise `DEMO_MOT_DE_PASSE_EQUIPE` : donner le mot de passe de démo au jury n'ouvre jamais l'espace de l'équipe.
 
 ### 6. Ouvrir
 

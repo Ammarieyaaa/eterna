@@ -385,6 +385,9 @@ def envoyer_document(
         raise HTTPException(413, "Le document dépasse 10 Mo.")
     if not contenu:
         raise HTTPException(422, "Le document est vide.")
+    # Le type annoncé par le navigateur peut mentir : on lit les premiers octets.
+    if stockage.type_document(contenu) is None:
+        raise HTTPException(415, "Envoyez un PDF, un JPEG ou un PNG.")
     ancien = utilisateur.cle_document_verification
     utilisateur.cle_document_verification = stockage.deposer_document(
         io.BytesIO(contenu), document.filename, prefixe="pieces/verification"

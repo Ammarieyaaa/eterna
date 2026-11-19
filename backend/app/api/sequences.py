@@ -5,6 +5,7 @@ modification n'ont pas de champ `statut` et refusent les champs inconnus ; seule
 signature (`POST /archives/{id}/signature`) publie.
 """
 
+import logging
 import uuid
 from typing import Annotated, Literal
 
@@ -14,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import utilisateur_courant
 from app.models import (
@@ -27,6 +29,7 @@ from app.models import (
 from app.services import recherche as service
 from app.services import verification
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/sequences", tags=["sequences"])
 
 
@@ -187,7 +190,21 @@ def recouper(
     except verification.VerificationImpossible as erreur:
         raise HTTPException(409, str(erreur)) from None
     db.commit()
+    _refaire_apercus(archive.id)
     return verification.resume_sequence(db, nouvelle)
+
+
+def _refaire_apercus(archive_id: uuid.UUID) -> None:
+    """Demande au worker les aperçus des deux moitiés. Sans file : « en préparation »."""
+    try:
+        from redis import Redis
+        from rq import Queue
+
+        Queue("eterna", connection=Redis.from_url(settings.redis_url)).enqueue(
+            "apercus.regenerer_apercus", str(archive_id), job_timeout=3600
+        )
+    except Exception:  # noqa: BLE001 — l'aperçu reste « en préparation », rien de faux
+        logger.warning("Aperçus non relancés pour l'archive %s", archive_id)
 
 
 @router.delete("/{sequence_id}", status_code=status.HTTP_204_NO_CONTENT)

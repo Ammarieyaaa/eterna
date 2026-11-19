@@ -164,3 +164,26 @@ def test_seul_le_proprietaire_relance(client, db):
     archive = _archive(db, _utilisateur(db), statut="en_preparation")
     _en_tant_que(_utilisateur(db))
     assert http.post(f"/archives/{archive.id}/relancer").status_code in (403, 404)
+
+
+def test_document_de_verification_html_deguise_refuse(client, db, monkeypatch):
+    """Audit SEC-01 : le type annoncé ne suffit pas, on lit les premiers octets."""
+    from app.services import stockage
+
+    deposes = []
+    monkeypatch.setattr(
+        stockage,
+        "deposer_document",
+        lambda *a, **k: deposes.append(a) or "pieces/x.pdf",
+    )
+    http, _ = client
+    u = _utilisateur(db)
+    _en_tant_que(u)
+    piege = ("x.html", b"<script>alert(1)</script>", "application/pdf")
+    reponse = http.post("/archiveur/document", files={"document": piege})
+    assert reponse.status_code == 415
+    assert deposes == []
+
+    pdf = ("statuts.pdf", b"%PDF-1.7 statuts", "application/pdf")
+    assert http.post("/archiveur/document", files={"document": pdf}).status_code == 200
+    assert len(deposes) == 1

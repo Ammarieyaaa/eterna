@@ -82,6 +82,10 @@ def demander_retrait(
         contenu = piece_identite.file.read(TAILLE_MAX_PIECE + 1)
         if len(contenu) > TAILLE_MAX_PIECE:
             raise HTTPException(413, "La pièce d'identité ne peut pas dépasser 10 Mo.")
+        if stockage.type_document(contenu) is None:
+            raise HTTPException(
+                415, "La pièce d'identité doit être un PDF, un JPG ou un PNG."
+            )
         import io
 
         cle_piece = stockage.deposer_document(

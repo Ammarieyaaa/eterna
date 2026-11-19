@@ -14,7 +14,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import exiger_role
 from app.models import Journal, Licence, MessageContact, Sequence, Utilisateur
@@ -112,9 +111,7 @@ def _demande(db: Session, d: DemandeEducation, *, detail: bool = False) -> dict:
     }
     if detail:
         # Lien de lecture court (règle : seuls des liens signés sortent du stockage).
-        resultat["justificatif"] = stockage.lien_signe(
-            d.cle_justificatif, bucket=settings.s3_bucket_originaux
-        )
+        resultat["justificatif"] = stockage.lien_document(d.cle_justificatif)
     return resultat
 
 
