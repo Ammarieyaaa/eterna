@@ -368,3 +368,22 @@ def test_limitation_debit_inscription(client_db: TestClient) -> None:
     ]
     assert statuts[:10] == [201] * 10
     assert statuts[10] == 429
+
+
+def test_un_nouvel_archiveur_est_a_verifier(client_db: TestClient) -> None:
+    """D3 : un archiveur inscrit attend la vérification de l'équipe avant de publier."""
+    reponse = client_db.post(
+        "/comptes/inscription",
+        json={
+            "email": f"fonds-{uuid.uuid4().hex[:8]}@exemple.org",
+            "mot_de_passe": "MotDePasse2026!",
+            "nom": "Leïla",
+            "role": "archiveur",
+            "organisation": "Fonds Corniche",
+            "telephone": "+216 20 000 000",
+            "conditions_acceptees": True,
+            "garantit_droits": True,
+        },
+    )
+    assert reponse.status_code == 201, reponse.text
+    assert reponse.json()["statut_verification"] == "a_verifier"

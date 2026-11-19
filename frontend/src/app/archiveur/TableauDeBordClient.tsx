@@ -34,6 +34,7 @@ type SequenceAVerifier = { id: string; numero: number; titre: string | null; deb
 
 type Donnees = {
   organisation: string;
+  verification: string;
   resume: Resume;
   enPreparation: Array<{ archive: Archive; progression: number; echec: string | null }>;
   aVerifier: Array<{ archive: Archive; sequences: SequenceAVerifier[] }>;
@@ -72,7 +73,7 @@ export function TableauDeBordClient() {
     setEtat({ etat: "chargement" });
     (async () => {
       const [moi, resume, archives] = await Promise.all([
-        api.lire<{ nom: string; organisation: string | null }>("/comptes/moi"),
+        api.lire<{ nom: string; organisation: string | null; statut_verification?: string }>("/comptes/moi"),
         api.lire<Resume>("/archiveur/resume"),
         api.lire<Archive[]>("/archives"),
       ]);
@@ -95,7 +96,13 @@ export function TableauDeBordClient() {
             sequences: await api.lire<SequenceAVerifier[]>(`/archives/${archive.id}/sequences`),
           })),
       );
-      return { organisation: moi.organisation ?? moi.nom, resume, enPreparation, aVerifier };
+      return {
+        organisation: moi.organisation ?? moi.nom,
+        verification: moi.statut_verification ?? "verifie",
+        resume,
+        enPreparation,
+        aVerifier,
+      };
     })()
       .then((donnees) => !annule && setEtat({ etat: "pret", donnees }))
       .catch((e: unknown) => {
@@ -136,10 +143,24 @@ export function TableauDeBordClient() {
   );
 }
 
-function Contenu({ donnees: { resume: r, enPreparation, aVerifier } }: { donnees: Donnees }) {
+function Contenu({ donnees: { resume: r, enPreparation, aVerifier, verification } }: { donnees: Donnees }) {
   const sequencesAVerifier = aVerifier.flatMap(({ archive, sequences }) => sequences.map((s) => ({ archive, s })));
   return (
     <>
+      {verification !== "verifie" && (
+        <div role="status" className="rounded-xl border border-bordure bg-surface p-5">
+          <p className="text-corps font-medium text-encre">
+            {verification === "refuse" ? "La vérification de votre compte a été refusée." : "Votre compte est en cours de vérification."}
+          </p>
+          <p className="mt-1 text-petit text-secondaire">
+            Vous pouvez déposer et préparer vos archives dès maintenant ; la publication sera possible une fois votre compte
+            vérifié par l&apos;équipe Eterna.{" "}
+            <Link href="/archiveur/parametres#verification" className="text-encre underline">
+              {verification === "refuse" ? "Voir le motif et renvoyer un document" : "Envoyer un document"}
+            </Link>
+          </p>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicateur
           libelle="Heures d'archives"

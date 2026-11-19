@@ -13,6 +13,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -140,4 +141,29 @@ class Facture(AvecId, Base):
     cle_document: Mapped[str | None] = mapped_column(String(500))
     emise_le: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
+    )
+
+
+class Virement(AvecId, AvecCreation, Base):
+    """Virement de la part d'un archiveur (70 %) pour une période (D5). Simulé en démo."""
+
+    __tablename__ = "virement"
+    __table_args__ = (
+        CheckConstraint("montant_millimes >= 0", name="montant_positif"),
+        UniqueConstraint("archiveur_id", "periode"),
+    )
+
+    archiveur_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="RESTRICT"), index=True
+    )
+    # « 2026-11 » : licences vendues ce mois-là.
+    periode: Mapped[str] = mapped_column(String(7))
+    licences: Mapped[int] = mapped_column(Integer)
+    montant_millimes: Mapped[int] = mapped_column(BigInteger)
+    rib_fin: Mapped[str | None] = mapped_column(String(4))
+    simule: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
+    lance_par: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="RESTRICT")
     )
