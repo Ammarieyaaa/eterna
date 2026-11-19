@@ -268,6 +268,7 @@ def creer_apercu(
     _ffmpeg([
         "-y",
         "-ss", f"{debut_s:.3f}",
+        "-protocol_whitelist", "file",
         "-i", chemin_original,
         "-t", f"{duree:.3f}",
         "-vf", filtre_apercu(),
@@ -283,6 +284,7 @@ def creer_apercu(
     _ffmpeg([
         "-y",
         "-ss", f"{debut_s + duree / 2:.3f}",
+        "-protocol_whitelist", "file",
         "-i", chemin_original,
         "-frames:v", "1",
         "-vf", _filtre_hauteur_max(),

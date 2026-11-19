@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.models import Archive, Journal, Licence, Sequence, SousTitre
@@ -60,14 +60,47 @@ def verifier_droit(licence: Licence) -> None:
 
 
 def bornes(
-    sequence: Sequence, duree_archive: float | None, marge: bool
+    sequence: Sequence,
+    duree_archive: float | None,
+    marge: bool,
+    visibles: list[tuple[float, float]] | None = None,
 ) -> tuple[float, float]:
-    """Début et fin du fichier, avec 5 s de marge de chaque côté si demandé."""
+    """Début et fin du fichier, avec 5 s de marge de chaque côté si demandé.
+
+    Règles 1 et 10 : avec `visibles` (plages des séquences publiées et visibles de la
+    même archive), la marge ne déborde jamais sur une séquence bloquée, retirée ou
+    supprimée : elle s'arrête là où plus aucune séquence visible ne couvre le temps.
+    """
     debut, fin = sequence.debut_s, sequence.fin_s
-    if marge:
-        debut = max(0.0, debut - MARGE_S)
-        fin = min(duree_archive or fin + MARGE_S, fin + MARGE_S)
+    if not marge:
+        return debut, fin
+    limite_debut = max(0.0, debut - MARGE_S)
+    limite_fin = min(duree_archive or fin + MARGE_S, fin + MARGE_S)
+    if visibles is None:
+        return limite_debut, limite_fin
+    eps = 1e-3
+    while debut > limite_debut:
+        avant = [a for a, b in visibles if a < debut - eps and b >= debut - eps]
+        if not avant:
+            break
+        debut = max(min(avant), limite_debut)
+    while fin < limite_fin:
+        apres = [b for a, b in visibles if b > fin + eps and a <= fin + eps]
+        if not apres:
+            break
+        fin = min(max(apres), limite_fin)
     return debut, fin
+
+
+def plages_visibles(db: Session, archive_id: uuid.UUID) -> list[tuple[float, float]]:
+    """Plages (début, fin) des séquences visibles de l'archive (vue `sequences_visibles`)."""
+    lignes = db.execute(
+        text(
+            "SELECT debut_s, fin_s FROM sequences_visibles WHERE archive_id = :archive"
+        ),
+        {"archive": archive_id},
+    )
+    return [(float(a), float(b)) for a, b in lignes]
 
 
 def _depot(db: Session, archive: Archive) -> dict:
@@ -191,6 +224,8 @@ def commande_ffmpeg(
         f"{debut:.3f}",
         "-to",
         f"{fin:.3f}",
+        "-protocol_whitelist",
+        "file",
         "-i",
         str(source),
     ]
@@ -224,7 +259,12 @@ def produire(db: Session, licence_id: uuid.UUID, choix: Choix, dossier: Path) ->
     verifier_droit(licence)
     sequence = db.get(Sequence, licence.sequence_id)
     archive = db.get(Archive, sequence.archive_id)
-    debut, fin = bornes(sequence, archive.duree_s, choix.marge)
+    debut, fin = bornes(
+        sequence,
+        archive.duree_s,
+        choix.marge,
+        plages_visibles(db, archive.id) if choix.marge else None,
+    )
 
     # Copie locale de l'original : l'original lui-même n'est jamais touché (règle 2).
     source = stockage.telecharger(

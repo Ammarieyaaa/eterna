@@ -10,10 +10,16 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# Pas d'intégration dans un autre site, pas de plugin, formulaires vers Eterna seulement.
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 		-Server
 	}
 
 	handle_path /api/* {
+		# Dépôt : 4 Go au plus (annoncé en C1). Au-delà, refus avant tout stockage.
+		request_body {
+			max_size 4100MB
+		}
 		reverse_proxy api:8000
 	}
 
@@ -27,6 +33,8 @@
 		method GET HEAD
 	}
 	handle @stockage {
+		# Un fichier stocké n'exécute jamais de script, même mal typé (audit SEC-01).
+		header Content-Security-Policy "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 		reverse_proxy minio:9000
 	}
 	@stockage_ecriture {

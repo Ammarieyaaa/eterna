@@ -14,6 +14,10 @@ services:
     restart: unless-stopped
     environment:
       COOKIE_SECURE: "true"
+      # Derrière Caddy : uvicorn lit l'adresse du visiteur dans X-Forwarded-For (Caddy
+      # la remplace, un visiteur ne peut pas la falsifier). Sans cela, la limite de débit
+      # de la connexion compterait tous les visiteurs comme un seul.
+      FORWARDED_ALLOW_IPS: "*"
       # Jamais de modèles simulés en ligne (CI-05) : ce qu'ils produisent n'est pas réel.
       MODELES_SIMULES: "false"
       ORIGINES_AUTORISEES: https://${DOMAINE:?Ajoutez DOMAINE dans .env}
