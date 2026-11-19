@@ -82,17 +82,12 @@ describe("PageConnexionClient – Connexion (A1)", () => {
     expect(boutonMicrosoft).toHaveTextContent("Bientôt");
   });
 
-  it("pré-remplit l'e-mail de l'équipe Eterna au clic sur « Accès équipe Eterna »", async () => {
+  it("« Accès équipe Eterna » explique le code de sécurité, sans adresse inventée", async () => {
     const utilisateur = userEvent.setup();
     render(<PageConnexionClient />);
-
-    const boutonEquipe = screen.getByRole("button", {
-      name: "Accès équipe Eterna",
-    });
-    await utilisateur.click(boutonEquipe);
-
-    const champEmail = screen.getByLabelText(/E-mail/i);
-    expect(champEmail).toHaveValue("ines@eterna.io");
+    await utilisateur.click(screen.getByRole("button", { name: "Accès équipe Eterna" }));
+    expect(screen.getByText(/un code de sécurité vous sera ensuite demandé/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/E-mail/i)).toHaveValue("");
   });
 
   it("redirige un créateur vers l'accueil / par défaut après connexion réussie", async () => {
