@@ -176,6 +176,25 @@ describe("PageConnexionClient – Connexion (A1)", () => {
     expect(routerPushMock).toHaveBeenCalledWith("/admin");
   });
 
+  it("envoie l'équipe Eterna vers le code de sécurité (A4)", async () => {
+    const utilisateur = userEvent.setup();
+    vi.spyOn(api, "creer").mockResolvedValueOnce({
+      id: "id-admin",
+      email: "ines@eterna.io",
+      nom: "Ines",
+      role: "admin",
+      code_requis: true,
+    });
+
+    render(<PageConnexionClient />);
+
+    await utilisateur.type(screen.getByLabelText(/E-mail/i), "ines@eterna.io");
+    await utilisateur.type(screen.getByLabelText(/Mot de passe/i), "Secret1234!");
+    await utilisateur.click(screen.getByRole("button", { name: "Se connecter" }));
+
+    expect(routerPushMock).toHaveBeenCalledWith("/equipe/code?suite=%2Fadmin");
+  });
+
   it("redirige vers l'URL passée en paramètre ?suite= si présente", async () => {
     paramSuite = "/sequences/42";
     const utilisateur = userEvent.setup();

@@ -89,6 +89,8 @@ class UtilisateurPublic(BaseModel):
     telephone: str | None = None
     preferences: dict[str, bool] = {}
     cree_le: datetime
+    # Équipe Eterna : le code de sécurité reste à entrer pour cette session (A4).
+    code_requis: bool = False
 
 
 NOTIFICATIONS = Literal[
