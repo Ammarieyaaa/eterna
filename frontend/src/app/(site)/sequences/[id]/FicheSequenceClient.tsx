@@ -25,6 +25,10 @@ type Etat =
   | { etat: "erreur"; message: string }
   | { etat: "pret"; fiche: FicheSequence };
 
+/** Règles 2 et 6 : ce que l'IA a produit est annoncé comme tel, avec ses limites. */
+const AVERTISSEMENT_IA =
+  "Sous-titres et transcription générés par l'IA : ils peuvent contenir des erreurs.";
+
 export function FicheSequenceClient({ id, connecte }: { id: string; connecte: boolean }) {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
@@ -108,6 +112,9 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
     <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
       <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
         <Lecteur fiche={fiche} video={video} surTemps={setTemps} />
+        <p className="mt-2 text-petit text-secondaire">
+          {AVERTISSEMENT_IA}
+        </p>
       </div>
       <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
         <Onglets
@@ -146,7 +153,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
                     {fiche.transcription.relue && fiche.transcription.verifiee_par
                       ? `Texte proposé par l'IA et vérifié par ${fiche.transcription.verifiee_par}.`
                       : "Texte proposé par l'IA, pas encore relu par l'archiveur."}
-                    {languesSousTitres && ` Sous-titres en ${languesSousTitres}.`}
+                    {languesSousTitres && ` Sous-titres en ${languesSousTitres}.`} {AVERTISSEMENT_IA}
                   </p>
                 </div>
               ),
@@ -231,16 +238,14 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
 
         <div className="flex flex-col gap-3">
           <LienBouton href={`/sequences/${fiche.id}/licence`}>Choisir une licence</LienBouton>
-          <div className="flex items-center justify-center gap-2 rounded-full border border-bordure-forte">
-            <BoutonFavori
-              sequenceId={fiche.id}
-              titre={fiche.titre}
-              connecte={connecte}
-              actif={favori}
-              retour={`/sequences/${fiche.id}`}
-            />
-            <span className="pr-4 text-corps text-encre">Ajouter aux favoris</span>
-          </div>
+          <BoutonFavori
+            sequenceId={fiche.id}
+            titre={fiche.titre}
+            connecte={connecte}
+            actif={favori}
+            retour={`/sequences/${fiche.id}`}
+            avecTexte
+          />
         </div>
 
         <p className="mt-6 text-petit text-secondaire">

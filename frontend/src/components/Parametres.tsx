@@ -355,7 +355,7 @@ export function Confidentialite({ texteSuppression }: { texteSuppression: string
 export function MenuParametres({ sections }: { sections: ReadonlyArray<{ id: string; libelle: string }> }) {
   const [actif, setActif] = useState(sections[0]?.id);
   return (
-    <nav aria-label="Sections des paramètres" className="lg:sticky lg:top-28 lg:self-start">
+    <nav aria-label="Sections des paramètres" className="sticky top-[72px] z-10 -mx-6 bg-fond px-6 py-2 lg:top-28 lg:mx-0 lg:self-start lg:px-0 lg:py-0">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col">
         {sections.map((s) => (
           <li key={s.id}>

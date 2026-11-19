@@ -136,7 +136,9 @@ describe("B4 · choisir une licence", () => {
     const envoyer = screen.getByRole("button", { name: "Envoyer ma demande" });
     expect(envoyer).toBeDisabled();
     await u.type(screen.getByLabelText("Établissement"), "Université de Tunis");
-    await u.type(screen.getByLabelText("Votre statut"), "Enseignante");
+    // Statut : liste ; « Autre » ouvre un champ libre, dont le texte est envoyé.
+    await u.selectOptions(screen.getByLabelText("Votre statut"), "Autre");
+    await u.type(screen.getByLabelText("Précisez votre statut"), "Formatrice");
     await u.type(screen.getByLabelText("Cours ou projet"), "Cours d'histoire des médias");
     await u.click(envoyer);
     expect(await screen.findByText("Demande envoyée.")).toBeInTheDocument();
@@ -144,6 +146,7 @@ describe("B4 · choisir une licence", () => {
     const corps = envois.find((e) => e.url.endsWith("/licences/education"))?.corps as FormData;
     expect(corps.get("etablissement")).toBe("Université de Tunis");
     expect(corps.get("sequence_id")).toBe("s1");
+    expect(corps.get("statut_personne")).toBe("Formatrice");
   });
 
   it("aucun prix fixé : seul l'usage éducation reste possible", async () => {
