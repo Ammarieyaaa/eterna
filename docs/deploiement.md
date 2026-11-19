@@ -155,6 +155,37 @@ ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password deploiement@
 Sur la VM : `sudo sshd -T | grep -i passwordauthentication` doit afficher `passwordauthentication no`,
 et `sudo ufw status` ne doit lister que 22, 80 et 443.
 
+## Déploiement continu (CD-02)
+
+Une fois la VM prête (étapes 1 à 6), chaque fusion sur `main` est déployée seule, après une CI
+verte (`.github/workflows/cd.yml`). Pour l'activer, la personne qui a la VM et la clé privée de
+l'étape 3 lance **une fois**, depuis son poste :
+
+```bash
+scripts/configurer_cd.sh --hote <IP ou domaine> --domaine <domaine> --cle ./eterna_actions
+```
+
+Le script :
+
+- affiche l'empreinte SSH de la VM et **attend que vous la compariez** à celle de la VM
+  (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), contre une interception ;
+- crée les variables `DEMO_HOTE`, `DEMO_UTILISATEUR`, `DEMO_DOMAINE` ;
+- crée l'environnement `demo` et ses secrets `DEMO_CLE_SSH` (lue par `gh` sur votre poste, jamais
+  affichée) et `DEMO_EMPREINTE_SSH`.
+
+Supprimez ensuite la clé privée de votre poste (`shred -u eterna_actions`). Premier déploiement
+et vérification :
+
+```bash
+gh workflow run CD && gh run watch
+curl -fsS https://<domaine>/api/health
+```
+
+Le test de fumée du workflow échoue (rouge) si l'API ne répond pas **ou** si l'interface ne
+répond pas en 2xx/3xx, avec la commande de retour arrière dans le message. Les poids des modèles ne
+sont pas déployés par le workflow : préchargez-les une fois dans le volume `modeles` (commandes
+`--telecharger` des pipelines).
+
 ## Au quotidien
 
 Toutes les commandes se lancent dans `/opt/eterna`. Pour les raccourcir :
