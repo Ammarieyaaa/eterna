@@ -71,7 +71,11 @@ test("parcours de démo : déposer, signer, retrouver, obtenir une licence", asy
       await page.getByLabel("Titre", { exact: true }).fill(TITRE_ARCHIVE);
       await page.getByLabel("Année").fill("1990");
       await page.getByLabel("Lieu").fill("Tunis, Tunisie");
-      await page.getByLabel("Langues parlées").fill("Français");
+      // « Langues parlées » est une liste à choix multiples (UX-08) : on l'ouvre, on coche, on ferme.
+      await page.getByRole("button", { name: /Langues parlées/ }).click();
+      await page.getByLabel("Français", { exact: true }).check();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("button", { name: /Langues parlées/ })).toContainText("français");
       await page.getByLabel("Je détiens les droits de cette archive").check();
       await page.getByLabel("Les personnes filmées ont donné leur accord").check();
       await page.getByLabel(/conditions de dépôt des archiveurs/).check();
