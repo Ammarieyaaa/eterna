@@ -26,6 +26,7 @@ from app.models import (
     Utilisateur,
 )
 from app.models.base import maintenant_utc
+from app.services import stockage
 
 # Ordre du fil d'étapes de l'interface, et écran qui valide chaque étape.
 LIBELLES = {
@@ -302,6 +303,9 @@ def resume_sequence(db: Session, sequence: Sequence) -> dict[str, Any]:
         # P-05 : proposition de l'IA, affichée à côté de « Votre prix » en C9.
         "prix_propose": sequence.prix_propose,
         "statut": sequence.statut,
+        # Pour choisir et relire : vignette et aperçu de la séquence (liens signés courts).
+        "vignette": stockage.lien_signe(sequence.cle_vignette),
+        "apercu": stockage.lien_signe(sequence.cle_apercu),
         "validations": sorted((sequence.validations or {}).keys()),
         "accords": [
             {"id": str(a.id), "description": a.description, "statut": a.statut}
