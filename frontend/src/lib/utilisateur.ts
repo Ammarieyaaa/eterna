@@ -11,6 +11,8 @@ export type Utilisateur = {
   /** Organisation de l'archiveur (« Fonds Mémoire du Sud »), affichée dans son en-tête. */
   organisation?: string | null;
   telephone?: string | null;
+  /** Équipe Eterna : le code de sécurité reste à entrer pour cette session (A4). */
+  code_requis?: boolean;
 };
 
 /** Initiales pour l'avatar : « Nadia Benali » → « NB », « Ines » → « I ». */
