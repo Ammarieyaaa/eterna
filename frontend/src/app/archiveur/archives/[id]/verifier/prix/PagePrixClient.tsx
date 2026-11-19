@@ -15,6 +15,7 @@ import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { formaterPrix } from "@/lib/recherche";
 import { estBloquee, etapeSuivante, urlEtape } from "@/lib/verification";
+import { MENTIONS } from "@/lib/transparence";
 
 type Ligne = { prix: string; valide: boolean };
 
@@ -94,9 +95,10 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       titre="Validez les prix"
       intro={
         avecProposition
-          ? "L'IA propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence."
+          ? "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence."
           : "Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %."
       }
+      mention={avecProposition ? MENTIONS.prix : undefined}
       donnees={etat.donnees}
       pied={
         <>
@@ -114,7 +116,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
         <span>
           {avecProposition
             ? "L'IA s'appuie sur la durée, l'époque et le nombre de séquences proches déjà publiées (même lieu, même décennie)."
-            : "Aucune proposition de prix de l'IA pour l'instant : c'est vous qui fixez le prix."}{" "}
+            : "Aucune proposition de prix pour l'instant : c'est vous qui fixez le prix."}{" "}
           Réseaux sociaux : 45 % du prix documentaire. Éducation : toujours gratuit.
         </span>
       </p>

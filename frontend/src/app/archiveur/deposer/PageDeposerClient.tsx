@@ -18,6 +18,8 @@ import {
   codesLangues,
   type OptionsIA,
 } from "@/lib/depot";
+import { MentionIA } from "@/components/MentionIA";
+import { MENTIONS } from "@/lib/transparence";
 
 type Envoi =
   | { etat: "repos" }
@@ -267,10 +269,12 @@ export function PageDeposerClient() {
               />
               <CaseACocher
                 libelle="Préparer une version restaurée (son et image)"
+                aide="Sans IA générative : rien n'est ajouté. Livrée à côté de l'original, jamais à sa place."
                 checked={options.restauration}
                 onChange={(e) => option("restauration", e.target.checked)}
               />
             </div>
+            <MentionIA className="mt-4">{MENTIONS.traitementLocal}</MentionIA>
           </fieldset>
 
           <fieldset className="rounded-xl border border-bordure p-6">

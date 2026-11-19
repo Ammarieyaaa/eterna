@@ -10,6 +10,8 @@ import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { dateLongue, type Licence } from "@/lib/licences";
 import { formaterDuree, nomLangue } from "@/lib/recherche";
+import { MentionIA } from "@/components/MentionIA";
+import { MENTIONS } from "@/lib/transparence";
 
 type Qualite = "originale" | "1080p" | "720p";
 type ModeSousTitres = "incrustes" | "fichier" | "sans";
@@ -220,6 +222,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
                     </option>
                   ))}
                 </select>
+                <MentionIA className="mt-1">{MENTIONS.sousTitres} Ils ont été relus par l&apos;archiveur.</MentionIA>
               </div>
             ) : (
               <p className="text-petit text-secondaire">Aucun sous-titre relu par l&apos;archiveur pour cette séquence.</p>
@@ -245,9 +248,10 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
                 />
                 {(options.traitements_restauration?.length ?? 0) > 0 && (
                   <p className="text-petit text-secondaire">
-                    Traitements appliqués : {options.traitements_restauration!.join(", ")}. Aucun détail n&apos;est inventé.
+                    Traitements appliqués : {options.traitements_restauration!.join(", ")}.
                   </p>
                 )}
+                <MentionIA>{MENTIONS.restauration}</MentionIA>
               </div>
             ) : (
               <p className="mt-2 text-petit text-secondaire">
