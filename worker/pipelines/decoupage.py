@@ -1,8 +1,11 @@
 """Découpage d'une archive en séquences, aperçus filigranés et vignettes.
 
 - ``decouper()`` est une fonction pure : séquences de 20 à 60 s, coupées de préférence
-  sur une pause de plus de 1,2 s ou un changement de plan, jamais au milieu d'une phrase,
-  et chaque coupure porte une raison en français que l'archiveur peut contester (C5).
+  sur un changement de sujet, puis une pause de plus de 1,2 s, puis un changement de plan,
+  jamais au milieu d'une phrase, et chaque coupure porte une raison en français que
+  l'archiveur peut contester (C5).
+- ``changements_de_sujet()`` (fonction pure) repère où le sens de la parole change, à
+  partir des vecteurs des phrases transcrites (même modèle local que la recherche, règle 5).
 - ``detecter_plans()`` (PySceneDetect) est à part pour garder ``decouper()`` testable.
 - Règle 2 : l'original n'est jamais modifié. Il n'est lu que par ffmpeg ; aperçus et
   vignettes sont des dérivés écrits ailleurs (bucket ``derives``), et l'empreinte
@@ -38,6 +41,17 @@ TEXTE_FILIGRANE = "Aperçu Eterna, basse qualité"
 HAUTEUR_APERCU = 480
 DEBIT_VIDEO_APERCU = "1000k"
 
+# Changement de sujet : on compare le sens des phrases avant et après chaque silence
+# entre deux phrases, sur une fenêtre de quelques phrases de chaque côté.
+FENETRE_SUJET = 3
+# Il faut assez de parole pour comparer (une fenêtre pleine de chaque côté, sur au
+# moins trois écarts) ; en dessous, pauses et plans suffisent.
+PHRASES_MIN_SUJET = 2 * FENETRE_SUJET + 2
+# Un écart est un changement de sujet s'il ressemble nettement moins que d'habitude
+# dans cette archive : moyenne - SEUIL_SUJET × écart-type des ressemblances.
+# Relatif à l'archive, car les vecteurs E5 ont tous une ressemblance élevée.
+SEUIL_SUJET = 1.0
+
 RAISON_FIN = "fin de l'archive"
 RAISON_DUREE_MAX = "durée maximale atteinte"
 
@@ -50,6 +64,19 @@ class SegmentParole:
     fin_s: float
     texte: str = ""
     id: uuid.UUID | None = None
+
+
+@dataclass(frozen=True)
+class ChangementSujet:
+    """Entre deux phrases, de ``debut_s`` (fin de l'une) à ``fin_s`` (début de l'autre).
+
+    ``ressemblance`` : cosinus entre le sens avant et après ; plus elle est basse, plus
+    le sujet change.
+    """
+
+    debut_s: float
+    fin_s: float
+    ressemblance: float
 
 
 @dataclass
@@ -102,21 +129,112 @@ def _intervalles_libres(
     return libres
 
 
+def _moyenne(vecteurs: SuiteDe[SuiteDe[float]]) -> list[float]:
+    n = len(vecteurs)
+    return [sum(v[i] for v in vecteurs) / n for i in range(len(vecteurs[0]))]
+
+
+def _cosinus(a: SuiteDe[float], b: SuiteDe[float]) -> float:
+    produit = sum(x * y for x, y in zip(a, b, strict=True))
+    na = sum(x * x for x in a) ** 0.5
+    nb = sum(y * y for y in b) ** 0.5
+    return produit / (na * nb) if na and nb else 1.0
+
+
+def changements_de_sujet(
+    segments: SuiteDe[SegmentParole],
+    vecteurs: SuiteDe[SuiteDe[float]],
+) -> list[ChangementSujet]:
+    """Où le sens de la parole change nettement (fonction pure).
+
+    ``vecteurs[i]`` est le vecteur du texte de ``segments[i]`` (même ordre).
+    Pour chaque écart entre deux phrases qui se suivent, on compare la moyenne des
+    ``FENETRE_SUJET`` phrases d'avant à celle des phrases d'après (vecteurs centrés sur
+    la moyenne de l'archive). Un écart est retenu
+    si sa ressemblance est nettement plus basse que d'habitude dans l'archive, et plus
+    basse que celle des écarts voisins (un creux).
+    Peu de parole (moins de ``PHRASES_MIN_SUJET`` phrases) : aucun changement repéré.
+    """
+    if len(segments) != len(vecteurs):
+        raise ValueError("Il faut un vecteur par phrase.")
+    paires = sorted(zip(segments, vecteurs, strict=True), key=lambda p: p[0].debut_s)
+    if len(paires) < PHRASES_MIN_SUJET:
+        return []
+
+    # Toutes les phrases d'un témoignage se ressemblent (même voix, même style) : on retire
+    # la moyenne de l'archive pour ne comparer que ce qui les distingue, le sujet.
+    centre = _moyenne([v for _, v in paires])
+    centres = [[x - c for x, c in zip(v, centre, strict=True)] for _, v in paires]
+
+    ecarts: list[ChangementSujet] = []
+    # Bords exclus : une fenêtre d'une seule phrase donne des écarts trompeurs.
+    for i in range(FENETRE_SUJET, len(paires) - FENETRE_SUJET + 1):
+        avant = centres[i - FENETRE_SUJET : i]
+        apres = centres[i : i + FENETRE_SUJET]
+        fin_avant = max(seg.fin_s for seg, _ in paires[:i])
+        debut_apres = paires[i][0].debut_s
+        if debut_apres < fin_avant:
+            continue  # deux phrases qui se chevauchent : pas de coupe possible ici
+        ecarts.append(
+            ChangementSujet(
+                debut_s=fin_avant,
+                fin_s=debut_apres,
+                ressemblance=_cosinus(_moyenne(avant), _moyenne(apres)),
+            )
+        )
+    if len(ecarts) < 2:
+        return []
+
+    valeurs = [e.ressemblance for e in ecarts]
+    moyenne = sum(valeurs) / len(valeurs)
+    ecart_type = (sum((v - moyenne) ** 2 for v in valeurs) / len(valeurs)) ** 0.5
+    if ecart_type < 1e-6:
+        return []  # le sens ne varie pas : aucun changement de sujet
+    seuil = moyenne - SEUIL_SUJET * ecart_type
+    # Les fenêtres se recouvrent : autour d'un vrai changement, les écarts voisins baissent
+    # aussi. On ne garde que les creux (plus bas que leurs deux voisins).
+    retenus = []
+    for i, e in enumerate(ecarts):
+        gauche = ecarts[i - 1].ressemblance if i > 0 else float("inf")
+        droite = ecarts[i + 1].ressemblance if i + 1 < len(ecarts) else float("inf")
+        if (
+            e.ressemblance < seuil
+            and e.ressemblance <= gauche
+            and e.ressemblance < droite
+        ):
+            retenus.append(e)
+    return retenus
+
+
 def _choisir_coupe(
     debut: float,
     libres: list[tuple[float, float]],
     plans: list[float],
     duree_totale: float,
+    sujets: SuiteDe[ChangementSujet] = (),
 ) -> tuple[float, str]:
     """Où couper la séquence qui commence à ``debut``, et pourquoi.
 
     La coupe tombe dans [debut + 20 s, debut + 60 s] et laisse au moins 20 s derrière elle,
     pour que la séquence suivante respecte aussi les bornes.
-    Ordre de préférence : la plus longue pause > 1,2 s, puis un changement de plan,
-    puis la dernière fin de phrase possible (« durée maximale atteinte »).
+    Ordre de préférence : le changement de sujet le plus net, puis la plus longue pause
+    > 1,2 s, puis un changement de plan, puis la dernière fin de phrase possible
+    (« durée maximale atteinte »).
     """
     bas = debut + DUREE_MIN_S
     haut = min(debut + DUREE_MAX_S, duree_totale - DUREE_MIN_S)
+
+    # 0. Changement de sujet : dans le silence entre les deux phrases, sur un plan s'il y en a un.
+    candidats = [
+        (max(c.debut_s, bas), min(c.fin_s, haut), c)
+        for c in sujets
+        if max(c.debut_s, bas) <= min(c.fin_s, haut)
+    ]
+    if candidats:
+        a, b, c = min(candidats, key=lambda x: (x[2].ressemblance, x[0]))
+        plans_dedans = [p for p in plans if a <= p <= b]
+        coupe = plans_dedans[0] if plans_dedans else (a + b) / 2
+        return coupe, f"changement de sujet à {formater_timecode(coupe)}"
 
     # Partie de chaque intervalle libre qui tombe dans la fenêtre [bas, haut].
     fenetres = [(max(a, bas), min(b, haut), b - a) for a, b in libres]
@@ -149,12 +267,14 @@ def decouper(
     segments: SuiteDe[SegmentParole],
     coupes_visuelles: SuiteDe[float],
     duree_totale: float,
+    sujets: SuiteDe[ChangementSujet] = (),
 ) -> list[SequenceProposee]:
     """Découpe une archive en séquences de 20 à 60 s.
 
     - ``segments`` : passages transcrits (P-02) ; aucune coupure ne tombe à l'intérieur.
     - ``coupes_visuelles`` : instants des changements de plan, en secondes.
     - ``duree_totale`` : durée de l'archive, en secondes.
+    - ``sujets`` : changements de sujet (``changements_de_sujet()``), coupes préférées.
 
     Les séquences se suivent sans trou ni chevauchement, de 0 à la fin de l'archive.
     Seule la dernière peut faire moins de 20 s, quand l'archive elle-même est plus courte.
@@ -171,7 +291,7 @@ def decouper(
     bornes: list[tuple[float, float, str]] = []
     debut = 0.0
     while duree_totale - debut > DUREE_MAX_S:
-        coupe, raison = _choisir_coupe(debut, libres, plans, duree_totale)
+        coupe, raison = _choisir_coupe(debut, libres, plans, duree_totale, sujets)
         coupe = round(coupe, 2)
         if coupe <= debut or coupe >= duree_totale:
             break
@@ -299,6 +419,28 @@ def creer_apercu(
 # ---------------------------------------------------------------------------
 
 Envoyeur = Callable[[str, str, str], None]
+Vectoriseur = Callable[[list[str]], list[list[float]]]
+
+
+def vectoriser_phrases(textes: list[str]) -> list[list[float]]:
+    """Vecteurs des phrases, avec le modèle local de la recherche (règle 5)."""
+    from app.services.embeddings import vecteurs_passages
+
+    return vecteurs_passages(textes)
+
+
+def sujets_de(
+    segments: SuiteDe[SegmentParole], vectoriseur: Vectoriseur
+) -> tuple[list[ChangementSujet], str | None]:
+    """Changements de sujet, ou aucun si le modèle manque : le découpage continue alors
+    avec les pauses et les plans, et le message dit pourquoi (pas d'échec de la tâche)."""
+    if len(segments) < PHRASES_MIN_SUJET:
+        return [], None
+    try:
+        vecteurs = vectoriseur([s.texte or "" for s in segments])
+        return changements_de_sujet(segments, vecteurs), None
+    except Exception as erreur:  # le sens est un plus, pas une condition
+        return [], f"changements de sujet non repérés ({type(erreur).__name__})"
 
 
 def cle_derive(archive_id: uuid.UUID, numero: int, nom: str) -> str:
@@ -359,6 +501,7 @@ def decouper_archive(
     *,
     envoyer: Envoyeur = envoyer_derive,
     detecteur: Callable[[str], list[float]] = detecter_plans,
+    vectoriseur: Vectoriseur = vectoriser_phrases,
 ) -> int:
     """Tâche du pipeline : séquences « brouillon », segments rattachés, aperçus, vignettes.
 
@@ -406,7 +549,8 @@ def decouper_archive(
             raise ValueError("Durée de l'archive inconnue : découpage impossible.")
 
         coupes_visuelles = detecteur(chemin_video)
-        propositions = decouper(segments, coupes_visuelles, duree_totale)
+        sujets, avertissement = sujets_de(segments, vectoriseur)
+        propositions = decouper(segments, coupes_visuelles, duree_totale, sujets)
 
         with tempfile.TemporaryDirectory(prefix="eterna-decoupage-") as dossier:
             for numero, proposition in enumerate(propositions, start=1):
@@ -447,6 +591,7 @@ def decouper_archive(
         tache.statut, tache.progression = "terminee", 100
         tache.message = (
             f"{len(propositions)} séquences proposées, à vérifier par l'archiveur."
+            + (f" ({avertissement})" if avertissement else "")
         )
         journal.ecrire(
             db,
@@ -456,6 +601,7 @@ def decouper_archive(
             details={
                 "sequences": len(propositions),
                 "changements_de_plan": len(coupes_visuelles),
+                "changements_de_sujet": len(sujets),
                 "duree_s": duree_totale,
                 "produit_par_ia": True,
             },
