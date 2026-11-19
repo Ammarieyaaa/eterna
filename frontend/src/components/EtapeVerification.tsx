@@ -11,6 +11,7 @@ import {
   type EtatVerification,
   type SequenceAVerifier,
 } from "@/lib/verification";
+import { MentionIA } from "@/components/MentionIA";
 
 export type ArchiveVerifiee = { id: string; titre: string; options_ia: Record<string, unknown> };
 
@@ -53,6 +54,8 @@ type Props = {
   etape: string;
   titre: string;
   intro: string;
+  /** Mention de transparence (lib/transparence.ts), sous l'intro. */
+  mention?: string;
   donnees: DonneesVerification;
   /** Contenu propre à l'écran. */
   children: React.ReactNode;
@@ -61,13 +64,14 @@ type Props = {
 };
 
 /** Cadre commun des écrans de vérification : fil d'étapes, titre, contenu, « Étape précédente » et action. */
-export function CadreEtape({ etape, titre, intro, donnees, children, pied }: Props) {
+export function CadreEtape({ etape, titre, intro, mention, donnees, children, pied }: Props) {
   const precedente = etapePrecedente(donnees.verification.etapes, etape);
   return (
     <div className="mx-auto max-w-[1100px]">
       <FilVerification titreArchive={donnees.archive.titre} etapes={donnees.verification.etapes} actuelle={etape} />
       <h1 className="mt-10 text-h1 font-semibold">{titre}</h1>
       <p className="mt-2 text-corps-large text-secondaire">{intro}</p>
+      {mention && <MentionIA className="mt-3">{mention}</MentionIA>}
       <div className="mt-8">{children}</div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-bordure pt-6">
         {precedente ? (
