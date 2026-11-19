@@ -16,6 +16,7 @@ type ReponseConnexion = {
   role: Role;
   organisation?: string | null;
   telephone?: string | null;
+  code_requis?: boolean;
 };
 
 export function PageConnexionClient() {
@@ -27,6 +28,7 @@ export function PageConnexionClient() {
   const [resterConnecte, setResterConnecte] = useState(false);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [aideEquipe, setAideEquipe] = useState(false);
 
   async function gererSoumission(e: FormEvent) {
     e.preventDefault();
@@ -57,6 +59,11 @@ export function PageConnexionClient() {
         destination = "/";
       }
 
+      // Équipe Eterna : le code de sécurité d'abord (A4), puis la page demandée.
+      if (utilisateur.code_requis) {
+        destination = `/equipe/code?suite=${encodeURIComponent(destination)}`;
+      }
+
       router.push(destination);
       router.refresh();
     } catch (err) {
@@ -78,8 +85,10 @@ export function PageConnexionClient() {
     }
   }
 
+  // « Accès équipe Eterna » : explique le code de sécurité (A4) sans préremplir d'adresse.
   function preRemplirEquipe() {
-    setEmail("ines@eterna.io");
+    setAideEquipe(true);
+    document.getElementById("connexion-email")?.focus();
   }
 
   return (
@@ -250,6 +259,12 @@ export function PageConnexionClient() {
           >
             Accès équipe Eterna
           </button>
+          {aideEquipe && (
+            <p role="status" className="mt-2 text-petit text-secondaire">
+              Connectez-vous avec l&apos;adresse de votre compte d&apos;équipe : un code de sécurité vous sera ensuite
+              demandé.
+            </p>
+          )}
         </div>
       </form>
     </div>

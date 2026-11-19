@@ -34,8 +34,9 @@ type SequenceAVerifier = { id: string; numero: number; titre: string | null; deb
 
 type Donnees = {
   organisation: string;
+  verification: string;
   resume: Resume;
-  enPreparation: Array<{ archive: Archive; progression: number }>;
+  enPreparation: Array<{ archive: Archive; progression: number; echec: string | null }>;
   aVerifier: Array<{ archive: Archive; sequences: SequenceAVerifier[] }>;
 };
 
@@ -72,17 +73,20 @@ export function TableauDeBordClient() {
     setEtat({ etat: "chargement" });
     (async () => {
       const [moi, resume, archives] = await Promise.all([
-        api.lire<{ nom: string; organisation: string | null }>("/comptes/moi"),
+        api.lire<{ nom: string; organisation: string | null; statut_verification?: string }>("/comptes/moi"),
         api.lire<Resume>("/archiveur/resume"),
         api.lire<Archive[]>("/archives"),
       ]);
       const enPreparation = await Promise.all(
         archives
           .filter((a) => a.statut === "en_preparation")
-          .map(async (archive) => ({
-            archive,
-            progression: (await api.lire<{ progression: number }>(`/archives/${archive.id}/preparation`)).progression,
-          })),
+          .map(async (archive) => {
+            const p = await api.lire<{ progression: number; etapes: Array<{ statut: string; message: string | null }> }>(
+              `/archives/${archive.id}/preparation`,
+            );
+            const echouee = (p.etapes ?? []).find((e) => e.statut === "echouee");
+            return { archive, progression: p.progression, echec: echouee ? (echouee.message ?? "Une étape a échoué.") : null };
+          }),
       );
       const aVerifier = await Promise.all(
         archives
@@ -92,7 +96,13 @@ export function TableauDeBordClient() {
             sequences: await api.lire<SequenceAVerifier[]>(`/archives/${archive.id}/sequences`),
           })),
       );
-      return { organisation: moi.organisation ?? moi.nom, resume, enPreparation, aVerifier };
+      return {
+        organisation: moi.organisation ?? moi.nom,
+        verification: moi.statut_verification ?? "verifie",
+        resume,
+        enPreparation,
+        aVerifier,
+      };
     })()
       .then((donnees) => !annule && setEtat({ etat: "pret", donnees }))
       .catch((e: unknown) => {
@@ -133,10 +143,24 @@ export function TableauDeBordClient() {
   );
 }
 
-function Contenu({ donnees: { resume: r, enPreparation, aVerifier } }: { donnees: Donnees }) {
+function Contenu({ donnees: { resume: r, enPreparation, aVerifier, verification } }: { donnees: Donnees }) {
   const sequencesAVerifier = aVerifier.flatMap(({ archive, sequences }) => sequences.map((s) => ({ archive, s })));
   return (
     <>
+      {verification !== "verifie" && (
+        <div role="status" className="rounded-xl border border-bordure bg-surface p-5">
+          <p className="text-corps font-medium text-encre">
+            {verification === "refuse" ? "La vérification de votre compte a été refusée." : "Votre compte est en cours de vérification."}
+          </p>
+          <p className="mt-1 text-petit text-secondaire">
+            Vous pouvez déposer et préparer vos archives dès maintenant ; la publication sera possible une fois votre compte
+            vérifié par l&apos;équipe Eterna.{" "}
+            <Link href="/archiveur/parametres#verification" className="text-encre underline">
+              {verification === "refuse" ? "Voir le motif et renvoyer un document" : "Envoyer un document"}
+            </Link>
+          </p>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicateur
           libelle="Heures d'archives"
@@ -164,14 +188,20 @@ function Contenu({ donnees: { resume: r, enPreparation, aVerifier } }: { donnees
           <p className="mt-3 text-corps text-secondaire">Aucune archive en préparation. Déposez-en une pour commencer.</p>
         ) : (
           <ul className="mt-2 divide-y divide-bordure-forte/40">
-            {enPreparation.map(({ archive: a, progression }) => (
+            {enPreparation.map(({ archive: a, progression, echec }) => (
               <li key={a.id} className="py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <Link href={`/archiveur/archives/${a.id}/preparation`} className="text-corps font-medium hover:underline">
                     {a.titre}
                     <span className="ml-3 text-petit font-normal text-secondaire">{duree(a.duree_s)}</span>
                   </Link>
-                  <span className="text-petit text-alerte">En préparation, {progression} %</span>
+                  {echec ? (
+                    <Link href={`/archiveur/archives/${a.id}/preparation`} className="text-petit font-medium text-erreur underline">
+                      Préparation interrompue : voir et relancer
+                    </Link>
+                  ) : (
+                    <span className="text-petit text-alerte">En préparation, {progression} %</span>
+                  )}
                 </div>
                 <div
                   role="progressbar"
@@ -188,9 +218,9 @@ function Contenu({ donnees: { resume: r, enPreparation, aVerifier } }: { donnees
                     <Check aria-hidden="true" className="size-4 text-succes" strokeWidth={2} />
                     Reçue
                   </li>
-                  <li className="flex items-center gap-1.5 font-medium text-encre">
-                    <Clock aria-hidden="true" className="size-4 text-alerte" strokeWidth={1.75} />
-                    En préparation
+                  <li className={cx("flex items-center gap-1.5 font-medium", echec ? "text-erreur" : "text-encre")}>
+                    <Clock aria-hidden="true" className={cx("size-4", echec ? "text-erreur" : "text-alerte")} strokeWidth={1.75} />
+                    {echec ? echec : "En préparation"}
                   </li>
                   <li className="flex items-center gap-1.5 text-secondaire">
                     <User aria-hidden="true" className="size-4" strokeWidth={1.75} />À vérifier par vous
