@@ -45,7 +45,28 @@ def _parole_continue(
 ) -> list[SegmentParole]:
     """``n`` phrases de ``duree`` secondes, séparées par des pauses courtes."""
     return [
-        _seg(i * (duree + pause), i * (duree + pause) + duree, f"phrase {i}")
+        _seg(
+            round(i * (duree + pause), 2),
+            round(i * (duree + pause) + duree, 2),
+            f"phrase {i}",
+        )
+        for i in range(n)
+    ]
+
+
+def _parole_avec_pause(
+    n: int = 70, a_partir_de: int = 40, pause: float = 3.0, ecart: float = 0.1
+) -> list[SegmentParole]:
+    """``n`` phrases de 5 s séparées de ``ecart`` s, plus une pause avant la phrase ``a_partir_de``.
+
+    Avec les valeurs par défaut : 350 s, une seule pause de 3,1 s (de 199,9 à 203 s).
+    """
+    return [
+        _seg(
+            5.0 * i + (pause if i >= a_partir_de else 0.0),
+            5.0 * i + (pause if i >= a_partir_de else 0.0) + 5.0 - ecart,
+            f"phrase {i}",
+        )
         for i in range(n)
     ]
 
@@ -82,15 +103,15 @@ def _verifier_invariants(sequences, segments, duree_totale):
 
 
 class TestBornesDeDuree:
-    def test_archive_longue_toutes_les_sequences_entre_20_et_60_s(self):
-        segs = _parole_continue(60, duree=5.0, pause=0.5)
+    def test_archive_longue_toutes_les_sequences_entre_20_s_et_5_min(self):
+        segs = _parole_continue(200, duree=5.0, pause=0.5)
         sequences = decouper(segs, [], segs[-1].fin_s)
-        assert len(sequences) >= 6
+        assert len(sequences) >= 4
         _verifier_invariants(sequences, segs, segs[-1].fin_s)
 
-    def test_jamais_plus_de_60_s_meme_sans_pause(self):
+    def test_jamais_plus_de_5_min_meme_sans_pause(self):
         # Phrases de 4 s qui se touchent : aucune pause, aucune coupe visuelle.
-        segs = _parole_continue(80, duree=4.0, pause=0.0)
+        segs = _parole_continue(200, duree=4.0, pause=0.0)
         sequences = decouper(segs, [], segs[-1].fin_s)
         _verifier_invariants(sequences, segs, segs[-1].fin_s)
         assert RAISON_DUREE_MAX in {s.raison_coupure for s in sequences}
@@ -102,24 +123,33 @@ class TestBornesDeDuree:
         assert sequences[0].duree_s == 15.0
         assert sequences[0].raison_coupure == RAISON_FIN
 
-    def test_archive_de_moins_de_60_s_reste_entiere(self):
-        segs = [_seg(0, 25), _seg(27, 50)]
-        sequences = decouper(segs, [], 55.0)
+    def test_archive_de_moins_de_5_min_reste_entiere(self):
+        # Pauses et plans ne suffisent pas à couper une scène de moins de 5 min.
+        segs = [_seg(0, 100), _seg(103, 200), _seg(205, 280)]
+        sequences = decouper(segs, [101.5, 150.0], 290.0)
         assert len(sequences) == 1
-        assert sequences[0].fin_s == 55.0
+        assert sequences[0].fin_s == 290.0
 
     def test_la_derniere_sequence_ne_fait_pas_moins_de_20_s(self):
-        # 70 s : une coupe à 60 s laisserait 10 s ; on doit couper plus tôt.
-        segs = _parole_continue(14, duree=4.5, pause=0.5)
-        sequences = decouper(segs, [], 70.0)
+        # 310 s : une coupe à 5 min laisserait 10 s ; on doit couper plus tôt.
+        segs = _parole_continue(62, duree=4.5, pause=0.5)
+        sequences = decouper(segs, [], 310.0)
         assert len(sequences) == 2
         assert sequences[-1].duree_s >= DUREE_MIN_S
-        _verifier_invariants(sequences, segs, 70.0)
+        _verifier_invariants(sequences, segs, 310.0)
 
     def test_archive_sans_parole_est_coupee_aussi(self):
-        sequences = decouper([], [], 150.0)
-        _verifier_invariants(sequences, [], 150.0)
+        sequences = decouper([], [], 700.0)
+        _verifier_invariants(sequences, [], 700.0)
         assert len(sequences) >= 3
+
+    def test_sans_parole_pas_de_serie_de_sequences_de_20_s(self):
+        # Un plan toutes les 10 s : on coupe sur le plan le plus proche du milieu.
+        plans = [10.0 * k for k in range(1, 40)]
+        sequences = decouper([], plans, 400.0)
+        assert len(sequences) == 2
+        assert sequences[0].fin_s == 160.0
+        assert all(s.duree_s >= 100 for s in sequences)
 
     def test_archive_vide(self):
         assert decouper([], [], 0.0) == []
@@ -145,46 +175,42 @@ class TestBornesDeDuree:
 
 class TestCoupeSurPause:
     def test_coupe_dans_la_pause(self):
-        segs = [
-            _seg(0, 15),
-            _seg(15.2, 30),
-            _seg(32.1, 45),  # pause de 2,1 s
-            _seg(45.3, 60),
-            _seg(60.2, 75),
-        ]
-        sequences = decouper(segs, [], 75.0)
+        segs = _parole_avec_pause(pause=1.6, ecart=0.5)  # pause de 2,1 s à 199,5 s
+        sequences = decouper(segs, [], segs[-1].fin_s)
         assert len(sequences) == 2
-        assert 30 <= sequences[0].fin_s <= 32.1
+        assert 199.5 <= sequences[0].fin_s <= 201.6
         assert sequences[0].raison_coupure == "pause de 2,1 s"
 
     def test_pause_trop_courte_n_est_pas_une_raison(self):
-        segs = _parole_continue(16, duree=5.0, pause=1.0)
+        segs = _parole_continue(70, duree=5.0, pause=1.0)
         sequences = decouper(segs, [], segs[-1].fin_s)
         assert all("pause" not in s.raison_coupure for s in sequences)
 
     def test_la_pause_passe_avant_le_changement_de_plan(self):
-        segs = [_seg(0, 25), _seg(25.1, 35), _seg(38, 55), _seg(55.1, 80)]
-        sequences = decouper(segs, [25.05], 80.0)
+        segs = _parole_avec_pause()
+        sequences = decouper(segs, [24.95], segs[-1].fin_s)
         assert sequences[0].raison_coupure.startswith("pause de")
 
     def test_coupe_sur_le_plan_quand_il_tombe_dans_la_pause(self):
-        segs = [_seg(0, 30), _seg(33, 50), _seg(50.2, 80)]
-        sequences = decouper(segs, [31.5], 80.0)
-        assert sequences[0].fin_s == 31.5
-        assert sequences[0].raison_coupure == "pause de 3,0 s"
+        segs = _parole_avec_pause()  # pause de 199,9 à 203 s, milieu 201,45
+        sequences = decouper(segs, [201.0, 202.5], segs[-1].fin_s)
+        assert sequences[0].fin_s == 201.0  # le plan le plus proche du milieu
+        assert sequences[0].raison_coupure == "pause de 3,1 s"
 
 
 class TestCoupeSurPlan:
     def test_coupe_sur_changement_de_plan(self):
-        segs = _parole_continue(16, duree=5.0, pause=0.5)
+        segs = _parole_continue(70, duree=5.0, pause=0.5)
         # Plan entre la phrase 7 (fin à 43,5 s) et la phrase 8 (début à 44 s).
         sequences = decouper(segs, [43.75], segs[-1].fin_s)
         assert sequences[0].fin_s == 43.75
         assert sequences[0].raison_coupure == "changement de plan à 00:43"
 
     def test_plan_au_milieu_d_une_phrase_ignore(self):
-        segs = [_seg(0, 30), _seg(30, 50), _seg(50, 80)]
-        sequences = decouper(segs, [40.0], 80.0)
+        segs = [_seg(0, 30), _seg(30, 50)] + [
+            _seg(50 + 30 * k, 80 + 30 * k) for k in range(10)
+        ]
+        sequences = decouper(segs, [40.0], 350.0)
         assert sequences[0].fin_s != 40.0
         assert sequences[0].raison_coupure == RAISON_DUREE_MAX
 
@@ -196,20 +222,23 @@ class TestCoupeSurPlan:
 
 class TestPasDeCoupeDansUnePhrase:
     def test_coupure_forcee_sur_une_fin_de_phrase(self):
-        segs = _parole_continue(12, duree=10.0, pause=0.2)
+        segs = _parole_continue(40, duree=10.0, pause=0.2)
         sequences = decouper(segs, [], segs[-1].fin_s)
         silences = list(
             zip([s.fin_s for s in segs], [s.debut_s for s in segs[1:]], strict=False)
         )
         for seq in sequences[:-1]:
-            assert any(fin <= seq.fin_s <= debut for fin, debut in silences)
+            assert any(
+                fin - TOLERANCE <= seq.fin_s <= debut + TOLERANCE
+                for fin, debut in silences
+            )
             assert seq.raison_coupure == RAISON_DUREE_MAX
         _verifier_invariants(sequences, segs, segs[-1].fin_s)
 
     def test_phrase_tres_longue_jamais_coupee(self):
-        # Cas extrême : une phrase de 70 s. On dépasse 60 s plutôt que de la couper.
-        segs = [_seg(0, 10), _seg(10, 80), _seg(80, 120)]
-        sequences = decouper(segs, [], 120.0)
+        # Cas extrême : une phrase de 320 s. On dépasse 5 min plutôt que de la couper.
+        segs = [_seg(0, 10), _seg(10, 330), _seg(330, 400)]
+        sequences = decouper(segs, [], 400.0)
         for seq in sequences[:-1]:
             assert not any(s.debut_s < seq.fin_s < s.fin_s for s in segs)
 
@@ -263,11 +292,19 @@ class TestChangementsDeSujet:
         sequences = decouper(segments, [29.8], 60.0 + 30.0, sujets)
         assert sequences[0].fin_s == pytest.approx(29.8)
 
-    def test_hors_de_la_fenetre_de_20_a_60_s_ignore(self):
+    def test_trop_pres_du_debut_ignore(self):
+        # Une coupe à 9 s ferait une séquence de moins de 20 s : on n'y coupe pas.
         segments = [_seg(0, 9.0), _seg(9.5, 30.0), _seg(33.0, 90.0)]
         trop_tot = ChangementSujet(debut_s=9.0, fin_s=9.5, ressemblance=0.1)
         sequences = decouper(segments, [], 90.0, [trop_tot])
-        assert sequences[0].raison_coupure == "pause de 3,0 s"
+        assert len(sequences) == 1
+
+    def test_coupe_sur_le_sujet_meme_sous_5_min(self):
+        segments, vecteurs = _deux_sujets()
+        sujets = changements_de_sujet(segments, vecteurs)
+        sequences = decouper(segments, [], 60.0, sujets)
+        assert len(sequences) == 2
+        assert sequences[0].raison_coupure.startswith("changement de sujet à")
 
     def test_jamais_dans_une_phrase(self):
         segments, vecteurs = _deux_sujets()
@@ -311,8 +348,8 @@ class TestSujetsDe:
 
 class TestRaisons:
     def test_chaque_sequence_a_une_raison_en_francais(self):
-        segs = [_seg(0, 25), _seg(28, 50), _seg(50.3, 80), _seg(80.4, 140)]
-        sequences = decouper(segs, [79.0, 80.2], 150.0)
+        segs = _parole_avec_pause(n=140)
+        sequences = decouper(segs, [79.0, 80.2, 400.0], segs[-1].fin_s + 10)
         raisons = [s.raison_coupure for s in sequences]
         assert raisons[-1] == RAISON_FIN
         for raison in raisons:
@@ -322,15 +359,14 @@ class TestRaisons:
             assert len(raison) <= 100  # colonne raison_coupure
 
     def test_segments_rattaches_a_leur_sequence(self):
-        segs = [
-            _seg(0, 15, "un"),
-            _seg(15.2, 30, "deux"),
-            _seg(32, 50, "trois"),
-            _seg(50.2, 75, "quatre"),
+        segs = _parole_avec_pause()  # coupe dans la pause, entre la phrase 39 et la 40
+        sequences = decouper(segs, [], segs[-1].fin_s)
+        assert [s.texte for s in sequences[0].segments] == [
+            f"phrase {i}" for i in range(40)
         ]
-        sequences = decouper(segs, [], 75.0)
-        assert [s.texte for s in sequences[0].segments] == ["un", "deux"]
-        assert [s.texte for s in sequences[1].segments] == ["trois", "quatre"]
+        assert [s.texte for s in sequences[1].segments] == [
+            f"phrase {i}" for i in range(40, 70)
+        ]
 
 
 # ---------------------------------------------------------------------------
@@ -451,14 +487,23 @@ def _archive(db, duree_s: float, empreinte: str):
     return archive
 
 
+def _deux_sujets_en_base(textes: list[str]) -> list[list[float]]:
+    """Vectoriseur de test : « marché … » sur un axe, « mariage … » sur l'autre."""
+    n = len(textes)
+    return [
+        ([1.0, 0.0] if t.startswith("marché") else [0.0, 1.0])
+        + [0.3 if j == i else 0.0 for j in range(n)]
+        for i, t in enumerate(textes)
+    ]
+
+
 def _phrases(db, archive_id):
     from app.models import Segment
 
+    # 10 phrases de 7 s : les 5 premières (le marché), les 5 suivantes (le mariage).
     for debut, fin, texte in [
-        (0.0, 15.0, "première phrase"),
-        (15.2, 30.0, "deuxième phrase"),
-        (32.0, 50.0, "troisième phrase"),  # pause de 2 s
-        (50.2, 74.0, "quatrième phrase"),
+        (7.4 * i, 7.4 * i + 7.0, f"{'marché' if i < 5 else 'mariage'} {i}")
+        for i in range(10)
     ]:
         db.add(
             Segment(
@@ -491,6 +536,7 @@ class TestDecouperArchive:
             original,
             envoyer=lambda chemin, cle, type_: envois.append((chemin, cle, type_)),
             detecteur=lambda _chemin: [],
+            vectoriseur=_deux_sujets_en_base,
         )
 
         sequences = db.scalars(
@@ -500,7 +546,9 @@ class TestDecouperArchive:
         ).all()
         assert nb == len(sequences) == 2
         assert [s.statut for s in sequences] == ["brouillon", "brouillon"]
-        assert sequences[0].raison_coupure == "pause de 2,0 s"
+        # Entre « marché 4 » (fin à 36,6 s) et « mariage 5 » (début à 37 s).
+        assert sequences[0].raison_coupure == "changement de sujet à 00:36"
+        assert sequences[0].fin_s == pytest.approx(36.8)
         assert sequences[1].raison_coupure == RAISON_FIN
         assert sequences[0].cle_apercu == f"{archive.id}/sequences/0001/apercu.mp4"
         assert sequences[1].cle_vignette == f"{archive.id}/sequences/0002/vignette.jpg"
@@ -510,10 +558,8 @@ class TestDecouperArchive:
             select(Segment).where(Segment.archive_id == archive.id)
         ).all()
         par_sequence = {s.texte: s.sequence_id for s in segments}
-        assert par_sequence["première phrase"] == sequences[0].id
-        assert par_sequence["deuxième phrase"] == sequences[0].id
-        assert par_sequence["troisième phrase"] == sequences[1].id
-        assert par_sequence["quatrième phrase"] == sequences[1].id
+        assert {par_sequence[f"marché {i}"] for i in range(5)} == {sequences[0].id}
+        assert {par_sequence[f"mariage {i}"] for i in range(5, 10)} == {sequences[1].id}
 
         tache = db.scalars(
             select(TachePreparation).where(
@@ -543,6 +589,7 @@ class TestDecouperArchive:
                 original,
                 envoyer=envoyer_en_panne,
                 detecteur=lambda _chemin: [],
+                vectoriseur=_deux_sujets_en_base,
             )
         assert not db.scalars(
             select(Sequence).where(Sequence.archive_id == archive.id)

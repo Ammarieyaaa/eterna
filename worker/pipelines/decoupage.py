@@ -1,9 +1,9 @@
 """Découpage d'une archive en séquences, aperçus filigranés et vignettes.
 
-- ``decouper()`` est une fonction pure : séquences de 20 à 60 s, coupées de préférence
-  sur un changement de sujet, puis une pause de plus de 1,2 s, puis un changement de plan,
-  jamais au milieu d'une phrase, et chaque coupure porte une raison en français que
-  l'archiveur peut contester (C5).
+- ``decouper()`` est une fonction pure : séquences de 20 s à 5 min, coupées de préférence
+  à chaque changement de sujet ; au-delà de 5 min sans changement de sujet, sur la plus
+  longue pause (> 1,2 s), puis un changement de plan. Jamais au milieu d'une phrase, et
+  chaque coupure porte une raison en français que l'archiveur peut contester (C5).
 - ``changements_de_sujet()`` (fonction pure) repère où le sens de la parole change, à
   partir des vecteurs des phrases transcrites (même modèle local que la recherche, règle 5).
 - ``detecter_plans()`` (PySceneDetect) est à part pour garder ``decouper()`` testable.
@@ -33,7 +33,8 @@ from sqlalchemy.orm import Session
 ETAPE = "decoupage"
 
 DUREE_MIN_S = 20.0
-DUREE_MAX_S = 60.0
+# Jusqu'à 5 minutes : une scène entière (un témoignage, une danse) reste d'un seul tenant.
+DUREE_MAX_S = 300.0
 # Une pause plus longue que ce seuil est une bonne place pour couper.
 SEUIL_PAUSE_S = 1.2
 
@@ -47,10 +48,12 @@ FENETRE_SUJET = 3
 # Il faut assez de parole pour comparer (une fenêtre pleine de chaque côté, sur au
 # moins trois écarts) ; en dessous, pauses et plans suffisent.
 PHRASES_MIN_SUJET = 2 * FENETRE_SUJET + 2
-# Un écart est un changement de sujet s'il ressemble nettement moins que d'habitude
-# dans cette archive : moyenne - SEUIL_SUJET × écart-type des ressemblances.
-# Relatif à l'archive, car les vecteurs E5 ont tous une ressemblance élevée.
-SEUIL_SUJET = 1.0
+# Un écart est un changement de sujet s'il forme un creux profond : la ressemblance
+# remonte nettement des deux côtés (méthode TextTiling). Profondeur = remontée à gauche
+# + remontée à droite, sur des vecteurs centrés (cosinus de -1 à 1). Mesuré avec le
+# modèle E5 sur un témoignage en trois sujets : vrais changements 0,56 et 1,15, autres
+# creux sous 0,1.
+PROFONDEUR_MIN_SUJET = 0.4
 
 RAISON_FIN = "fin de l'archive"
 RAISON_DUREE_MAX = "durée maximale atteinte"
@@ -150,9 +153,8 @@ def changements_de_sujet(
     ``vecteurs[i]`` est le vecteur du texte de ``segments[i]`` (même ordre).
     Pour chaque écart entre deux phrases qui se suivent, on compare la moyenne des
     ``FENETRE_SUJET`` phrases d'avant à celle des phrases d'après (vecteurs centrés sur
-    la moyenne de l'archive). Un écart est retenu
-    si sa ressemblance est nettement plus basse que d'habitude dans l'archive, et plus
-    basse que celle des écarts voisins (un creux).
+    la moyenne de l'archive). Un écart est retenu s'il forme un creux d'au moins
+    ``PROFONDEUR_MIN_SUJET`` (la ressemblance remonte nettement des deux côtés).
     Peu de parole (moins de ``PHRASES_MIN_SUJET`` phrases) : aucun changement repéré.
     """
     if len(segments) != len(vecteurs):
@@ -182,28 +184,31 @@ def changements_de_sujet(
                 ressemblance=_cosinus(_moyenne(avant), _moyenne(apres)),
             )
         )
-    if len(ecarts) < 2:
+    if len(ecarts) < 3:
         return []
 
     valeurs = [e.ressemblance for e in ecarts]
-    moyenne = sum(valeurs) / len(valeurs)
-    ecart_type = (sum((v - moyenne) ** 2 for v in valeurs) / len(valeurs)) ** 0.5
-    if ecart_type < 1e-6:
-        return []  # le sens ne varie pas : aucun changement de sujet
-    seuil = moyenne - SEUIL_SUJET * ecart_type
-    # Les fenêtres se recouvrent : autour d'un vrai changement, les écarts voisins baissent
-    # aussi. On ne garde que les creux (plus bas que leurs deux voisins).
     retenus = []
-    for i, e in enumerate(ecarts):
-        gauche = ecarts[i - 1].ressemblance if i > 0 else float("inf")
-        droite = ecarts[i + 1].ressemblance if i + 1 < len(ecarts) else float("inf")
-        if (
-            e.ressemblance < seuil
-            and e.ressemblance <= gauche
-            and e.ressemblance < droite
+    for i, v in enumerate(valeurs):
+        # Un creux : plus bas que ses deux voisins.
+        if not (
+            0 < i < len(valeurs) - 1 and v <= valeurs[i - 1] and v < valeurs[i + 1]
         ):
-            retenus.append(e)
+            continue
+        if _profondeur(valeurs, i) >= PROFONDEUR_MIN_SUJET:
+            retenus.append(ecarts[i])
     return retenus
+
+
+def _profondeur(valeurs: list[float], i: int) -> float:
+    """Remontée à gauche + remontée à droite depuis le creux ``i`` (jusqu'au sommet)."""
+    gauche = i
+    while gauche > 0 and valeurs[gauche - 1] >= valeurs[gauche]:
+        gauche -= 1
+    droite = i
+    while droite < len(valeurs) - 1 and valeurs[droite + 1] >= valeurs[droite]:
+        droite += 1
+    return (valeurs[gauche] - valeurs[i]) + (valeurs[droite] - valeurs[i])
 
 
 def _choisir_coupe(
@@ -212,14 +217,17 @@ def _choisir_coupe(
     plans: list[float],
     duree_totale: float,
     sujets: SuiteDe[ChangementSujet] = (),
-) -> tuple[float, str]:
+    *,
+    obligatoire: bool = True,
+) -> tuple[float, str] | None:
     """Où couper la séquence qui commence à ``debut``, et pourquoi.
 
-    La coupe tombe dans [debut + 20 s, debut + 60 s] et laisse au moins 20 s derrière elle,
+    La coupe tombe dans [debut + 20 s, debut + 5 min] et laisse au moins 20 s derrière elle,
     pour que la séquence suivante respecte aussi les bornes.
-    Ordre de préférence : le changement de sujet le plus net, puis la plus longue pause
-    > 1,2 s, puis un changement de plan, puis la dernière fin de phrase possible
-    (« durée maximale atteinte »).
+    Un changement de sujet est toujours une raison de couper. Le reste (la plus longue
+    pause > 1,2 s, puis un changement de plan, puis la dernière fin de phrase possible,
+    « durée maximale atteinte ») ne sert que si la coupe est ``obligatoire`` : il reste
+    plus de 5 min. Sinon, sans changement de sujet, ``None`` : la scène reste entière.
     """
     bas = debut + DUREE_MIN_S
     haut = min(debut + DUREE_MAX_S, duree_totale - DUREE_MIN_S)
@@ -231,21 +239,29 @@ def _choisir_coupe(
         if max(c.debut_s, bas) <= min(c.fin_s, haut)
     ]
     if candidats:
-        a, b, c = min(candidats, key=lambda x: (x[2].ressemblance, x[0]))
+        # Le premier : chaque changement de sujet devient une coupe, dans l'ordre.
+        a, b, c = min(candidats, key=lambda x: x[0])
         plans_dedans = [p for p in plans if a <= p <= b]
         coupe = plans_dedans[0] if plans_dedans else (a + b) / 2
         return coupe, f"changement de sujet à {formater_timecode(coupe)}"
+    if not obligatoire:
+        return None
 
     # Partie de chaque intervalle libre qui tombe dans la fenêtre [bas, haut].
     fenetres = [(max(a, bas), min(b, haut), b - a) for a, b in libres]
     fenetres = [(a, b, longueur) for a, b, longueur in fenetres if a <= b]
 
-    # 1. Pause : on coupe au milieu du silence, ou sur un changement de plan qui s'y trouve.
+    # 1. Pause : on coupe au milieu du silence, ou sur le changement de plan le plus proche
+    # de ce milieu (sans parole, la « pause » couvre toute la fenêtre : on évite ainsi
+    # une série de séquences de 20 s).
     pauses = [f for f in fenetres if f[2] > SEUIL_PAUSE_S]
     if pauses:
         a, b, longueur = max(pauses, key=lambda f: (f[2], f[0]))
+        milieu = (a + b) / 2
         plans_dedans = [p for p in plans if a <= p <= b]
-        coupe = plans_dedans[0] if plans_dedans else (a + b) / 2
+        coupe = (
+            min(plans_dedans, key=lambda p: abs(p - milieu)) if plans_dedans else milieu
+        )
         return coupe, f"pause de {_secondes_fr(longueur)} s"
 
     # 2. Changement de plan entre deux phrases.
@@ -258,7 +274,7 @@ def _choisir_coupe(
         return max(b for _, b, _ in fenetres), RAISON_DUREE_MAX
 
     # Cas extrême : une seule phrase de plus de 40 s couvre toute la fenêtre.
-    # On ne coupe jamais une phrase : on attend sa fin, quitte à dépasser 60 s.
+    # On ne coupe jamais une phrase : on attend sa fin, quitte à dépasser 5 min.
     apres = [a for a, _ in libres if a > haut]
     return (min(apres) if apres else duree_totale), RAISON_DUREE_MAX
 
@@ -269,7 +285,7 @@ def decouper(
     duree_totale: float,
     sujets: SuiteDe[ChangementSujet] = (),
 ) -> list[SequenceProposee]:
-    """Découpe une archive en séquences de 20 à 60 s.
+    """Découpe une archive en séquences de 20 s à 5 min.
 
     - ``segments`` : passages transcrits (P-02) ; aucune coupure ne tombe à l'intérieur.
     - ``coupes_visuelles`` : instants des changements de plan, en secondes.
@@ -290,8 +306,19 @@ def decouper(
 
     bornes: list[tuple[float, float, str]] = []
     debut = 0.0
-    while duree_totale - debut > DUREE_MAX_S:
-        coupe, raison = _choisir_coupe(debut, libres, plans, duree_totale, sujets)
+    # Il faut de la place pour deux séquences d'au moins 20 s.
+    while duree_totale - debut >= 2 * DUREE_MIN_S:
+        choix = _choisir_coupe(
+            debut,
+            libres,
+            plans,
+            duree_totale,
+            sujets,
+            obligatoire=duree_totale - debut > DUREE_MAX_S,
+        )
+        if choix is None:
+            break
+        coupe, raison = choix
         coupe = round(coupe, 2)
         if coupe <= debut or coupe >= duree_totale:
             break
