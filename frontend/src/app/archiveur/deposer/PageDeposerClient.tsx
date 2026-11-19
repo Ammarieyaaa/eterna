@@ -139,7 +139,7 @@ export function PageDeposerClient() {
         L&apos;IA prépare, vous vérifiez et vous signez. Rien n&apos;est publié sans votre accord.
       </p>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_420px]">
+      <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[1fr_420px]">
         {/* Colonne de gauche : fichier et informations */}
         <div className="flex min-w-0 flex-col gap-4">
           <div
