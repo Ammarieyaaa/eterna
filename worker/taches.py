@@ -100,6 +100,8 @@ def etape_audio(ctx: Contexte) -> str:
             "-v",
             "error",
             "-y",
+            "-protocol_whitelist",
+            "file",
             "-i",
             str(ctx.original),
             "-vn",

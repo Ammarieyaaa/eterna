@@ -1,5 +1,6 @@
 """Configuration lue depuis les variables d'environnement. Aucun secret dans le code."""
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -46,6 +47,18 @@ class Settings(BaseSettings):
     llm_revision: str = "91cad51170dc346986eccefdc2dd33a9da36ead9"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
     dossier_modeles: str = "/srv/modeles"
+
+    @model_validator(mode="after")
+    def _cle_secrete_en_ligne(self) -> "Settings":
+        """En ligne (cookies HTTPS), refuser de démarrer sans vraie clé secrète."""
+        if self.cookie_secure and (
+            len(self.secret_key) < 32 or self.secret_key.startswith("generez-")
+        ):
+            raise ValueError(
+                "SECRET_KEY manque ou est trop courte (32 caractères au moins) : "
+                "générez-en une (docs/deploiement.md)."
+            )
+        return self
 
     @property
     def liste_origines(self) -> list[str]:

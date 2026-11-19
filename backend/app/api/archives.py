@@ -112,6 +112,9 @@ def deposer(
     formulaires = [f for f in (formulaires_accord or []) if f.filename]
     if len(formulaires) > MAX_FORMULAIRES:
         raise HTTPException(422, "Trop de formulaires d'accord (20 au plus).")
+    # Chaque formulaire : 10 Mo au plus, vérifié avant de garder quoi que ce soit.
+    if any((f.size or 0) > stockage.TAILLE_MAX_DOCUMENT for f in formulaires):
+        raise HTTPException(413, "Un formulaire d'accord dépasse 10 Mo.")
 
     with stockage.dossier_temporaire() as dossier:
         try:
