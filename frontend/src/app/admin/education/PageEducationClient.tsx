@@ -194,7 +194,7 @@ function Examen({ demandeId, apresDecision }: { demandeId: string; apresDecision
   }
 
   return (
-    <section aria-labelledby="titre-examen" className="self-start rounded-xl border border-bordure p-6">
+    <section aria-labelledby="titre-examen" className="self-start rounded-xl border border-bordure bg-surface p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="titre-examen" className="text-h3 font-semibold">

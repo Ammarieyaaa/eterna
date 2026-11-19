@@ -123,7 +123,7 @@ describe("B7 · télécharger la vidéo", () => {
     fausseApi([], true);
     render(<PageTelechargementClient licenceId="lic-1" />);
     expect(await screen.findByText(/Cette licence est suspendue/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voir mes licences" })).toHaveAttribute("href", "/mon-espace#licences");
+    expect(screen.getByRole("link", { name: "Voir mes licences" })).toHaveAttribute("href", "/mon-espace?onglet=licences");
   });
 
   it("échec de la préparation : message", async () => {

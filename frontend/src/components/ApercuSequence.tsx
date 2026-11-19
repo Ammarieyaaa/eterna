@@ -19,7 +19,7 @@ export function ApercuSequence({
   if (apercu) {
     return (
       <video
-        className={cx(base, "bg-encre")}
+        className={cx(base, "bg-ecran")}
         src={apercu}
         poster={vignette ?? undefined}
         controls

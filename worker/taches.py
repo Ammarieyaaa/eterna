@@ -88,11 +88,35 @@ def etape_verification(ctx: Contexte) -> str:
     return "Original intact : empreinte SHA-256 identique à celle du dépôt."
 
 
+def _sonde(chemin: Path, *arguments: str) -> str:
+    return subprocess.run(
+        ["ffprobe", "-v", "error", *arguments, "-of", "csv=p=0", str(chemin)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    ).stdout.strip()
+
+
 def etape_audio(ctx: Contexte) -> str:
-    """Son en 16 kHz mono (format de Whisper), rangé comme couche dérivée."""
+    """Son en 16 kHz mono (format de Whisper), rangé comme couche dérivée.
+
+    Un film muet (aucune piste son) est une vraie archive : on produit alors un silence
+    de même durée, la transcription ne trouve rien et le découpage suit les plans.
+    """
     if shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg est introuvable sur le worker.")
     ctx.audio = ctx.dossier / "audio.wav"
+    muet = not _sonde(
+        ctx.original, "-select_streams", "a", "-show_entries", "stream=index"
+    )
+    if muet:
+        duree = ctx.archive.duree_s or float(
+            _sonde(ctx.original, "-show_entries", "format=duration")
+        )
+        entree = ["-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", f"{duree:.3f}"]
+    else:
+        entree = ["-protocol_whitelist", "file", "-i", str(ctx.original), "-vn"]
     subprocess.run(
         [
             "ffmpeg",
@@ -100,11 +124,7 @@ def etape_audio(ctx: Contexte) -> str:
             "-v",
             "error",
             "-y",
-            "-protocol_whitelist",
-            "file",
-            "-i",
-            str(ctx.original),
-            "-vn",
+            *entree,
             "-ac",
             "1",
             "-ar",
@@ -116,6 +136,8 @@ def etape_audio(ctx: Contexte) -> str:
         timeout=3600,
     )
     stockage.deposer_derive(ctx.audio, f"archives/{ctx.archive.id}/audio.wav")
+    if muet:
+        return "Aucune piste son (film muet) : rien à transcrire."
     return "Son extrait (16 kHz, mono)."
 
 

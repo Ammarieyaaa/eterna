@@ -7,7 +7,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/mon-espace",
+  useSearchParams: () => new URLSearchParams(),
 }));
+
+/** Ouvre un onglet de « Mon espace » une fois les données chargées. */
+async function ouvrirOnglet(nom: RegExp) {
+  await userEvent.click(await screen.findByRole("tab", { name: nom }));
+}
 
 import { ENTREES_MENU_COMPTE } from "@/components/MenuCompte";
 import { PageMonEspaceClient } from "./PageMonEspaceClient";
@@ -93,6 +99,7 @@ describe("B8 · mon espace", () => {
   it("demandes éducation : en attente, refusée avec la raison et un nouveau justificatif", async () => {
     fausseApi();
     render(<PageMonEspaceClient />);
+    await ouvrirOnglet(/Demandes éducation/);
     const section = within(await screen.findByRole("region", { name: "Mes demandes de licence éducation" }));
     expect(await section.findByText("En attente")).toBeInTheDocument();
     expect(section.getByText("Refusée")).toBeInTheDocument();
@@ -103,6 +110,7 @@ describe("B8 · mon espace", () => {
   it("factures en PDF, paiement annoncé comme simulé", async () => {
     fausseApi();
     render(<PageMonEspaceClient />);
+    await ouvrirOnglet(/Factures/);
     const section = within(await screen.findByRole("region", { name: "Mes factures" }));
     expect(await section.findByText("90 DT")).toBeInTheDocument();
     expect(section.getByRole("link", { name: /PDF/ })).toHaveAttribute("href", "/api/licences/l1/facture.pdf");
@@ -112,6 +120,7 @@ describe("B8 · mon espace", () => {
   it("favoris : seulement les séquences encore visibles", async () => {
     fausseApi();
     render(<PageMonEspaceClient />);
+    await ouvrirOnglet(/Favoris/);
     expect(await screen.findByRole("link", { name: "Chants de femmes" })).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(1);
   });
@@ -120,7 +129,9 @@ describe("B8 · mon espace", () => {
     fausseApi(true);
     render(<PageMonEspaceClient />);
     expect(await screen.findByText(/Vous n'avez pas encore de licence/)).toBeInTheDocument();
+    await ouvrirOnglet(/Demandes éducation/);
     expect(screen.getByText(/Aucune demande/)).toBeInTheDocument();
+    await ouvrirOnglet(/Favoris/);
     expect(screen.getByText(/Aucun favori/)).toBeInTheDocument();
   });
 
@@ -133,8 +144,21 @@ describe("B8 · mon espace", () => {
     expect(await screen.findByRole("region", { name: "Mes licences" })).toBeInTheDocument();
   });
 
-  it("le menu du compte ouvre les bonnes sections", () => {
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes licences")?.href).toBe("/mon-espace#licences");
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes demandes")?.href).toBe("/mon-espace#demandes");
+  it("le menu du compte ouvre les bons onglets", () => {
+    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes licences")?.href).toBe("/mon-espace?onglet=licences");
+    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes demandes")?.href).toBe("/mon-espace?onglet=demandes");
+    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes factures")?.href).toBe("/mon-espace?onglet=factures");
+    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes favoris")?.href).toBe("/mon-espace?onglet=favoris");
+  });
+
+  it("onglets : un seul panneau à la fois, avec le nombre d'éléments de chaque onglet", async () => {
+    fausseApi();
+    render(<PageMonEspaceClient />);
+    const licences = await screen.findByRole("tab", { name: /Licences/ });
+    expect(licences).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("region", { name: "Mes factures" })).not.toBeInTheDocument();
+    await ouvrirOnglet(/Factures/);
+    expect(screen.getByRole("tab", { name: /Factures/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("region", { name: "Mes licences" })).not.toBeInTheDocument();
   });
 });

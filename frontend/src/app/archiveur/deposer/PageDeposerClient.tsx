@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleCheck, Film, Upload } from "lucide-react";
-import Link from "next/link";
+import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChoixLangues } from "@/components/ChoixLangues";
@@ -143,7 +143,8 @@ export function PageDeposerClient() {
 
       <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[1fr_420px]">
         {/* Colonne de gauche : fichier et informations */}
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* Fichier et informations sur un panneau, comme les choix de droite : deux blocs nets. */}
+        <div className="flex min-w-0 flex-col gap-4 self-start rounded-xl border border-bordure bg-surface p-6">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -156,8 +157,8 @@ export function PageDeposerClient() {
               choisir(e.dataTransfer.files[0]);
             }}
             className={cx(
-              "flex flex-col items-center gap-3 rounded-xl border-2 border-dashed bg-surface px-6 py-10 text-center",
-              survol ? "border-encre" : "border-bordure-forte",
+              "flex flex-col items-center gap-3 rounded-xl border-2 border-dashed bg-fond px-6 py-10 text-center",
+              survol ? "border-accent" : "border-bordure-forte",
             )}
           >
             {apercuLocal && fichier?.type.startsWith("video/") ? (
@@ -194,7 +195,7 @@ export function PageDeposerClient() {
           </div>
 
           {fichier && (
-            <div className="flex items-center gap-4 rounded-xl border border-bordure px-5 py-4">
+            <div className="flex items-center gap-4 rounded-xl border border-bordure bg-fond px-5 py-4">
               <Film aria-hidden="true" className="size-5 shrink-0 text-secondaire" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-corps font-medium text-encre">
@@ -277,7 +278,7 @@ export function PageDeposerClient() {
             <MentionIA className="mt-4">{MENTIONS.traitementLocal}</MentionIA>
           </fieldset>
 
-          <fieldset className="rounded-xl border border-bordure p-6">
+          <fieldset className="rounded-xl border border-bordure bg-surface p-6">
             <legend className="sr-only">Droits et accords</legend>
             <h2 aria-hidden="true" className="text-h3 font-semibold">
               Droits et accords
@@ -326,9 +327,9 @@ export function PageDeposerClient() {
             libelle={
               <>
                 J&apos;accepte les{" "}
-                <Link href="/conditions" className="underline hover:no-underline" target="_blank">
+                <LienDocument document="conditions" className="underline hover:no-underline">
                   conditions de dépôt des archiveurs
-                </Link>
+                </LienDocument>
               </>
             }
             checked={conditions}
