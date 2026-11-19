@@ -88,6 +88,7 @@ class UtilisateurPublic(BaseModel):
     organisation: str | None = None
     telephone: str | None = None
     preferences: dict[str, bool] = {}
+    statut_verification: str = "verifie"
     cree_le: datetime
     # Équipe Eterna : le code de sécurité reste à entrer pour cette session (A4).
     code_requis: bool = False

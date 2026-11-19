@@ -15,6 +15,9 @@ const PARAMETRES = {
   rib_fin: null as string | null,
   frequence_virement: "mensuel",
   archives_publiees: 2,
+  statut_verification: "verifie",
+  motif_verification: null,
+  document_envoye: true,
 };
 
 function fausseApi() {

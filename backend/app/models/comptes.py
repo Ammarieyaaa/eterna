@@ -14,6 +14,7 @@ ROLES = ("createur", "archiveur", "admin")
 
 
 FREQUENCES_VIREMENT = ("mensuel", "trimestriel")
+STATUTS_VERIFICATION = ("a_verifier", "verifie", "refuse")
 
 
 class Utilisateur(AvecId, AvecCreation, Base):
@@ -21,6 +22,7 @@ class Utilisateur(AvecId, AvecCreation, Base):
     __table_args__ = (
         choix("role", ROLES),
         choix("frequence_virement", FREQUENCES_VIREMENT),
+        choix("statut_verification", STATUTS_VERIFICATION),
     )
 
     email: Mapped[str] = mapped_column(String(320), unique=True)
@@ -36,6 +38,17 @@ class Utilisateur(AvecId, AvecCreation, Base):
     frequence_virement: Mapped[str] = mapped_column(
         String(20), default="mensuel", server_default=text("'mensuel'")
     )
+    # Vérification d'un archiveur par l'équipe (D3) : rien n'est publié avant.
+    # Les comptes créés par l'inscription commencent « a_verifier » (route d'inscription).
+    statut_verification: Mapped[str] = mapped_column(
+        String(20), default="verifie", server_default=text("'verifie'")
+    )
+    cle_document_verification: Mapped[str | None] = mapped_column(String(500))
+    motif_verification: Mapped[str | None] = mapped_column(String(500))
+    verifie_par: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("utilisateur.id", ondelete="SET NULL")
+    )
+    verifie_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Préférences de l'écran Paramètres (B10, C13) : notifications par e-mail.
     preferences: Mapped[dict[str, Any]] = mapped_column(
         JSONB, default=dict, server_default=text("'{}'::jsonb")

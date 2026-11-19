@@ -71,6 +71,8 @@ def inscription(
         organisation=body.organisation.strip() if body.organisation else None,
         telephone=body.telephone.strip() if body.telephone else None,
         mot_de_passe_hash=mot_de_passe_hash,
+        # D3 : un nouvel archiveur est vérifié par l'équipe avant de publier.
+        statut_verification="a_verifier" if body.role == "archiveur" else "verifie",
     )
     db.add(nouvel_utilisateur)
     db.flush()

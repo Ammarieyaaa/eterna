@@ -5,12 +5,13 @@ ses licences vendues). Les montants sont en millimes ; la part de l'archiveur es
 celle enregistrée sur chaque licence par l'API (règle 11 : 70 %).
 """
 
+import io
 import re
 import uuid
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -241,6 +242,10 @@ class ParametresArchiveur(BaseModel):
     rib_fin: str | None
     frequence_virement: str
     archives_publiees: int
+    # D3 : vérification du compte par l'équipe Eterna avant la première publication.
+    statut_verification: str
+    motif_verification: str | None
+    document_envoye: bool
 
 
 class MiseAJourVirements(BaseModel):
@@ -281,6 +286,9 @@ def _parametres(db: Session, u: Utilisateur) -> ParametresArchiveur:
         rib_fin=u.rib[-4:] if u.rib else None,
         frequence_virement=u.frequence_virement,
         archives_publiees=int(publiees or 0),
+        statut_verification=u.statut_verification,
+        motif_verification=u.motif_verification,
+        document_envoye=bool(u.cle_document_verification),
     )
 
 
@@ -351,3 +359,48 @@ def retirer_toutes_mes_archives(
         )
     db.commit()
     return {"archives_retirees": len(archives)}
+
+
+TYPES_DOCUMENT = {"application/pdf", "image/jpeg", "image/png"}
+TAILLE_MAX_DOCUMENT = 10 * 1024 * 1024
+
+
+@router.post("/document", response_model=ParametresArchiveur)
+@limiter.limit("10/hour")
+def envoyer_document(
+    request: Request,
+    utilisateur: Archiveur,
+    db: Base,
+    document: Annotated[UploadFile, File()],
+) -> ParametresArchiveur:
+    """Statuts, preuve de droits ou pièce d'identité, pour la vérification du compte (D3).
+
+    Rangé avec les originaux (jamais public) ; l'équipe le lit par un lien signé court.
+    Un nouvel envoi remet le compte « à vérifier » s'il avait été refusé.
+    """
+    if document.content_type not in TYPES_DOCUMENT:
+        raise HTTPException(415, "Envoyez un PDF, un JPEG ou un PNG.")
+    contenu = document.file.read(TAILLE_MAX_DOCUMENT + 1)
+    if len(contenu) > TAILLE_MAX_DOCUMENT:
+        raise HTTPException(413, "Le document dépasse 10 Mo.")
+    if not contenu:
+        raise HTTPException(422, "Le document est vide.")
+    ancien = utilisateur.cle_document_verification
+    utilisateur.cle_document_verification = stockage.deposer_document(
+        io.BytesIO(contenu), document.filename, prefixe="pieces/verification"
+    )
+    if ancien:
+        stockage.supprimer_document(ancien)
+    if utilisateur.statut_verification == "refuse":
+        utilisateur.statut_verification, utilisateur.motif_verification = (
+            "a_verifier",
+            None,
+        )
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="archiveur.document_envoye",
+        objet=utilisateur,
+    )
+    db.commit()
+    return _parametres(db, utilisateur)
