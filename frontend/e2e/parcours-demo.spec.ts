@@ -73,7 +73,7 @@ test("parcours de démo : déposer, signer, retrouver, obtenir une licence", asy
       await page.getByLabel("Lieu").fill("Tunis, Tunisie");
       // « Langues parlées » est une liste à choix multiples (UX-08) : on l'ouvre, on coche, on ferme.
       await page.getByRole("button", { name: /Langues parlées/ }).click();
-      await page.getByLabel("Français", { exact: true }).check();
+      await page.getByRole("group", { name: "Langues parlées" }).getByLabel("Français", { exact: true }).check();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("button", { name: /Langues parlées/ })).toContainText("français");
       await page.getByLabel("Je détiens les droits de cette archive").check();
