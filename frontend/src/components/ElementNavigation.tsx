@@ -20,11 +20,13 @@ type Props = EntreeNavigation & {
   styleActif: "sureleve" | "carte";
   /** Racine de l'espace : ne devient active que sur sa propre page. */
   exact?: boolean;
+  /** Imposé par le parent (rubriques en `?onglet=` de Mon espace) ; sinon, d'après le chemin. */
+  actif?: boolean;
 };
 
-export function ElementNavigation({ libelle, href, icone, compteur, styleCompteur, styleActif, exact }: Props) {
+export function ElementNavigation({ libelle, href, icone, compteur, styleCompteur, styleActif, exact, actif: impose }: Props) {
   const chemin = usePathname();
-  const actif = exact ? chemin === href : chemin === href || chemin.startsWith(`${href}/`);
+  const actif = impose ?? (exact ? chemin === href : chemin === href || chemin.startsWith(`${href}/`));
   const aCompteur = compteur !== undefined && compteur > 0;
   return (
     <li className="shrink-0 lg:shrink">

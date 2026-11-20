@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { cx } from "@/lib/classes";
+import type { Utilisateur } from "@/lib/utilisateur";
+import { BoutonTheme } from "./BoutonTheme";
+import { ChampRecherche } from "./ChampRecherche";
+import { Logo } from "./Logo";
+import { MenuCompte } from "./MenuCompte";
+
+/**
+ * En-tête de l'espace créateur (Mon espace), sur le modèle de l'espace archiveur : logo
+ * (mobile), recherche de séquences (B2), « Voir le site », thème, compte (menu).
+ */
+export function EnTeteCreateur({ utilisateur, className }: { utilisateur: Utilisateur; className?: string }) {
+  return (
+    <header className={cx("border-b border-bordure bg-fond lg:col-start-2 lg:row-start-1", className)}>
+      <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-12">
+        <Logo href="/mon-espace" libelle="Eterna, mon espace" className="lg:hidden" />
+        <ChampRecherche
+          taille="compact"
+          action="/recherche"
+          libelle="Rechercher une séquence"
+          placeholder="Rechercher une scène, un lieu, une langue"
+          className="hidden w-full max-w-[260px] lg:flex xl:max-w-[420px]"
+        />
+        <div className="flex-1" />
+        <Link href="/" className="hidden whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
+          Voir le site
+        </Link>
+        <BoutonTheme />
+        <MenuCompte utilisateur={utilisateur} libelle={utilisateur.nom} />
+      </div>
+    </header>
+  );
+}
