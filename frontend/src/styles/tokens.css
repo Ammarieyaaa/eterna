@@ -149,7 +149,9 @@ html {
 /* ===================== Mode sombre et salle de cinéma =====================
  * Mode sombre : choisi avec le bouton de l'en-tête (BoutonTheme), retenu dans le navigateur,
  * posé sur <html> avant l'affichage (app/layout.tsx), donc sans éclair de la mauvaise couleur. */
-html[data-theme="sombre"] {
+/* « zone-sombre » : un bandeau écran (noir) prend les jetons du mode sombre, déjà vérifiés AA. */
+html[data-theme="sombre"],
+.zone-sombre {
   --color-fond: #140c0d;
   --color-surface: #1e1416;
   --color-sureleve: #2a1c1f;

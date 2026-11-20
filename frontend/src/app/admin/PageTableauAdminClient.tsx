@@ -4,6 +4,7 @@ import { Coins, FileCheck, Flag, Mail, User } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
+import { BarrePartage, BarresListe, HistogrammeJours } from "@/components/Graphiques";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import {
@@ -13,12 +14,13 @@ import {
   SUJETS_CONTACT,
   type MessageContact,
   type Resume,
+  type Statistiques,
   type Tableau,
 } from "@/lib/admin";
 import { api } from "@/lib/api";
-import { formaterPrix } from "@/lib/recherche";
+import { formaterPrix, nomLangue } from "@/lib/recherche";
 
-type Donnees = { resume: Resume; tableau: Tableau; messages: MessageContact[] };
+type Donnees = { resume: Resume; tableau: Tableau; messages: MessageContact[]; stats: Statistiques | null };
 
 const ICONE = { "aria-hidden": true, className: "size-5 shrink-0 text-encre", strokeWidth: 1.5 } as const;
 
@@ -33,8 +35,10 @@ export function PageTableauAdminClient() {
       api.lire<Resume>("/admin/resume"),
       api.lire<Tableau>("/admin/tableau"),
       api.lire<MessageContact[]>("/admin/messages"),
+      // Les graphiques enrichissent l'écran ; s'ils manquent, le reste s'affiche.
+      api.lire<Statistiques>("/admin/statistiques").catch(() => null),
     ])
-      .then(([resume, tableau, messages]) => setDonnees({ resume, tableau, messages }))
+      .then(([resume, tableau, messages, stats]) => setDonnees({ resume, tableau, messages, stats }))
       .catch(() => setErreur(true));
   }, []);
   useEffect(charger, [charger]);
@@ -67,7 +71,7 @@ export function PageTableauAdminClient() {
   );
 }
 
-function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }: { donnees: Donnees; marquerTraite: (id: string) => Promise<void> }) {
+function Contenu({ donnees: { resume: r, tableau: t, messages, stats }, marquerTraite }: { donnees: Donnees; marquerTraite: (id: string) => Promise<void> }) {
   const attente = r.en_attente;
   const retraits = attente.retraits + attente.signalements;
   const nouveaux = messages.filter((m) => m.statut === "nouveau");
@@ -114,6 +118,8 @@ function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }
         <Indicateur libelle="Archiveurs actifs" valeur={String(t.archiveurs_actifs)} detail={`${t.nouveaux_archiveurs_mois} nouveau${t.nouveaux_archiveurs_mois > 1 ? "x" : ""} ce mois`} />
         <Indicateur libelle="Séquences publiées" valeur={String(t.sequences_publiees)} detail="visibles dans la recherche" />
       </div>
+
+      {stats && <Graphiques stats={stats} resume={r} />}
 
       <section aria-labelledby="titre-a-traiter" className="rounded-xl border border-bordure bg-surface p-6">
         <h2 id="titre-a-traiter" className="text-h3 font-semibold">
@@ -195,6 +201,102 @@ function Contenu({ donnees: { resume: r, tableau: t, messages }, marquerTraite }
             </li>
           ))}
         </ul>
+      </section>
+    </>
+  );
+}
+
+const USAGES = [
+  ["documentaire", "Documentaire"],
+  ["reseaux", "Réseaux sociaux"],
+  ["education", "Éducation (gratuite)"],
+] as const;
+
+/** Les licences des 30 derniers jours, le partage du mois, les usages et le catalogue. */
+function Graphiques({ stats: s, resume: r }: { stats: Statistiques; resume: Resume }) {
+  const licences = s.jours.reduce((n, j) => n + j.licences, 0);
+  const montant = s.jours.reduce((n, j) => n + j.montant_millimes, 0);
+  const archiveurs = r.ventes_du_mois_millimes - r.part_eterna_du_mois_millimes;
+  const heures = Math.round((s.secondes_archives / 3600) * 10) / 10;
+  return (
+    <>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+        <section aria-labelledby="titre-licences-30" className="rounded-xl border border-bordure bg-surface p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="titre-licences-30" className="text-h3 font-semibold">
+              Licences des 30 derniers jours
+            </h2>
+            <p className="text-petit text-secondaire">
+              <span className="font-medium text-encre">{licences}</span> licence{licences > 1 ? "s" : ""},{" "}
+              <span className="font-medium text-encre">{formaterPrix(montant)}</span> encaissés
+            </p>
+          </div>
+          <HistogrammeJours
+            className="mt-6"
+            jours={s.jours.map((j) => ({ date: j.date, valeur: j.licences }))}
+            libelle="Licences actives créées par jour, sur les 30 derniers jours"
+            formater={(v) => `${v} licence${v > 1 ? "s" : ""}`}
+          />
+        </section>
+        <section aria-labelledby="titre-usages" className="rounded-xl border border-bordure bg-surface p-6">
+          <h2 id="titre-usages" className="text-h3 font-semibold">
+            Usages des licences
+          </h2>
+          <div className="mt-5">
+            <BarresListe
+              libelle="Licences actives par usage"
+              lignes={USAGES.map(([cle, libelle]) => ({ libelle, valeur: s.usages[cle] ?? 0 }))}
+            />
+          </div>
+          {r.ventes_du_mois_millimes > 0 && (
+            <div className="mt-6 border-t border-bordure pt-5">
+              <p className="mb-3 text-petit font-medium text-encre">
+                Partage des {formaterPrix(r.ventes_du_mois_millimes)} vendus ce mois
+              </p>
+              <BarrePartage
+                libelle={`Partage des ventes du mois : ${formaterPrix(archiveurs)} pour les archiveurs, ${formaterPrix(r.part_eterna_du_mois_millimes)} pour Eterna`}
+                parts={[
+                  { libelle: "70 % archiveurs", valeur: archiveurs, texte: formaterPrix(archiveurs), principale: true },
+                  { libelle: "30 % Eterna", valeur: r.part_eterna_du_mois_millimes, texte: formaterPrix(r.part_eterna_du_mois_millimes) },
+                ]}
+              />
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section aria-labelledby="titre-catalogue" className="rounded-xl border border-bordure bg-surface p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="titre-catalogue" className="text-h3 font-semibold">
+            Catalogue
+          </h2>
+          <p className="text-petit text-secondaire">
+            <span className="font-medium text-encre">{String(heures).replace(".", ",")} h</span> d&apos;archives déposées
+          </p>
+        </div>
+        <div className="mt-5 grid gap-8 md:grid-cols-2">
+          <div>
+            <p className="mb-3 text-petit font-medium text-encre">Séquences</p>
+            <BarresListe
+              libelle="Séquences par statut"
+              lignes={[
+                { libelle: "Publiées, visibles dans la recherche", valeur: s.sequences.publiee ?? 0 },
+                { libelle: "En vérification par leur archiveur", valeur: s.sequences.brouillon ?? 0 },
+                { libelle: "Bloquées (droits ou accord manquant)", valeur: s.sequences.bloquee ?? 0 },
+              ]}
+            />
+          </div>
+          {s.langues.length > 0 && (
+            <div>
+              <p className="mb-3 text-petit font-medium text-encre">Langues parlées dans les archives</p>
+              <BarresListe
+                libelle="Archives par langue parlée"
+                lignes={s.langues.map((l) => ({ libelle: nomLangue(l.code) ?? l.code, valeur: l.archives }))}
+                formater={(v) => `${v} archive${v > 1 ? "s" : ""}`}
+              />
+            </div>
+          )}
+        </div>
       </section>
     </>
   );

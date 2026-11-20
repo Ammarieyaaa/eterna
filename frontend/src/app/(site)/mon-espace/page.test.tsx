@@ -96,6 +96,18 @@ describe("B8 · mon espace", () => {
     expect(section.getByRole("link", { name: /Attestation \(PDF\)/ })).toHaveAttribute("href", "/api/licences/l1/attestation.pdf");
   });
 
+  it("vue d'ensemble : licences, montant payé, part des archiveurs et pellicule des séquences", async () => {
+    fausseApi();
+    render(<PageMonEspaceClient />);
+    const apercu = within(await screen.findByRole("region", { name: "Vue d'ensemble" }));
+    expect(apercu.getByText("licence active")).toBeInTheDocument();
+    expect(apercu.getByText("demande éducation en cours")).toBeInTheDocument();
+    expect(apercu.getByRole("img", { name: "Partage de vos achats : 63 DT aux archiveurs, 27 DT à Eterna" })).toBeInTheDocument();
+    const pellicule = within(apercu.getByRole("list", { name: "Vos séquences sous licence" }));
+    expect(pellicule.getByRole("link", { name: /Premier hiver à Montréal/ })).toHaveAttribute("href", "/sequences/s1");
+    expect(apercu.getByRole("link", { name: "Trouver une séquence" })).toHaveAttribute("href", "/recherche");
+  });
+
   it("demandes éducation : en attente, refusée avec la raison et un nouveau justificatif", async () => {
     fausseApi();
     render(<PageMonEspaceClient />);
