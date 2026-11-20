@@ -12,6 +12,7 @@ type Envoi = {
   expire_dans_s: number;
   telephone_fin: string | null;
   mode_demo: boolean;
+  envoye_a?: string | null;
   code: string | null;
 };
 
@@ -41,7 +42,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
       setEnvoi(reponse);
       setBloque(false);
       setRenvoye(renvoi);
-      // Mode démo : aucun SMS n'est envoyé, le code simulé est déjà dans les cases.
+      // Mode démo sans e-mail : rien n'est envoyé, le code simulé est déjà dans les cases.
       setChiffres(reponse.mode_demo && reponse.code ? reponse.code.split("") : vide());
     } catch (e) {
       if (e instanceof ErreurApi && e.statut === 401) {
@@ -83,7 +84,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
       setChiffres((avant) => avant.map((c, i) => (i === index ? "" : c)));
       return;
     }
-    // La saisie automatique du code reçu par SMS arrive d'un coup dans une case.
+    // La saisie automatique du code reçu (e-mail) arrive d'un coup dans une case.
     remplir(index, valeur.length > 1 ? valeur : valeur.slice(-1));
   }
 
@@ -134,8 +135,8 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
     <div className="mx-auto w-full max-w-[468px] px-6 pb-16 pt-12 sm:pt-[112px]">
       <h1 className="text-h1 font-semibold text-encre">Code de sécurité</h1>
       <p className="mt-5 text-corps text-secondaire">
-        Ce compte fait partie de l’équipe Eterna. Entrez le code envoyé sur votre téléphone
-        {envoi?.telephone_fin ? ` se terminant par ${envoi.telephone_fin}` : ""}.
+        Ce compte fait partie de l’équipe Eterna. Entrez le code envoyé par e-mail
+        {envoi?.envoye_a ? ` à ${envoi.envoye_a}` : ""}.
       </p>
 
       {envoiEnCours && !envoi ? (
@@ -154,7 +155,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
         <form onSubmit={valider} noValidate className="mt-6">
           {envoi?.mode_demo && (
             <p className="mb-4 rounded-lg bg-surface px-4 py-3 text-petit text-secondaire">
-              Mode démo : code simulé, aucun SMS envoyé.
+              Mode démo : code simulé, aucun e-mail envoyé.
             </p>
           )}
           <fieldset>

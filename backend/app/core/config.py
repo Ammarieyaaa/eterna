@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     origines_autorisees: str = "http://localhost:3000"
     cookie_secure: bool = False
     mode_demo: bool = False
+    # Envoi des codes de sécurité par e-mail (SMTP). Vide : pas d'envoi ; en MODE_DEMO,
+    # le code s'affiche alors à l'écran. Gmail : smtp.gmail.com, port 587, et un « mot de
+    # passe d'application » (pas le mot de passe du compte). Jamais dans le dépôt.
+    smtp_hote: str = ""
+    smtp_port: int = 587
+    smtp_utilisateur: str = ""
+    smtp_mot_de_passe: str = ""
+    smtp_expediteur: str = ""  # vide : smtp_utilisateur
 
     # Transcription (worker, règle 5 : tout tourne en local).
     whisper_modele: str = "small"
