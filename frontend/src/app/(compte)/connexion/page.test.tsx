@@ -66,7 +66,7 @@ describe("PageConnexionClient – Connexion (A1)", () => {
     ).toBeInTheDocument();
   });
 
-  it("affiche les boutons Google et Microsoft désactivés avec la mention « Bientôt »", () => {
+  it("affiche les boutons Google et Microsoft, actifs et sans la mention « Bientôt »", async () => {
     render(<PageConnexionClient />);
 
     const boutonGoogle = screen.getByRole("button", {
@@ -76,10 +76,12 @@ describe("PageConnexionClient – Connexion (A1)", () => {
       name: /Continuer avec Microsoft/i,
     });
 
-    expect(boutonGoogle).toBeDisabled();
-    expect(boutonMicrosoft).toBeDisabled();
-    expect(boutonGoogle).toHaveTextContent("Bientôt");
-    expect(boutonMicrosoft).toHaveTextContent("Bientôt");
+    expect(boutonGoogle).toBeEnabled();
+    expect(boutonMicrosoft).toBeEnabled();
+    expect(screen.queryByText("Bientôt")).not.toBeInTheDocument();
+    // Le clic ne fait rien pour l'instant : on reste sur la page, sans appel à l'API.
+    await userEvent.click(boutonGoogle);
+    expect(boutonGoogle).toBeInTheDocument();
   });
 
   it("« Accès équipe Eterna » explique le code de sécurité, sans adresse inventée", async () => {

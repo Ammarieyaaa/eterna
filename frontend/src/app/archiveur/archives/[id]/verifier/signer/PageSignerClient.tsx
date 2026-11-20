@@ -15,7 +15,6 @@ import {
   etapePrecedente,
   urlEtape,
   recapitulatif,
-  telephoneMasque,
   texteEngagement,
   type EtatVerification,
   type SequenceAVerifier,
@@ -24,7 +23,7 @@ import {
 type Moi = { nom: string; organisation: string | null; telephone: string | null };
 type Archive = { id: string; titre: string; options_ia: Record<string, unknown> };
 type Donnees = { archive: Archive; verification: EtatVerification; sequences: SequenceAVerifier[]; moi: Moi };
-type Code = { expire_dans_s: number; mode_demo: boolean; code: string | null };
+type Code = { expire_dans_s: number; mode_demo: boolean; code: string | null; envoye_a?: string | null };
 
 type Etat = { etat: "chargement" } | { etat: "pret"; donnees: Donnees } | { etat: "erreur"; message: string };
 
@@ -120,7 +119,6 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
   const sousTitresARelire = aValider.find((e) => e.etape === "sous_titres");
   const recap = recapitulatif(sequences);
   const options = archive.options_ia ?? {};
-  const telephone = telephoneMasque(moi.telephone);
   const sansSequence = sequences.length === 0;
   const pret =
     !envoi &&
@@ -254,12 +252,20 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
             <p role="status" className="flex items-start gap-2 rounded-lg bg-surface p-3 text-petit text-encre">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
               <span>
-                Mode démo : code simulé, aucun SMS envoyé. Code : <strong className="font-semibold">{envoiCode.code}</strong>
+                Mode démo : code simulé, aucun e-mail envoyé. Code : <strong className="font-semibold">{envoiCode.code}</strong>
+              </span>
+            </p>
+          )}
+          {envoiCode?.envoye_a && (
+            <p role="status" className="flex items-start gap-2 rounded-lg bg-surface p-3 text-petit text-encre">
+              <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+              <span>
+                Code envoyé par e-mail à {envoiCode.envoye_a}. Il est valable 10 minutes.
               </span>
             </p>
           )}
           <Champ
-            libelle={telephone ? `Code reçu par SMS au ${telephone}` : "Code reçu par SMS"}
+            libelle={envoiCode?.envoye_a ? `Code reçu par e-mail (${envoiCode.envoye_a})` : "Code reçu par e-mail"}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
