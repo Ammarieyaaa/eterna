@@ -20,6 +20,16 @@ export type Resume = {
   };
 };
 
+/** Données des graphiques de D1 (GET /admin/statistiques) : rien n'y est extrapolé. */
+export type Statistiques = {
+  jours: Array<{ date: string; licences: number; montant_millimes: number }>;
+  usages: Partial<Record<"documentaire" | "reseaux" | "education", number>>;
+  sequences: Partial<Record<"brouillon" | "publiee" | "bloquee", number>>;
+  archives: Partial<Record<string, number>>;
+  secondes_archives: number;
+  langues: Array<{ code: string; archives: number }>;
+};
+
 export type Tableau = {
   periode: string;
   archiveurs_actifs: number;
