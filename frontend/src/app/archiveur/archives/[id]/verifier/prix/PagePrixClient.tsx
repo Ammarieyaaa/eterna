@@ -168,7 +168,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                               <span className="block font-narrow text-meta text-secondaire">{s.prix_propose.raison}</span>
                             </>
                           ) : (
-                            <span className="text-petit text-secondaire">—</span>
+                            <span className="text-petit text-secondaire">Aucune proposition</span>
                           )}
                         </td>
                       )}
@@ -186,7 +186,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                         />
                         <span className="ml-2 text-petit text-secondaire">DT</span>
                       </td>
-                      <td className="py-3 pr-4 text-corps">{prix ? formaterPrix(partArchiveur(prix)) : "—"}</td>
+                      <td className="py-3 pr-4 text-corps">{prix ? formaterPrix(partArchiveur(prix)) : "Prix à fixer"}</td>
                       <td className="py-3">
                         <input
                           type="checkbox"

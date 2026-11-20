@@ -171,7 +171,7 @@ export function PagePaiementClient({
       >
         <AlertCircle aria-hidden="true" className="size-4 shrink-0 text-secondaire" strokeWidth={1.75} />
         <span>
-          <strong className="font-medium">Paiement simulé pour la démo</strong> — aucune somme
+          <strong className="font-medium">Paiement simulé pour la démo :</strong> aucune somme
           n&apos;est prélevée et aucun numéro de carte n&apos;est enregistré.
         </span>
       </div>
@@ -259,7 +259,7 @@ export function PagePaiementClient({
             </span>
           </div>
 
-          {/* Commission — Règle 11 */}
+          {/* Commission (règle 11) */}
           {licence.prix_millimes > 0 && (
             <p className="mt-2 text-petit text-secondaire">
               dont {formaterPrix(licence.part_archiveur_millimes)} pour l&apos;archiveur et{" "}
@@ -323,7 +323,7 @@ export const CARTE_DEMO = {
 };
 
 /**
- * Carte bancaire — démonstration seulement : les champs sont pré-remplis avec une carte fictive
+ * Carte bancaire, démonstration seulement : les champs sont pré-remplis avec une carte fictive
  * et ne se modifient pas. Personne ne tape sa vraie carte, et rien n'est envoyé à l'API.
  */
 function FormulaireCarte() {
@@ -355,7 +355,7 @@ function FormulaireCarte() {
   );
 }
 
-/** e-DINAR — instructions de paiement La Poste tunisienne. */
+/** e-DINAR : instructions de paiement de La Poste tunisienne. */
 function FormulaireEDinar() {
   return (
     <div
@@ -366,7 +366,7 @@ function FormulaireEDinar() {
       <div className="flex items-start gap-3">
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-secondaire" strokeWidth={1.5} />
         <div>
-          <p className="text-corps font-medium text-encre">e-DINAR — La Poste tunisienne</p>
+          <p className="text-corps font-medium text-encre">e-DINAR, La Poste tunisienne</p>
           <p className="mt-2 text-petit text-secondaire">
             En démo, aucune connexion à e-DINAR n&apos;a lieu : « Payer » simule le paiement.
             Aucun identifiant e-DINAR n&apos;est demandé.
@@ -377,7 +377,7 @@ function FormulaireEDinar() {
   );
 }
 
-/** Flouci — code QR simulé. */
+/** Flouci : code QR simulé. */
 function FormulaireFlouci() {
   return (
     <div
@@ -385,11 +385,11 @@ function FormulaireFlouci() {
       aria-label="Paiement Flouci"
       className="rounded-xl border border-bordure p-6"
     >
-      <p className="text-corps font-medium text-encre">Flouci — Application mobile</p>
+      <p className="text-corps font-medium text-encre">Flouci, application mobile</p>
       <p className="mt-2 text-petit text-secondaire">
         En démo, ce code n&apos;est pas un vrai code Flouci : « Payer » simule le paiement.
       </p>
-      {/* Code QR de démonstration — aucune transaction réelle */}
+      {/* Code QR de démonstration : aucune transaction réelle */}
       <div
         aria-label="Code QR de démonstration (aucun paiement réel)"
         className="mt-4 flex size-32 items-center justify-center rounded-lg border border-bordure bg-surface text-petit text-secondaire"
@@ -400,7 +400,7 @@ function FormulaireFlouci() {
   );
 }
 
-/** PayPal — instructions. */
+/** PayPal : instructions. */
 function FormulairePayPal() {
   return (
     <div
@@ -411,7 +411,7 @@ function FormulairePayPal() {
       <div className="flex items-start gap-3">
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-secondaire" strokeWidth={1.5} />
         <div>
-          <p className="text-corps font-medium text-encre">PayPal — Compte PayPal</p>
+          <p className="text-corps font-medium text-encre">PayPal, compte PayPal</p>
           <p className="mt-2 text-petit text-secondaire">
             En démo, aucune redirection vers PayPal n&apos;a lieu : « Payer » simule le paiement.
             Aucun compte PayPal n&apos;est débité.
