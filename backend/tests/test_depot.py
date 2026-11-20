@@ -203,12 +203,17 @@ def test_fichier_ni_video_ni_audio_refuse(
 
 
 @ffmpeg_absent
-def test_video_sans_son_refusee(db, connecte, tmp_path):
+def test_film_muet_accepte(db, connecte, tmp_path):
+    """Une vidéo sans piste son (film muet) est une archive : elle est acceptée, que les
+    sous-titres soient demandés ou non (ils sont facultatifs)."""
+    options = {"sequences": True, "sous_titres": False, "titres": False, "prix": False}
     reponse = _deposer(
-        connecte(_utilisateur(db, "archiveur")), _media(tmp_path, son=False)
+        connecte(_utilisateur(db, "archiveur")),
+        _media(tmp_path, son=False),
+        options=json.dumps(options),
     )
-    assert reponse.status_code == 422
-    assert "piste son" in reponse.json()["detail"]
+    assert reponse.status_code == 201, reponse.text
+    assert reponse.json()["statut"] == "en_preparation"
 
 
 @ffmpeg_absent
