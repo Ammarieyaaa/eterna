@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, Lock } from "lucide-react";
+import { Check, Download, Lock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LienBouton } from "@/components/Bouton";
+import { classesBouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
 import {
@@ -103,8 +103,9 @@ export function PagePublieeClient({ archiveId }: { archiveId: string }) {
               <a
                 href={`${BASE_API}/archives/${archiveId}/attestation.pdf`}
                 download
-                className="text-petit font-medium text-encre underline underline-offset-2 hover:no-underline"
+                className={classesBouton("primaire", "petit")}
               >
+                <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 Télécharger (PDF)
               </a>
             }

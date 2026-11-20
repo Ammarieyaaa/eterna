@@ -1,6 +1,6 @@
 """Service licences : calcul des tarifs, partage 70/30 et logique métier.
 
-Règle 11 : commission transparente — 70 % pour l'archiveur, 30 % pour Eterna,
+Règle 11 : commission transparente : 70 % pour l'archiveur, 30 % pour Eterna,
 visible des deux côtés. Tous les montants sont en millimes (entiers).
 
 Tarifs :

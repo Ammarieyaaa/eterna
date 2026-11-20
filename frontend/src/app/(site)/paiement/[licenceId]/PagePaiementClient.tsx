@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from "lucide-react";
+import { EnTeteParcours } from "@/components/EnTeteParcours";
 import Link from "next/link";
 import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,9 @@ export function PagePaiementClient({
   // Chargement de la licence depuis l'API
   useEffect(() => {
     if (!connecte) {
-      router.push(`/connexion?suite=${encodeURIComponent(`/paiement/${licenceId}`)}`);
+      router.push(
+        `/connexion?suite=${encodeURIComponent(`/paiement/${licenceId}`)}`,
+      );
       return;
     }
     let annule = false;
@@ -80,7 +83,8 @@ export function PagePaiementClient({
       .catch((e: unknown) => {
         if (annule) return;
         const message =
-          e instanceof ErreurApi && (e.code === "introuvable" || e.code === "interdit")
+          e instanceof ErreurApi &&
+          (e.code === "introuvable" || e.code === "interdit")
             ? "Cette licence est introuvable dans votre compte."
             : e instanceof Error
               ? e.message
@@ -124,7 +128,11 @@ export function PagePaiementClient({
   if (etat.etat === "erreur") {
     return (
       <div className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
-        <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />
+        <EtatEcran
+          etat="erreur"
+          message={etat.message}
+          reessayer={() => setEssai((n) => n + 1)}
+        />
       </div>
     );
   }
@@ -136,7 +144,10 @@ export function PagePaiementClient({
           etat="vide"
           message="Aucune licence trouvée. Retournez à la recherche pour en créer une."
           action={
-            <Link href="/recherche" className="text-petit text-encre underline hover:no-underline">
+            <Link
+              href="/recherche"
+              className="text-petit text-encre underline hover:no-underline"
+            >
               Retour à la recherche
             </Link>
           }
@@ -147,154 +158,190 @@ export function PagePaiementClient({
 
   const { licence } = etat;
   const usageLabel =
-    USAGES_LICENCE.find((u) => u.usage === licence.usage)?.libelle ?? licence.usage;
+    USAGES_LICENCE.find((u) => u.usage === licence.usage)?.libelle ??
+    licence.usage;
   const duree = dureeLicence(licence.debut, licence.fin);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
-      {/* Lien retour */}
-      <Link
-        href={`/sequences/${licence.sequence_id}/licence`}
-        className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        Retour à la licence
-      </Link>
-
-      {/* Titre */}
-      <h1 className="mt-4 text-h1 font-semibold">Paiement</h1>
-
-      {/* Bandeau paiement simulé */}
-      <div
-        role="status"
-        className="mt-4 flex items-center gap-2 rounded-lg border border-bordure bg-surface px-4 py-3 text-petit text-encre"
-      >
-        <AlertCircle aria-hidden="true" className="size-4 shrink-0 text-secondaire" strokeWidth={1.75} />
-        <span>
-          <strong className="font-medium">Paiement simulé pour la démo</strong> — aucune somme
-          n&apos;est prélevée et aucun numéro de carte n&apos;est enregistré.
-        </span>
-      </div>
-
-      {/* Corps : formulaire + récapitulatif */}
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
-        {/* ---- Colonne gauche : moyen + formulaire ---- */}
-        <div className="flex min-w-0 flex-col gap-6">
-          {/* Choix du moyen */}
-          <fieldset>
-            <legend className="text-h3 font-semibold">Moyen de paiement</legend>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {MOYENS.map((m) => (
-                <label
-                  key={m.id}
-                  className={cx(
-                    "flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors",
-                    "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre",
-                    moyen === m.id ? "border-encre bg-surface" : "border-bordure hover:bg-surface/60",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="moyen"
-                    value={m.id}
-                    checked={moyen === m.id}
-                    onChange={() => setMoyen(m.id)}
-                    className="sr-only"
-                  />
-                  <span className="text-corps font-medium text-encre">{m.titre}</span>
-                  <span className="text-petit text-secondaire">{m.sousTitre}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {/* Formulaire selon le moyen */}
-          <FormulaireMoyen moyen={moyen} />
+    <div className="pb-24">
+      <EnTeteParcours
+        retour={{
+          href: `/sequences/${licence.sequence_id}/licence`,
+          libelle: "Retour à la licence",
+        }}
+        titre="Paiement"
+        sequence={{
+          titre: licence.sequence_titre ?? "Séquence",
+          detail: licence.archiveur ? `déposé par ${licence.archiveur}` : null,
+          vignette: licence.vignette,
+        }}
+        etape={1}
+      />
+      <div className="mx-auto max-w-[1440px] px-6 pt-8 lg:px-16">
+        {/* Bandeau paiement simulé */}
+        <div
+          role="status"
+          className="mt-4 flex items-center gap-2 rounded-lg border border-bordure bg-surface px-4 py-3 text-petit text-encre"
+        >
+          <AlertCircle
+            aria-hidden="true"
+            className="size-4 shrink-0 text-secondaire"
+            strokeWidth={1.75}
+          />
+          <span>
+            <strong className="font-medium">
+              Paiement simulé pour la démo :
+            </strong>{" "}
+            aucune somme n&apos;est prélevée et aucun numéro de carte n&apos;est
+            enregistré.
+          </span>
         </div>
 
-        {/* ---- Colonne droite : récapitulatif ---- */}
-        <aside
-          aria-labelledby="titre-commande"
-          className="self-start rounded-xl border border-bordure p-7"
-        >
-          <h2 id="titre-commande" className="text-h3 font-semibold">
-            Votre commande
-          </h2>
-
-          {/* Vignette + titre */}
-          <div className="mt-5 flex items-center gap-4">
-            {licence.sequence_titre ? (
-              <div className="relative aspect-[16/9] w-24 shrink-0 overflow-hidden rounded-md bg-sureleve">
-                {/* La vignette est servie par l'API, jamais stockée en local */}
-                <div className="size-full rounded-md bg-sureleve" aria-hidden="true" />
+        {/* Corps : formulaire + récapitulatif */}
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
+          {/* ---- Colonne gauche : moyen + formulaire ---- */}
+          <div className="flex min-w-0 flex-col gap-6">
+            {/* Choix du moyen */}
+            <fieldset>
+              <legend className="text-h3 font-semibold">
+                Moyen de paiement
+              </legend>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {MOYENS.map((m) => (
+                  <label
+                    key={m.id}
+                    className={cx(
+                      "flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors",
+                      "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre",
+                      moyen === m.id
+                        ? "border-encre bg-surface"
+                        : "border-bordure hover:bg-surface/60",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="moyen"
+                      value={m.id}
+                      checked={moyen === m.id}
+                      onChange={() => setMoyen(m.id)}
+                      className="sr-only"
+                    />
+                    <span className="text-corps font-medium text-encre">
+                      {m.titre}
+                    </span>
+                    <span className="text-petit text-secondaire">
+                      {m.sousTitre}
+                    </span>
+                  </label>
+                ))}
               </div>
-            ) : (
-              <div
-                className="aspect-[16/9] w-24 shrink-0 rounded-md bg-sureleve"
-                aria-hidden="true"
-              />
-            )}
-            <div className="min-w-0">
-              <p className="truncate text-corps font-medium text-encre">
-                {licence.sequence_titre ?? "Séquence"}
-              </p>
-              <p className="text-petit text-secondaire">
-                {usageLabel}
-                {duree ? `, ${duree}` : ""}
-              </p>
-            </div>
+            </fieldset>
+
+            {/* Formulaire selon le moyen */}
+            <FormulaireMoyen moyen={moyen} />
           </div>
 
-          {/* Lignes de prix */}
-          <dl className="mt-5 border-t border-bordure pt-4">
-            <LignePrix terme="Licence" valeur={formaterPrix(licence.prix_millimes)} />
-            <LignePrix terme="Frais" valeur="0 DT" />
-          </dl>
-
-          {/* Total */}
-          <div className="mt-4 flex items-baseline justify-between border-t border-bordure pt-4">
-            <span className="text-corps font-medium text-encre">Total</span>
-            <span className="text-h2 font-bold text-encre">
-              {formaterPrix(licence.prix_millimes)}
-            </span>
-          </div>
-
-          {/* Commission — Règle 11 */}
-          {licence.prix_millimes > 0 && (
-            <p className="mt-2 text-petit text-secondaire">
-              dont {formaterPrix(licence.part_archiveur_millimes)} pour l&apos;archiveur et{" "}
-              {formaterPrix(licence.part_eterna_millimes)} pour Eterna
-            </p>
-          )}
-
-          {/* Bouton payer */}
-          {erreurPaiement && (
-            <p role="alert" className="mt-4 text-petit text-erreur">
-              {erreurPaiement}
-            </p>
-          )}
-          <Bouton
-            className="mt-5 w-full"
-            disabled={envoi}
-            onClick={payer}
-            aria-busy={envoi}
+          {/* ---- Colonne droite : récapitulatif ---- */}
+          <aside
+            aria-labelledby="titre-commande"
+            className="self-start rounded-xl border border-bordure p-7"
           >
-            {envoi ? "Paiement en cours…" : `Payer ${formaterPrix(licence.prix_millimes)}`}
-          </Bouton>
+            <h2 id="titre-commande" className="text-h3 font-semibold">
+              Votre commande
+            </h2>
 
-          {/* Mention sécurité */}
-          <p className="mt-3 flex items-start gap-2 text-petit text-secondaire">
-            <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
-            Mode démo : aucun paiement réel, aucune donnée bancaire demandée ni enregistrée.
-          </p>
-          <p className="mt-1 text-petit text-secondaire">
-            En payant, vous acceptez les{" "}
-            <LienDocument document="conditions" className="underline hover:no-underline">
-              conditions de la licence
-            </LienDocument>
-            .
-          </p>
-        </aside>
+            {/* Vignette + titre */}
+            <div className="mt-5 flex items-center gap-4">
+              {licence.sequence_titre ? (
+                <div className="relative aspect-[16/9] w-24 shrink-0 overflow-hidden rounded-md bg-sureleve">
+                  {/* La vignette est servie par l'API, jamais stockée en local */}
+                  <div
+                    className="size-full rounded-md bg-sureleve"
+                    aria-hidden="true"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="aspect-[16/9] w-24 shrink-0 rounded-md bg-sureleve"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-corps font-medium text-encre">
+                  {licence.sequence_titre ?? "Séquence"}
+                </p>
+                <p className="text-petit text-secondaire">
+                  {usageLabel}
+                  {duree ? `, ${duree}` : ""}
+                </p>
+              </div>
+            </div>
+
+            {/* Lignes de prix */}
+            <dl className="mt-5 border-t border-bordure pt-4">
+              <LignePrix
+                terme="Licence"
+                valeur={formaterPrix(licence.prix_millimes)}
+              />
+              <LignePrix terme="Frais" valeur="0 DT" />
+            </dl>
+
+            {/* Total */}
+            <div className="mt-4 flex items-baseline justify-between border-t border-bordure pt-4">
+              <span className="text-corps font-medium text-encre">Total</span>
+              <span className="text-h2 font-bold text-encre">
+                {formaterPrix(licence.prix_millimes)}
+              </span>
+            </div>
+
+            {/* Commission (règle 11) */}
+            {licence.prix_millimes > 0 && (
+              <p className="mt-2 text-petit text-secondaire">
+                dont {formaterPrix(licence.part_archiveur_millimes)} pour
+                l&apos;archiveur et {formaterPrix(licence.part_eterna_millimes)}{" "}
+                pour Eterna
+              </p>
+            )}
+
+            {/* Bouton payer */}
+            {erreurPaiement && (
+              <p role="alert" className="mt-4 text-petit text-erreur">
+                {erreurPaiement}
+              </p>
+            )}
+            <Bouton
+              className="mt-5 w-full"
+              disabled={envoi}
+              onClick={payer}
+              aria-busy={envoi}
+            >
+              {envoi
+                ? "Paiement en cours…"
+                : `Payer ${formaterPrix(licence.prix_millimes)}`}
+            </Bouton>
+
+            {/* Mention sécurité */}
+            <p className="mt-3 flex items-start gap-2 text-petit text-secondaire">
+              <Lock
+                aria-hidden="true"
+                className="mt-0.5 size-3.5 shrink-0"
+                strokeWidth={1.75}
+              />
+              Mode démo : aucun paiement réel, aucune donnée bancaire demandée
+              ni enregistrée.
+            </p>
+            <p className="mt-1 text-petit text-secondaire">
+              En payant, vous acceptez les{" "}
+              <LienDocument
+                document="conditions"
+                className="underline hover:no-underline"
+              >
+                conditions de la licence
+              </LienDocument>
+              .
+            </p>
+          </aside>
+        </div>
       </div>
     </div>
   );
@@ -323,7 +370,7 @@ export const CARTE_DEMO = {
 };
 
 /**
- * Carte bancaire — démonstration seulement : les champs sont pré-remplis avec une carte fictive
+ * Carte bancaire, démonstration seulement : les champs sont pré-remplis avec une carte fictive
  * et ne se modifient pas. Personne ne tape sa vraie carte, et rien n'est envoyé à l'API.
  */
 function FormulaireCarte() {
@@ -341,9 +388,14 @@ function FormulaireCarte() {
     </div>
   );
   return (
-    <div role="group" aria-label="Carte bancaire de démonstration" className="flex flex-col gap-4">
+    <div
+      role="group"
+      aria-label="Carte bancaire de démonstration"
+      className="flex flex-col gap-4"
+    >
       <p className="rounded-lg bg-surface px-4 py-3 text-petit text-encre">
-        Carte fictive de démonstration : vous n&apos;avez rien à saisir. N&apos;entrez jamais votre vraie carte ici.
+        Carte fictive de démonstration : vous n&apos;avez rien à saisir.
+        N&apos;entrez jamais votre vraie carte ici.
       </p>
       {champ("Numéro de carte", CARTE_DEMO.numero)}
       <div className="grid grid-cols-2 gap-4">
@@ -355,7 +407,7 @@ function FormulaireCarte() {
   );
 }
 
-/** e-DINAR — instructions de paiement La Poste tunisienne. */
+/** e-DINAR : instructions de paiement de La Poste tunisienne. */
 function FormulaireEDinar() {
   return (
     <div
@@ -364,12 +416,18 @@ function FormulaireEDinar() {
       className="rounded-xl border border-bordure p-6"
     >
       <div className="flex items-start gap-3">
-        <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-secondaire" strokeWidth={1.5} />
+        <ShieldCheck
+          aria-hidden="true"
+          className="mt-0.5 size-5 shrink-0 text-secondaire"
+          strokeWidth={1.5}
+        />
         <div>
-          <p className="text-corps font-medium text-encre">e-DINAR — La Poste tunisienne</p>
+          <p className="text-corps font-medium text-encre">
+            e-DINAR, La Poste tunisienne
+          </p>
           <p className="mt-2 text-petit text-secondaire">
-            En démo, aucune connexion à e-DINAR n&apos;a lieu : « Payer » simule le paiement.
-            Aucun identifiant e-DINAR n&apos;est demandé.
+            En démo, aucune connexion à e-DINAR n&apos;a lieu : « Payer » simule
+            le paiement. Aucun identifiant e-DINAR n&apos;est demandé.
           </p>
         </div>
       </div>
@@ -377,7 +435,7 @@ function FormulaireEDinar() {
   );
 }
 
-/** Flouci — code QR simulé. */
+/** Flouci : code QR simulé. */
 function FormulaireFlouci() {
   return (
     <div
@@ -385,11 +443,14 @@ function FormulaireFlouci() {
       aria-label="Paiement Flouci"
       className="rounded-xl border border-bordure p-6"
     >
-      <p className="text-corps font-medium text-encre">Flouci — Application mobile</p>
-      <p className="mt-2 text-petit text-secondaire">
-        En démo, ce code n&apos;est pas un vrai code Flouci : « Payer » simule le paiement.
+      <p className="text-corps font-medium text-encre">
+        Flouci, application mobile
       </p>
-      {/* Code QR de démonstration — aucune transaction réelle */}
+      <p className="mt-2 text-petit text-secondaire">
+        En démo, ce code n&apos;est pas un vrai code Flouci : « Payer » simule
+        le paiement.
+      </p>
+      {/* Code QR de démonstration : aucune transaction réelle */}
       <div
         aria-label="Code QR de démonstration (aucun paiement réel)"
         className="mt-4 flex size-32 items-center justify-center rounded-lg border border-bordure bg-surface text-petit text-secondaire"
@@ -400,7 +461,7 @@ function FormulaireFlouci() {
   );
 }
 
-/** PayPal — instructions. */
+/** PayPal : instructions. */
 function FormulairePayPal() {
   return (
     <div
@@ -409,12 +470,18 @@ function FormulairePayPal() {
       className="rounded-xl border border-bordure p-6"
     >
       <div className="flex items-start gap-3">
-        <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-secondaire" strokeWidth={1.5} />
+        <ShieldCheck
+          aria-hidden="true"
+          className="mt-0.5 size-5 shrink-0 text-secondaire"
+          strokeWidth={1.5}
+        />
         <div>
-          <p className="text-corps font-medium text-encre">PayPal — Compte PayPal</p>
+          <p className="text-corps font-medium text-encre">
+            PayPal, compte PayPal
+          </p>
           <p className="mt-2 text-petit text-secondaire">
-            En démo, aucune redirection vers PayPal n&apos;a lieu : « Payer » simule le paiement.
-            Aucun compte PayPal n&apos;est débité.
+            En démo, aucune redirection vers PayPal n&apos;a lieu : « Payer »
+            simule le paiement. Aucun compte PayPal n&apos;est débité.
           </p>
         </div>
       </div>

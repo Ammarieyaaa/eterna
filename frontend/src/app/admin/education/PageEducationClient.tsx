@@ -214,10 +214,10 @@ function Examen({ demandeId, apresDecision }: { demandeId: string; apresDecision
       </div>
       <dl className="mt-4">
         {[
-          ["Séquence", demande.sequence_titre ?? "—"],
+          ["Séquence", demande.sequence_titre ?? "Séquence retirée"],
           ["Cours ou projet", demande.projet],
           ["Envoyée", new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(demande.cree_le))],
-          ["Compte", demande.courriel ?? "—"],
+          ["Compte", demande.courriel ?? "Compte supprimé"],
         ].map(([terme, valeur]) => (
           <div key={terme} className="flex justify-between gap-4 py-1.5">
             <dt className="text-corps text-secondaire">{terme}</dt>

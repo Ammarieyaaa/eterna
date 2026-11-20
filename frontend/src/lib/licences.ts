@@ -36,6 +36,8 @@ export type Licence = {
   archiveur?: string | null;
   /** Licence éducation expirée ou qui finit dans 30 jours : nouvelle demande possible. */
   renouvelable?: boolean;
+  /** Image de la séquence (lien signé court). */
+  vignette?: string | null;
 };
 
 export type Facture = {
