@@ -271,7 +271,7 @@ function Contenu({ donnees: { resume: r, enPreparation, aVerifier, verification 
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 pr-4 text-corps">{a.langues.map((l) => nomLangue(l) ?? l).join(", ") || "—"}</td>
+                  <td className="py-3 pr-4 text-corps">{a.langues.map((l) => nomLangue(l) ?? l).join(", ") || "Non précisée"}</td>
                   <td className="py-3 pr-4 text-corps">{Math.round(s.fin_s - s.debut_s)} s</td>
                   <td className="py-3 pr-4">
                     <Badge etat="non-relu">Non relu</Badge>
