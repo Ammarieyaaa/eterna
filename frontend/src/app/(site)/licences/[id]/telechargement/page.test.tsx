@@ -63,7 +63,7 @@ describe("B7 · télécharger la vidéo", () => {
   it("options de l'API : qualités avec taille estimée, sous-titres incrustés en français par défaut", async () => {
     fausseApi([]);
     render(<PageTelechargementClient licenceId="lic-1" />);
-    expect(await screen.findByText(/Premier hiver à Montréal\. Licence documentaire valable jusqu'au 18 novembre 2028/)).toBeInTheDocument();
+    expect(await screen.findByText(/Premier hiver à Montréal, licence documentaire valable jusqu'au 18 novembre 2028/)).toBeInTheDocument();
     expect(screen.getByText("environ 2,1 Go")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /HD 1080p/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Incrustés dans l'image" })).toBeChecked();

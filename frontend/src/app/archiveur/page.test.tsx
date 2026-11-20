@@ -16,9 +16,33 @@ const RESUME = {
 };
 
 const ARCHIVES = [
-  { id: "a1", titre: "Souk el Attarine, 1985", annee: 1985, lieu: "Tunis", langues: ["derja"], statut: "en_preparation", duree_s: 4320 },
-  { id: "a2", titre: "Médina de Tunis, 1990", annee: 1990, lieu: "Tunis", langues: ["derja"], statut: "a_verifier", duree_s: 600 },
-  { id: "a3", titre: "Archive publiée", annee: null, lieu: null, langues: [], statut: "publiee", duree_s: 60 },
+  {
+    id: "a1",
+    titre: "Souk el Attarine, 1985",
+    annee: 1985,
+    lieu: "Tunis",
+    langues: ["derja"],
+    statut: "en_preparation",
+    duree_s: 4320,
+  },
+  {
+    id: "a2",
+    titre: "Médina de Tunis, 1990",
+    annee: 1990,
+    lieu: "Tunis",
+    langues: ["derja"],
+    statut: "a_verifier",
+    duree_s: 600,
+  },
+  {
+    id: "a3",
+    titre: "Archive publiée",
+    annee: null,
+    lieu: null,
+    langues: [],
+    statut: "publiee",
+    duree_s: 60,
+  },
 ];
 
 function fausseApi(
@@ -31,16 +55,33 @@ function fausseApi(
     "fetch",
     vi.fn().mockImplementation((url: string) => {
       const u = String(url);
-      if (u.endsWith("/comptes/moi")) return Promise.resolve(Response.json({ nom: "Amel Haddad", organisation: "Fonds Mémoire du Sud" }));
-      if (u.endsWith("/archiveur/resume")) return Promise.resolve(Response.json(RESUME));
-      if (u.endsWith("/archives")) return Promise.resolve(Response.json(archives));
-      if (u.endsWith("/a1/preparation")) return Promise.resolve(Response.json(preparation));
-      if (u.endsWith("/a2/verification")) return Promise.resolve(Response.json({ etapes: verification }));
-      if (u.endsWith("/archiveur/revenus") && revenus) return Promise.resolve(Response.json(revenus));
+      if (u.endsWith("/comptes/moi"))
+        return Promise.resolve(
+          Response.json({
+            nom: "Amel Haddad",
+            organisation: "Fonds Mémoire du Sud",
+          }),
+        );
+      if (u.endsWith("/archiveur/resume"))
+        return Promise.resolve(Response.json(RESUME));
+      if (u.endsWith("/archives"))
+        return Promise.resolve(Response.json(archives));
+      if (u.endsWith("/a1/preparation"))
+        return Promise.resolve(Response.json(preparation));
+      if (u.endsWith("/a2/verification"))
+        return Promise.resolve(Response.json({ etapes: verification }));
+      if (u.endsWith("/archiveur/revenus") && revenus)
+        return Promise.resolve(Response.json(revenus));
       if (u.endsWith("/a2/sequences"))
         return Promise.resolve(
           Response.json([
-            { id: "s1", numero: 1, titre: "L'ouverture du souk à l'aube", debut_s: 42, fin_s: 80 },
+            {
+              id: "s1",
+              numero: 1,
+              titre: "L'ouverture du souk à l'aube",
+              debut_s: 42,
+              fin_s: 80,
+            },
             { id: "s2", numero: 2, titre: null, debut_s: 195, fin_s: 219 },
           ]),
         );
@@ -55,10 +96,17 @@ describe("C1 · tableau de bord", () => {
   it("une préparation interrompue le dit, avec son message et un lien pour relancer", async () => {
     fausseApi(ARCHIVES, {
       progression: 25,
-      etapes: [{ statut: "echouee", message: "Transcription : échec (modèle absent)." }],
+      etapes: [
+        {
+          statut: "echouee",
+          message: "Transcription : échec (modèle absent).",
+        },
+      ],
     });
     render(<TableauDeBordClient />);
-    const lien = await screen.findByRole("link", { name: "Préparation interrompue : voir et relancer" });
+    const lien = await screen.findByRole("link", {
+      name: "Préparation interrompue : voir et relancer",
+    });
     expect(lien).toHaveAttribute("href", "/archiveur/archives/a1/preparation");
     // Phrase lisible seulement : le détail technique reste sur la page de préparation.
     expect(screen.getByText("Transcription : échec")).toBeInTheDocument();
@@ -69,7 +117,11 @@ describe("C1 · tableau de bord", () => {
   it("salue l'organisation et affiche les indicateurs de l'API", async () => {
     fausseApi();
     render(<TableauDeBordClient />);
-    expect(await screen.findByRole("heading", { name: "Bonjour, Fonds Mémoire du Sud" })).toBeInTheDocument();
+    // On salue le représentant ; son organisation reste écrite à côté de la date.
+    expect(
+      await screen.findByRole("heading", { name: "Bonjour, Amel Haddad" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/· Fonds Mémoire du Sud$/)).toBeInTheDocument();
     expect(screen.getByText("42 h")).toBeInTheDocument();
     expect(screen.getByText("+6 h cette semaine")).toBeInTheDocument();
     expect(screen.getByText("318")).toBeInTheDocument();
@@ -82,36 +134,70 @@ describe("C1 · tableau de bord", () => {
     fausseApi();
     render(<TableauDeBordClient />);
     expect(await screen.findByText("En préparation, 64 %")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Préparation de Souk el Attarine, 1985" })).toHaveAttribute("aria-valuenow", "64");
+    expect(
+      screen.getByRole("progressbar", {
+        name: "Préparation de Souk el Attarine, 1985",
+      }),
+    ).toHaveAttribute("aria-valuenow", "64");
     // La pellicule : une vignette par séquence, nommée par son titre (ou son numéro).
-    expect(screen.getByRole("list", { name: "Séquences de Médina de Tunis, 1990" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /L'ouverture du souk à l'aube, à 00:42/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Séquence 2, à 03:15/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: "Séquences de Médina de Tunis, 1990" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: /L'ouverture du souk à l'aube, à 00:42/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Séquence 2, à 03:15/ }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Non relu")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Vérifier ?: Médina de Tunis, 1990$/ })).toHaveAttribute(
-      "href",
-      "/archiveur/archives/a2/verifier/sequences",
-    );
-    expect(screen.getByText("Rien n'est publié sans votre validation.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /^Vérifier ?: Médina de Tunis, 1990$/ }),
+    ).toHaveAttribute("href", "/archiveur/archives/a2/verifier/sequences");
+    expect(
+      screen.getByText("Rien n'est publié sans votre validation."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Archive publiée")).not.toBeInTheDocument();
   });
 
   it("le fil d'étapes dit ce qui est fait et mène à l'étape suivante", async () => {
     fausseApi(ARCHIVES, { progression: 64 }, [
-      { etape: "sequences", libelle: "Séquences", requise: true, validee: true, detail: null },
-      { etape: "titres", libelle: "Titres", requise: true, validee: false, detail: null },
-      { etape: "sous_titres", libelle: "Sous-titres", requise: false, validee: false, detail: null },
+      {
+        etape: "sequences",
+        libelle: "Séquences",
+        requise: true,
+        validee: true,
+        detail: null,
+      },
+      {
+        etape: "titres",
+        libelle: "Titres",
+        requise: true,
+        validee: false,
+        detail: null,
+      },
+      {
+        etape: "sous_titres",
+        libelle: "Sous-titres",
+        requise: false,
+        validee: false,
+        detail: null,
+      },
     ]);
     render(<TableauDeBordClient />);
-    expect(await screen.findByRole("img", { name: "1 étapes validées sur 2" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("img", { name: "1 étapes validées sur 2" }),
+    ).toBeInTheDocument();
     const fil = screen.getByRole("list", { name: "Étapes de la vérification" });
     expect(fil).toHaveTextContent("Séquences : validée");
     expect(fil).toHaveTextContent("Titres : prochaine étape");
     expect(fil).not.toHaveTextContent("Sous-titres"); // étape non demandée au dépôt
-    expect(screen.getByRole("link", { name: /^Continuer la vérification ?: Médina de Tunis, 1990$/ })).toHaveAttribute(
-      "href",
-      "/archiveur/archives/a2/verifier/titres",
-    );
+    expect(
+      screen.getByRole("link", {
+        name: /^Continuer la vérification ?: Médina de Tunis, 1990$/,
+      }),
+    ).toHaveAttribute("href", "/archiveur/archives/a2/verifier/titres");
   });
 
   it("revenus : partage 70 / 30 du mois et courbe des 30 derniers jours", async () => {
@@ -137,23 +223,36 @@ describe("C1 · tableau de bord", () => {
       ],
     });
     render(<TableauDeBordClient />);
-    expect(await screen.findByRole("img", { name: /Partage des 90 DT de licences du mois : 70 % pour vous/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("img", {
+        name: /Partage des 90 DT de licences du mois : 70 % pour vous/,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Prochain virement le")).toBeInTheDocument();
     expect(screen.getByText("Le marché du samedi")).toBeInTheDocument();
     // Le tableau caché du graphique reprend chaque jour (30 lignes + l'en-tête).
-    const tableau = screen.getByRole("table", { name: "Vos revenus par jour, sur les 30 derniers jours" });
+    const tableau = screen.getByRole("table", {
+      name: "Vos revenus par jour, sur les 30 derniers jours",
+    });
     expect(tableau.querySelectorAll("tbody tr")).toHaveLength(30);
   });
 
   it("rien en cours : phrases utiles", async () => {
     fausseApi([]);
     render(<TableauDeBordClient />);
-    expect(await screen.findByText(/Aucune archive en préparation/)).toBeInTheDocument();
-    expect(screen.getByText("Rien à vérifier pour l'instant.")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Aucune archive en préparation/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Rien à vérifier pour l'instant."),
+    ).toBeInTheDocument();
   });
 
   it("erreur : message et « Réessayer »", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("{}", { status: 500 })),
+    );
     render(<TableauDeBordClient />);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     fausseApi();
