@@ -167,7 +167,13 @@ function OngletsEspace({
     document.getElementById(`onglet-${ONGLETS[cible]!.id}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label="Mon espace" className="mt-8 flex gap-8 overflow-x-auto">
+    // Défile à l'horizontale sur petit écran, sans barre visible ; overflow-y caché : le
+    // soulignement (-mb-px) dépasse d'1 px et faisait apparaître une mini-barre verticale.
+    <div
+      role="tablist"
+      aria-label="Mon espace"
+      className="mt-8 flex gap-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {ONGLETS.map((o, i) => {
         const selectionne = o.id === actif;
         return (
