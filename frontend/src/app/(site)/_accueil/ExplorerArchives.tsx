@@ -2,12 +2,13 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { LANGUES_EXPLORER, REGIONS, THEMES } from "@/lib/recherche";
 
 /**
  * « Explorer les archives » (B1) : une rangée de cartes par entrée (région, langue, thème),
- * qu'on fait défiler de côté (flèches, molette, doigt ou clavier). Chaque carte lance la recherche.
+ * qu'on fait défiler de côté sans jamais en voir le bout (flèches, molette, doigt ou clavier).
+ * Chaque carte lance la recherche.
  * Les photographies sont des archives du domaine public, en décor (docs/credits-photos-accueil.md).
  */
 
@@ -110,22 +111,69 @@ function CartePhoto({ href, libelle, photo }: { href: string; libelle: string; p
   );
 }
 
-/** Une rangée qui défile de côté, avec ses deux flèches (désactivées aux bouts). */
+/**
+ * Une rangée sans fin : les cartes sont posées cinq fois (deux copies, l'original, deux
+ * copies) et l'on démarre sur l'original. Quand le défilement s'arrête loin de l'original, la
+ * rangée revient d'un saut invisible (même image, une longueur de rangée plus loin) : on peut
+ * tourner indéfiniment dans les deux sens. Cinq jeux plutôt que trois : il reste toujours au
+ * moins une longueur et demie de chaque côté, plus qu'un clic ou un geste n'en parcourt. Les copies sont `inert` et cachées aux lecteurs
+ * d'écran : chaque carte n'est lue et atteinte au clavier qu'une fois. Rien ne bouge tout seul.
+ */
 function Rangee({ titre, children }: { titre: string; children: ReactNode }) {
   const piste = useRef<HTMLDivElement>(null);
-  const [bouts, setBouts] = useState({ debut: true, fin: false });
+  const original = useRef<HTMLDivElement>(null);
+  const copieSuivante = useRef<HTMLDivElement>(null);
 
-  const mesurer = useCallback(() => {
+  /** Position de défilement qui amène la 1re carte d'un jeu au bord gauche de la rangée. */
+  const position = useCallback((jeu: HTMLDivElement | null) => {
     const p = piste.current;
-    if (!p) return;
-    setBouts({ debut: p.scrollLeft < 8, fin: p.scrollLeft + p.clientWidth > p.scrollWidth - 8 });
+    const carte = jeu?.firstElementChild;
+    if (!p || !carte) return null;
+    return p.scrollLeft + carte.getBoundingClientRect().left - p.getBoundingClientRect().left;
   }, []);
 
+  /** Ramène la rangée sur l'original si elle est dans une copie (saut sans animation). */
+  const recentrer = useCallback(() => {
+    const p = piste.current;
+    const debut = position(original.current);
+    const fin = position(copieSuivante.current);
+    if (!p || debut === null || fin === null) return;
+    const l = fin - debut; // longueur d'un jeu de cartes
+    if (l <= 0) return;
+    if (p.scrollLeft < debut - l / 2) p.scrollLeft += l;
+    else if (p.scrollLeft >= debut + l / 2) p.scrollLeft -= l;
+  }, [position]);
+
   useEffect(() => {
-    mesurer();
-    window.addEventListener("resize", mesurer);
-    return () => window.removeEventListener("resize", mesurer);
-  }, [mesurer]);
+    const p = piste.current;
+    if (!p) return;
+    // Départ sur l'original : même image que la copie de début, donc aucun saut visible.
+    const placer = () => {
+      const debut = position(original.current);
+      if (debut !== null) p.scrollLeft = debut;
+    };
+    placer();
+    window.addEventListener("resize", placer);
+    // « scrollend » quand le navigateur le connaît ; sinon, un court délai après le dernier défilement.
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    const auDefilement = () => {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(recentrer, 150);
+    };
+    const finDefilement = () => {
+      clearTimeout(minuterie);
+      recentrer();
+    };
+    const connaitScrollend = "onscrollend" in window;
+    if (connaitScrollend) p.addEventListener("scrollend", finDefilement);
+    else p.addEventListener("scroll", auDefilement, { passive: true });
+    return () => {
+      clearTimeout(minuterie);
+      window.removeEventListener("resize", placer);
+      p.removeEventListener("scrollend", finDefilement);
+      p.removeEventListener("scroll", auDefilement);
+    };
+  }, [position, recentrer]);
 
   const defiler = (sens: 1 | -1) => {
     const p = piste.current;
@@ -139,40 +187,38 @@ function Rangee({ titre, children }: { titre: string; children: ReactNode }) {
       <div className="flex items-end justify-between gap-4">
         <h3 className="text-h3 font-semibold">{titre}</h3>
         <div className="flex gap-2">
-          <BoutonFleche sens={-1} titre={titre} desactive={bouts.debut} onClick={() => defiler(-1)} />
-          <BoutonFleche sens={1} titre={titre} desactive={bouts.fin} onClick={() => defiler(1)} />
+          <BoutonFleche sens={-1} titre={titre} onClick={() => defiler(-1)} />
+          <BoutonFleche sens={1} titre={titre} onClick={() => defiler(1)} />
         </div>
       </div>
       <div
         ref={piste}
-        onScroll={mesurer}
         className="rangee-explorer mt-5 flex h-[260px] snap-x snap-mandatory gap-4 overflow-x-auto pb-1 sm:h-[300px]"
       >
-        {children}
+        {[-2, -1, 0, 1, 2].map((rang) =>
+          rang === 0 ? (
+            <div key={rang} ref={original} className="contents">
+              {children}
+            </div>
+          ) : (
+            <div key={rang} ref={rang === 1 ? copieSuivante : undefined} className="contents" inert aria-hidden="true">
+              {children}
+            </div>
+          ),
+        )}
       </div>
     </div>
   );
 }
 
-function BoutonFleche({
-  sens,
-  titre,
-  desactive,
-  onClick,
-}: {
-  sens: 1 | -1;
-  titre: string;
-  desactive: boolean;
-  onClick: () => void;
-}) {
+function BoutonFleche({ sens, titre, onClick }: { sens: 1 | -1; titre: string; onClick: () => void }) {
   const Icone = sens === 1 ? ChevronRight : ChevronLeft;
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={desactive}
       aria-label={`${titre} : ${sens === 1 ? "suivants" : "précédents"}`}
-      className="bouton-salle inline-flex size-11 items-center justify-center rounded-full border border-bordure-forte text-encre hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+      className="bouton-salle inline-flex size-11 items-center justify-center rounded-full border border-bordure-forte text-encre hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
     >
       <Icone aria-hidden="true" className="size-5" strokeWidth={1.75} />
     </button>

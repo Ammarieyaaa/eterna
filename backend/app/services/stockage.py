@@ -151,7 +151,9 @@ def sha256_fichier(chemin: Path) -> str:
 def analyser_media(chemin: Path) -> tuple[float, int | None]:
     """Durée (s) et hauteur de l'image (px, None sans vidéo), via ffprobe.
 
-    Refus si le fichier est illisible ou n'a pas de piste audio.
+    Refus si le fichier est illisible, ou s'il n'a ni image ni son. Un film muet est
+    accepté : c'est une vraie archive ; le worker produit un silence de même durée, la
+    transcription ne trouve rien et le découpage suit les plans (etape_audio).
     """
     if shutil.which("ffprobe") is None:
         raise RuntimeError("ffprobe est introuvable sur le serveur.")
@@ -180,10 +182,9 @@ def analyser_media(chemin: Path) -> tuple[float, int | None]:
         raise FichierRefuse(
             "Ce fichier n'est ni une vidéo ni un enregistrement audio lisible."
         ) from None
-    if not any(p.get("codec_type") == "audio" for p in infos.get("streams", [])):
-        raise FichierRefuse(
-            "Ce fichier n'a pas de piste son : rien ne pourrait être transcrit."
-        )
+    types = {p.get("codec_type") for p in infos.get("streams", [])}
+    if not types & {"audio", "video"}:
+        raise FichierRefuse("Ce fichier ne contient ni image ni son.")
     try:
         duree = float(infos.get("format", {}).get("duration", 0))
     except (TypeError, ValueError):

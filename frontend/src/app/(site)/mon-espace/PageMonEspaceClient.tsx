@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -175,7 +176,13 @@ function OngletsEspace({
     document.getElementById(`onglet-${ONGLETS[cible]!.id}`)?.focus();
   }
   return (
-    <div role="tablist" aria-label="Mon espace" className="mt-8 flex gap-8 overflow-x-auto">
+    // Défile à l'horizontale sur petit écran, sans barre visible ; overflow-y caché : le
+    // soulignement (-mb-px) dépasse d'1 px et faisait apparaître une mini-barre verticale.
+    <div
+      role="tablist"
+      aria-label="Mon espace"
+      className="mt-8 flex gap-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {ONGLETS.map((o, i) => {
         const selectionne = o.id === actif;
         return (
@@ -278,18 +285,20 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                   <td className="py-3 text-right">
                     {l.statut === "active" && (
                       <span className="inline-flex flex-wrap justify-end gap-2">
-                      {/* Une ligne par licence : action en bouton discret, attestation en lien, pour que rien ne crie. */}
+                      {/* Téléchargements en rouge : la vidéo en bouton plein, l'attestation en lien. */}
                       <Link
                         href={`/licences/${l.id}/telechargement`}
-                        className={classesBouton("secondaire", "petit")}
+                        className={classesBouton("primaire", "petit")}
                       >
+                        <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Télécharger la vidéo<span className="sr-only"> : {l.sequence_titre}</span>
                       </Link>
                       <a
                         href={`${BASE_API}/licences/${l.id}/attestation.pdf`}
                         download
-                        className="inline-flex h-10 items-center rounded-sm px-2 text-petit text-encre underline underline-offset-4 hover:text-accent"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-petit font-medium text-accent underline underline-offset-4 hover:no-underline"
                       >
+                        <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Attestation (PDF)<span className="sr-only"> : {l.sequence_titre}</span>
                       </a>
                       </span>
@@ -342,7 +351,8 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                     ) : d.decision === "en_attente" ? (
                       <span className="text-secondaire">Vérification par l&apos;équipe Eterna en cours</span>
                     ) : d.licence_id ? (
-                      <Link href={`/licences/${d.licence_id}/telechargement`} className="font-medium text-encre underline">
+                      <Link href={`/licences/${d.licence_id}/telechargement`} className={classesBouton("primaire", "petit")}>
+                        <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Télécharger la vidéo
                       </Link>
                     ) : null}

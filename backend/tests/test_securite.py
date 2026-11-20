@@ -25,7 +25,7 @@ class FauxS3:
     def put_object(self, **params):
         self.objets[params["Key"]] = params
 
-    def list_object_versions(self, Bucket, Prefix):  # noqa: N803 — nom imposé par S3
+    def list_object_versions(self, Bucket, Prefix):  # noqa: N803 (nom imposé par S3)
         return self.versions
 
     def delete_object(self, Bucket, Key, VersionId=None):  # noqa: N803
