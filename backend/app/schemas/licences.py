@@ -121,6 +121,8 @@ class LicenceDetail(LicencePublique):
     sequence_titre: str | None = None
     facture_numero: str | None = None
     archiveur: str | None = None
+    # Image de la séquence (lien signé court), pour reconnaître la licence d'un coup d'œil.
+    vignette: str | None = None
 
 
 class FactureCreateur(BaseModel):

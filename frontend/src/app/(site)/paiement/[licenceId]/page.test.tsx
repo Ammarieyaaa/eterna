@@ -1,5 +1,5 @@
 /**
- * Tests B5 — Page de paiement.
+ * Tests B5 : page de paiement.
  *
  * Critères vérifiés :
  * - Le bandeau « Paiement simulé pour la démo » est affiché.
@@ -14,7 +14,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { PagePaiementClient } from "./PagePaiementClient";
 
 // ---------------------------------------------------------------------------
-// Mocks globaux — toujours au niveau module pour vitest
+// Mocks globaux : toujours au niveau module pour vitest
 // ---------------------------------------------------------------------------
 
 const mockPush = vi.fn();

@@ -45,6 +45,7 @@ describe("D1 · tableau de bord", () => {
         virements_a_verser: { archiveurs: 27, montant_millimes: 6930000 },
         activite: [{ horodatage: "2026-11-18T13:32:00Z", action: "archive.signature", acteur: "Amel Haddad, Fonds", objet_type: "archive" }],
       }),
+      "/api/comptes/moi": () => ({ nom: "Ines Trabelsi" }),
       "/api/admin/messages/m1/traite": () => ({}),
       "/api/admin/messages": () => [
         { id: "m1", nom: "Leïla", email: "leila@exemple.org", sujet: "archives", message: "Bonjour", statut: "nouveau", cree_le: "2026-11-18T10:00:00Z" },
@@ -53,6 +54,7 @@ describe("D1 · tableau de bord", () => {
     const u = userEvent.setup();
     render(<PageTableauAdminClient />);
     expect(await screen.findByText("2970 DT")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Bonjour, Ines Trabelsi" })).toBeInTheDocument();
     expect(screen.getByText("146")).toBeInTheDocument();
     expect(screen.getByText("Urgent")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Traiter" })).toHaveAttribute("href", "/admin/signalements");
@@ -61,6 +63,50 @@ describe("D1 · tableau de bord", () => {
     expect(screen.getByText("Archive signée et publiée")).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Marquer comme traité" }));
     await waitFor(() => expect(appels.some((a) => a.url === "/api/admin/messages/m1/traite" && a.methode === "POST")).toBe(true));
+  });
+});
+
+describe("D1 · graphiques", () => {
+  it("licences des 30 derniers jours, usages, partage du mois et catalogue", async () => {
+    const jours = Array.from({ length: 30 }, (_, i) => ({
+      date: new Date(Date.UTC(2026, 9, 22 + i)).toISOString().slice(0, 10),
+      licences: i === 29 ? 2 : 0,
+      montant_millimes: i === 29 ? 90000 : 0,
+    }));
+    fausseApi({
+      "/api/admin/resume": () => ({
+        licences_du_mois: 2,
+        ventes_du_mois_millimes: 180000,
+        part_eterna_du_mois_millimes: 54000,
+        en_attente: { education: 0, retraits: 0, signalements: 0 },
+      }),
+      "/api/admin/tableau": () => ({
+        periode: "2026-11",
+        archiveurs_actifs: 1,
+        nouveaux_archiveurs_mois: 1,
+        sequences_publiees: 2,
+        licences_gratuites_mois: 1,
+        virements_a_verser: { archiveurs: 0, montant_millimes: 0 },
+        activite: [],
+      }),
+      "/api/admin/messages": () => [],
+      "/api/admin/statistiques": () => ({
+        jours,
+        usages: { documentaire: 2, education: 1 },
+        sequences: { publiee: 2, brouillon: 14, bloquee: 1 },
+        archives: { a_verifier: 3 },
+        secondes_archives: 5400,
+        langues: [{ code: "fr", archives: 2 }],
+      }),
+    });
+    render(<PageTableauAdminClient />);
+    expect(await screen.findByRole("heading", { name: "Licences des 30 derniers jours" })).toBeInTheDocument();
+    expect(screen.getByText("90 DT")).toBeInTheDocument(); // encaissés sur 30 jours
+    expect(screen.getByRole("table", { name: /Licences actives créées par jour/ }).querySelectorAll("tbody tr")).toHaveLength(30);
+    expect(screen.getByRole("list", { name: "Licences actives par usage" })).toHaveTextContent("Réseaux sociaux0");
+    expect(screen.getByRole("img", { name: /126 DT pour les archiveurs, 54 DT pour Eterna/ })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Séquences par statut" })).toHaveTextContent("En vérification par leur archiveur14");
+    expect(screen.getByText("1,5 h")).toBeInTheDocument();
   });
 });
 

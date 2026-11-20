@@ -1,6 +1,6 @@
 """Routes licences : devis, création, paiement simulé, éducation, PDF.
 
-Règle 11 : commission transparente — 70 % archiveur, 30 % Eterna — visible dans
+Règle 11 : commission transparente (70 % archiveur, 30 % Eterna), visible dans
 chaque réponse. Règle de sécurité : aucune donnée bancaire n'est acceptée ni conservée.
 """
 
@@ -58,7 +58,7 @@ TYPES_ACCEPTES_JUSTIFICATIF = {
 
 
 # ---------------------------------------------------------------------------
-# Devis (sans authentification requise — information publique)
+# Devis (sans authentification : information publique)
 # ---------------------------------------------------------------------------
 
 
@@ -483,6 +483,9 @@ def _detail(db: Session, licence: Licence) -> LicenceDetail:
             "facture_numero": facture.numero if facture else None,
             "archiveur": (proprietaire.organisation or proprietaire.nom)
             if proprietaire
+            else None,
+            "vignette": stockage.lien_signe(sequence.cle_vignette)
+            if sequence
             else None,
         }
     )
