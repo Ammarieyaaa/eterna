@@ -76,9 +76,9 @@ export function PageRevenusClient() {
             type="button"
             onClick={() => telechargerReleve(etat.revenus.lignes)}
             disabled={etat.revenus.lignes.length === 0}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-bordure bg-fond px-5 text-petit font-medium text-encre transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-petit font-medium text-sur-accent transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Download className="size-4 text-secondaire" strokeWidth={1.75} aria-hidden="true" />
+            <Download className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Télécharger le relevé
           </button>
         )}

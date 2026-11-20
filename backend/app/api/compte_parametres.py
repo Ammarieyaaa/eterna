@@ -291,7 +291,7 @@ def supprimer_mon_compte(
     if document:
         try:
             stockage.supprimer_document(document)
-        except Exception:  # noqa: BLE001 — le compte est supprimé ; la pièce sera purgée
+        except Exception:  # noqa: BLE001 (le compte est supprimé ; la pièce sera purgée)
             logger.warning("Pièce de vérification non effacée : %s", document)
     supprimer_cookie_session(response)
     return {"statut": "supprime"}
