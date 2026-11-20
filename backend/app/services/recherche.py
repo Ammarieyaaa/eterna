@@ -511,6 +511,7 @@ def fiche(db: Session, sequence_id: uuid.UUID) -> dict[str, Any] | None:
         },
         "droits": DROITS,
         "apercu": lien_signe(sequence.cle_apercu),
+        "vignette": lien_signe(sequence.cle_vignette),
         "langues_sous_titres": langues_sous_titres,
         "similaires": similaires(db, sequence_id),
     }
