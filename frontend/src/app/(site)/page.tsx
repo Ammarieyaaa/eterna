@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Check, FileText, Search } from "lucide-react";
 import { cx } from "@/lib/classes";
-import { lireSession } from "@/lib/session";
-import { AjouteesCetteSemaine } from "./_accueil/AjouteesCetteSemaine";
 import { BarreRechercheAccueil } from "./_accueil/BarreRechercheAccueil";
 import { BandePellicule } from "./_accueil/BandePellicule";
 import { DecrivezUneScene } from "./_accueil/DecrivezUneScene";
@@ -34,9 +32,7 @@ const ETAPES = [
 ];
 
 /** B1 · Accueil (maquette docs/maquettes/B1.jpg). */
-export default async function Accueil() {
-  const utilisateur = await lireSession();
-
+export default function Accueil() {
   return (
     <>
       {/* Salle de cinéma : grain, rayures, coins de viseur et timecode ; l'en-tête est posé dessus. */}
@@ -84,12 +80,8 @@ export default async function Accueil() {
 
       {/* Toute la page suit le mode choisi (clair par défaut), la salle du haut comprise. */}
       <div>
-        <div className="mx-auto max-w-[1440px] px-6 pt-24 sm:pt-32 lg:px-16">
-          <DecrivezUneScene />
-        </div>
-
         <div className={BLOC}>
-          <AjouteesCetteSemaine connecte={utilisateur !== null} />
+          <DecrivezUneScene />
         </div>
 
         <section aria-labelledby="titre-etapes" className="bg-surface">
