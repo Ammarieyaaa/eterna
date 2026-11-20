@@ -36,7 +36,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
     render(<PageCodeEquipeClient suite="/admin" />);
 
     expect(screen.getByRole("heading", { name: "Code de sécurité" })).toBeInTheDocument();
-    expect(await screen.findByText(/se terminant par 117/)).toBeInTheDocument();
+    expect(await screen.findByText(/Entrez le code envoyé par e-mail/)).toBeInTheDocument();
     expect(screen.getByText(/Ce compte fait partie de l’équipe Eterna/)).toBeInTheDocument();
     expect(cases()).toHaveLength(6);
     expect(screen.getByRole("button", { name: "Valider" })).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
       .mockResolvedValueOnce(ENVOI)
       .mockResolvedValueOnce({ statut: "valide", destination: "/admin" });
     render(<PageCodeEquipeClient suite="/admin/journal" />);
-    await screen.findByText(/se terminant par 117/);
+    await screen.findByText(/Entrez le code envoyé par e-mail/);
 
     await utilisateur.click(cases()[0]!);
     await utilisateur.paste("482 913");
@@ -67,7 +67,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
     const utilisateur = userEvent.setup();
     vi.spyOn(api, "creer").mockResolvedValueOnce(ENVOI);
     render(<PageCodeEquipeClient suite="/admin" />);
-    await screen.findByText(/se terminant par 117/);
+    await screen.findByText(/Entrez le code envoyé par e-mail/);
 
     await utilisateur.click(cases()[0]!);
     await utilisateur.keyboard("12a3");
@@ -86,7 +86,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
       .mockRejectedValueOnce(new ErreurApi("invalide", 400, "Code incorrect. Il reste 4 essais."))
       .mockRejectedValueOnce(new ErreurApi("trop_de_requetes", 429, "Trop d'essais : demandez un nouveau code."));
     render(<PageCodeEquipeClient suite="/admin" />);
-    await screen.findByText(/se terminant par 117/);
+    await screen.findByText(/Entrez le code envoyé par e-mail/);
 
     await utilisateur.click(cases()[0]!);
     await utilisateur.paste("111111");
@@ -106,7 +106,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
     const utilisateur = userEvent.setup();
     const creer = vi.spyOn(api, "creer").mockResolvedValueOnce(ENVOI);
     render(<PageCodeEquipeClient suite="/admin" />);
-    await screen.findByText(/se terminant par 117/);
+    await screen.findByText(/Entrez le code envoyé par e-mail/);
 
     await utilisateur.click(cases()[0]!);
     await utilisateur.keyboard("123");
@@ -131,7 +131,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
     expect(await screen.findByText(/L'envoi de SMS/)).toBeInTheDocument();
 
     await utilisateur.click(screen.getByRole("button", { name: "Réessayer" }));
-    expect(await screen.findByText(/se terminant par 117/)).toBeInTheDocument();
+    expect(await screen.findByText(/Entrez le code envoyé par e-mail/)).toBeInTheDocument();
   });
 
   it("session expirée : retour à la connexion", async () => {
