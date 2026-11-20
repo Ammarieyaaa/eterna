@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, FileCheck, FileText } from "lucide-react";
+import { Check, Download, FileCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LienBouton } from "@/components/Bouton";
+import { classesBouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
 import { dateLongue, USAGE_PHRASE, type Licence } from "@/lib/licences";
@@ -83,7 +83,10 @@ function Contenu({ licence, courriel }: { licence: Licence; courriel?: string })
       </p>
 
       <div className="mt-6">
-        <LienBouton href={`/licences/${licence.id}/telechargement`}>Télécharger la vidéo</LienBouton>
+        <LienBouton href={`/licences/${licence.id}/telechargement`}>
+          <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          Télécharger la vidéo
+        </LienBouton>
       </div>
 
       <ul className="mt-5 flex flex-col gap-1 rounded-xl border border-bordure bg-fond px-6 py-3">
@@ -123,7 +126,8 @@ function Document({ icone, libelle, href }: { icone: React.ReactNode; libelle: s
     <li className="flex items-center gap-3 py-2.5">
       {icone}
       <span className="min-w-0 flex-1 text-corps text-encre">{libelle}</span>
-      <a href={href} download className="text-petit text-encre underline hover:no-underline">
+      <a href={href} download className={classesBouton("primaire", "petit")}>
+        <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
         Télécharger
         <span className="sr-only"> : {libelle}</span>
       </a>
