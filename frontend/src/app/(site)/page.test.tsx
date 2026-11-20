@@ -145,8 +145,16 @@ describe("Explorer les archives", () => {
     expect(screen.getByRole("link", { name: /Musique/ })).toHaveAttribute("href", "/recherche?q=Musique");
   });
 
-  it("au début, la flèche « précédents » est désactivée", () => {
-    render(<ExplorerArchives />);
-    expect(screen.getByRole("button", { name: "Par région : précédents" })).toBeDisabled();
+  it("rangées sans fin : flèches toujours actives, copies des cartes cachées et hors clavier", () => {
+    const { container } = render(<ExplorerArchives />);
+    expect(screen.getByRole("button", { name: "Par région : précédents" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Par région : suivants" })).toBeEnabled();
+    // Chaque carte est posée cinq fois, mais une seule est lue et atteinte au clavier.
+    expect(screen.getAllByRole("link", { name: /Maghreb/ })).toHaveLength(1);
+    const toutes = container.querySelectorAll('a[href="/recherche?q=Maghreb&region=Maghreb"]');
+    expect(toutes).toHaveLength(5);
+    const copies = [...toutes].filter((a) => a.closest("[inert]"));
+    expect(copies).toHaveLength(4);
+    copies.forEach((a) => expect(a.closest('[aria-hidden="true"]')).not.toBeNull());
   });
 });
