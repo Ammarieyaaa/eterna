@@ -78,7 +78,9 @@ type AVerifier = {
 };
 
 type Donnees = {
-  organisation: string;
+  /** Le représentant qu'on salue, et l'organisation qu'il représente (si elle est connue). */
+  nom: string;
+  organisation: string | null;
   verification: string;
   resume: Resume;
   archives: Archive[];
@@ -184,7 +186,8 @@ export function TableauDeBordClient() {
         ),
       ]);
       return {
-        organisation: moi.organisation ?? moi.nom,
+        nom: moi.nom,
+        organisation: moi.organisation,
         verification: moi.statut_verification ?? "verifie",
         resume,
         archives,
@@ -218,10 +221,13 @@ export function TableauDeBordClient() {
         <div>
           <p className="font-narrow text-meta text-secondaire first-letter:uppercase">
             {aujourdhui}
+            {etat.etat === "pret" && etat.donnees.organisation
+              ? ` · ${etat.donnees.organisation}`
+              : ""}
           </p>
           <h1 className="mt-1 text-h1 font-semibold">
             Bonjour
-            {etat.etat === "pret" ? `, ${etat.donnees.organisation}` : ""}
+            {etat.etat === "pret" ? `, ${etat.donnees.nom}` : ""}
           </h1>
         </div>
         <LienBouton href="/archiveur/deposer">Déposer une archive</LienBouton>
