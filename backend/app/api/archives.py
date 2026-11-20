@@ -442,7 +442,8 @@ def demander_code(
     utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
     magasin: Annotated[Any, Depends(magasin_codes)],
 ) -> dict:
-    """Code à 6 chiffres (10 min, 5 essais). En MODE_DEMO, renvoyé ici, sans SMS."""
+    """Code à 6 chiffres (10 min, 5 essais), envoyé par e-mail si SMTP est configuré ;
+    sinon, en MODE_DEMO seulement, renvoyé ici (code simulé)."""
     try:
         envoi = signature.envoyer_code(magasin, archive, utilisateur)
     except signature.SignatureImpossible as erreur:
@@ -450,6 +451,7 @@ def demander_code(
     return {
         "expire_dans_s": envoi.expire_dans_s,
         "mode_demo": envoi.mode_demo,
+        "envoye_a": envoi.envoye_a,
         "code": envoi.code,
         "message": "Mode démo : code simulé" if envoi.mode_demo else None,
     }

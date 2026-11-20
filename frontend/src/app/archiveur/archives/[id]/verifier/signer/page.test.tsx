@@ -83,7 +83,7 @@ async function toutRemplir() {
   await u.click(screen.getByLabelText("J'ai vérifié les droits et accords"));
   await u.click(screen.getByLabelText("Je certifie l'exactitude de ces informations"));
   await u.click(screen.getByRole("button", { name: "Recevoir le code" }));
-  await screen.findByText(/Mode démo : code simulé, aucun SMS envoyé/);
+  await screen.findByText(/Mode démo : code simulé, aucun e-mail envoyé/);
   return u;
 }
 
@@ -99,7 +99,7 @@ describe("C10 · signer et publier", () => {
     expect(screen.getByText("1, accord manquant")).toBeInTheDocument();
     expect(screen.getByText("fixés par vous, de 60 à 120 DT")).toBeInTheDocument();
     expect(screen.getByText(/Je, Amel Haddad, au nom de « Fonds Mémoire du Sud », certifie avoir relu/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Code reçu par SMS au +216 •• ••• 482")).toBeInTheDocument();
+    expect(screen.getByLabelText("Code reçu par e-mail")).toBeInTheDocument();
   });
 
   it("une case par étape non encore validée ; les sous-titres non requis n'en ont pas", async () => {
@@ -128,9 +128,9 @@ describe("C10 · signer et publier", () => {
     expect(bouton).toBeDisabled(); // ni certification ni code
     await u.click(screen.getByLabelText("Je certifie l'exactitude de ces informations"));
     expect(bouton).toBeDisabled(); // pas de code
-    await u.type(screen.getByLabelText(/Code reçu par SMS/), "12345");
+    await u.type(screen.getByLabelText(/Code reçu par e-mail/), "12345");
     expect(bouton).toBeDisabled(); // 5 chiffres
-    await u.type(screen.getByLabelText(/Code reçu par SMS/), "6");
+    await u.type(screen.getByLabelText(/Code reçu par e-mail/), "6");
     expect(bouton).toBeEnabled();
     await u.clear(screen.getByLabelText("Votre nom complet"));
     expect(bouton).toBeDisabled(); // nom vide
@@ -140,7 +140,7 @@ describe("C10 · signer et publier", () => {
     fausseApi(CODE_DEMO);
     await toutRemplir();
     expect(screen.getByText("123456")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Code reçu par SMS/)).toHaveValue("123456");
+    expect(screen.getByLabelText(/Code reçu par e-mail/)).toHaveValue("123456");
     expect(screen.getByRole("button", { name: "Renvoyer le code" })).toBeInTheDocument();
   });
 
