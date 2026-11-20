@@ -4,18 +4,22 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// La rubrique ouverte vient de l'adresse (?onglet=) : chaque test choisit la sienne.
+const adresse = vi.hoisted(() => ({ onglet: null as string | null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/mon-espace",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(adresse.onglet ? `onglet=${adresse.onglet}` : ""),
 }));
 
-/** Ouvre un onglet de « Mon espace » une fois les données chargées. */
-async function ouvrirOnglet(nom: RegExp) {
-  await userEvent.click(await screen.findByRole("tab", { name: nom }));
+/** Affiche Mon espace sur une rubrique (`?onglet=`), ou sur le tableau de bord. */
+function rendre(onglet: string | null = null) {
+  adresse.onglet = onglet;
+  return render(<PageMonEspaceClient />);
 }
 
 import { ENTREES_MENU_COMPTE } from "@/components/MenuCompte";
+import { NavigationCreateur } from "@/components/NavigationCreateur";
 import { PageMonEspaceClient } from "./PageMonEspaceClient";
 
 const LICENCES = [
@@ -87,7 +91,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("B8 · mon espace", () => {
   it("licences : séquence, archiveur, usage, valable jusqu'au, attestation", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
+    rendre("licences");
     const section = within(await screen.findByRole("region", { name: "Mes licences" }));
     expect(await section.findByRole("link", { name: "Premier hiver à Montréal" })).toHaveAttribute("href", "/sequences/s1");
     expect(section.getByText("Famille Tremblay")).toBeInTheDocument();
@@ -102,7 +106,7 @@ describe("B8 · mon espace", () => {
       { ...education, id: "l2", sequence_id: "s2", statut: "expiree", fin: "2026-01-10T00:00:00+00:00", sequence_titre: "Rumba", renouvelable: true },
       { ...education, id: "l3", sequence_id: "s3", statut: "active", fin: "2026-12-01T00:00:00+00:00", sequence_titre: "Marché", renouvelable: true },
     ]);
-    render(<PageMonEspaceClient />);
+    rendre("licences");
     const section = within(await screen.findByRole("region", { name: "Mes licences" }));
     expect(await section.findByText("Expirée")).toBeInTheDocument();
     expect(section.getByText("le 10 janvier 2026")).toBeInTheDocument();
@@ -116,22 +120,26 @@ describe("B8 · mon espace", () => {
     expect(section.getAllByRole("link", { name: /Télécharger la vidéo/ })).toHaveLength(1);
   });
 
-  it("vue d'ensemble : licences, montant payé, part des archiveurs et pellicule des séquences", async () => {
+  it("tableau de bord par défaut : salutation, chiffres, part des archiveurs et séquences sous licence", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
-    const apercu = within(await screen.findByRole("region", { name: "Vue d'ensemble" }));
+    rendre();
+    expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Nadia Benali" })).toBeInTheDocument();
+    const apercu = within(screen.getByRole("region", { name: "Vue d'ensemble" }));
     expect(apercu.getByText("licence active")).toBeInTheDocument();
     expect(apercu.getByText("demande éducation en cours")).toBeInTheDocument();
-    expect(apercu.getByRole("img", { name: "Partage de vos achats : 63 DT aux archiveurs, 27 DT à Eterna" })).toBeInTheDocument();
-    const pellicule = within(apercu.getByRole("list", { name: "Vos séquences sous licence" }));
-    expect(pellicule.getByRole("link", { name: /Premier hiver à Montréal/ })).toHaveAttribute("href", "/sequences/s1");
-    expect(apercu.getByRole("link", { name: "Trouver une séquence" })).toHaveAttribute("href", "/recherche");
+    expect(apercu.getByRole("link", { name: /Favoris/ })).toHaveAttribute("href", "/mon-espace?onglet=favoris");
+    expect(screen.getByRole("img", { name: "Partage de vos achats : 63 DT aux archiveurs, 27 DT à Eterna" })).toBeInTheDocument();
+    const sequences = within(screen.getByRole("list", { name: "Vos séquences sous licence" }));
+    expect(sequences.getByRole("link", { name: /Premier hiver à Montréal/ })).toHaveAttribute("href", "/sequences/s1");
+    expect(screen.getByRole("link", { name: "Trouver une séquence" })).toHaveAttribute("href", "/recherche");
+    // Une rubrique à la fois : aucune liste détaillée sur le tableau de bord.
+    expect(screen.queryByRole("region", { name: "Mes licences" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
   it("demandes éducation : en attente, refusée avec la raison et un nouveau justificatif", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
-    await ouvrirOnglet(/Demandes éducation/);
+    rendre("demandes");
     const section = within(await screen.findByRole("region", { name: "Mes demandes de licence éducation" }));
     expect(await section.findByText("En attente")).toBeInTheDocument();
     expect(section.getByText("Refusée")).toBeInTheDocument();
@@ -141,8 +149,7 @@ describe("B8 · mon espace", () => {
 
   it("factures en PDF, paiement annoncé comme simulé", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
-    await ouvrirOnglet(/Factures/);
+    rendre("factures");
     const section = within(await screen.findByRole("region", { name: "Mes factures" }));
     expect(await section.findByText("90 DT")).toBeInTheDocument();
     expect(section.getByRole("link", { name: /PDF/ })).toHaveAttribute("href", "/api/licences/l1/facture.pdf");
@@ -151,25 +158,26 @@ describe("B8 · mon espace", () => {
 
   it("favoris : seulement les séquences encore visibles", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
-    await ouvrirOnglet(/Favoris/);
+    rendre("favoris");
     expect(await screen.findByRole("link", { name: "Chants de femmes" })).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(1);
   });
 
   it("tout vide : phrases utiles", async () => {
     fausseApi(true);
-    render(<PageMonEspaceClient />);
+    const { unmount } = rendre("licences");
     expect(await screen.findByText(/Vous n'avez pas encore de licence/)).toBeInTheDocument();
-    await ouvrirOnglet(/Demandes éducation/);
-    expect(screen.getByText(/Aucune demande/)).toBeInTheDocument();
-    await ouvrirOnglet(/Favoris/);
-    expect(screen.getByText(/Aucun favori/)).toBeInTheDocument();
+    unmount();
+    const { unmount: fin } = rendre("demandes");
+    expect(await screen.findByText(/Aucune demande/)).toBeInTheDocument();
+    fin();
+    rendre("favoris");
+    expect(await screen.findByText(/Aucun favori/)).toBeInTheDocument();
   });
 
   it("erreur : « Réessayer »", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
-    render(<PageMonEspaceClient />);
+    rendre("licences");
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     fausseApi();
     await userEvent.click(screen.getByRole("button", { name: "Réessayer" }));
@@ -183,14 +191,21 @@ describe("B8 · mon espace", () => {
     expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes favoris")?.href).toBe("/mon-espace?onglet=favoris");
   });
 
-  it("onglets : un seul panneau à la fois, avec le nombre d'éléments de chaque onglet", async () => {
+  it("menu de gauche : la rubrique ouverte est marquée, comme dans l'espace archiveur", () => {
+    adresse.onglet = "factures";
+    render(<NavigationCreateur />);
+    const menu = within(screen.getByRole("navigation", { name: "Mon espace" }));
+    expect(menu.getByRole("link", { name: "Factures" })).toHaveAttribute("aria-current", "page");
+    expect(menu.getByRole("link", { name: "Tableau de bord" })).not.toHaveAttribute("aria-current");
+    expect(menu.getByRole("link", { name: "Mes licences" })).toHaveAttribute("href", "/mon-espace?onglet=licences");
+    expect(menu.getByRole("link", { name: "Paramètres" })).toHaveAttribute("href", "/compte/parametres");
+  });
+
+  it("les téléchargements restent discrets (pas de bouton rouge)", async () => {
     fausseApi();
-    render(<PageMonEspaceClient />);
-    const licences = await screen.findByRole("tab", { name: /Licences/ });
-    expect(licences).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("region", { name: "Mes factures" })).not.toBeInTheDocument();
-    await ouvrirOnglet(/Factures/);
-    expect(screen.getByRole("tab", { name: /Factures/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("region", { name: "Mes licences" })).not.toBeInTheDocument();
+    rendre("licences");
+    const bouton = await screen.findByRole("link", { name: /Télécharger la vidéo/ });
+    expect(bouton.className).toContain("border-bordure-forte");
+    expect(bouton.className).not.toContain("bg-accent");
   });
 });

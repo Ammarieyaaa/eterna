@@ -2,8 +2,8 @@
 
 import { Download } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type KeyboardEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { ApercuCreateur } from "./ApercuCreateur";
 import { classesBouton } from "@/components/Bouton";
@@ -54,21 +54,13 @@ export function versResultat(f: FicheSequence): ResultatRecherche {
 export function PageMonEspaceClient() {
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
-  const parametres = useSearchParams();
-  const router = useRouter();
-  const ongletAdresse = parametres.get("onglet");
-  const [actif, setActif] = useState<IdOnglet>(() => versOnglet(ongletAdresse));
-
-  // Menu du compte (« Mes licences », « Mes factures »…) alors qu'on est déjà ici : suivre l'adresse.
-  // Anciens liens en #licences, #demandes… : compris aussi.
+  const ongletAdresse = useSearchParams().get("onglet");
+  // La rubrique vient de l'adresse (menu de gauche, menu du compte) ; sans `?onglet=`, le
+  // tableau de bord. Anciens liens en #licences, #demandes… : compris aussi.
+  const [actif, setActif] = useState<Rubrique>(() => versRubrique(ongletAdresse));
   useEffect(() => {
-    setActif(versOnglet(ongletAdresse ?? window.location.hash.slice(1)));
+    setActif(versRubrique(ongletAdresse ?? window.location.hash.slice(1)));
   }, [ongletAdresse]);
-
-  function changerOnglet(id: IdOnglet) {
-    setActif(id);
-    router.replace(`/mon-espace?onglet=${id}`, { scroll: false });
-  }
 
   useEffect(() => {
     let annule = false;
@@ -98,120 +90,40 @@ export function PageMonEspaceClient() {
   }, [essai]);
 
   return (
-    <div className="pb-24">
-      {/* Bandeau : qui je suis et mes réglages ; puis la vue d'ensemble (écran) ; puis les onglets. */}
-      <div className="bg-surface">
-        <div className="mx-auto max-w-[1440px] px-6 py-10 lg:px-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-h1 font-semibold">Mon espace</h1>
-              <p className="mt-2 min-h-6 text-corps text-secondaire">
-                {etat.etat === "pret" &&
-                  [etat.donnees.moi.nom, etat.donnees.moi.organisation].filter(Boolean).join(", ")}
-              </p>
-            </div>
-            <Link href="/compte/parametres" className={classesBouton("secondaire", "petit")}>
-              Paramètres du compte
-            </Link>
-          </div>
+    <div className="pb-16">
+      {etat.etat === "chargement" && (
+        <div role="status" aria-label="Chargement de votre espace" className="mx-auto flex max-w-[1100px] flex-col gap-6">
+          <div className="h-12 w-72 rounded-lg bg-surface" />
+          <div className="h-40 rounded-xl bg-surface" />
+          <div className="h-80 rounded-xl bg-surface" />
         </div>
-      </div>
-
-      {etat.etat === "pret" && <ApercuCreateur licences={etat.donnees.licences} demandes={etat.donnees.demandes} />}
-
-      <div className="border-b border-bordure bg-surface">
-        <div className="mx-auto max-w-[1440px] px-6 pt-0.5 lg:px-16">
-          <OngletsEspace actif={actif} changer={changerOnglet} compteurs={etat.etat === "pret" ? compteurs(etat.donnees) : undefined} />
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-[1440px] px-6 pt-10 lg:px-16">
-        {etat.etat === "chargement" && (
-          <div role="status" aria-label="Chargement de votre espace" className="h-64 rounded-2xl bg-surface" />
-        )}
-        {etat.etat === "erreur" && (
-          <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />
-        )}
-        {etat.etat === "pret" && (
-          <div id={`panneau-${actif}`} role="tabpanel" aria-labelledby={`onglet-${actif}`}>
+      )}
+      {etat.etat === "erreur" && (
+        <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} className="mx-auto max-w-[1100px]" />
+      )}
+      {etat.etat === "pret" &&
+        (actif === "tableau" ? (
+          <ApercuCreateur
+            nom={etat.donnees.moi.nom}
+            licences={etat.donnees.licences}
+            demandes={etat.donnees.demandes}
+            favoris={etat.donnees.favoris.length}
+          />
+        ) : (
+          <div className="mx-auto max-w-[1100px]">
             <Sections donnees={etat.donnees} actif={actif} />
           </div>
-        )}
-      </div>
+        ))}
     </div>
   );
 }
 
-const ONGLETS = [
-  { id: "licences", libelle: "Licences" },
-  { id: "demandes", libelle: "Demandes éducation" },
-  { id: "factures", libelle: "Factures" },
-  { id: "favoris", libelle: "Favoris" },
-] as const;
-type IdOnglet = (typeof ONGLETS)[number]["id"];
+const RUBRIQUES = ["licences", "demandes", "factures", "favoris"] as const;
+type IdOnglet = (typeof RUBRIQUES)[number];
+type Rubrique = "tableau" | IdOnglet;
 
-function versOnglet(valeur: string | null | undefined): IdOnglet {
-  return ONGLETS.find((o) => o.id === valeur)?.id ?? "licences";
-}
-
-function compteurs(d: Donnees): Record<IdOnglet, number> {
-  return { licences: d.licences.length, demandes: d.demandes.length, factures: d.factures.length, favoris: d.favoris.length };
-}
-
-/** Onglets accessibles (flèches gauche/droite) ; le trait accent marque l'onglet ouvert. */
-function OngletsEspace({
-  actif,
-  changer,
-  compteurs,
-}: {
-  actif: IdOnglet;
-  changer: (id: IdOnglet) => void;
-  compteurs?: Record<IdOnglet, number>;
-}) {
-  function auClavier(e: KeyboardEvent, index: number) {
-    const cible = { ArrowRight: (index + 1) % ONGLETS.length, ArrowLeft: (index - 1 + ONGLETS.length) % ONGLETS.length }[e.key];
-    if (cible === undefined) return;
-    e.preventDefault();
-    changer(ONGLETS[cible]!.id);
-    document.getElementById(`onglet-${ONGLETS[cible]!.id}`)?.focus();
-  }
-  return (
-    // Défile à l'horizontale sur petit écran, sans barre visible ; overflow-y caché : le
-    // soulignement (-mb-px) dépasse d'1 px et faisait apparaître une mini-barre verticale.
-    <div
-      role="tablist"
-      aria-label="Mon espace"
-      className="mt-8 flex gap-8 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {ONGLETS.map((o, i) => {
-        const selectionne = o.id === actif;
-        return (
-          <button
-            key={o.id}
-            id={`onglet-${o.id}`}
-            role="tab"
-            type="button"
-            aria-selected={selectionne}
-            aria-controls={`panneau-${o.id}`}
-            tabIndex={selectionne ? 0 : -1}
-            onClick={() => changer(o.id)}
-            onKeyDown={(e) => auClavier(e, i)}
-            className={cx(
-              "-mb-px flex shrink-0 items-center gap-2 border-b-2 pt-1 pb-4 text-corps whitespace-nowrap transition-colors",
-              selectionne ? "border-accent font-medium text-encre" : "border-transparent text-secondaire hover:text-encre",
-            )}
-          >
-            {o.libelle}
-            {compteurs && (
-              <span className={cx("rounded-full px-2 py-0.5 text-legende", selectionne ? "bg-encre text-inverse" : "bg-sureleve text-secondaire")}>
-                {compteurs[o.id]}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
+function versRubrique(valeur: string | null | undefined): Rubrique {
+  return RUBRIQUES.find((r) => r === valeur) ?? "tableau";
 }
 
 /** Panneau d'une rubrique : un titre, une phrase d'aide, puis son contenu sur une surface à part. */
@@ -227,12 +139,14 @@ function Panneau({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`titre-${id}`} className="rounded-2xl border border-bordure bg-surface p-6 sm:p-8">
-      <h2 id={`titre-${id}`} className="text-h2 font-semibold">
-        {titre}
-      </h2>
-      <p className="mt-1 text-corps text-secondaire">{aide}</p>
-      <div className="mt-6">{children}</div>
+    <section aria-labelledby={`titre-${id}`} className="flex flex-col gap-6">
+      <div>
+        <h1 id={`titre-${id}`} className="text-h1 font-semibold">
+          {titre}
+        </h1>
+        <p className="mt-1 text-corps text-secondaire">{aide}</p>
+      </div>
+      <div className="rounded-xl bg-surface p-6">{children}</div>
     </section>
   );
 }
@@ -301,10 +215,10 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                     )}
                     {l.statut === "active" && (
                       <span className="inline-flex flex-wrap justify-end gap-2">
-                      {/* Téléchargements en rouge : la vidéo en bouton plein, l'attestation en lien. */}
+                      {/* Comme dans l'espace archiveur : actions discrètes, la vidéo en bouton bordé, l'attestation en lien. */}
                       <Link
                         href={`/licences/${l.id}/telechargement`}
-                        className={classesBouton("primaire", "petit")}
+                        className={classesBouton("secondaire", "petit")}
                       >
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Télécharger la vidéo<span className="sr-only"> : {l.sequence_titre}</span>
@@ -312,7 +226,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                       <a
                         href={`${BASE_API}/licences/${l.id}/attestation.pdf`}
                         download
-                        className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-petit font-medium text-accent underline underline-offset-4 hover:no-underline"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-petit font-medium text-encre underline underline-offset-4 hover:no-underline"
                       >
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Attestation (PDF)<span className="sr-only"> : {l.sequence_titre}</span>
@@ -367,7 +281,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                     ) : d.decision === "en_attente" ? (
                       <span className="text-secondaire">Vérification par l&apos;équipe Eterna en cours</span>
                     ) : d.licence_id ? (
-                      <Link href={`/licences/${d.licence_id}/telechargement`} className={classesBouton("primaire", "petit")}>
+                      <Link href={`/licences/${d.licence_id}/telechargement`} className={classesBouton("secondaire", "petit")}>
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
                         Télécharger la vidéo
                       </Link>
