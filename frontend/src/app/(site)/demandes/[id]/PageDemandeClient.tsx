@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, X } from "lucide-react";
+import { Check, Clock, Download, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -137,8 +137,9 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Link
             href={demande.licence_id ? `/licences/${demande.licence_id}/telechargement` : `/sequences/${demande.sequence_id}`}
-            className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
           >
+            <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
             Télécharger la vidéo
           </Link>
         </div>

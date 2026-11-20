@@ -3,7 +3,8 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { Bouton } from "./Bouton";
+import { Download } from "lucide-react";
+import { Bouton, classesBouton } from "./Bouton";
 import { CaseACocher } from "./CaseACocher";
 import { Champ } from "./Champ";
 import { seDeconnecter } from "./deconnexion";
@@ -301,7 +302,8 @@ export function Confidentialite({ texteSuppression }: { texteSuppression: string
         libelle="Mes données"
         valeur="Une copie de tout ce que nous gardons sur vous"
         action={
-          <a href="/api/comptes/moi/donnees" download className={classesLien}>
+          <a href="/api/comptes/moi/donnees" download className={classesBouton("primaire", "petit")}>
+            <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
             Télécharger
           </a>
         }

@@ -1,8 +1,8 @@
 """Demandes de retrait et signalements (P-11).
 
 Règle 10 : une demande de retrait d'une personne filmée bloque la séquence tout de
-suite — elle sort de la recherche et de sa fiche (vue `sequences_visibles`), ses
-licences actives sont suspendues — puis l'équipe décide. Règle 12 : chaque étape est
+suite : elle sort de la recherche et de sa fiche (vue `sequences_visibles`), ses
+licences actives sont suspendues, puis l'équipe décide. Règle 12 : chaque étape est
 ajoutée au journal, rien n'y est effacé. La pièce d'identité ne sert qu'à vérifier
 la demande : elle est supprimée dès la décision.
 """

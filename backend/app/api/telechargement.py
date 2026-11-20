@@ -117,7 +117,7 @@ def suivre(
     _avec_droit(licence)
     try:
         tache = lire(tache_id)
-    except Exception:  # noqa: BLE001 — tâche expirée ou inconnue
+    except Exception:  # noqa: BLE001 (tâche expirée ou inconnue)
         raise HTTPException(
             404, "Préparation introuvable : relancez le téléchargement."
         ) from None

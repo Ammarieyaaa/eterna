@@ -35,7 +35,7 @@ def _entete(elements: list, titre: str, sous_titre: str) -> None:
         return
     styles = getSampleStyleSheet()
     elements.append(
-        Paragraph("Eterna — Plateforme d'archives audiovisuelles", styles["Normal"])
+        Paragraph("Eterna, plateforme d'archives audiovisuelles", styles["Normal"])
     )
     elements.append(Spacer(1, 0.3 * cm))
     elements.append(Paragraph(titre, styles["Title"]))
@@ -108,7 +108,7 @@ def generer_attestation(
         ["Montant total", _millimes_en_dt(prix_millimes)],
         ["Part archiveur (70 %)", _millimes_en_dt(part_archiveur_millimes)],
         ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
-        ["Paiement", "Simulé — démo prototype Eterna"],
+        ["Paiement", "Simulé (démo du prototype Eterna)"],
     ]
     _tableau(elements, donnees)
 
@@ -166,7 +166,7 @@ def generer_facture(
         ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
         ["Moyen de paiement", moyen],
         ["Date", emise_le.astimezone(UTC).strftime("%d/%m/%Y")],
-        ["Statut", "Paiement simulé — prototype Eterna"],
+        ["Statut", "Paiement simulé (prototype Eterna)"],
     ]
     _tableau(elements, donnees)
 
