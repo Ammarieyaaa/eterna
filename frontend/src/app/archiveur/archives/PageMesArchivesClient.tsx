@@ -47,7 +47,7 @@ export function formaterDate(iso: string): string {
 
 /** Formate une durée en secondes (ex. 12 min 30 s ou 45 s). */
 export function formaterDuree(secondes?: number | null): string {
-  if (secondes === undefined || secondes === null || isNaN(secondes)) return "—";
+  if (secondes === undefined || secondes === null || isNaN(secondes)) return "Inconnue";
   const sec = Math.round(secondes);
   if (sec < 60) return `${sec} s`;
   const min = Math.floor(sec / 60);
