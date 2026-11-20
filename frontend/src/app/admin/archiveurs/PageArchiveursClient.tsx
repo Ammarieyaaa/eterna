@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 type Liste = { a_verifier: ArchiveurAdmin[]; traites: ArchiveurAdmin[] };
 
 function date(iso: string | null): string {
-  return iso ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(iso)) : "—";
+  return iso ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(iso)) : "Jamais";
 }
 
 /** D3 · Un archiveur ne publie rien tant que son compte n'est pas vérifié par l'équipe. */

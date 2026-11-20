@@ -197,7 +197,7 @@ function Ligne({
         {minutesSecondes(debut)} à {minutesSecondes(fin)}
       </td>
       <td className="py-3 pr-4 text-corps whitespace-nowrap">{Math.round(fin - debut)} s</td>
-      <td className="py-3 pr-4 text-corps">{s.raison_coupure ?? "—"}</td>
+      <td className="py-3 pr-4 text-corps">{s.raison_coupure ?? "Non précisée"}</td>
       <td className="py-3">
         {recoupe === null ? (
           <div className="flex justify-end gap-4">
