@@ -717,3 +717,92 @@ def test_attestation_sans_session_refusee(db, connecte, chemin):
 def test_attestation_archive_inconnue_404(db, connecte):
     client = connecte(_utilisateur(db))
     assert client.get(f"/archives/{uuid.uuid4()}/attestation").status_code == 404
+
+
+# --- Code envoyé par e-mail (SMTP configuré) ------------------------------------
+
+
+@pytest.fixture
+def boite(monkeypatch):
+    """SMTP « configuré », mais les e-mails sont gardés ici : rien ne part vraiment."""
+    from app.services import courriel
+
+    envoyes: list[tuple[str, str, str]] = []
+    for nom, valeur in {
+        "smtp_hote": "smtp.exemple.org",
+        "smtp_utilisateur": "eterna@exemple.org",
+        "smtp_mot_de_passe": "secret-de-test",
+    }.items():
+        monkeypatch.setattr(courriel.settings, nom, valeur)
+    monkeypatch.setattr(
+        courriel, "envoyer", lambda a, sujet, texte: envoyes.append((a, sujet, texte))
+    )
+    return envoyes
+
+
+def test_code_par_courriel_jamais_renvoye_a_l_ecran(db, connecte, boite):
+    import re
+
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    client = connecte(archiveur)
+    _tout_valider(client, archive, TOUTES)
+    reponse = client.post(f"/archives/{archive.id}/signature/code")
+    assert reponse.status_code == 201
+    corps = reponse.json()
+    # Même en MODE_DEMO : avec l'e-mail branché, le code ne sort jamais par l'API.
+    assert corps["code"] is None and corps["mode_demo"] is False
+    assert (
+        corps["envoye_a"] == archiveur.email[0] + "•••@" + archiveur.email.split("@")[1]
+    )
+
+    [(destinataire, sujet, texte)] = boite
+    assert destinataire == archiveur.email
+    assert "signature" in sujet
+    code = re.search(r"\b(\d{6})\b", texte).group(1)
+    assert archive.titre in texte and "10 minutes" in texte
+    for sequence in _sequences(db, archive):
+        lignes = client.get(f"/sequences/{sequence.id}/sous-titres").json()
+        if lignes:
+            client.patch(
+                f"/sequences/{sequence.id}/sous-titres",
+                json={"lignes": [{"id": lignes[0]["id"], "texte": "Relu"}]},
+            )
+    assert _signer(client, archive, code).status_code == 201
+
+
+def test_echec_d_envoi_aucun_code_valable(db, connecte, magasin, monkeypatch):
+    from app.services import courriel
+
+    for nom, valeur in {
+        "smtp_hote": "smtp.exemple.org",
+        "smtp_utilisateur": "eterna@exemple.org",
+        "smtp_mot_de_passe": "secret-de-test",
+    }.items():
+        monkeypatch.setattr(courriel.settings, nom, valeur)
+
+    def en_panne(*_args):
+        raise courriel.EnvoiCourrielImpossible("L'e-mail n'a pas pu partir (OSError).")
+
+    monkeypatch.setattr(courriel, "envoyer", en_panne)
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    reponse = connecte(archiveur).post(f"/archives/{archive.id}/signature/code")
+    assert reponse.status_code == 503
+    assert "n'a pas pu partir" in reponse.json()["detail"]
+    assert magasin.lire(signature._cle(archive.id, archiveur.id)) is None
+
+
+def test_masquer_l_adresse():
+    from app.services.courriel import masquer
+
+    assert masquer("nadia.benali@exemple.org") == "n•••@exemple.org"
+    assert masquer("pas-une-adresse") == "•••"
+
+
+def test_texte_du_code_sans_lien_ni_archive():
+    from app.services.courriel import texte_code
+
+    texte = texte_code("123456", "signer « Médina »", 10)
+    assert "123456" in texte and "10 minutes" in texte
+    assert "http" not in texte  # aucun lien : on ne clique pas sur un code

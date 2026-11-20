@@ -80,7 +80,7 @@ export function PageParametresArchiveurClient() {
             />
           </Carte>
 
-          <Carte id="signature" titre="Signature" intro="Le code reçu par SMS sert à signer chaque archive avant sa publication.">
+          <Carte id="signature" titre="Signature" intro="Le code reçu par e-mail sert à signer chaque archive avant sa publication.">
             <LigneModifiable
               libelle="Téléphone"
               valeur={p.telephone ? telephoneMasque(p.telephone) : null}
