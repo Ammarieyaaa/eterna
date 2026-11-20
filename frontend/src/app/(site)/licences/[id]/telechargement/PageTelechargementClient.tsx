@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -280,6 +280,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
             ))}
           </dl>
           <Bouton className="mt-4 w-full" onClick={telecharger} disabled={enCours || (mode !== "sans" && !langue)}>
+            {!enCours && <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />}
             {enCours ? "Préparation du fichier…" : "Télécharger"}
           </Bouton>
           {enCours && (
