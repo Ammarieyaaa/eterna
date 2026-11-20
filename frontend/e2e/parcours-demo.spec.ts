@@ -124,7 +124,8 @@ test("parcours de démo : déposer, signer, retrouver, obtenir une licence", asy
       await expect(page.getByLabel("Votre nom complet")).toHaveValue(ARCHIVEUSE.nom);
       await page.getByRole("button", { name: "Recevoir le code" }).click();
       await expect(page.getByText(/Mode démo : code simulé/)).toBeVisible();
-      await expect(page.getByLabel(/Code reçu par SMS/)).toHaveValue(/^\d{6}$/);
+      // Le code arrive par e-mail (A5) ; en mode démo, il est déjà rempli.
+      await expect(page.getByLabel(/Code reçu par e-mail/)).toHaveValue(/^\d{6}$/);
       const signer = page.getByRole("button", { name: "Signer et publier" });
       await expect(signer).toBeEnabled();
       await signer.click();
