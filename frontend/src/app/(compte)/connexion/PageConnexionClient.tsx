@@ -101,13 +101,13 @@ export function PageConnexionClient() {
         </p>
       </div>
 
-      {/* Connexions OAuth externes (Bientôt) */}
+      {/* Connexions OAuth externes : boutons affichés, branchement prévu (PX-01) */}
       <div className="mt-8 flex flex-col gap-3">
         <button
           type="button"
-          disabled
-          aria-disabled="true"
-          className="relative flex h-12 w-full cursor-not-allowed items-center justify-between rounded-lg border border-bordure-forte bg-surface px-4 text-corps text-secondaire transition-colors"
+          // Branchement prévu pour la finale (tickets PX-01) : pour l'instant, le clic ne fait rien.
+          onClick={() => undefined}
+          className="relative flex h-12 w-full items-center justify-between rounded-lg border border-bordure-forte bg-fond px-4 text-corps text-encre transition-colors hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <svg
@@ -134,16 +134,13 @@ export function PageConnexionClient() {
             </svg>
             <span className="font-medium">Continuer avec Google</span>
           </div>
-          <span className="rounded-full bg-sureleve px-2.5 py-0.5 text-petit text-secondaire">
-            Bientôt
-          </span>
         </button>
 
         <button
           type="button"
-          disabled
-          aria-disabled="true"
-          className="relative flex h-12 w-full cursor-not-allowed items-center justify-between rounded-lg border border-bordure-forte bg-surface px-4 text-corps text-secondaire transition-colors"
+          // Branchement prévu pour la finale (tickets PX-01) : pour l'instant, le clic ne fait rien.
+          onClick={() => undefined}
+          className="relative flex h-12 w-full items-center justify-between rounded-lg border border-bordure-forte bg-fond px-4 text-corps text-encre transition-colors hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <svg
@@ -158,9 +155,6 @@ export function PageConnexionClient() {
             </svg>
             <span className="font-medium">Continuer avec Microsoft</span>
           </div>
-          <span className="rounded-full bg-sureleve px-2.5 py-0.5 text-petit text-secondaire">
-            Bientôt
-          </span>
         </button>
       </div>
 
