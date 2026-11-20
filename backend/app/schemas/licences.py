@@ -121,6 +121,8 @@ class LicenceDetail(LicencePublique):
     sequence_titre: str | None = None
     facture_numero: str | None = None
     archiveur: str | None = None
+    # Licence éducation expirée ou qui finit dans 30 jours : nouvelle demande possible.
+    renouvelable: bool = False
 
 
 class FactureCreateur(BaseModel):

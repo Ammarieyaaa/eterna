@@ -66,14 +66,14 @@ const FICHE = {
   similaires: [],
 };
 
-function fausseApi(vide = false) {
+function fausseApi(vide = false, licences: unknown[] = LICENCES) {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockImplementation((url: string) => {
       const u = String(url);
       if (u.endsWith("/comptes/moi")) return Promise.resolve(Response.json({ nom: "Nadia Benali", organisation: null }));
       if (u.endsWith("/licences/education")) return Promise.resolve(Response.json(vide ? [] : DEMANDES));
-      if (u.endsWith("/licences")) return Promise.resolve(Response.json(vide ? [] : LICENCES));
+      if (u.endsWith("/licences")) return Promise.resolve(Response.json(vide ? [] : licences));
       if (u.endsWith("/factures")) return Promise.resolve(Response.json(vide ? [] : FACTURES));
       if (u.endsWith("/favoris")) return Promise.resolve(Response.json(vide ? [] : ["s9", "s-retiree"]));
       if (u.endsWith("/sequences/s9")) return Promise.resolve(Response.json(FICHE));
@@ -94,6 +94,26 @@ describe("B8 · mon espace", () => {
     expect(section.getByText("Documentaire")).toBeInTheDocument();
     expect(section.getByText("18 novembre 2028")).toBeInTheDocument();
     expect(section.getByRole("link", { name: /Attestation \(PDF\)/ })).toHaveAttribute("href", "/api/licences/l1/attestation.pdf");
+  });
+
+  it("licence éducation : expirée ou bientôt finie, « Renouveler » ouvre l'usage éducation", async () => {
+    const education = { ...LICENCES[0], usage: "education", prix_millimes: 0, part_archiveur_millimes: 0, part_eterna_millimes: 0 };
+    fausseApi(false, [
+      { ...education, id: "l2", sequence_id: "s2", statut: "expiree", fin: "2026-01-10T00:00:00+00:00", sequence_titre: "Rumba", renouvelable: true },
+      { ...education, id: "l3", sequence_id: "s3", statut: "active", fin: "2026-12-01T00:00:00+00:00", sequence_titre: "Marché", renouvelable: true },
+    ]);
+    render(<PageMonEspaceClient />);
+    const section = within(await screen.findByRole("region", { name: "Mes licences" }));
+    expect(await section.findByText("Expirée")).toBeInTheDocument();
+    expect(section.getByText("le 10 janvier 2026")).toBeInTheDocument();
+    expect(section.getByText("Expire bientôt")).toBeInTheDocument();
+    const liens = section.getAllByRole("link", { name: /Renouveler/ });
+    expect(liens.map((l) => l.getAttribute("href"))).toEqual([
+      "/sequences/s2/licence?usage=education",
+      "/sequences/s3/licence?usage=education",
+    ]);
+    // Expirée : plus de téléchargement ; bientôt finie : encore téléchargeable.
+    expect(section.getAllByRole("link", { name: /Télécharger la vidéo/ })).toHaveLength(1);
   });
 
   it("demandes éducation : en attente, refusée avec la raison et un nouveau justificatif", async () => {

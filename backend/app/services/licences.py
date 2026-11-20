@@ -31,6 +31,10 @@ PART_ETERNA = 30  # %
 # Durées par usage.
 DUREE_DOCUMENTAIRE_ANS = 2
 DUREE_RESEAUX_ANS = 1
+# Licence éducation : gratuite, valable un an, renouvelable par une nouvelle demande.
+DUREE_EDUCATION_ANS = 1
+# « Expire bientôt » : le créateur peut demander le renouvellement dans ce délai.
+RENOUVELLEMENT_JOURS = 30
 
 # Facteur réseaux sociaux : 45 % du prix documentaire.
 FACTEUR_RESEAUX = 45  # %
@@ -84,9 +88,51 @@ def duree_pour_usage(usage: str) -> tuple[datetime, datetime | None]:
         fin = debut + timedelta(days=DUREE_DOCUMENTAIRE_ANS * 365)
     elif usage == "reseaux":
         fin = debut + timedelta(days=DUREE_RESEAUX_ANS * 365)
-    else:  # education — pas de fin prédéfinie
+    elif usage == "education":
+        fin = debut + timedelta(days=DUREE_EDUCATION_ANS * 365)
+    else:
         fin = None
     return debut, fin
+
+
+def marquer_expirees(db: Session, createur_id: uuid.UUID | None = None) -> int:
+    """Passe à « expiree » les licences actives dont la fin est dépassée.
+
+    Appelé à la lecture (liste, détail) : pas de tâche planifiée à surveiller. Chaque
+    expiration est inscrite au journal (règle 12). Renvoie le nombre de licences expirées.
+    """
+    requete = select(Licence).where(
+        Licence.statut == "active",
+        Licence.fin.is_not(None),
+        Licence.fin <= datetime.now(UTC),
+    )
+    if createur_id is not None:
+        requete = requete.where(Licence.createur_id == createur_id)
+    expirees = list(db.scalars(requete))
+    for licence in expirees:
+        licence.statut = "expiree"
+        journal.ecrire(
+            db,
+            acteur="systeme",
+            action="licence.expiree",
+            objet=licence,
+            details={"numero": licence.numero, "usage": licence.usage},
+        )
+    if expirees:
+        db.flush()
+    return len(expirees)
+
+
+def renouvelable(licence: Licence, maintenant: datetime | None = None) -> bool:
+    """Une licence éducation se renouvelle quand elle est expirée ou finit dans 30 jours."""
+    if licence.usage != "education" or licence.fin is None:
+        return False
+    if licence.statut == "expiree":
+        return True
+    maintenant = maintenant or datetime.now(UTC)
+    return licence.statut == "active" and licence.fin - maintenant <= timedelta(
+        days=RENOUVELLEMENT_JOURS
+    )
 
 
 def territoire_pour_usage(_usage: str) -> str:
@@ -169,7 +215,7 @@ def etablir_devis(db: Session, sequence_id: uuid.UUID, usage: str) -> dict[str, 
     comprend = {
         "documentaire": "Utilisation dans une œuvre documentaire, 2 ans, monde entier.",
         "reseaux": "Diffusion sur les réseaux sociaux, 1 an, monde entier.",
-        "education": "Usage éducatif ou de recherche, gratuit, sur justificatif.",
+        "education": "Usage éducatif ou de recherche, gratuit, sur justificatif, 1 an, renouvelable.",
     }[usage]
 
     return {

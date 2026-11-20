@@ -33,11 +33,19 @@ export function urlPaiement(licenceId: string): string {
 }
 
 /** B4 · Usage, récapitulatif venu de l'API (prix et partage), conditions, paiement simulé ou demande éducation. */
-export function PageLicenceClient({ sequenceId, connecte }: { sequenceId: string; connecte: boolean }) {
+export function PageLicenceClient({
+  sequenceId,
+  connecte,
+  usageInitial = "documentaire",
+}: {
+  sequenceId: string;
+  connecte: boolean;
+  usageInitial?: Usage;
+}) {
   const router = useRouter();
   const [chargement, setChargement] = useState<Chargement>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
-  const [usage, setUsage] = useState<Usage>("documentaire");
+  const [usage, setUsage] = useState<Usage>(usageInitial);
   const [conditions, setConditions] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
