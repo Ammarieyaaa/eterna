@@ -45,6 +45,7 @@ describe("D1 · tableau de bord", () => {
         virements_a_verser: { archiveurs: 27, montant_millimes: 6930000 },
         activite: [{ horodatage: "2026-11-18T13:32:00Z", action: "archive.signature", acteur: "Amel Haddad, Fonds", objet_type: "archive" }],
       }),
+      "/api/comptes/moi": () => ({ nom: "Ines Trabelsi" }),
       "/api/admin/messages/m1/traite": () => ({}),
       "/api/admin/messages": () => [
         { id: "m1", nom: "Leïla", email: "leila@exemple.org", sujet: "archives", message: "Bonjour", statut: "nouveau", cree_le: "2026-11-18T10:00:00Z" },
@@ -53,6 +54,7 @@ describe("D1 · tableau de bord", () => {
     const u = userEvent.setup();
     render(<PageTableauAdminClient />);
     expect(await screen.findByText("2970 DT")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Bonjour, Ines Trabelsi" })).toBeInTheDocument();
     expect(screen.getByText("146")).toBeInTheDocument();
     expect(screen.getByText("Urgent")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Traiter" })).toHaveAttribute("href", "/admin/signalements");
