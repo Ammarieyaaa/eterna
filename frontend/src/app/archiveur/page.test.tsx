@@ -21,7 +21,12 @@ const ARCHIVES = [
   { id: "a3", titre: "Archive publiée", annee: null, lieu: null, langues: [], statut: "publiee", duree_s: 60 },
 ];
 
-function fausseApi(archives = ARCHIVES, preparation: unknown = { progression: 64 }) {
+function fausseApi(
+  archives = ARCHIVES,
+  preparation: unknown = { progression: 64 },
+  verification: unknown[] = [],
+  revenus: unknown = null,
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockImplementation((url: string) => {
@@ -30,6 +35,8 @@ function fausseApi(archives = ARCHIVES, preparation: unknown = { progression: 64
       if (u.endsWith("/archiveur/resume")) return Promise.resolve(Response.json(RESUME));
       if (u.endsWith("/archives")) return Promise.resolve(Response.json(archives));
       if (u.endsWith("/a1/preparation")) return Promise.resolve(Response.json(preparation));
+      if (u.endsWith("/a2/verification")) return Promise.resolve(Response.json({ etapes: verification }));
+      if (u.endsWith("/archiveur/revenus") && revenus) return Promise.resolve(Response.json(revenus));
       if (u.endsWith("/a2/sequences"))
         return Promise.resolve(
           Response.json([
@@ -76,12 +83,66 @@ describe("C1 · tableau de bord", () => {
     render(<TableauDeBordClient />);
     expect(await screen.findByText("En préparation, 64 %")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Préparation de Souk el Attarine, 1985" })).toHaveAttribute("aria-valuenow", "64");
-    expect(screen.getByText("L'ouverture du souk à l'aube")).toBeInTheDocument();
-    expect(screen.getByText("Séquence 2")).toBeInTheDocument();
-    expect(screen.getAllByText("Non relu")).toHaveLength(2);
-    expect(screen.getAllByRole("link", { name: /Vérifier/ })[0]).toHaveAttribute("href", "/archiveur/archives/a2/verifier/sequences");
+    // La pellicule : une vignette par séquence, nommée par son titre (ou son numéro).
+    expect(screen.getByRole("list", { name: "Séquences de Médina de Tunis, 1990" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /L'ouverture du souk à l'aube, à 00:42/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Séquence 2, à 03:15/ })).toBeInTheDocument();
+    expect(screen.getByText("Non relu")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Vérifier ?: Médina de Tunis, 1990$/ })).toHaveAttribute(
+      "href",
+      "/archiveur/archives/a2/verifier/sequences",
+    );
     expect(screen.getByText("Rien n'est publié sans votre validation.")).toBeInTheDocument();
     expect(screen.queryByText("Archive publiée")).not.toBeInTheDocument();
+  });
+
+  it("le fil d'étapes dit ce qui est fait et mène à l'étape suivante", async () => {
+    fausseApi(ARCHIVES, { progression: 64 }, [
+      { etape: "sequences", libelle: "Séquences", requise: true, validee: true, detail: null },
+      { etape: "titres", libelle: "Titres", requise: true, validee: false, detail: null },
+      { etape: "sous_titres", libelle: "Sous-titres", requise: false, validee: false, detail: null },
+    ]);
+    render(<TableauDeBordClient />);
+    expect(await screen.findByRole("img", { name: "1 étapes validées sur 2" })).toBeInTheDocument();
+    const fil = screen.getByRole("list", { name: "Étapes de la vérification" });
+    expect(fil).toHaveTextContent("Séquences : validée");
+    expect(fil).toHaveTextContent("Titres : prochaine étape");
+    expect(fil).not.toHaveTextContent("Sous-titres"); // étape non demandée au dépôt
+    expect(screen.getByRole("link", { name: /^Continuer la vérification ?: Médina de Tunis, 1990$/ })).toHaveAttribute(
+      "href",
+      "/archiveur/archives/a2/verifier/titres",
+    );
+  });
+
+  it("revenus : partage 70 / 30 du mois et courbe des 30 derniers jours", async () => {
+    const aujourdhui = new Date().toISOString();
+    fausseApi(ARCHIVES, { progression: 64 }, [], {
+      ce_mois_ci_millimes: 63000,
+      licences_vendues_mois: 1,
+      prochain_virement_date: aujourdhui,
+      prochain_virement_texte: "1er décembre",
+      part_archiveur_pourcent: 70,
+      lignes: [
+        {
+          id: "l1",
+          date: aujourdhui,
+          sequence_id: "s1",
+          sequence_titre: "Le marché du samedi",
+          vignette_url: null,
+          usage: "documentaire",
+          prix_millimes: 90000,
+          part_archiveur_millimes: 63000,
+          part_eterna_millimes: 27000,
+        },
+      ],
+    });
+    render(<TableauDeBordClient />);
+    expect(await screen.findByRole("img", { name: /Partage des 90 DT de licences du mois : 70 % pour vous/ })).toBeInTheDocument();
+    expect(screen.getByText("Prochain virement le")).toBeInTheDocument();
+    expect(screen.getByText("Le marché du samedi")).toBeInTheDocument();
+    // Le tableau caché du graphique reprend chaque jour (30 lignes + l'en-tête).
+    const tableau = screen.getByRole("table", { name: "Vos revenus par jour, sur les 30 derniers jours" });
+    expect(tableau.querySelectorAll("tbody tr")).toHaveLength(30);
   });
 
   it("rien en cours : phrases utiles", async () => {
