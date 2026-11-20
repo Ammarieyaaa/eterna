@@ -210,7 +210,7 @@ def _refaire_apercus(archive_id: uuid.UUID) -> None:
         Queue("eterna", connection=Redis.from_url(settings.redis_url)).enqueue(
             "apercus.regenerer_apercus", str(archive_id), job_timeout=3600
         )
-    except Exception:  # noqa: BLE001 — l'aperçu reste « en préparation », rien de faux
+    except Exception:  # noqa: BLE001 (l'aperçu reste « en préparation », rien de faux)
         logger.warning("Aperçus non relancés pour l'archive %s", archive_id)
 
 
