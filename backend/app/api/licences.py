@@ -8,12 +8,24 @@ from __future__ import annotations
 
 import io
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from fastapi.responses import Response
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import exiger_role, utilisateur_courant
 from app.models import Utilisateur
@@ -30,8 +42,8 @@ from app.schemas.licences import (
     LicenceDetail,
     LicencePublique,
 )
+from app.services import flouci, stockage
 from app.services import licences as svc_licences
-from app.services import stockage
 
 router = APIRouter(prefix="/licences", tags=["licences"])
 
@@ -151,6 +163,134 @@ def payer_licence(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
+
+
+# ---------------------------------------------------------------------------
+# Paiement Flouci (réel : environnement développeur ou production selon les clés)
+# ---------------------------------------------------------------------------
+
+
+class ConfirmationFlouci(BaseModel):
+    payment_id: str = Field(min_length=6, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+def _erreurs_paiement(exc: Exception) -> HTTPException:
+    if isinstance(exc, LookupError):
+        return HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    if isinstance(exc, PermissionError):
+        return HTTPException(status.HTTP_403_FORBIDDEN, str(exc))
+    if isinstance(exc, svc_licences.SequenceIndisponible):
+        return HTTPException(status.HTTP_409_CONFLICT, str(exc))
+    if isinstance(exc, svc_licences.PaiementRefuse):
+        return HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(exc))
+    if isinstance(exc, flouci.FlouciIndisponible):
+        return HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"{exc} Aucun montant n'a été débité."
+        )
+    return HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc))
+
+
+@router.post(
+    "/{licence_id}/paiement/flouci",
+    summary="Créer le paiement Flouci et obtenir le lien de sa page de paiement",
+)
+def demarrer_paiement_flouci(
+    licence_id: uuid.UUID,
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Sans clés Flouci (FLOUCI_*), 503 : l'interface garde alors le paiement simulé."""
+    if not flouci.configure():
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Le paiement Flouci n'est pas configuré.",
+        )
+    try:
+        cree = svc_licences.demarrer_paiement_flouci(db, utilisateur, licence_id)
+    except (
+        LookupError,
+        PermissionError,
+        ValueError,
+        svc_licences.SequenceIndisponible,
+        flouci.FlouciIndisponible,
+    ) as exc:
+        raise _erreurs_paiement(exc) from exc
+    return {"payment_id": cree.payment_id, "lien": cree.lien}
+
+
+@router.post(
+    "/{licence_id}/paiement/flouci/confirmation",
+    response_model=LicenceAvecFacture,
+    summary="Confirmer un paiement Flouci au retour de sa page de paiement",
+)
+def confirmer_paiement_flouci(
+    licence_id: uuid.UUID,
+    corps: ConfirmationFlouci,
+    utilisateur: Utilisateur = Depends(utilisateur_courant),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Vérifie auprès de Flouci (jamais d'après l'adresse de retour seule)."""
+    licence = db.get(Licence, licence_id)
+    if licence is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Licence introuvable.")
+    if licence.createur_id != utilisateur.id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Accès interdit.")
+    try:
+        licence, facture = svc_licences.confirmer_paiement_flouci(
+            db, corps.payment_id, licence_id=licence_id, acteur=str(utilisateur.id)
+        )
+    except svc_licences.PaiementEnCours as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except (
+        LookupError,
+        ValueError,
+        svc_licences.PaiementRefuse,
+        flouci.FlouciIndisponible,
+    ) as exc:
+        raise _erreurs_paiement(exc) from exc
+    return {"licence": licence, "facture": facture}
+
+
+routeur_paiements = APIRouter(prefix="/paiements", tags=["licences"])
+
+
+@routeur_paiements.get("/flouci", summary="Le paiement Flouci est-il branché ?")
+def flouci_actif() -> dict:
+    """Vrai si les clés Flouci sont configurées (sinon l'interface simule le paiement).
+
+    `test` : clés de l'environnement de test Flouci, aucune somme réelle n'est prélevée.
+    """
+    return {"actif": flouci.configure(), "test": settings.flouci_mode_test}
+
+
+@routeur_paiements.get(
+    "/flouci/webhook",
+    summary="Notification signée de Flouci (webhook version 1)",
+)
+def webhook_flouci(
+    payment_id: str,
+    success: str,
+    signature: Annotated[str | None, Header(alias="X-Flouci-Signature")] = None,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Signature vérifiée, puis paiement confirmé par `verify_payment` (idempotent)."""
+    if not flouci.signature_webhook_valide(payment_id, success, signature):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Signature Flouci invalide.")
+    if success != "True":
+        return {"recu": True}
+    try:
+        svc_licences.confirmer_paiement_flouci(db, payment_id)
+    except svc_licences.PaiementEnCours:
+        return {"recu": True}
+    except (
+        LookupError,
+        ValueError,
+        svc_licences.PaiementRefuse,
+        flouci.FlouciIndisponible,
+    ) as exc:
+        # 2xx quand même : Flouci réessaierait sans fin ; l'écart reste visible au journal.
+        return {"recu": True, "erreur": str(exc)}
+    return {"recu": True}
 
 
 # ---------------------------------------------------------------------------
