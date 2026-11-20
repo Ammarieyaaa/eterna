@@ -24,17 +24,6 @@ class Settings(BaseSettings):
     origines_autorisees: str = "http://localhost:3000"
     cookie_secure: bool = False
     mode_demo: bool = False
-    # Paiement Flouci (https://docs.flouci.com). Clés vides : paiement Flouci simulé.
-    # Environnement de test : les clés de l'application « TEST APP » du compte développeur.
-    flouci_cle_publique: str = ""
-    flouci_cle_privee: str = ""
-    flouci_url_api: str = "https://developers.flouci.com"
-    # Clés de l'application « TEST APP » : aucune somme réelle (annoncé à l'écran).
-    flouci_mode_test: bool = True
-    # Adresse publique de l'interface (retour après paiement) et, si l'API est joignable
-    # depuis internet, du webhook (`…/api/paiements/flouci/webhook`). Vide : pas de webhook.
-    url_interface: str = "http://localhost:3000"
-    flouci_webhook: str = ""
 
     # Transcription (worker, règle 5 : tout tourne en local).
     whisper_modele: str = "small"
@@ -58,6 +47,18 @@ class Settings(BaseSettings):
     llm_revision: str = "91cad51170dc346986eccefdc2dd33a9da36ead9"
     # Dossier des poids téléchargés une fois (volume Docker), lus ensuite hors ligne.
     dossier_modeles: str = "/srv/modeles"
+
+    # Paiement Flouci (https://docs.flouci.com). Clés vides : paiement Flouci simulé.
+    # Environnement de test : les clés de l'application « TEST APP » du compte développeur.
+    flouci_cle_publique: str = ""
+    flouci_cle_privee: str = ""
+    flouci_url_api: str = "https://developers.flouci.com"
+    # Clés de l'application « TEST APP » : aucune somme réelle (annoncé à l'écran).
+    flouci_mode_test: bool = True
+    # Adresse publique de l'interface (retour après paiement) et, si l'API est joignable
+    # depuis internet, du webhook (`…/api/paiements/flouci/webhook`). Vide : pas de webhook.
+    url_interface: str = "http://localhost:3000"
+    flouci_webhook: str = ""
 
     @model_validator(mode="after")
     def _cle_secrete_en_ligne(self) -> "Settings":
