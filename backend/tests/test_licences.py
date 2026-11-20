@@ -806,3 +806,91 @@ def test_detail_demande_education_introuvable(db):
         assert r.status_code == 404
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------------------
+# Licence éducation : un an, expiration, renouvellement
+# ---------------------------------------------------------------------------
+
+
+def test_devis_education_valable_un_an(db):
+    seq = _sequence_publiee(db, 90_000)
+    try:
+        r = _client(db).post(
+            "/licences/devis", json={"sequence_id": str(seq.id), "usage": "education"}
+        )
+        devis = r.json()
+        from datetime import datetime
+
+        debut = datetime.fromisoformat(devis["debut"])
+        fin = datetime.fromisoformat(devis["fin"])
+        assert (fin - debut).days == 365
+        assert "1 an" in devis["comprend"]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def _licence_education(db, createur, seq, jours_restants: float):
+    """Licence éducation active dont la fin tombe dans ``jours_restants`` jours."""
+    from datetime import UTC, datetime, timedelta
+
+    licence = svc.creer_licence(db, createur, seq.id, "education", True)
+    licence.statut = "active"
+    maintenant = datetime.now(UTC)
+    licence.debut = maintenant - timedelta(days=365 - jours_restants)
+    licence.fin = maintenant + timedelta(days=jours_restants)
+    db.flush()
+    return licence
+
+
+def test_licence_education_expiree_a_la_lecture_et_journalisee(db):
+    from sqlalchemy import select
+
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = _licence_education(db, createur, seq, jours_restants=-1)
+    try:
+        r = _client(db, createur).get("/licences")
+        ligne = next(x for x in r.json() if x["id"] == str(licence.id))
+        assert ligne["statut"] == "expiree"
+        assert ligne["renouvelable"] is True
+        assert db.scalar(
+            select(Journal).where(
+                Journal.action == "licence.expiree",
+                Journal.objet_id == str(licence.id),
+            )
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_licence_education_renouvelable_dans_les_30_derniers_jours(db):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    bientot = _licence_education(db, createur, seq, jours_restants=10)
+    loin = _licence_education(db, createur, seq, jours_restants=200)
+    assert svc.renouvelable(bientot) is True
+    assert svc.renouvelable(loin) is False
+    assert bientot.statut == loin.statut == "active"
+
+
+def test_licence_payante_jamais_renouvelable_par_demande(db):
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = svc.creer_licence(db, createur, seq.id, "reseaux", True)
+    licence.statut = "expiree"
+    assert svc.renouvelable(licence) is False
+
+
+def test_telechargement_refuse_apres_expiration(db):
+    from app.services import telechargement
+
+    createur = _utilisateur(db)
+    seq = _sequence_publiee(db)
+    licence = _licence_education(db, createur, seq, jours_restants=-1)
+    with pytest.raises(telechargement.TelechargementRefuse, match="expiré"):
+        telechargement.verifier_droit(licence)
+    svc.marquer_expirees(db, createur.id)
+    assert licence.statut == "expiree"
+    with pytest.raises(telechargement.TelechargementRefuse, match="se renouvelle"):
+        telechargement.verifier_droit(licence)
