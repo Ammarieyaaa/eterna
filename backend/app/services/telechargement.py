@@ -51,6 +51,10 @@ def verifier_droit(licence: Licence) -> None:
             "Cette licence est suspendue : une personne filmée a demandé le retrait de la "
             "séquence. L'équipe Eterna examine la demande."
         )
+    if licence.statut == "expiree":
+        raise TelechargementRefuse(
+            "Cette licence a expiré. Une licence éducation se renouvelle depuis Mon espace."
+        )
     if licence.statut != "active":
         raise TelechargementRefuse(
             "Cette licence n'est pas encore active : paiement ou justificatif en attente."

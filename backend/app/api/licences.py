@@ -344,6 +344,7 @@ def _detail(db: Session, licence: Licence) -> LicenceDetail:
             "archiveur": (proprietaire.organisation or proprietaire.nom)
             if proprietaire
             else None,
+            "renouvelable": svc_licences.renouvelable(licence),
             "vignette": stockage.lien_signe(sequence.cle_vignette)
             if sequence
             else None,
@@ -361,6 +362,8 @@ def lister_licences(
     db: Session = Depends(get_db),
 ) -> list[LicenceDetail]:
     """Licences du créateur connecté, les plus récentes d'abord (B8)."""
+    if svc_licences.marquer_expirees(db, utilisateur.id):
+        db.commit()
     licences = db.scalars(
         select(Licence)
         .where(Licence.createur_id == utilisateur.id)
@@ -389,6 +392,9 @@ def detail_licence(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Accès interdit."
         )
+    if svc_licences.marquer_expirees(db, licence.createur_id):
+        db.commit()
+        db.refresh(licence)
     return _detail(db, licence)
 
 
