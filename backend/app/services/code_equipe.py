@@ -43,7 +43,8 @@ class CodeEnvoye:
     expire_dans_s: int
     telephone_fin: str | None  # 3 derniers chiffres, comme « se terminant par 117 »
     mode_demo: bool
-    code: str | None  # seulement en mode démo : aucun SMS n'est envoyé
+    code: str | None  # seulement en mode démo sans e-mail : rien n'est envoyé
+    envoye_a: str | None = None  # adresse masquée, quand le code part par e-mail
 
 
 def _cle(session_id: uuid.UUID) -> str:
@@ -64,10 +65,17 @@ def fin_telephone(telephone: str | None) -> str | None:
 def envoyer_code(
     magasin: MagasinCodes, session: SessionModel, utilisateur: Utilisateur
 ) -> CodeEnvoye:
-    """Nouveau code pour cette session ; il remplace le précédent et remet les essais à 0."""
-    if not settings.mode_demo:
+    """Nouveau code pour cette session ; il remplace le précédent et remet les essais à 0.
+
+    E-mail configuré (SMTP_*) : le code part à l'adresse du compte, jamais à l'écran.
+    Sinon, en MODE_DEMO seulement, il est affiché (code simulé).
+    """
+    from app.services import courriel
+
+    par_courriel = courriel.configure()
+    if not par_courriel and not settings.mode_demo:
         raise EnvoiImpossible(
-            "L'envoi de SMS n'est pas encore branché : activez MODE_DEMO pour la démo."
+            "L'envoi du code n'est pas configuré (SMTP) : contactez l'équipe Eterna."
         )
     code = f"{secrets.randbelow(10**6):06d}"
     magasin.ecrire(
@@ -75,7 +83,24 @@ def envoyer_code(
         {"empreinte": _empreinte(session.id, code), "essais": 0},
         DUREE_CODE_S,
     )
-    return CodeEnvoye(DUREE_CODE_S, fin_telephone(utilisateur.telephone), True, code)
+    if not par_courriel:
+        return CodeEnvoye(
+            DUREE_CODE_S, fin_telephone(utilisateur.telephone), True, code
+        )
+    try:
+        courriel.envoyer(
+            utilisateur.email,
+            "Votre code de sécurité Eterna",
+            courriel.texte_code(
+                code, "accéder à l'espace de l'équipe", DUREE_CODE_S // 60
+            ),
+        )
+    except courriel.EnvoiCourrielImpossible as erreur:
+        magasin.effacer(_cle(session.id))
+        raise EnvoiImpossible(f"{erreur} Réessayez dans un instant.") from None
+    return CodeEnvoye(
+        DUREE_CODE_S, None, False, None, courriel.masquer(utilisateur.email)
+    )
 
 
 def verifier_code(
