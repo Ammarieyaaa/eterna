@@ -274,15 +274,31 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                   </td>
                   <td className="py-3 pr-4 text-corps">{LIBELLES_USAGE[l.usage] ?? l.usage}</td>
                   <td className="py-3 pr-4 text-corps">
-                    {l.statut !== "active" ? (
+                    {l.statut === "expiree" ? (
+                      <span className="flex flex-col items-start gap-1">
+                        <Badge etat="bloque">Expirée</Badge>
+                        {l.fin && <span className="text-petit text-secondaire">le {dateLongue(l.fin)}</span>}
+                      </span>
+                    ) : l.statut !== "active" ? (
                       <Badge etat="non-relu">En attente</Badge>
                     ) : l.fin ? (
-                      dateLongue(l.fin)
+                      <span className="flex flex-col items-start gap-1">
+                        {dateLongue(l.fin)}
+                        {l.renouvelable && <Badge etat="non-relu">Expire bientôt</Badge>}
+                      </span>
                     ) : (
                       "Sans limite"
                     )}
                   </td>
                   <td className="py-3 text-right">
+                    {l.renouvelable && (
+                      <Link
+                        href={`/sequences/${l.sequence_id}/licence?usage=education`}
+                        className={cx(classesBouton("secondaire", "petit"), "mb-2")}
+                      >
+                        Renouveler<span className="sr-only"> la licence éducation : {l.sequence_titre}</span>
+                      </Link>
+                    )}
                     {l.statut === "active" && (
                       <span className="inline-flex flex-wrap justify-end gap-2">
                       {/* Téléchargements en rouge : la vidéo en bouton plein, l'attestation en lien. */}
@@ -313,7 +329,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
       )}
 
       {actif === "demandes" && (
-        <Panneau id="demandes" titre="Mes demandes de licence éducation" aide="La licence éducation est gratuite, sur justificatif vérifié par l'équipe Eterna.">
+        <Panneau id="demandes" titre="Mes demandes de licence éducation" aide="La licence éducation est gratuite, valable un an, sur justificatif vérifié par l'équipe Eterna. Elle se renouvelle par une nouvelle demande.">
         {demandes.length === 0 ? (
           <p className="text-corps text-secondaire">Aucune demande pour l&apos;instant.</p>
         ) : (
