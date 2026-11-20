@@ -34,6 +34,8 @@ export type Licence = {
   sequence_titre?: string | null;
   facture_numero?: string | null;
   archiveur?: string | null;
+  /** Image de la séquence (lien signé court). */
+  vignette?: string | null;
 };
 
 export type Facture = {

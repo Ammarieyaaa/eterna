@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { ApercuCreateur } from "./ApercuCreateur";
 import { classesBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { Resultat } from "@/components/Resultat";
@@ -97,9 +98,9 @@ export function PageMonEspaceClient() {
 
   return (
     <div className="pb-24">
-      {/* Bandeau : qui je suis, mes réglages, puis les onglets de mon espace. */}
-      <div className="border-b border-bordure bg-surface">
-        <div className="mx-auto max-w-[1440px] px-6 pt-12 lg:px-16">
+      {/* Bandeau : qui je suis et mes réglages ; puis la vue d'ensemble (écran) ; puis les onglets. */}
+      <div className="bg-surface">
+        <div className="mx-auto max-w-[1440px] px-6 py-10 lg:px-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-h1 font-semibold">Mon espace</h1>
@@ -112,6 +113,13 @@ export function PageMonEspaceClient() {
               Paramètres du compte
             </Link>
           </div>
+        </div>
+      </div>
+
+      {etat.etat === "pret" && <ApercuCreateur licences={etat.donnees.licences} demandes={etat.donnees.demandes} />}
+
+      <div className="border-b border-bordure bg-surface">
+        <div className="mx-auto max-w-[1440px] px-6 pt-0.5 lg:px-16">
           <OngletsEspace actif={actif} changer={changerOnglet} compteurs={etat.etat === "pret" ? compteurs(etat.donnees) : undefined} />
         </div>
       </div>

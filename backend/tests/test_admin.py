@@ -240,3 +240,29 @@ def test_signalement_traite_et_journal_lisible_et_intact(db, connecte):
         "messages",
         "archiveurs",
     }
+
+
+def test_statistiques_licences_du_jour_et_catalogue(db, connecte):
+    """D1 : 30 jours de licences (le jour même compte), usages et statuts du catalogue."""
+    admin = _utilisateur(db, "admin")
+    createur = _utilisateur(db, "createur")
+    sequence = publier(db, ["Le marché du samedi"])
+    client = connecte(admin)
+    avant = client.get("/admin/statistiques").json()
+
+    _licence(db, sequence, createur, prix=90000)
+    _licence(db, sequence, createur, statut="annulee", prix=50000)  # ne compte pas
+
+    r = client.get("/admin/statistiques")
+    assert r.status_code == 200
+    stats = r.json()
+    assert len(stats["jours"]) == 30
+    assert stats["jours"][-1]["date"] == maintenant_utc().date().isoformat()
+    assert stats["jours"][-1]["licences"] == avant["jours"][-1]["licences"] + 1
+    assert (
+        stats["jours"][-1]["montant_millimes"]
+        == avant["jours"][-1]["montant_millimes"] + 90000
+    )
+    assert stats["usages"]["documentaire"] == avant["usages"].get("documentaire", 0) + 1
+    assert stats["sequences"]["publiee"] >= 1
+    assert stats["secondes_archives"] >= 0

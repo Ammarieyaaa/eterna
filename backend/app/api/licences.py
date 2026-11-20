@@ -344,6 +344,9 @@ def _detail(db: Session, licence: Licence) -> LicenceDetail:
             "archiveur": (proprietaire.organisation or proprietaire.nom)
             if proprietaire
             else None,
+            "vignette": stockage.lien_signe(sequence.cle_vignette)
+            if sequence
+            else None,
         }
     )
 
