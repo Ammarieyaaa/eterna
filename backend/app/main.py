@@ -14,7 +14,7 @@ from app.api.comptes import router as comptes_router
 from app.api.contact import router as contact_router
 from app.api.favoris import router as favoris_router
 from app.api.licences import router as licences_router
-from app.api.licences import routeur_factures
+from app.api.licences import routeur_factures, routeur_paiements
 from app.api.recherche import router as recherche_router
 from app.api.sequences import router as sequences_router
 from app.api.signalements import router as signalements_router
@@ -52,6 +52,7 @@ app.include_router(recherche_router)
 app.include_router(licences_router)
 app.include_router(telechargement_router)
 app.include_router(routeur_factures)
+app.include_router(routeur_paiements)
 app.include_router(favoris_router)
 app.include_router(archiveur_router)
 app.include_router(contact_router)
@@ -68,6 +69,7 @@ app.include_router(recherche_router, prefix="/api")
 app.include_router(licences_router, prefix="/api")
 app.include_router(telechargement_router, prefix="/api")
 app.include_router(routeur_factures, prefix="/api")
+app.include_router(routeur_paiements, prefix="/api")
 app.include_router(favoris_router, prefix="/api")
 app.include_router(archiveur_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")

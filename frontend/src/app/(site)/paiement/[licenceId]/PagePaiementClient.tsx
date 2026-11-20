@@ -35,9 +35,13 @@ const MOYENS: Array<{
   titre: string;
   sousTitre: string;
 }> = [
+  {
+    id: "flouci",
+    titre: "Flouci",
+    sousTitre: "Carte bancaire, e-DINAR ou application",
+  },
   { id: "carte", titre: "Carte bancaire", sousTitre: "Visa, Mastercard" },
   { id: "edinar", titre: "e-DINAR", sousTitre: "La Poste tunisienne" },
-  { id: "flouci", titre: "Flouci", sousTitre: "Application mobile" },
   { id: "paypal", titre: "PayPal", sousTitre: "Compte PayPal" },
 ];
 
@@ -56,7 +60,20 @@ export function PagePaiementClient({
   const router = useRouter();
   const [etat, setEtat] = useState<EtatPage>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
-  const [moyen, setMoyen] = useState<MoyenPaiement>("carte");
+  const [moyen, setMoyen] = useState<MoyenPaiement>("flouci");
+  // Flouci branché (clés configurées côté API) : vrai paiement sur la page de Flouci.
+  const [flouciActif, setFlouciActif] = useState(false);
+  const [flouciTest, setFlouciTest] = useState(true);
+  useEffect(() => {
+    api
+      .lire<{ actif: boolean; test?: boolean }>("/paiements/flouci")
+      .then((r) => {
+        setFlouciActif(Boolean(r?.actif));
+        setFlouciTest(r?.test !== false);
+      })
+      .catch(() => setFlouciActif(false));
+  }, []);
+  const parFlouci = moyen === "flouci" && flouciActif;
   const [envoi, setEnvoi] = useState(false);
   const [erreurPaiement, setErreurPaiement] = useState<string | null>(null);
 
@@ -97,12 +114,26 @@ export function PagePaiementClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [licenceId, essai, connecte]);
 
-  // Paiement simulé : seul le moyen est envoyé à l'API, jamais les données de carte.
+  // Flouci branché : redirection vers sa page de paiement (aucune donnée bancaire ici).
+  // Sinon, paiement simulé : seul le moyen est envoyé à l'API, jamais les données de carte.
   async function payer() {
     if (etat.etat !== "pret" || envoi) return;
     setEnvoi(true);
     setErreurPaiement(null);
     try {
+      if (parFlouci) {
+        const { payment_id, lien } = await api.creer<{
+          payment_id: string;
+          lien: string;
+        }>(`/licences/${licenceId}/paiement/flouci`, {});
+        try {
+          sessionStorage.setItem(`eterna:flouci:${licenceId}`, payment_id);
+        } catch {
+          // Navigation privée : Flouci renvoie aussi l'identifiant dans l'adresse de retour.
+        }
+        window.location.assign(lien);
+        return;
+      }
       await api.creer(`/licences/${licenceId}/paiement`, { moyen });
       router.push(`/licences/${licenceId}/confirmation`);
     } catch (e) {
@@ -188,13 +219,24 @@ export function PagePaiementClient({
             className="size-4 shrink-0 text-secondaire"
             strokeWidth={1.75}
           />
-          <span>
-            <strong className="font-medium">
-              Paiement simulé pour la démo :
-            </strong>{" "}
-            aucune somme n&apos;est prélevée et aucun numéro de carte n&apos;est
-            enregistré.
-          </span>
+          {parFlouci ? (
+            <span>
+              <strong className="font-medium">
+                Paiement par Flouci{flouciTest ? ", en mode test" : ""} :
+              </strong>{" "}
+              vos données bancaires sont saisies chez Flouci, jamais sur Eterna.
+              {flouciTest &&
+                " Aucune somme réelle n'est prélevée : utilisez une carte de test Flouci."}
+            </span>
+          ) : (
+            <span>
+              <strong className="font-medium">
+                Paiement simulé pour la démo :
+              </strong>{" "}
+              aucune somme n&apos;est prélevée et aucun numéro de carte
+              n&apos;est enregistré.
+            </span>
+          )}
         </div>
 
         {/* Corps : formulaire + récapitulatif */}
@@ -238,7 +280,7 @@ export function PagePaiementClient({
             </fieldset>
 
             {/* Formulaire selon le moyen */}
-            <FormulaireMoyen moyen={moyen} />
+            <FormulaireMoyen moyen={moyen} flouciActif={flouciActif} />
           </div>
 
           {/* ---- Colonne droite : récapitulatif ---- */}
@@ -316,7 +358,9 @@ export function PagePaiementClient({
               aria-busy={envoi}
             >
               {envoi
-                ? "Paiement en cours…"
+                ? parFlouci
+                  ? "Ouverture de Flouci…"
+                  : "Paiement en cours…"
                 : `Payer ${formaterPrix(licence.prix_millimes)}`}
             </Bouton>
 
@@ -327,8 +371,9 @@ export function PagePaiementClient({
                 className="mt-0.5 size-3.5 shrink-0"
                 strokeWidth={1.75}
               />
-              Mode démo : aucun paiement réel, aucune donnée bancaire demandée
-              ni enregistrée.
+              {parFlouci
+                ? "Paiement sécurisé par Flouci : vos données bancaires sont saisies chez Flouci, jamais sur Eterna."
+                : "Mode démo : aucun paiement réel, aucune donnée bancaire demandée ni enregistrée."}
             </p>
             <p className="mt-1 text-petit text-secondaire">
               En payant, vous acceptez les{" "}
@@ -353,10 +398,17 @@ export function PagePaiementClient({
 
 /** Formulaire affiché selon le moyen choisi. Les champs carte n'ont jamais d'attribut `name`
  *  et ne sont jamais soumis à l'API (Règle : aucune donnée bancaire ne quitte le navigateur). */
-function FormulaireMoyen({ moyen }: { moyen: MoyenPaiement }) {
+function FormulaireMoyen({
+  moyen,
+  flouciActif,
+}: {
+  moyen: MoyenPaiement;
+  flouciActif: boolean;
+}) {
   if (moyen === "carte") return <FormulaireCarte />;
   if (moyen === "edinar") return <FormulaireEDinar />;
-  if (moyen === "flouci") return <FormulaireFlouci />;
+  if (moyen === "flouci")
+    return flouciActif ? <FormulaireFlouciReel /> : <FormulaireFlouci />;
   if (moyen === "paypal") return <FormulairePayPal />;
   return null;
 }
@@ -435,7 +487,26 @@ function FormulaireEDinar() {
   );
 }
 
-/** Flouci : code QR simulé. */
+/** Flouci branché : redirection vers la page de paiement hébergée par Flouci. */
+function FormulaireFlouciReel() {
+  return (
+    <div
+      role="group"
+      aria-label="Paiement Flouci"
+      className="rounded-xl border border-bordure p-6"
+    >
+      <p className="text-corps font-medium text-encre">Flouci</p>
+      <p className="mt-2 text-petit text-secondaire">
+        En cliquant sur « Payer », vous ouvrez la page de paiement sécurisée de
+        Flouci : carte bancaire, e-DINAR ou application Flouci. Vous revenez
+        ensuite sur Eterna, où votre licence est activée dès que Flouci confirme
+        le paiement.
+      </p>
+    </div>
+  );
+}
+
+/** Flouci : code QR simulé (clés Flouci absentes). */
 function FormulaireFlouci() {
   return (
     <div

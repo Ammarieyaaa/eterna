@@ -132,6 +132,7 @@ describe("PagePaiementClient (B5)", () => {
     rendrePage();
 
     await waitFor(() => screen.getByRole("button", { name: /payer/i }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Carte bancaire/ }));
     fireEvent.click(screen.getByRole("button", { name: /payer/i }));
 
     await waitFor(() => {
@@ -152,12 +153,39 @@ describe("PagePaiementClient (B5)", () => {
   it("carte fictive pré-remplie et non modifiable ; aucune fausse promesse de sécurité", async () => {
     rendrePage();
     await waitFor(() => screen.getByRole("button", { name: /payer/i }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Carte bancaire/ }));
     const numero = screen.getByLabelText("Numéro de carte (carte fictive de démonstration)");
     expect(numero).toHaveValue("4242 4242 4242 4242");
     expect(numero).toBeDisabled();
     expect(screen.getByText(/N'entrez jamais votre vraie carte ici/)).toBeTruthy();
     expect(screen.queryByText(/Paiement chiffré/)).toBeNull();
     expect(screen.queryByText(/Enregistrer cette carte/)).toBeNull();
+  });
+
+  it("Flouci est le moyen par défaut", async () => {
+    rendrePage();
+    await waitFor(() => screen.getByRole("button", { name: /payer/i }));
+    expect(screen.getByRole("radio", { name: /Flouci/ })).toBeChecked();
+    expect(screen.getAllByRole("radio")[0]).toHaveAccessibleName(/Flouci/);
+  });
+
+  it("Flouci branché : crée le paiement et ouvre la page de paiement de Flouci", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    mockLire.mockImplementation((chemin: string) =>
+      Promise.resolve(chemin === "/paiements/flouci" ? { actif: true } : licenceDeTest),
+    );
+    mockCreer.mockResolvedValue({ payment_id: "PAYtest123", lien: "https://checkout.flouci.com/eterna/PAYtest123" });
+    rendrePage();
+    expect(await screen.findByText(/page de paiement sécurisée de Flouci/)).toBeTruthy();
+    expect(screen.getByText(/vos données bancaires sont saisies chez Flouci, jamais sur Eterna\.$/)).toBeTruthy();
+    expect(screen.getByText(/Paiement par Flouci, en mode test/)).toBeTruthy();
+    expect(screen.queryByText(/Paiement simulé pour la démo/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /payer/i }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://checkout.flouci.com/eterna/PAYtest123"));
+    expect(mockCreer).toHaveBeenCalledWith("/licences/licence-uuid-b5/paiement/flouci", {});
+    expect(sessionStorage.getItem("eterna:flouci:licence-uuid-b5")).toBe("PAYtest123");
+    vi.unstubAllGlobals();
   });
 
   it("redirige vers /licences/:id/confirmation (B6) après le paiement", async () => {
