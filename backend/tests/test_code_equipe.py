@@ -187,12 +187,37 @@ def test_sans_session_401(db, connexion):
     assert client.get("/admin/resume").status_code == 401
 
 
-def test_sans_mode_demo_pas_de_sms(db, connexion, monkeypatch):
+def test_sans_mode_demo_ni_courriel_pas_de_code(db, connexion, monkeypatch):
     client = connexion(_compte(db, "admin"))
     monkeypatch.setattr(code_equipe.settings, "mode_demo", False)
     r = client.post("/comptes/code")
     assert r.status_code == 503
-    assert "SMS" in r.json()["detail"]
+    assert "SMTP" in r.json()["detail"]
+
+
+def test_code_equipe_par_courriel(db, connexion, monkeypatch):
+    import re
+
+    from app.services import courriel
+
+    envoyes = []
+    for nom, valeur in {
+        "smtp_hote": "smtp.exemple.org",
+        "smtp_utilisateur": "eterna@exemple.org",
+        "smtp_mot_de_passe": "secret-de-test",
+    }.items():
+        monkeypatch.setattr(courriel.settings, nom, valeur)
+    monkeypatch.setattr(courriel, "envoyer", lambda *args: envoyes.append(args))
+    admin = _compte(db, "admin")
+    client = connexion(admin)
+    envoi = client.post("/comptes/code").json()
+    assert envoi["code"] is None and envoi["mode_demo"] is False
+    assert envoi["envoye_a"].endswith("@" + admin.email.split("@")[1])
+    [(destinataire, _sujet, texte)] = envoyes
+    assert destinataire == admin.email
+    code = re.search(r"\b(\d{6})\b", texte).group(1)
+    r = client.post("/comptes/code/verification", json={"code": code})
+    assert r.status_code == 200, r.text
 
 
 def test_connexion_annonce_le_code(db, connexion):
