@@ -107,24 +107,46 @@ def _empreinte_code(archive_id: uuid.UUID, code: str) -> str:
 class CodeEnvoye:
     expire_dans_s: int
     mode_demo: bool
-    code: str | None  # seulement en mode démo : aucun SMS n'est envoyé
+    code: str | None  # seulement en mode démo sans e-mail : rien n'est envoyé
+    envoye_a: str | None = None  # adresse masquée, quand le code part par e-mail
 
 
 def envoyer_code(
     magasin: MagasinCodes, archive: Archive, utilisateur: Utilisateur
 ) -> CodeEnvoye:
-    """Nouveau code à 6 chiffres, valable 10 minutes, 5 essais ; remplace l'ancien."""
-    if not settings.mode_demo:
+    """Nouveau code à 6 chiffres, valable 10 minutes, 5 essais ; remplace l'ancien.
+
+    E-mail configuré (SMTP_*) : le code part à l'adresse du compte et n'est jamais
+    renvoyé à l'écran. Sinon, en MODE_DEMO seulement, il est affiché (code simulé).
+    """
+    from app.services import courriel
+
+    par_courriel = courriel.configure()
+    if not par_courriel and not settings.mode_demo:
         raise SignatureImpossible(
-            "L'envoi de SMS n'est pas encore branché : activez MODE_DEMO pour la démo."
+            "L'envoi du code n'est pas configuré (SMTP) : contactez l'équipe Eterna."
         )
     code = f"{secrets.randbelow(10**6):06d}"
+    cle = _cle(archive.id, utilisateur.id)
     magasin.ecrire(
-        _cle(archive.id, utilisateur.id),
+        cle,
         {"empreinte": _empreinte_code(archive.id, code), "essais": 0},
         DUREE_CODE_S,
     )
-    return CodeEnvoye(DUREE_CODE_S, True, code)
+    if not par_courriel:
+        return CodeEnvoye(DUREE_CODE_S, True, code)
+    try:
+        courriel.envoyer(
+            utilisateur.email,
+            "Votre code de signature Eterna",
+            courriel.texte_code(
+                code, f"signer « {archive.titre} »", DUREE_CODE_S // 60
+            ),
+        )
+    except courriel.EnvoiCourrielImpossible as erreur:
+        magasin.effacer(cle)  # un code jamais reçu ne doit pas rester valable
+        raise SignatureImpossible(f"{erreur} Réessayez dans un instant.") from None
+    return CodeEnvoye(DUREE_CODE_S, False, None, courriel.masquer(utilisateur.email))
 
 
 def verifier_code(
