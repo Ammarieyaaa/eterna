@@ -1,6 +1,6 @@
 /**
  * Types et utilitaires pour la page Revenus de l'archiveur (C12).
- * Règle 11 : Commission transparente — 70 % archiveur, 30 % Eterna.
+ * Règle 11 : commission transparente, 70 % pour l'archiveur et 30 % pour Eterna.
  */
 
 export type LigneRevenu = {

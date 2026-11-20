@@ -1,4 +1,4 @@
-"""Pipeline P-05 — Proposition de prix par l'IA.
+"""Pipeline P-05 : proposition de prix par l'IA.
 
 Formule transparente :
   - Base : 60 DT (60 000 millimes)
