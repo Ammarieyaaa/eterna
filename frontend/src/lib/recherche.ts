@@ -55,6 +55,8 @@ export type FicheSequence = {
   };
   droits: { peut: string[]; ne_peut_pas: string[] };
   apercu: string | null;
+  /** Image de la séquence (lien signé court). */
+  vignette?: string | null;
   langues_sous_titres: string[];
   similaires: ResultatRecherche[];
 };
