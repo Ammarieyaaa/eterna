@@ -244,22 +244,10 @@ def creer_licence(
     return licence
 
 
-def payer_licence(
-    db: Session,
-    createur: Utilisateur,
-    licence_id: uuid.UUID,
-    moyen: str,
-) -> tuple[Licence, Facture]:
-    """Paiement simulé : aucune donnée bancaire n'est transmise ni conservée.
-
-    - Vérifie que la licence appartient au créateur (403 sinon).
-    - Passe la licence à « active ».
-    - Crée un Paiement simulé et une Facture.
-    - Inscrit l'événement au journal.
-    """
-    if moyen not in MOYENS_PAIEMENT:
-        raise ValueError(f"Moyen de paiement inconnu : {moyen!r}")
-
+def _licence_a_payer(
+    db: Session, createur: Utilisateur, licence_id: uuid.UUID
+) -> Licence:
+    """Licence du créateur, en attente de paiement, verrouillée, séquence encore visible."""
     # Verrou sur la ligne : deux paiements simultanés de la même licence sont impossibles.
     licence = db.scalar(
         select(Licence).where(Licence.id == licence_id).with_for_update()
@@ -280,12 +268,24 @@ def payer_licence(
         raise ValueError(
             "Les licences éducation sont gratuites et ne nécessitent pas de paiement."
         )
+    return licence
 
+
+def _encaisser(
+    db: Session,
+    licence: Licence,
+    moyen: str,
+    *,
+    simule: bool,
+    acteur: str,
+    details: dict[str, Any] | None = None,
+) -> Facture:
+    """Paiement, facture, licence active et journal, dans la même transaction."""
     paiement = Paiement(
         licence_id=licence.id,
         moyen=moyen,
         montant_millimes=licence.prix_millimes,
-        simule=True,
+        simule=simule,
     )
     db.add(paiement)
     db.flush()
@@ -304,17 +304,138 @@ def payer_licence(
 
     journal.ecrire(
         db,
-        acteur=str(createur.id),
+        acteur=acteur,
         action="licence.payee",
         objet=licence,
         details={
             "moyen": moyen,
             "montant_millimes": licence.prix_millimes,
             "facture": numero_facture,
-            "simule": True,
-        },
+            "simule": simule,
+        }
+        | (details or {}),
     )
     db.commit()
+    return facture
+
+
+def payer_licence(
+    db: Session,
+    createur: Utilisateur,
+    licence_id: uuid.UUID,
+    moyen: str,
+) -> tuple[Licence, Facture]:
+    """Paiement simulé : aucune donnée bancaire n'est transmise ni conservée.
+
+    - Vérifie que la licence appartient au créateur (403 sinon).
+    - Passe la licence à « active ».
+    - Crée un Paiement simulé et une Facture.
+    - Inscrit l'événement au journal.
+    """
+    if moyen not in MOYENS_PAIEMENT:
+        raise ValueError(f"Moyen de paiement inconnu : {moyen!r}")
+    licence = _licence_a_payer(db, createur, licence_id)
+    facture = _encaisser(db, licence, moyen, simule=True, acteur=str(createur.id))
+    return licence, facture
+
+
+# ---------------------------------------------------------------------------
+# Paiement Flouci (réel, environnement développeur ou production selon les clés)
+# ---------------------------------------------------------------------------
+
+
+class PaiementEnCours(Exception):
+    """Flouci n'a pas encore de résultat final (PENDING) : réessayer plus tard."""
+
+
+class PaiementRefuse(Exception):
+    """Flouci a refusé, ou la session a expiré : aucun débit."""
+
+
+def demarrer_paiement_flouci(db: Session, createur: Utilisateur, licence_id: uuid.UUID):
+    """Crée le paiement chez Flouci et renvoie le lien de sa page de paiement."""
+    from app.core.config import settings
+    from app.services import flouci
+
+    licence = _licence_a_payer(db, createur, licence_id)
+    base = settings.url_interface.rstrip("/")
+    cree = flouci.creer_paiement(
+        licence.prix_millimes,
+        str(licence.id),
+        f"{base}/paiement/{licence.id}/flouci?issue=succes",
+        f"{base}/paiement/{licence.id}/flouci?issue=echec",
+        settings.flouci_webhook or None,
+    )
+    journal.ecrire(
+        db,
+        acteur=str(createur.id),
+        action="paiement.flouci.demande",
+        objet=licence,
+        details={
+            "payment_id": cree.payment_id,
+            "montant_millimes": licence.prix_millimes,
+        },
+    )
+    db.commit()  # libère le verrou : le créateur part payer chez Flouci
+    return cree
+
+
+def confirmer_paiement_flouci(
+    db: Session,
+    payment_id: str,
+    *,
+    licence_id: uuid.UUID | None = None,
+    acteur: str = "flouci",
+) -> tuple[Licence, Facture]:
+    """Confirme auprès de Flouci (`verify_payment`), puis active la licence.
+
+    Idempotent : un retour et un webhook pour le même paiement ne créent qu'une facture.
+    La licence vient de `developer_tracking_id` ; si `licence_id` est donné (retour du
+    créateur), il doit correspondre. Le montant payé doit être le prix de la licence.
+    """
+    from app.services import flouci
+
+    etat = flouci.verifier(payment_id)
+    if etat.statut in flouci.STATUTS_EN_COURS:
+        raise PaiementEnCours("Le paiement Flouci est encore en cours.")
+    if etat.statut != "SUCCESS":
+        raise PaiementRefuse(
+            "Le paiement Flouci n'a pas abouti : aucun montant n'a été débité."
+        )
+    try:
+        reference = uuid.UUID(str(etat.reference))
+    except ValueError:
+        raise PaiementRefuse(
+            "Ce paiement Flouci ne correspond à aucune licence."
+        ) from None
+    if licence_id is not None and reference != licence_id:
+        raise PaiementRefuse("Ce paiement Flouci concerne une autre licence.")
+
+    licence = db.scalar(
+        select(Licence).where(Licence.id == reference).with_for_update()
+    )
+    if licence is None:
+        raise LookupError("Licence introuvable.")
+    if licence.statut == "active":
+        facture = db.scalar(
+            select(Facture)
+            .where(Facture.licence_id == licence.id)
+            .order_by(Facture.emise_le.desc())
+        )
+        if facture is not None:
+            return licence, facture  # déjà confirmé (retour + webhook)
+    if licence.statut != "en_attente":
+        raise ValueError(f"La licence est déjà dans l'état « {licence.statut} ».")
+    if etat.montant_millimes != licence.prix_millimes:
+        raise PaiementRefuse("Le montant payé ne correspond pas au prix de la licence.")
+    facture = _encaisser(
+        db,
+        licence,
+        "flouci",
+        simule=False,
+        acteur=acteur,
+        details={"payment_id": payment_id},
+    )
     return licence, facture
 
 
