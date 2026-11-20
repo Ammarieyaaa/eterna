@@ -6,7 +6,8 @@ rien n'y est jamais modifié. Les e-mails et remboursements sont simulés en dé
 """
 
 import uuid
-from datetime import datetime
+from collections import Counter
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.security import exiger_role
-from app.models import Journal, Licence, MessageContact, Sequence, Utilisateur
+from app.models import Archive, Journal, Licence, MessageContact, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.licences import DemandeEducation
 from app.models.signalements import DemandeRetrait, Signalement
@@ -85,6 +86,64 @@ def resume(admin: Admin, db: Base) -> dict:
                 "acteur": ligne.acteur,
             }
             for ligne in recentes
+        ],
+    }
+
+
+JOURS_GRAPHIQUE = 30
+
+
+@router.get("/statistiques")
+def statistiques(admin: Admin, db: Base) -> dict:
+    """Données des graphiques de D1 : licences des 30 derniers jours, usages, catalogue.
+
+    Tout vient de la base ; un jour sans licence vaut zéro (rien n'est extrapolé).
+    """
+    aujourdhui = maintenant_utc().astimezone(UTC).date()
+    premier = aujourdhui - timedelta(days=JOURS_GRAPHIQUE - 1)
+    jours = {
+        (premier + timedelta(days=i)).isoformat(): {
+            "licences": 0,
+            "montant_millimes": 0,
+        }
+        for i in range(JOURS_GRAPHIQUE)
+    }
+    debut = datetime.combine(premier, datetime.min.time(), tzinfo=UTC)
+    for cree_le, prix in db.execute(
+        select(Licence.cree_le, Licence.prix_millimes).where(
+            Licence.statut == "active", Licence.cree_le >= debut
+        )
+    ):
+        jour = jours.get(cree_le.astimezone(UTC).date().isoformat())
+        if jour is not None:
+            jour["licences"] += 1
+            jour["montant_millimes"] += prix
+
+    def par_statut(colonne) -> dict[str, int]:
+        return {
+            k: v for k, v in db.execute(select(colonne, func.count()).group_by(colonne))
+        }
+
+    langues: Counter[str] = Counter()
+    for liste in db.scalars(select(Archive.langues)):
+        langues.update(liste or [])
+    return {
+        "jours": [{"date": date, **valeurs} for date, valeurs in jours.items()],
+        "usages": {
+            k: v
+            for k, v in db.execute(
+                select(Licence.usage, func.count())
+                .where(Licence.statut == "active")
+                .group_by(Licence.usage)
+            )
+        },
+        "sequences": par_statut(Sequence.statut),
+        "archives": par_statut(Archive.statut),
+        "secondes_archives": float(
+            db.scalar(select(func.coalesce(func.sum(Archive.duree_s), 0.0))) or 0.0
+        ),
+        "langues": [
+            {"code": code, "archives": n} for code, n in langues.most_common(6)
         ],
     }
 
