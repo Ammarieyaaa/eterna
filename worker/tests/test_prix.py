@@ -1,4 +1,4 @@
-"""Tests unitaires pour le pipeline P-05 — Proposition de prix par l'IA.
+"""Tests unitaires pour le pipeline P-05 : proposition de prix par l'IA.
 
 Vérifie la formule transparente :
   - Réseaux = 45 % du documentaire, arrondi au dinar
@@ -122,13 +122,13 @@ class TestProposerPrix:
         assert isinstance(prop, PropositionPrix)
 
     def test_education_toujours_gratuit(self):
-        """Règle éthique 11 — éducation = 0."""
+        """Règle éthique 11 : éducation = 0."""
         seq = _sequence()
         prop = proposer_prix(seq, 0)
         assert prop.prix_education_millimes == 0
 
     def test_reseaux_vaut_45_pourcent_du_documentaire(self):
-        """Règle 11 — réseaux = 45 % du documentaire, arrondi au dinar."""
+        """Règle 11 : réseaux = 45 % du documentaire, arrondi au dinar."""
         seq = _sequence(duree_secondes=45, annee_tournage=1990)
         prop = proposer_prix(seq, 0)
         attendu = round(prop.prix_documentaire_millimes * 0.45 / 1_000) * 1_000

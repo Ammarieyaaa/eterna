@@ -119,8 +119,6 @@ export default async function Accueil() {
             </Link>
           </div>
         </section>
-
-*
       </div>
     </>
   );
