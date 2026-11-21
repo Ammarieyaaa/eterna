@@ -12,7 +12,7 @@ Les cinq règles et les six angles sont résumés dans le [README](../README.md#
 | Contexte sourcé | Titres et descriptions tirés de la transcription ou des informations de l'archive, jamais inventés. En perspective : une fiche culturelle qui exigera une citation par affirmation, sinon elle restera vide. |
 | Traitement en local | Tous les modèles tournent sur notre infrastructure ; aucun appel à un service d'IA externe. |
 
-## Questions ouvertes
+## Décisions arrêtées
 
-- Doublage par IA : non proposé pour l'instant. La position reste à arrêter en équipe.
-- Droit à l'image et à la voix des personnes filmées : procédure de retrait à définir.
+- **Pas de doublage par IA.** Eterna propose des sous-titres, jamais de doublage : aucune voix de témoin n'est clonée, imitée ni remplacée par une voix de synthèse. Décision de l'équipe pour la finale (novembre 2026), cohérente avec la règle « jamais de clonage de voix » et avec l'angle « Créateurs » (le travail des doubleurs n'est pas remplacé).
+- **Droit à l'image et à la voix des personnes filmées.** L'archiveur déclare les accords séquence par séquence ; un accord manquant bloque la séquence. Toute personne peut demander un retrait : la séquence est bloquée immédiatement, l'équipe décide ensuite, et chaque décision est inscrite au journal (règle 10).
