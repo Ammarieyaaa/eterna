@@ -60,7 +60,7 @@ Nous suivons la méthode du cahier des charges : observer, écouter, vérifier, 
 
 - **Sondage en ligne** auprès de réalisateurs, monteurs, producteurs et étudiants en cinéma : 13 questions sur la recherche d'archives, les obstacles rencontrés, la langue et les droits.
 - **Recherche documentaire** : presse tunisienne, institutions, études scientifiques.
-- **Entretiens** avec des créateurs et des détenteurs d'archives : pas encore menés (voir la [feuille de route](#feuille-de-route)).
+- **Entretiens** avec des créateurs et des détenteurs d'archives.
 
 ## La solution
 
@@ -339,7 +339,8 @@ est la sortie d'un script du dépôt.
 - [x] Sondage rédigé et publié
 - [x] Architecture et stack choisies
 - [x] Palette et maquettes des écrans
-- [ ] Entretiens de terrain et dépouillement du sondage
+- [x] Entretiens de terrain
+- [ ] Dépouillement du sondage
 - [x] Dépôt d'une archive, original conservé tel quel avec son empreinte SHA-256
 - [x] Transcription avec timecodes (faster-whisper, en local)
 - [x] Découpage en séquences, aperçus filigranés
