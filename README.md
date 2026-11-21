@@ -4,7 +4,7 @@
 
 **Restaurer, comprendre et retrouver les archives audiovisuelles, de manière éthique.**
 
-Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (derja comprise) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
+Eterna est une plateforme qui prépare les archives vidéo avec une IA qui tourne en local : elle transcrit la parole (derja comprise), traduit les sous-titres et découpe les archives en séquences que les créateurs retrouvent par une simple description. Une restauration optionnelle nettoie l'image et le son, sans rien inventer. L'archiveur vérifie, signe, fixe ses prix et touche 70 % de chaque licence ; le créateur obtient la séquence exacte, utilisable en règle.
 
 > Projet présenté au hackathon **IA Éthique 360** (5ᵉ édition), organisé par la Junior Entreprise INSAT et l'Organisation internationale de la Francophonie.
 > Sous-thématique : l'intégration de l'intelligence artificielle dans l'industrie audiovisuelle à vocation culturelle.
@@ -43,7 +43,7 @@ Quatre verrous bloquent l'usage des archives :
 | Verrou        | Ce qui bloque                                                     |
 | ------------- | ----------------------------------------------------------------- |
 | **Qualité**   | Image et son abîmés par le temps.                                 |
-| **Langue**    | Derja, arabe, amazigh : pas de transcription, pas de sous-titres. |
+| **Langue**    | Derja, arabe, wolof, créole… : pas de transcription, pas de sous-titres. |
 | **Recherche** | Des heures de bandes, aucune description à la séquence.           |
 | **Accès**     | Aucune règle simple pour obtenir ou payer une vidéo.              |
 
@@ -59,8 +59,8 @@ Quelques repères publics (liens dans [Sources](#sources)) :
 Nous suivons la méthode du cahier des charges : observer, écouter, vérifier, formuler.
 
 - **Sondage en ligne** auprès de réalisateurs, monteurs, producteurs et étudiants en cinéma : 13 questions sur la recherche d'archives, les obstacles rencontrés, la langue et les droits.
-- **Entretiens** avec des créateurs et des détenteurs d'archives.
 - **Recherche documentaire** : presse tunisienne, institutions, études scientifiques.
+- **Entretiens** avec des créateurs et des détenteurs d'archives : pas encore menés (voir la [feuille de route](#feuille-de-route)).
 
 ## La solution
 
@@ -68,44 +68,49 @@ Nous suivons la méthode du cahier des charges : observer, écouter, vérifier, 
 
 Télévisions, radios, cinémathèques, associations, documentaristes avec leurs rushes.
 
-1. **Dépôt** de ses archives sur la plateforme.
-2. **Restauration par IA** de l'image et du son. L'IA nettoie, elle n'invente rien ; l'original est conservé.
-3. **Sous-titres** en français, en arabe et en derja.
-4. **Découpage automatique** des longues archives en séquences.
-5. **Conditions d'accès** choisies par l'archiveur : gratuit, payant ou non partagé.
+1. **Dépôt** de ses archives, en cochant ce que l'IA doit préparer. L'original est gardé tel quel, avec son empreinte SHA-256.
+2. **Transcription** de la parole (derja, arabe, français…) et **sous-titres traduits** en local (français, arabe, anglais, espagnol, wolof, créole haïtien, lingala).
+3. **Découpage automatique** en séquences de 20 s à 5 min, sur les changements de sujet, les pauses et les changements de plan.
+4. **Titres et descriptions proposés** pour chaque séquence, et **prix proposés** par une formule.
+5. **Restauration optionnelle** de l'image et du son par des filtres classiques (FFmpeg), sans IA générative : livrée à côté de l'original, jamais à sa place.
+6. **Vérification et signature** : l'archiveur relit tout, fixe ses prix, puis signe. Rien n'est publié avant. Sans prix, seule la licence éducative gratuite est proposée.
 
 ### Pour le créateur
 
 Réalisateurs, documentaristes, monteurs, journalistes, vidéastes.
 
-1. **Recherche sémantique** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, sans visionner des heures de bandes.
-2. **Obtention de la séquence**, payante ou gratuite selon le choix de l'archiveur.
-3. **Fiche culturelle à la demande** *(en perspective, pas encore développée)* : elle expliquera ce qui se passe dans la vidéo, sources à l'appui.
+1. **Recherche par le sens** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, avec la raison de chaque résultat, sans visionner des heures de bandes.
+2. **Licence** documentaire ou réseaux sociaux (payante, paiement par Flouci en mode test ; carte, e-DINAR et PayPal simulés), ou **éducative gratuite**, valable un an sur justificatif.
+3. **Téléchargement** de la séquence, avec ses sous-titres incrustés ou en fichier, et sa version restaurée si elle existe.
 
-### Usage personnel
+### En perspective (pas encore développé)
 
-Un espace privé, sans partage : l'utilisateur dépose ses propres vidéos, les nettoie et obtient leur découpage. Rien n'est publié ni visible dans la recherche.
+- **Fiche culturelle sourcée** : elle expliquera ce qui se passe dans la vidéo, sources à l'appui.
+- **Usage personnel** : un espace privé pour nettoyer et découper ses propres vidéos, sans rien publier. Aujourd'hui, ce qu'un archiveur dépose reste privé tant qu'il ne signe pas.
+- **Connexion avec Google** et **interface en plusieurs langues**.
 
 ## La place de l'IA
 
 Chaque brique d'IA répond à l'un des quatre verrous.
 
-| Brique                                  | Rôle                                                                                               | Verrou    |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
-| **Restauration**                        | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité   |
-| **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
-| **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
-| **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle : en perspective. | Accès     |
+| Brique | Modèle (local) | Rôle | Verrou |
+| --- | --- | --- | --- |
+| **Transcription** | Whisper small (faster-whisper) | Écrit ce qui est dit, avec les timecodes. | Langue |
+| **Sous-titres** | M2M-100 418M | Traduit la transcription (l'amazigh n'est pas couvert : rien n'est inventé). | Langue |
+| **Découpage** | E5 + PySceneDetect | Coupe sur les changements de sujet, les pauses et les changements de plan, avec une raison pour chaque coupe. | Recherche |
+| **Titres et descriptions** | Qwen2.5 1,5B (llama.cpp) | Propose un titre et une description par séquence ; sans parole, titre tiré des informations de l'archive. | Recherche |
+| **Recherche par le sens** | multilingual-e5-base + pgvector | Retrouve une séquence à partir d'une description en langage naturel. | Recherche |
 
-L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
+**Ce qui n'est pas de l'IA :** la **restauration** (filtres FFmpeg : désentrelacement, débruitage, contraste, souffle, volume), les **prix proposés** (une formule) et la **détection des plans** (différence d'image). Pourquoi ces modèles, et leurs performances publiées : [docs/choix-des-modeles.md](docs/choix-des-modeles.md).
+
+L'IA prépare la matière. L'archiveur vérifie, signe et décide de l'accès ; le créateur fait l'œuvre.
 
 ## Démarche éthique à 360°
 
 ### Nos règles
 
 1. **On ne clone jamais la voix d'un témoin.** Sous-titres par défaut.
-2. **L'original n'est jamais modifié.** Restauration et sous-titres sont des couches séparées, toujours signalées « IA ».
+2. **L'original n'est jamais modifié.** Transcription, sous-titres et restauration sont des couches séparées ; ce qui vient de l'IA est signalé comme tel, et la restauration est annoncée « sans IA générative ».
 3. **Droits inconnus, séquence bloquée.** C'est le réglage par défaut.
 4. **Le contexte est toujours sourcé, jamais inventé.** Sans source, la fiche culturelle (en perspective) ne dira rien. Aujourd'hui, une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
 5. **Traitement en local.** Les archives ne partent chez aucun fournisseur d'IA tiers et ne servent jamais à entraîner un modèle sans accord.
@@ -116,9 +121,9 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 | ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
 | **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
-| **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
-| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés.       | Erreurs de transcription : correction humaine, mention « non relu ».               |
-| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée (en perspective) : sources citées, sinon rien.           |
+| **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : rien n'est cherchable sans signature ; liens signés de 5 min. |
+| **Cultures et langues** | La derja, l'arabe, le wolof, le créole et le lingala deviennent cherchables et sous-titrés. | Erreurs de transcription : correction humaine, mention « non relu ». Amazigh non couvert par la traduction. |
+| **Transparence**        | Ce qui vient de l'IA est signalé à l'écran (« elle peut se tromper ») ; original toujours accessible. | Titre inventé : sans parole, titre tiré des informations de l'archive. |
 | **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
 
 Le détail est dans [docs/ethique.md](docs/ethique.md).
@@ -134,27 +139,28 @@ flowchart LR
     API --> S3[(Stockage objet<br/>MinIO)]
     API --> Q[[File de tâches<br/>Redis]]
     Q --> W[Worker IA]
-    W --> R[Restauration<br/>FFmpeg]
+    W --> R[Restauration<br/>FFmpeg, optionnelle]
     W --> T[Transcription<br/>Whisper]
-    W --> D[Découpage<br/>scènes + locuteurs]
-    W --> E[Embeddings<br/>multilingues]
-    W --> F[Fiches<br/>modèle local]
+    W --> ST[Sous-titres<br/>M2M-100]
+    W --> D[Découpage<br/>sujet + pauses + plans]
+    W --> E[Embeddings<br/>E5 multilingue]
+    W --> L[Titres<br/>Qwen, llama.cpp]
     W --> DB
     W --> S3
 ```
 
 **Parcours d'une archive**
 
-1. L'archiveur envoie un fichier. L'API le vérifie, calcule son empreinte et le place dans un espace en écriture unique : c'est l'original, il ne sera plus modifié.
-2. Une tâche est mise en file. Le worker produit, dans l'ordre : la copie restaurée, la transcription, les sous-titres, les séquences, puis les embeddings.
-3. Chaque résultat est une couche séparée, rattachée à l'original et marquée « produit par IA ».
-4. L'archiveur relit, corrige, valide la fiche de droits et choisit les conditions d'accès. Tant qu'il n'a pas validé, la séquence n'apparaît pas dans la recherche.
+1. L'archiveur envoie un fichier. L'API le vérifie, calcule son empreinte et le range dans un espace en écriture unique (verrouillage d'objet MinIO) : c'est l'original, il ne sera plus modifié.
+2. Une tâche est mise en file. Le worker fait, dans l'ordre : vérification de l'empreinte, extraction du son, restauration (si demandée), transcription, découpage, sous-titres, titres, prix proposés, indexation.
+3. Chaque résultat est une couche séparée, rattachée à l'original.
+4. L'archiveur vérifie les séquences, les titres, les sous-titres, les droits et les accords, puis les prix, et signe (case, nom et code de sécurité, envoyé par e-mail ou affiché en mode démo). Tant qu'il n'a pas signé, aucune séquence n'apparaît dans la recherche.
 
 **Parcours d'une recherche**
 
 1. La requête du créateur est transformée en vecteur par le même modèle multilingue que les transcriptions.
 2. PostgreSQL retourne les séquences les plus proches, filtrées par droits et par visibilité.
-3. Le créateur consulte un aperçu, puis obtient la séquence selon les conditions fixées. L'opération est inscrite dans le journal des licences.
+3. Le créateur consulte un aperçu, puis obtient une licence selon les conditions fixées. L'opération est inscrite dans le journal, impossible à modifier.
 
 Le détail est dans [docs/architecture.md](docs/architecture.md).
 
@@ -169,26 +175,29 @@ Le choix vise un développement rapide, des outils ouverts et un traitement enti
 | Base de données | **PostgreSQL** + **pgvector**                                        | Une seule base pour les données et la recherche vectorielle.                       |
 | Stockage        | **MinIO** (compatible S3)                                            | Auto-hébergé, liens signés à durée limitée.                                        |
 | Tâches longues  | **Redis** + **RQ**                                                   | File simple pour les traitements vidéo.                                            |
-| Restauration    | **FFmpeg** (débruitage, désentrelacement, stabilisation, couleurs)   | Traitements classiques, qui n'inventent pas de détails.                            |
-| Transcription   | **faster-whisper**, avec un modèle adapté au tunisien                | Exécution locale ; la derja demande un modèle affiné.                              |
-| Découpage       | **PySceneDetect** + segmentation par locuteur                        | Coupes visuelles et changements de voix.                                           |
-| Recherche       | **Embeddings multilingues** (famille E5 ou BGE-M3)                   | Une requête en français retrouve un passage en arabe.                              |
-| Fiches          | **Modèle de langue local** (via Ollama), avec citations obligatoires | Aucune donnée ne sort de la machine.                                               |
-| Déploiement     | **Docker Compose**                                                   | Une commande pour lancer toute la pile.                                            |
+| Restauration    | **FFmpeg** (désentrelacement, débruitage, contraste, souffle, volume) | Traitements classiques, qui n'inventent pas de détails.                           |
+| Transcription   | **faster-whisper**, modèle Whisper small (int8)                      | Exécution locale sur processeur ; un modèle adapté au tunisien (LinTO) peut le remplacer pour la derja (`WHISPER_MODELE_DERJA`). |
+| Sous-titres     | **M2M-100 418M** (CTranslate2, int8)                                 | Licence MIT ; NLLB-200 est non commercial.                                         |
+| Découpage       | **PySceneDetect** + pauses + changements de sujet (E5)               | Coupes visuelles et changements de sujet, jamais au milieu d'une phrase.           |
+| Recherche       | **multilingual-e5-base** + pgvector                                  | Une requête en français retrouve un passage en arabe.                              |
+| Titres          | **Qwen2.5 1,5B Instruct** via **llama.cpp**                          | Licence Apache 2.0, processeur seul ; aucune donnée ne sort de la machine.         |
+| Paiement        | **Flouci** (environnement de test)                                   | Page de paiement hébergée par Flouci ; carte, e-DINAR et PayPal encore simulés.    |
+| Codes de sécurité | **E-mail** (SMTP)                                                  | Code de signature et code de l'équipe ; affichés à l'écran en mode démo sans SMTP. |
+| Déploiement     | **Docker Compose**, Caddy en ligne                                   | Une commande pour lancer toute la pile.                                            |
 
 ## Sécurité
 
 - **Comptes et rôles.** Trois rôles (archiveur, créateur, administrateur). Mots de passe hachés avec Argon2, session par cookie `HttpOnly`, `Secure`, `SameSite`.
-- **Contrôle d'accès.** Chaque requête vérifie le rôle et la propriété de la ressource. L'espace personnel est isolé et exclu de l'index de recherche.
+- **Contrôle d'accès.** Chaque requête vérifie le rôle et la propriété de la ressource ; une archive d'un autre archiveur renvoie 404. Une vue SQL unique décide de ce qui est visible. Second facteur (code par e-mail) pour l'équipe.
 - **Fichiers.** Type et taille vérifiés à l'envoi, analyse par `ffprobe` avant tout traitement, noms de fichiers générés côté serveur.
-- **Originaux immuables.** Espace de stockage en écriture unique, empreinte SHA-256 enregistrée et revérifiée.
+- **Originaux immuables.** Espace de stockage en écriture unique (verrouillage d'objet MinIO), empreinte SHA-256 enregistrée et revérifiée.
 - **Liens signés.** Les vidéos ne sont jamais publiques ; chaque accès passe par un lien à durée courte.
-- **Entrées.** Validation Pydantic sur toutes les routes, requêtes SQL paramétrées, limitation du débit sur la connexion et la recherche.
+- **Entrées.** Validation Pydantic sur toutes les routes, requêtes SQL paramétrées, limitation du débit (connexion, inscription, dépôt, recherche, codes, signalements).
 - **Secrets.** Variables d'environnement uniquement ; `.env` est exclu du dépôt, [.env.example](.env.example) sert de modèle.
-- **Traçabilité.** Journal des dépôts, validations et obtentions de séquences.
-- **Navigateur.** CORS restreint à l'interface, en-têtes de sécurité, politique de contenu stricte.
+- **Traçabilité.** Journal en ajout seul (déclencheur SQL), chaîné par empreintes SHA-256 : dépôts, préparations, signatures, licences, paiements, décisions.
+- **Navigateur.** CORS restreint à l'interface ; en ligne, Caddy ajoute HTTPS et les en-têtes de sécurité (HSTS, CSP, `X-Frame-Options`).
 
-Le détail est dans [docs/securite.md](docs/securite.md).
+Un audit (19 novembre 2026) a corrigé 13 points ; les 6 points restants sont listés publiquement. Le détail est dans [docs/securite.md](docs/securite.md).
 
 ## Structure du dépôt
 
@@ -204,14 +213,15 @@ eterna/
 │   │   └── main.py
 │   └── tests/
 ├── worker/               Traitements IA
-│   └── pipelines/        Restauration, transcription, découpage, embeddings, fiches
+│   └── pipelines/        Restauration, transcription, découpage, sous-titres, titres, prix, embeddings
 ├── frontend/             Interface Next.js
 │   └── src/
 │       ├── app/          Pages
 │       ├── components/   Composants
 │       └── styles/       Palette et jetons de couleur
 ├── infra/                Docker et scripts de base de données
-├── notebooks/            Essais sur les modèles
+├── notebooks/            Mesure du WER (M-01)
+├── scripts/              Mesures M-02 et M-03, archives de démo, CD, Kanban
 ├── docs/                 Architecture, éthique, sécurité, sources
 ├── docker-compose.yml
 └── .env.example
@@ -239,7 +249,9 @@ cp .env.example .env
 Dans `.env` :
 
 - `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `SECRET_KEY` : des valeurs longues et aléatoires (par exemple `openssl rand -hex 32`). Le mot de passe de PostgreSQL se répète dans `DATABASE_URL`.
-- `MODE_DEMO=true` : le code de signature s'affiche à l'écran au lieu d'un SMS, et le paiement est simulé. Les écrans l'annoncent toujours.
+- `MODE_DEMO=true` : sans envoi d'e-mail configuré (`SMTP_*`), le code de signature et le code de l'équipe s'affichent à l'écran. Les écrans l'annoncent toujours.
+- `SMTP_*` (facultatif) : envoi des codes par e-mail, voir [docs/courriel.md](docs/courriel.md).
+- `FLOUCI_*` (facultatif) : paiement Flouci en mode test, voir [docs/paiement-flouci.md](docs/paiement-flouci.md). Sans clés, le paiement Flouci est simulé, comme la carte, e-DINAR et PayPal.
 - `DEMO_MOT_DE_PASSE=…` : mot de passe des comptes de démonstration (étape 5).
 - `DEMO_MOT_DE_PASSE_EQUIPE=…` : mot de passe du compte de l'équipe (admin), **différent** du précédent. Laissé vide, il est tiré au hasard et affiché une seule fois par le seed.
 
@@ -259,6 +271,7 @@ Tout le traitement est local (règle 5) : les modèles sont téléchargés une f
 docker compose run --rm worker python -m pipelines.transcription --telecharger   # transcription (Whisper)
 docker compose run --rm api python -m app.services.embeddings --telecharger      # recherche par le sens (E5)
 docker compose run --rm worker python -m pipelines.sous_titres --telecharger     # sous-titres traduits (M2M-100, 491 Mo)
+docker compose run --rm worker python -m pipelines.fiches --telecharger          # titres et descriptions (Qwen2.5 1,5B, 1,1 Go)
 ```
 
 Sans le modèle de traduction, l'étape « sous-titres » échoue, et l'indexation pour la recherche, qui vient après, ne tourne pas.
@@ -318,7 +331,7 @@ est la sortie d'un script du dépôt.
 |---|---|---|
 | WER sur 5 min de derja : Whisper / LinTO tunisien | à mesurer | `notebooks/mesure_wer.py` |
 | Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance | à mesurer | `scripts/mesure_recherche.py` |
-| Temps et kWh (CodeCarbon) pour 1 h d'audio | à mesurer | `scripts/mesure_cout.py` |
+| Temps et kWh (CodeCarbon) pour 1 h d'audio | à mesurer avec le script ; un premier relevé brut de CodeCarbon (intégré au worker) donne environ 0,008 kWh par heure d'audio, sur une seule archive de 1 h 07 (ordinateur portable, 20 novembre 2026) | `scripts/mesure_cout.py` |
 
 ## Feuille de route
 
@@ -334,19 +347,27 @@ est la sortie d'un script du dépôt.
 - [x] Prix proposés par une formule transparente, validés par l'archiveur
 - [x] Vérification et signature de l'archiveur (attestation datée, journal)
 - [x] Recherche par le sens, avec « pourquoi ce résultat », filtrée par les droits
-- [x] Licence et paiement simulés, part de 70 % pour l'archiveur
+- [x] Licences, part de 70 % pour l'archiveur ; licence éducative gratuite valable un an, renouvelable
+- [x] Paiement Flouci (environnement de test) ; carte, e-DINAR et PayPal encore simulés
+- [x] Codes de sécurité envoyés par e-mail (SMTP)
 - [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
-- [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
-- [ ] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
+- [x] Espaces créateur, archiveur et équipe (tableau de bord, nouveaux archiveurs, finances, journal, demandes éducation, signalements, retraits)
+- [x] Titres et descriptions proposés par un modèle local (Qwen2.5 1,5B)
+- [x] Restauration de l'image et du son (FFmpeg), livrée à côté de l'original
+- [x] Découpage par le sens (changements de sujet), séquences jusqu'à 5 min
+- [x] Mentions de transparence sur ce que fait l'IA
 - [x] Parcours de démo testé de bout en bout (Playwright, en CI)
 - [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
-- [ ] Titres et descriptions proposés par un modèle local
-- [ ] Restauration de l'image et du son
+- [ ] VM de démonstration et déploiement continu (prêts, pas encore branchés)
 - [ ] Fiche culturelle sourcée *(en perspective)*
+- [ ] Usage personnel *(en perspective)*
+- [ ] Paiement réel par carte et e-DINAR, connexion avec Google, interface multilingue *(en perspective)*
 
 ## Limites
 
-- **La transcription de la derja reste imparfaite.** Les sous-titres non relus sont signalés comme tels.
+- **La transcription de la derja reste imparfaite**, et son taux d'erreur n'est pas encore mesuré (M-01). Rien n'est publié sans relecture.
+- **Tout tourne sur processeur**, sans carte graphique : préparer une heure de vidéo prend de l'ordre de 20 minutes sur un ordinateur portable.
+- **La démonstration tourne en local** : la VM et le déploiement continu ne sont pas encore branchés.
 - **Restaurer sans inventer est une contrainte.** Nous nous en tenons aux traitements classiques ; les outils qui fabriquent des détails sont écartés.
 - **Une licence automatique ne couvre pas tout.** Le droit à l'image et à la voix des personnes filmées peut exiger un accord distinct.
 - **L'accès à de vraies archives** dépend d'accords avec leurs détenteurs.
