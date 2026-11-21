@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     # depuis internet, du webhook (`…/api/paiements/flouci/webhook`). Vide : pas de webhook.
     url_interface: str = "http://localhost:3000"
     flouci_webhook: str = ""
+    # Connexion avec Google (OpenID Connect). Vides : le bouton affiche un message clair.
+    # Identifiants d'un client OAuth « Application Web » (Google Cloud), adresse de retour :
+    # {url_interface}/api/comptes/google/retour. Jamais dans le dépôt.
+    google_client_id: str = ""
+    google_client_secret: str = ""
 
     @model_validator(mode="after")
     def _cle_secrete_en_ligne(self) -> "Settings":

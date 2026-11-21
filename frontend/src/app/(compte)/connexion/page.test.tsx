@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const routerPushMock = vi.fn();
 const routerRefreshMock = vi.fn();
 let paramSuite: string | null = null;
+let paramErreur: string | null = null;
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -20,7 +21,7 @@ vi.mock("next/navigation", () => ({
     refresh: routerRefreshMock,
   }),
   useSearchParams: () => ({
-    get: (cle: string) => (cle === "suite" ? paramSuite : null),
+    get: (cle: string) => (cle === "suite" ? paramSuite : cle === "erreur" ? paramErreur : null),
   }),
   usePathname: () => "/connexion",
 }));
@@ -66,22 +67,22 @@ describe("PageConnexionClient – Connexion (A1)", () => {
     ).toBeInTheDocument();
   });
 
-  it("affiche les boutons Google et Microsoft, actifs et sans la mention « Bientôt »", async () => {
+  it("propose « Continuer avec Google » (lien vers l'API), sans Microsoft", () => {
+    paramSuite = "/recherche";
     render(<PageConnexionClient />);
 
-    const boutonGoogle = screen.getByRole("button", {
-      name: /Continuer avec Google/i,
-    });
-    const boutonMicrosoft = screen.getByRole("button", {
-      name: /Continuer avec Microsoft/i,
-    });
-
-    expect(boutonGoogle).toBeEnabled();
-    expect(boutonMicrosoft).toBeEnabled();
+    const lien = screen.getByRole("link", { name: /Continuer avec Google/i });
+    expect(lien).toHaveAttribute("href", "/api/comptes/google?suite=%2Frecherche");
+    expect(screen.queryByText(/Microsoft/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Bientôt")).not.toBeInTheDocument();
-    // Le clic ne fait rien pour l'instant : on reste sur la page, sans appel à l'API.
-    await userEvent.click(boutonGoogle);
-    expect(boutonGoogle).toBeInTheDocument();
+    paramSuite = null;
+  });
+
+  it("affiche le message d'un retour Google refusé (?erreur=google_equipe)", () => {
+    paramErreur = "google_equipe";
+    render(<PageConnexionClient />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/équipe/i);
+    paramErreur = null;
   });
 
   it("« Accès équipe Eterna » explique le code de sécurité, sans adresse inventée", async () => {
