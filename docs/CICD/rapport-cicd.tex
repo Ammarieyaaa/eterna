@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{accent}{HTML}{7A1F2B}
+\definecolor{gris}{HTML}{5F5E5A}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtcolorbox{encadre}[1]{colback=accent!4,colframe=accent!60,title=#1,fonttitle=\bfseries,boxrule=0.5pt,arc=2pt}
+\newtcolorbox{question}[1]{colback=gris!5,colframe=gris!50,title={Q : #1},fonttitle=\bfseries,boxrule=0.4pt,arc=2pt}
+
+\title{\textbf{La chaîne CI/CD d'Eterna}\\\large Expliquée simplement, avec les réponses aux questions du jury}
+\author{Équipe Eterna --- Hackathon IA Éthique 360}
+\date{Novembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{encadre}{En une phrase}
+Chaque modification du code passe par une \textbf{demande de fusion} (PR), est \textbf{testée automatiquement} (CI), puis \textbf{relue par un autre membre} avant d'entrer dans la branche principale \texttt{main}. Une fois sur \texttt{main}, elle peut être \textbf{déployée automatiquement} sur le serveur de démonstration (CD), avec un test de vérification et un retour arrière en une commande.
+\end{encadre}
+
+\section{CI/CD, c'est quoi ?}
+
+\paragraph{L'image.} Pensez à une imprimerie. Avant d'imprimer un livre, un correcteur relit chaque page (\emph{intégration continue}). Quand tout est validé, la presse imprime et livre automatiquement (\emph{déploiement continu}). Personne n'imprime une page qui n'a pas été relue.
+
+\begin{description}[leftmargin=0pt]
+  \item[CI --- Intégration continue (\emph{Continuous Integration}).] À chaque modification, des robots vérifient automatiquement que le code est propre, que les tests passent et que rien d'interdit n'entre dans le dépôt.
+  \item[CD --- Déploiement continu (\emph{Continuous Deployment}).] Quand la modification est acceptée, elle est mise en ligne automatiquement, sans manipulation à la main.
+  \item[GitHub Actions.] Le service de GitHub qui exécute ces robots. Les instructions sont dans le dossier \texttt{.github/workflows/} : \texttt{ci.yml}, \texttt{cd.yml} et \texttt{kanban.yml}.
+\end{description}
+
+\section{Le parcours d'une modification}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.55cm, every node/.style={font=\small}, b/.style={draw=accent!70, fill=accent!5, rounded corners=2pt, minimum width=2.6cm, minimum height=0.9cm, align=center}]
+\node[b] (a) {1. Branche\\du ticket};
+\node[b, right=of a] (b) {2. Demande de\\fusion (PR)};
+\node[b, right=of b] (c) {3. CI\\automatique};
+\node[b, right=of c] (d) {4. Relecture\\humaine};
+\node[b, below=0.9cm of d] (e) {5. Fusion\\(squash) sur \texttt{main}};
+\node[b, left=of e] (f) {6. CI sur\\\texttt{main}};
+\node[b, left=of f] (g) {7. CD : mise\\en ligne};
+\node[b, left=of g] (h) {8. Test de\\fumée};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h} \draw[-{Latex}] (\x) -- (\y);
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{Branche.} Chaque ticket a sa branche, par exemple \texttt{feat/B12-licence-education-un-an}. On ne travaille jamais directement sur \texttt{main}.
+  \item \textbf{PR.} On propose la modification. Le tableau Kanban déplace automatiquement la carte du ticket (\texttt{kanban.yml}).
+  \item \textbf{CI.} Les robots testent la PR (section~\ref{sec:ci}).
+  \item \textbf{Relecture.} Un \emph{autre} membre de l'équipe relit. L'auteur ne fusionne jamais sa propre PR.
+  \item \textbf{Fusion.} La branche \texttt{main} est \textbf{protégée} : la fusion n'est possible que si la CI est verte, sans conflit, et avec une relecture approuvée. Tous les commits de la PR deviennent un seul commit propre (\emph{squash}).
+  \item \textbf{CI sur \texttt{main}.} Les tests sont rejoués sur le résultat de la fusion.
+  \item \textbf{CD.} Si cette CI est verte, le code est installé sur le serveur de démonstration (section~\ref{sec:cd}).
+  \item \textbf{Test de fumée.} On vérifie que le site et l'API répondent. Sinon, on revient à la version précédente.
+\end{enumerate}
+
+\section{Ce que vérifie la CI}\label{sec:ci}
+
+La CI ne teste \textbf{que la partie modifiée} : une PR qui ne touche que l'interface ne relance pas les tests de l'API. C'est le rôle du premier job (\texttt{dorny/paths-filter}). Résultat : des retours en quelques minutes, au lieu de tout retester à chaque fois.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Job} & \textbf{Ce qu'il vérifie} & \textbf{Quand} \\
+\midrule
+Changements & Quelles parties ont changé (API, worker, interface) & toujours \\
+Garde-fous & Aucune vidéo, aucun audio ni \texttt{.env} ; aucun fichier de plus de 2 Mo ; \textbf{aucun secret} (gitleaks) ; fichiers Docker Compose valides & toujours \\
+API & Style (ruff), migrations de la base, environ 250 tests sur une vraie base PostgreSQL + pgvector & si l'API change \\
+Worker IA & Style, environ 190 tests avec des modèles \emph{simulés} (pas de téléchargement de modèles), scripts de mesure & si le worker change \\
+Interface & Style (ESLint), typage (TypeScript), environ 285 tests, construction du site & si l'interface change \\
+Parcours de démo & Toute la pile lancée avec Docker, puis un navigateur robot (Playwright) fait le parcours complet : déposer, signer, chercher, obtenir une licence & sur chaque PR vers \texttt{main} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{encadre}{Pourquoi des modèles d'IA « simulés » dans la CI ?}
+Les vrais modèles pèsent plusieurs gigaoctets et sont lents sur les machines de GitHub. La CI vérifie donc la \emph{logique} (enchaînement des étapes, règles éthiques, droits, journal) avec des modèles remplacés par de faux modèles qui répondent instantanément. La qualité des modèles eux-mêmes est mesurée à part (\texttt{docs/mesures.md}).
+\end{encadre}
+
+\section{Le déploiement continu (CD)}\label{sec:cd}
+
+Le fichier \texttt{cd.yml} se lance \textbf{seulement} quand la CI de \texttt{main} est verte, et seulement pour un \texttt{push} sur \emph{notre} dépôt :
+
+\begin{enumerate}
+  \item GitHub se connecte au serveur en \textbf{SSH}, avec une clé gardée dans les \emph{secrets} de GitHub. L'empreinte du serveur est vérifiée, pour ne pas parler à un imposteur.
+  \item Le serveur récupère \emph{exactement} le commit validé, puis relance la pile avec \texttt{docker compose up -d --build}.
+  \item \textbf{Test de fumée} : pendant 5 minutes au plus, on vérifie que \texttt{https://<domaine>/api/health} répond « ok » et que la page d'accueil s'affiche. Sinon, le déploiement est marqué en échec, et le message donne la commande de retour arrière.
+  \item \textbf{Retour arrière} : \texttt{gh workflow run CD -f ref=<commit précédent>} réinstalle la version d'avant.
+\end{enumerate}
+
+Deux déploiements ne peuvent jamais se chevaucher (\texttt{concurrency}).
+
+\begin{encadre}{État honnête aujourd'hui}
+La CI tourne sur chaque PR et sur chaque fusion. Le CD est \textbf{prêt mais pas branché} : tant que la variable \texttt{DEMO\_HOTE} (l'adresse du serveur) n'existe pas, le job est volontairement \emph{sauté} (« skipped »). La démonstration tourne en local.
+\end{encadre}
+
+\section{La sécurité de la chaîne}
+
+\begin{itemize}
+  \item \textbf{Droits minimum} : les robots de la CI ont seulement le droit de \emph{lire} le dépôt (\texttt{permissions: contents: read}).
+  \item \textbf{Aucun secret dans le code} : gitleaks bloque une PR qui contient un mot de passe ou une clé. Les vrais secrets sont dans les \emph{secrets} de GitHub et dans le \texttt{.env} du serveur, jamais dans le dépôt.
+  \item \textbf{Les forks ne déploient rien} : une PR venant d'une copie du projet (\emph{fork}) est testée sans aucun secret, et le CD exige un \texttt{push} sur notre propre dépôt. Ce trou avait été trouvé et corrigé pendant l'audit de sécurité (PR SEC-01).
+  \item \textbf{\texttt{main} protégée} : impossible de pousser directement ; CI verte et relecture obligatoires.
+\end{itemize}
+
+\section{Questions probables du jury}
+
+\begin{question}{Que se passe-t-il si un test échoue ?}
+La PR ne peut pas être fusionnée : le bouton reste bloqué. L'auteur corrige sur sa branche, la CI repart toute seule.
+\end{question}
+
+\begin{question}{Comment revenez-vous en arrière si une mise en ligne casse le site ?}
+Le test de fumée le détecte en moins de 5 minutes. Une seule commande, \texttt{gh workflow run CD -f ref=<commit précédent>}, réinstalle la version d'avant. Comme chaque fusion est un seul commit (\emph{squash}), il est facile de savoir lequel reprendre.
+\end{question}
+
+\begin{question}{Pourquoi ne pas tout tester à chaque fois ?}
+Pour aller vite sans perdre en sûreté : seule la partie modifiée est retestée, mais le parcours complet (Playwright) et les garde-fous tournent sur chaque PR.
+\end{question}
+
+\begin{question}{Comment être sûrs qu'aucune vidéo d'archive ni aucun secret ne fuit sur GitHub ?}
+Le job « Garde-fous » refuse toute vidéo, tout audio, tout \texttt{.env}, tout fichier de plus de 2 Mo, et fait tourner gitleaks. Les archives restent sur nos serveurs (règle 5).
+\end{question}
+
+\begin{question}{Une personne extérieure peut-elle lancer du code sur votre serveur ?}
+Non. Une PR externe est testée sans secret, en lecture seule, et le déploiement n'a lieu que pour un \texttt{push} sur notre dépôt, après relecture et fusion par un membre de l'équipe.
+\end{question}
+
+\begin{question}{Pourquoi la CI est-elle parfois annulée (« cancelled ») ?}
+Quand deux modifications arrivent coup sur coup sur la même branche, seule la plus récente compte : la plus ancienne est annulée pour ne pas gaspiller de calcul (\texttt{cancel-in-progress}). C'est voulu.
+\end{question}
+
+\section{Petit glossaire}
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Branche] Une copie de travail du code, pour un ticket.
+  \item[PR (\emph{Pull Request})] Une demande de fusion d'une branche dans \texttt{main}.
+  \item[\emph{Squash}] Fusionner tous les commits d'une PR en un seul.
+  \item[Fork] Une copie complète du dépôt chez quelqu'un d'autre.
+  \item[Test de fumée] Une vérification rapide qu'après la mise en ligne, « rien ne brûle » : le site répond.
+  \item[Job / workflow] Un robot de GitHub Actions (job) ; un fichier qui en décrit plusieurs (workflow).
+\end{description}
+
+\end{document}

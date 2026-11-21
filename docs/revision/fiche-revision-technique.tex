@@ -1,0 +1,229 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[french]{babel}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{7A1F2B}
+\definecolor{gris}{HTML}{5F5E5A}
+\definecolor{vert}{HTML}{3B6D11}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=*}
+\newtcolorbox{encadre}[1]{colback=accent!4,colframe=accent!60,title=#1,fonttitle=\bfseries,boxrule=0.5pt,arc=2pt,left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newcommand{\Q}[1]{\par\smallskip\noindent\textbf{\color{accent}Q~: #1}\par\nopagebreak}
+\newcommand{\R}{\noindent\textbf{R~:} }
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{Eterna --- Fiche de révision technique}\\\large Choix techniques, IA, sécurité et déploiement : les réponses à savoir avant le pitch}
+\author{Équipe Eterna --- Hackathon IA Éthique 360}
+\date{21 novembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{encadre}{Les chiffres et les phrases à connaître par cœur}
+\begin{multicols}{2}
+\begin{itemize}
+  \item \textbf{7 conteneurs} Docker : web, api, worker, db, redis, minio, llm.
+  \item \textbf{8 étapes} de préparation d'une archive.
+  \item Séquences de \textbf{20 s à 5 min}, jamais coupées au milieu d'une phrase.
+  \item \textbf{70 \% / 30 \%} : archiveur / Eterna, en \textbf{millimes}.
+  \item Liens vers les fichiers valables \textbf{5 minutes}.
+  \item Code de signature : \textbf{6 chiffres, 10 min, 5 essais}.
+  \item \textbf{$\approx$\,0,008 kWh par heure d'audio} : \emph{une} première mesure CodeCarbon (1 h 07, ordinateur portable).
+  \item Tests : \textbf{$\approx$\,250} API, \textbf{$\approx$\,190} worker, \textbf{$\approx$\,285} interface, plus un parcours Playwright.
+\end{itemize}
+\end{multicols}
+\vspace{-6pt}
+\textbf{La phrase d'architecture :} « Une architecture trois couches : l'interface Next.js, une API FastAPI en monolithe modulaire, et une base PostgreSQL. Les traitements d'IA, longs, passent par une file Redis, que lit un worker. »
+\end{encadre}
+
+\section{Architecture}
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Pièce} & \textbf{Rôle, et pourquoi ce choix} \\
+\midrule
+Interface --- Next.js 15, React, TypeScript & Les écrans. Le typage strict évite une classe entière d'erreurs ; le rendu côté serveur sert les pages rapidement. \\
+API --- FastAPI (Python) & Comptes, droits, archives, licences. Même langage que l'IA (Python) ; validation automatique des données (Pydantic) ; documentation générée. \\
+Worker --- Python + RQ & Les traitements longs (transcription, découpage…), hors de l'API. \\
+PostgreSQL 16 + pgvector & Les données structurées \emph{et} les vecteurs de la recherche par le sens, dans la même base : transactions sûres (ACID), journal chaîné, une seule chose à sauvegarder. \\
+MinIO & Les fichiers vidéo : l'original, intact, et les fichiers dérivés. \\
+Redis & La file des tâches du worker, et les codes de sécurité temporaires. \\
+llama.cpp & Le serveur du modèle qui propose les titres, appelé par le worker. \\
+\bottomrule
+\end{tabularx}
+
+\Q{Quel type d'architecture ?}
+\R Un \textbf{monolithe modulaire en trois couches, avec un worker asynchrone}. Une seule base de code serveur, découpée par domaine (comptes, archives, séquences, licences, journal), une seule base de données. Le worker réutilise le même code : c'est le même programme dans un autre processus. \emph{Pas} des microservices : le journal (règle 12) doit s'écrire dans la même transaction que l'action qu'il trace, et l'équipe est petite. Pour grandir, on ajoute des workers sur la même file.
+
+\Q{C'est quoi un worker ?}
+\R Un programme qui tourne en arrière-plan et exécute les tâches longues, une par une, à partir d'une file d'attente. \emph{Image : au restaurant, le serveur (l'API) prend la commande et la transmet tout de suite ; la cuisine (le worker) prépare le plat.} Une vidéo d'une heure demande des dizaines de minutes de calcul : l'API répond immédiatement (« dépôt reçu »), puis le worker fait les 8 étapes et met à jour leur avancement, affiché à l'écran. On peut lancer plusieurs workers pour traiter plus d'archives en même temps.
+
+\Q{Pourquoi MinIO et pas une base NoSQL ?}
+\R Parce que MinIO n'est \emph{pas} une base de données : c'est un \textbf{stockage d'objets}, fait pour des fichiers de plusieurs gigaoctets. Et une base NoSQL (MongoDB, etc.) n'est pas faite pour stocker des vidéos.
+\begin{itemize}
+  \item \textbf{Les vidéos} sont de gros fichiers binaires : il faut les écrire une fois, les lire en continu et les servir par morceaux. C'est exactement le rôle d'un stockage d'objets.
+  \item \textbf{Les données} (comptes, licences, argent, journal) sont relationnelles et doivent être exactes : PostgreSQL et ses transactions. Une base NoSQL n'apportait rien.
+  \item \textbf{MinIO parle la même langue (API) qu'Amazon S3} : liens signés qui expirent (5 min), versions, hébergement chez nous (règle 5). Passer un jour à Amazon S3 ne demande qu'un changement de configuration.
+  \item \textbf{L'original n'est jamais modifié (règle 2)} : il est rangé à part, avec son empreinte SHA-256 vérifiée avant et après chaque traitement.
+\end{itemize}
+
+\section{Intelligence artificielle}
+
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Rôle} & \textbf{Modèle} & \textbf{Pourquoi, en une phrase} \\
+\midrule
+Transcrire & Whisper « small » (int8) & Le meilleur compromis précision / vitesse \emph{sans carte graphique} ; environ 4 fois plus rapide avec faster-whisper. \\
+Traduire & M2M-100 418M & Libre (MIT), 100 langues dont le wolof, le créole haïtien et le lingala ; NLLB, meilleur, est \emph{interdit en usage commercial}. \\
+Titres & Qwen2.5 1,5B & Libre (Apache 2.0) ; la version 3B, meilleure, est « usage non commercial seulement ». \\
+Recherche & multilingual-e5-base & Environ \textbf{2 fois mieux} qu'une recherche par mots (72,3 contre 36,7 en arabe, Mr. TyDi) ; léger. \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\textbf{Les 4 critères de choix, dans l'ordre :} (1) tourne \textbf{chez nous} (règle 5) ; (2) \textbf{licence compatible} avec une activité payante ; (3) tourne \textbf{sur processeur} ; (4) couvre les \textbf{langues de la francophonie}. Détail et sources : \texttt{docs/choix-des-modeles.md}.
+
+\begin{encadre}{Ce qui n'est PAS de l'IA --- ne jamais le présenter comme tel}
+La \textbf{restauration} (filtres FFmpeg : débruitage, couleurs, volume), la \textbf{proposition de prix} (une formule : durée, époque, séquences proches) et la \textbf{détection des plans} (différence de couleur entre images, PySceneDetect).
+\end{encadre}
+
+\Q{Vos modèles sont-ils les meilleurs ?}
+\R Non, et c'est voulu : ce sont les meilleurs \textbf{utilisables légalement dans un produit payant, sur processeur, sans envoyer les archives ailleurs}. Les meilleurs ont été écartés pour leur licence (NLLB-200, Qwen 3B) ou leur poids (Whisper large).
+
+\Q{Pourquoi pas ChatGPT ou un service en ligne ?}
+\R Règle 5 : les archives sont privées, et certaines montrent des personnes filmées. Elles ne partent chez aucun fournisseur d'IA, et ne servent à entraîner aucun modèle sans accord séparé (règle 4).
+
+\Q{La transcription de la derja n'est pas bonne. Pourquoi ?}
+\R Quatre raisons, dites franchement :
+\begin{enumerate}
+  \item \textbf{Whisper n'a pas été entraîné sur la derja.} Même en arabe standard, son erreur publiée est déjà de 30,6 \% (FLEURS). La derja est plus difficile.
+  \item \textbf{La derja mélange l'arabe et le français} dans une même phrase, et n'a \textbf{pas d'orthographe officielle} : deux transcripteurs humains n'écriraient pas la même chose. Le « taux d'erreur » lui-même est donc ambigu.
+  \item \textbf{Les archives sont anciennes} : bruit, musique, plusieurs personnes qui parlent en même temps.
+  \item Nous avons choisi un \textbf{petit modèle}, pour tourner sans carte graphique.
+\end{enumerate}
+\textbf{Et c'est prévu dans la conception :}
+\begin{itemize}
+  \item \textbf{Aucune transcription n'est publiée sans relecture} : elle reste « non relue » tant que l'archiveur ne l'a pas validée (règle 6).
+  \item \textbf{La recherche indexe aussi le sous-titre français}, ce qui compense une partie des erreurs.
+  \item \textbf{Un modèle tunisien (LinTO) peut remplacer Whisper pour la derja} sans changer le code (\texttt{WHISPER\_MODELE\_DERJA}). Le protocole de comparaison est prêt (M-01).
+  \item \textbf{À terme}, les corrections des archiveurs pourront améliorer le modèle, \emph{uniquement avec leur accord} (règle 4).
+\end{itemize}
+\emph{À ne jamais dire :} un taux d'erreur que nous n'avons pas mesuré.
+
+\Q{Comment marche la recherche par le sens ?}
+\R Chaque phrase (la parole d'origine, plus son sous-titre français) devient un vecteur de 768 nombres qui résume son sens. La recherche aussi. On renvoie les séquences dont les vecteurs sont les plus proches (pgvector, distance cosinus). D'où le fait qu'on trouve « un mariage » même si le mot n'est jamais prononcé. Seules les séquences publiées et non retirées sont cherchables.
+
+\Q{Comment est fait le découpage ?}
+\R Il combine trois signaux : les \textbf{changements de sujet} (en comparant le sens des phrases avant et après chaque silence), les \textbf{pauses} de plus de 1,2 s, et les \textbf{changements de plan}. Les séquences font de 20 s à 5 min, et chaque coupe affiche sa raison, que l'archiveur peut corriger.
+
+\section{Sécurité}
+
+\textbf{Ce qui tient (vérifié dans le code, audit du 19 novembre) :}
+\begin{itemize}
+  \item Mots de passe hachés avec \textbf{Argon2} ; session dans un cookie \texttt{HttpOnly}, \texttt{Secure} et \texttt{SameSite=Lax}.
+  \item \textbf{Rôle et propriété vérifiés à chaque route} : un archiveur ne voit que ses archives, et reçoit une erreur 404 pour celles des autres.
+  \item Fichiers accessibles seulement par des \textbf{liens signés de 5 minutes} ; second facteur pour l'équipe.
+  \item \textbf{Aucune injection} : SQL paramétré, FFmpeg appelé sans shell et limité aux fichiers locaux, textes échappés.
+  \item \textbf{Journal en ajout seul}, protégé par un déclencheur SQL et chaîné par empreintes.
+  \item \textbf{13 failles corrigées} pendant l'audit (PR SEC-01).
+\end{itemize}
+
+\textbf{Les 6 points « reste à faire » de \texttt{docs/securite.md}, et comment les défendre.}
+
+L'idée générale : \emph{« Nous avons fait un audit, corrigé 13 points et documenté publiquement les 6 restants. Aucun ne permet de contourner une règle éthique ; chacun a une correction connue et courte. »}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm} X@{}}
+\toprule
+\textbf{Point} & \textbf{Défense} \\
+\midrule
+Redis sans mot de passe & Joignable seulement en local et sur le réseau interne de Docker (ports liés à 127.0.0.1). En production : \texttt{requirepass} et un réseau dédié. \\
+Le modèle de titres (llm) joignable par l'API et l'interface & Réseau interne seulement, et il ne contient aucune donnée ; il ne fait que générer du texte. Correction : un réseau Docker réservé au worker. \\
+Changer le RIB sans redemander le mot de passe & Il faut déjà une session valide (cookie protégé). Correction : redemander le mot de passe et prévenir par e-mail, désormais possible avec l'envoi d'e-mails. \\
+Une décision « rétablie » affiche « publiée » à tort & Erreur d'\emph{affichage} seulement : la vue de visibilité garde la séquence cachée. Les règles 1 et 10 tiennent. \\
+Liens signés faits avec le compte principal de MinIO & Ces identifiants ne quittent jamais le serveur, et les liens expirent en 5 minutes. Correction : un compte de service en lecture seule. \\
+Paiement et retrait au même moment & Une licence peut rester active « quelques instants » ; elle est ensuite suspendue. Correction : un verrou commun (le paiement est déjà verrouillé avec \texttt{FOR UPDATE}). \\
+\bottomrule
+\end{tabularx}
+
+\Q{Avez-vous testé la sécurité en conditions réelles ?}
+\R Pas encore : l'audit est une revue du code, et chaque point est « à confirmer » en conditions réelles. Nous l'écrivons nous-mêmes dans \texttt{docs/securite.md}. Prochaine étape : un test d'intrusion sur la VM.
+
+\section{Déploiement en production : local ou AWS ?}
+
+\textbf{Notre réponse : un hébergement souverain, sur nos propres serveurs ou chez un hébergeur local, maintenant. Rien ne nous empêche techniquement de passer à AWS plus tard.}
+
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+ & \textbf{Local / souverain} & \textbf{AWS} \\
+\midrule
+Données & Restent chez nous : archives patrimoniales et images de personnes & Chez un tiers, soumis au droit de son pays d'origine \\
+Disponibilité & À construire : deux sites, sauvegardes, supervision & Garantie par le fournisseur (plusieurs zones) \\
+Montée en charge & Ajout de workers et de machines à la main & Automatique \\
+Coût & Matériel à acheter, coût prévisible & À l'usage ; le stockage vidéo et la sortie de données coûtent cher \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\textbf{Les arguments :}
+\begin{itemize}
+  \item \textbf{Le besoin réel est modeste au début} : quelques archiveurs, une préparation par archive, une seule fois. Une machine suffit pour la phase pilote.
+  \item \textbf{La montée en charge est déjà prévue dans l'architecture} : on ajoute des workers sur la file Redis ; MinIO et PostgreSQL savent fonctionner sur plusieurs machines (mode distribué, réplicas).
+  \item \textbf{La disponibilité} s'obtient avec des sauvegardes chiffrées hors site, un second serveur de secours et une supervision (le test de fumée existe déjà dans le CD).
+  \item \textbf{Héberger chez AWS ne contredit pas la règle 5 à la lettre} : nous ferions tourner \emph{nos} modèles, sans envoyer les archives à un fournisseur d'IA. Mais les archives seraient chez un tiers. Pour du patrimoine et des personnes filmées, c'est un choix que nous laissons à chaque archiveur.
+  \item \textbf{Portabilité} : tout tourne avec Docker, et MinIO parle la même langue qu'Amazon S3. Migrer ne demanderait qu'un changement de configuration, pas une réécriture.
+\end{itemize}
+
+\section{CI/CD en 4 lignes}
+Branche par ticket $\rightarrow$ PR $\rightarrow$ CI automatique (garde-fous, gitleaks, tests de la partie modifiée, parcours Playwright) $\rightarrow$ relecture par un autre membre $\rightarrow$ fusion « squash » sur \texttt{main}, qui est protégée $\rightarrow$ CD par SSH, avec test de fumée et retour arrière en une commande. \textbf{État honnête :} le CD est prêt mais pas encore branché, faute de VM. Détail : \texttt{docs/CICD/rapport-cicd.pdf}.
+
+\section{Les règles éthiques, dans le code}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Règles 1 et 10 & Une vue SQL unique (\texttt{sequences\_visibles}) alimente la recherche, les fiches et les licences. Une séquence non signée ou retirée renvoie une erreur 404. \\
+Règle 2 & Original stocké à part, empreinte SHA-256 vérifiée ; restauration et sous-titres sont des couches séparées. \\
+Règle 5 & Modèles lus sans réseau ; seuls un code (par e-mail) et un montant (vers Flouci) sortent, jamais une archive. \\
+Règles 6 et 9 & « Non relu » tant que l'archiveur n'a pas validé ; signature avec case, nom et code, puis attestation datée. \\
+Règle 11 & 70 / 30 calculé par l'API en millimes ; une contrainte de la base vérifie que les deux parts font le prix. \\
+Règle 12 & Journal en ajout seul, chaîné par empreintes SHA-256. \\
+\bottomrule
+\end{tabularx}
+
+\section{Réel ou simulé : ne jamais être pris en défaut}
+\begin{tabularx}{\linewidth}{@{}X X@{}}
+\toprule
+\textbf{\color{vert}Réel} & \textbf{\color{accent}Pas encore} \\
+\midrule
+Toute la chaîne d'IA, la recherche, la signature, le journal ; licence éducative d'un an ; espaces archiveur, créateur et équipe &
+\textbf{Fiche culturelle sourcée} : annoncée dans le README, \textbf{pas développée} ; à présenter comme une perspective \\
+Flouci, en mode test des développeurs (dès que les clés sont mises) & Carte, e-DINAR et PayPal : simulés (PX-03, PX-04) \\
+Codes envoyés par e-mail (dès que le SMTP est configuré) & Connexion avec Google et interface multilingue : en perspective (PX-01, PX-02) \\
+CI complète sur chaque PR & Déploiement sur VM pas encore branché ; mesures M-01 à M-03 pas encore faites (sauf une mesure CodeCarbon) \\
+\bottomrule
+\end{tabularx}
+
+\section{Questions pièges --- réponses courtes}
+
+\Q{Et si l'IA se trompe ?} \R Rien n'est publié sans la relecture et la signature de l'archiveur ; chaque texte d'IA est signalé (« elle peut se tromper ») ; une demande de retrait bloque la séquence immédiatement.
+
+\Q{Un archiveur peut-il voir les archives d'un autre ?} \R Non : la propriété est vérifiée à chaque route, et la réponse est une erreur 404, pour ne même pas révéler que l'archive existe.
+
+\Q{Que se passe-t-il si une personne filmée demande le retrait ?} \R La séquence est bloquée immédiatement (règle 10), les licences liées sont suspendues, l'équipe décide ensuite, et chaque décision est inscrite au journal.
+
+\Q{Comment prouvez-vous que le journal n'a pas été modifié ?} \R Chaque ligne contient l'empreinte de la précédente : modifier une seule ligne casse toute la suite, et un déclencheur SQL interdit les modifications et les suppressions.
+
+\Q{Ça tient la charge ?} \R L'API est légère ; le travail lourd est dans les workers, et on en ajoute autant que nécessaire sur la même file. Limite connue : sans carte graphique, une heure de vidéo a pris 19 minutes de préparation lors de notre mesure.
+
+\Q{Comment savez-vous que ça marche ?} \R Plus de 700 tests automatiques, plus un parcours complet avec un navigateur robot à chaque PR ; \texttt{main} est protégée (PR, relecture et CI verte obligatoires).
+
+\Q{Combien consomme le traitement d'une archive ?} \R Une première mesure avec CodeCarbon : environ 0,008 kWh par heure d'audio, sur une archive de 1 h 07, sur un ordinateur portable. C'est une seule mesure, et une estimation logicielle, pas un wattmètre.
+
+\Q{Qui possède les données ?} \R L'archiveur. Eterna stocke et prépare ; l'archiveur décide de ce qui est publié, du prix, et peut tout retirer. Aucun entraînement de modèle sans accord séparé.
+
+\end{document}
