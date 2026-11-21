@@ -208,6 +208,53 @@ CI complète sur chaque PR & Déploiement sur VM pas encore branché ; mesures M
 \bottomrule
 \end{tabularx}
 
+\section{Quand on ne connaît pas la réponse}
+
+\begin{encadre}{La règle d'or}
+\textbf{Ne jamais inventer.} Un chiffre, une fonctionnalité ou une garantie inventés se vérifient, et font perdre la confiance du jury sur \emph{tout} le reste. Un « je ne sais pas, mais voici comment on le saurait » est une bonne réponse.
+\end{encadre}
+
+\textbf{La méthode en 5 temps (30 secondes au plus) :}
+\begin{enumerate}
+  \item \textbf{Écouter jusqu'au bout, puis reformuler.} « Si je comprends bien, vous demandez si\dots{} ? » On gagne quelques secondes, et on vérifie qu'on répond à la bonne question.
+  \item \textbf{Passer la main si un coéquipier sait.} « C'est [prénom] qui a travaillé sur cette partie. » Avant le pitch, chacun connaît son domaine (voir le tableau ci-dessous). Un seul coéquipier répond, sans se couper la parole.
+  \item \textbf{Dire honnêtement ce qu'on ne sait pas.} « Nous ne l'avons pas encore mesuré », ou « nous n'avons pas testé ce cas ».
+  \item \textbf{Ramener à ce qu'on sait et à nos principes.} « Ce que nous savons, c'est que\dots{} », ou « dans tous les cas, notre règle est\dots{} » (rien n'est publié sans l'archiveur, tout reste en local, l'original n'est jamais modifié).
+  \item \textbf{Proposer la suite.} « Voici comment nous le mesurerions », ou « nous vous enverrons la réponse après la présentation ». Ensuite, il faut le faire vraiment.
+\end{enumerate}
+
+\textbf{Phrases toutes prêtes :}
+\begin{itemize}
+  \item « Bonne question. Nous ne l'avons pas encore mesuré : c'est exactement l'objet de notre mesure M-01 / M-02 / M-03. »
+  \item « Je ne veux pas vous donner un chiffre au hasard. Ce que nous savons, c'est\dots{} »
+  \item « Ce cas n'est pas encore couvert. Aujourd'hui, la règle qui s'applique est\dots{}, et la suite prévue est\dots{} »
+  \item « C'est un point que nous avons identifié dans notre audit : il est documenté, et sa correction est\dots{} »
+  \item « Je préfère vérifier et vous répondre précisément après la présentation. »
+\end{itemize}
+
+\textbf{À éviter :}
+\begin{itemize}
+  \item Inventer un chiffre, ou arrondir une estimation en « nous avons mesuré ».
+  \item Présenter comme faite une chose en perspective (fiche culturelle, paiement par carte réel, connexion Google, VM).
+  \item Répondre « non, c'est impossible » sans le savoir.
+  \item Se contredire entre coéquipiers : si deux réponses partent en même temps, le référent du domaine tranche.
+  \item Se justifier longuement : une réponse courte et honnête vaut mieux qu'un long détour.
+\end{itemize}
+
+\textbf{Qui répond à quoi} (à remplir avant le pitch) :
+
+\smallskip
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Domaine} & \textbf{Sujets} & \textbf{Référent} \\
+\midrule
+IA & Modèles, derja, découpage, recherche, mesures M-01 à M-03 & \dotfill \\
+Architecture et déploiement & Worker, MinIO, Docker, local ou AWS, CI/CD & \dotfill \\
+Sécurité & Audit, points restants, comptes, liens signés & \dotfill \\
+Éthique et produit & Les 12 règles, droits, retraits, RSE, modèle économique & \dotfill \\
+\bottomrule
+\end{tabularx}
+
 \section{Questions pièges --- réponses courtes}
 
 \Q{Et si l'IA se trompe ?} \R Rien n'est publié sans la relecture et la signature de l'archiveur ; chaque texte d'IA est signalé (« elle peut se tromper ») ; une demande de retrait bloque la séquence immédiatement.
