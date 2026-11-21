@@ -10,6 +10,7 @@ import { Champ } from "@/components/Champ";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import type { Role } from "@/lib/utilisateur";
+import { BoutonGoogle } from "@/components/BoutonGoogle";
 
 type ReponseInscription = {
   id: string;
@@ -20,7 +21,10 @@ type ReponseInscription = {
   telephone?: string | null;
 };
 
-export function PageInscriptionClient() {
+/** Après « Continuer avec Google » : adresse vérifiée par Google, à compléter ici. */
+export type InscriptionGoogle = { jeton: string; email: string; nom: string };
+
+export function PageInscriptionClient({ google }: { google?: InscriptionGoogle } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -29,8 +33,8 @@ export function PageInscriptionClient() {
     paramProfil === "archiveur" ? "archiveur" : "createur",
   );
 
-  const [nom, setNom] = useState("");
-  const [email, setEmail] = useState("");
+  const [nom, setNom] = useState(google?.nom ?? "");
+  const [email, setEmail] = useState(google?.email ?? "");
   const [motDePasse, setMotDePasse] = useState("");
   const [organisation, setOrganisation] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -53,7 +57,7 @@ export function PageInscriptionClient() {
   async function gererSoumission(e: FormEvent) {
     e.preventDefault();
     if (!conditionsRemplies) return;
-    if (!courrielValide(email)) {
+    if (!google && !courrielValide(email)) {
       setErreurEmail("Adresse e-mail invalide. Exemple : nom@exemple.com");
       document.getElementById("inscription-email")?.focus();
       return;
@@ -63,19 +67,21 @@ export function PageInscriptionClient() {
     setChargement(true);
 
     try {
-      const reponse = await api.creer<ReponseInscription>(
-        "/comptes/inscription",
-        {
-          email: email.trim(),
-          mot_de_passe: motDePasse,
-          nom: nom.trim(),
-          role: profil,
-          conditions_acceptees: true,
-          organisation: profil === "archiveur" ? organisation.trim() : null,
-          telephone: profil === "archiveur" ? telephone.trim() : null,
-          garantit_droits: profil === "archiveur" ? garantitDroits : false,
-        },
-      );
+      const commun = {
+        nom: nom.trim(),
+        role: profil,
+        conditions_acceptees: true,
+        organisation: profil === "archiveur" ? organisation.trim() : null,
+        telephone: profil === "archiveur" ? telephone.trim() : null,
+        garantit_droits: profil === "archiveur" ? garantitDroits : false,
+      };
+      const reponse = google
+        ? await api.creer<ReponseInscription>("/comptes/google/inscription", { ...commun, jeton: google.jeton })
+        : await api.creer<ReponseInscription>("/comptes/inscription", {
+            ...commun,
+            email: email.trim(),
+            mot_de_passe: motDePasse,
+          });
 
       // Redirection selon le rôle créé
       if (reponse.role === "archiveur") {
@@ -110,12 +116,29 @@ export function PageInscriptionClient() {
   return (
     <div className="mx-auto w-full max-w-[520px] px-6 py-12 sm:py-16">
       <div className="flex flex-col gap-2">
-        <h1 className="text-h1 font-semibold text-encre">Créer un compte</h1>
+        <h1 className="text-h1 font-semibold text-encre">
+          {google ? "Compléter votre inscription" : "Créer un compte"}
+        </h1>
         <p className="text-corps text-secondaire">
-          Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser
-          les vôtres.
+          {google
+            ? "Votre adresse est vérifiée par Google. Choisissez votre profil et acceptez les conditions pour terminer."
+            : "Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser les vôtres."}
         </p>
       </div>
+
+      {!google && (
+        <>
+          <div className="mt-8">
+            <BoutonGoogle suite="/" />
+          </div>
+          <div className="relative mt-6 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-bordure" />
+            </div>
+            <span className="relative bg-fond px-3 text-petit text-secondaire">ou</span>
+          </div>
+        </>
+      )}
 
       {/* Choix du profil */}
       <div className="mt-8 flex flex-col gap-2">
@@ -187,6 +210,8 @@ export function PageInscriptionClient() {
           name="email"
           autoComplete="email"
           required
+          readOnly={Boolean(google)}
+          aide={google ? "Vérifiée par Google" : undefined}
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -197,18 +222,20 @@ export function PageInscriptionClient() {
           placeholder="nom@exemple.com"
         />
 
+        {!google && (
         <Champ
-          libelle="Mot de passe"
-          type="password"
-          id="inscription-mot-de-passe"
-          name="mot_de_passe"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          aide="8 caractères minimum"
-          value={motDePasse}
-          onChange={(e) => setMotDePasse(e.target.value)}
-        />
+            libelle="Mot de passe"
+            type="password"
+            id="inscription-mot-de-passe"
+            name="mot_de_passe"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            aide="8 caractères minimum"
+            value={motDePasse}
+            onChange={(e) => setMotDePasse(e.target.value)}
+          />
+        )}
 
         {/* Champs spécifiques à l'archiveur */}
         {profil === "archiveur" && (
