@@ -1,9 +1,22 @@
-import { render, screen } from "@testing-library/react";
+import { render as renderBase, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../messages/fr.json";
 import { EnTeteSite } from "@/components/EnTeteSite";
 
+function render(ui: React.ReactElement) {
+  return renderBase(
+    <NextIntlClientProvider locale="fr" messages={messages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
+
 const chemin = vi.hoisted(() => ({ valeur: "/" }));
-vi.mock("next/navigation", () => ({ usePathname: () => chemin.valeur }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => chemin.valeur,
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+}));
 vi.mock("@/components/deconnexion", () => ({ seDeconnecter: vi.fn() }));
 
 const nadia = { id: "1", nom: "Nadia Benali", courriel: "nadia@exemple.com", role: "createur" as const };
