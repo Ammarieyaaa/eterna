@@ -6,24 +6,30 @@ import { useLocale } from "@/lib/useLocale";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { cx } from "@/lib/classes";
 
-/** Noms affichés pour chaque locale — toujours dans leur propre langue. */
+/** Noms affichés pour chaque locale — toujours dans leur propre langue / écriture. */
 const NOMS: Record<Locale, string> = {
   fr: "Français",
   ar: "العربية",
   en: "English",
+  derja: "تونسي (دِرجة)",
+  ht: "Kreyòl ayisyen",
+  wo: "Wolof",
 };
 
-/** Bouton de direction pour l'accès rapide au clavier. */
+/** Direction du texte pour chaque langue. */
 const DIR: Record<Locale, "ltr" | "rtl"> = {
   fr: "ltr",
   ar: "rtl",
   en: "ltr",
+  derja: "rtl",
+  ht: "ltr",
+  wo: "ltr",
 };
 
 /**
  * Sélecteur de langue de l'interface (PX-02).
+ * Supporte le français, l'arabe, l'anglais, la derja tunisienne, le créole haïtien et le wolof.
  * Stocke le choix dans le cookie « eterna-langue » via une Server Action.
- * La page se recharge automatiquement pour appliquer la nouvelle langue.
  */
 export function SelecteurLangue({ className }: { className?: string }) {
   const { locale, changer, pending } = useLocale();
@@ -62,7 +68,7 @@ export function SelecteurLangue({ className }: { className?: string }) {
         <ul
           role="listbox"
           aria-label="Choisir la langue"
-          className="absolute right-0 top-11 z-50 w-40 rounded-xl border border-bordure-forte bg-fond py-1 shadow-lg"
+          className="absolute right-0 top-11 z-50 w-48 rounded-xl border border-bordure-forte bg-fond py-1 shadow-lg"
         >
           {LOCALES.map((l) => (
             <li key={l} role="option" aria-selected={l === locale}>

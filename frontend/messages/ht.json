@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "Eterna",
+    "titre_modele": "%s · Eterna",
+    "description_site": "Jwenn sèn egzak la nan achiv videyo frankofoni an."
+  },
+  "navigation": {
+    "aller_contenu": "Ale nan kontni an",
+    "explorer": "Eksplore",
+    "comment_ca_marche": "Kijan sa fonksyone",
+    "pour_les_archiveurs": "Pou achivis yo",
+    "se_connecter": "Konekte",
+    "creer_compte": "Kreye yon kont",
+    "rechercher": "Chèche",
+    "rechercher_archives": "Chèche nan achiv yo",
+    "rechercher_placeholder": "Chèche yon sèn, yon kote, yon lang"
+  },
+  "selecteur_langue": {
+    "choisir": "Lang",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English",
+    "derja": "تونسي (دِرجة)",
+    "ht": "Kreyòl ayisyen",
+    "wo": "Wolof"
+  },
+  "accueil": {
+    "titre": "Jwenn sèn egzak la.",
+    "sous_titre": "Achiv videyo soti toupatou nan mond frankofòn lan. Dekri sa w ap chèche a ak pwòp mo pa w, gade, epi jwenn lisans lan.",
+    "titre_etapes": "Yon sekans sou lisans nan twa etap",
+    "titre_explorer": "Eksplore achiv yo",
+    "titre_archiveurs": "Depoze fim ak anrejistreman w yo.",
+    "sous_titre_archiveurs": "Ou tcheke tout bagay, ou fikse pri a epi ou resevwa 70% nan chak lisans.",
+    "cta_archiveurs": "Depoze achiv yo",
+    "etape_numero": "Etap {n}",
+    "etapes": [
+      {
+        "titre": "Chèche yon sèn",
+        "texte": "Dekri li ak pwòp mo pa w. Rechèch la konprann videyo yo nan lang pa yo."
+      },
+      {
+        "titre": "Chwazi lisans ou",
+        "texte": "Selon itilizasyon w: dokimantè, kou oswa rezo sosyal. Gratis pou edikasyon, sou prèv."
+      },
+      {
+        "titre": "Telechaje sekans lan",
+        "texte": "Videyo a nan bon kalite, soutit li yo ak atestasyon lisans ou an."
+      }
+    ],
+    "fragment_recherche_exemple": "yon mache nan Daka an 1974",
+    "fragment_chercher": "Chèche",
+    "fragment_licence": [
+      { "nom": "Dokimantè", "detail": "Difizyon, festival" },
+      { "nom": "Rezo sosyal", "detail": "Yon piblikasyon" },
+      { "nom": "Edikasyon", "detail": "Gratis, sou prèv" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "Sekans nan bon kalite", "type": "MP4" },
+      { "nom": "Soutit an kreyòl", "type": "SRT" },
+      { "nom": "Atestasyon lisans", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "Rechèch",
+    "placeholder_recherche": "Chèche yon sèn, yon kote, yon epòk…",
+    "filtres": "Filtè yo",
+    "filtre_usage": "Itilizasyon",
+    "filtre_region": "Rejyon",
+    "filtre_langue": "Lang",
+    "filtre_de": "Soti nan",
+    "filtre_a": "Rive nan",
+    "tous_usages": "Tout itilizasyon",
+    "toutes_regions": "Tout rejyon yo",
+    "toutes_langues": "Tout lang yo",
+    "resultats": "{n} rezilta",
+    "aucun_resultat": "Pa gen rezilta",
+    "aucun_resultat_message": "Eseye lòt mo oswa elaji filtè w yo.",
+    "erreur_chargement": "Erè nan chajman an.",
+    "page_precedente": "Paj anvan",
+    "page_suivante": "Paj apre",
+    "page_n_sur_total": "Paj {n} sou {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "Sekans",
+    "retour_resultats": "Retounen nan rezilta yo",
+    "introuvable": "Sekans sa a pa disponib.",
+    "erreur": "Erè nan chajman an.",
+    "reessayer": "Re-eseye",
+    "obtenir_licence": "Jwenn yon lisans",
+    "ajouter_favoris": "Mete nan favori",
+    "retirer_favoris": "Retire nan favori",
+    "se_connecter_favoris": "Konekte pou mete l nan favori.",
+    "duree": "Dire",
+    "annee": "Ane",
+    "lieu": "Kote",
+    "langue": "Lang",
+    "sous_titres": "Soutit",
+    "description": "Deskripsyon",
+    "transcription": "Transkripsyon",
+    "verifie_par_archiveur": "Verifye pa achivis la"
+  },
+  "deposer": {
+    "titre_page": "Depoze yon achiv",
+    "titre": "Depoze yon achiv",
+    "sous_titre": "Pa gen anyen ki pibliye la a: w ap verifye epi siyen apre sa.",
+    "champ_fichier": "Fichye videyo oswa odyo",
+    "champ_titre": "Tit",
+    "champ_annee": "Ane anrejistreman",
+    "champ_lieu": "Kote anrejistreman",
+    "champ_langues": "Lang yo pale",
+    "champ_description": "Deskripsyon",
+    "champ_sous_titres": "Lang soutit yo",
+    "champ_droits": "Mwen gen dwa sou kontni sa a oswa mwen gen otorizasyon pou depoze l.",
+    "champ_accord": "Mwen konprann IA a pral analize kontni sa a.",
+    "champ_conditions": "Mwen aksepte kondisyon itilizasyon yo.",
+    "bouton_envoyer": "Voye",
+    "bouton_choisir": "Chwazi yon fichye",
+    "glisser_deposer": "Glise epi depoze fichye w la la a",
+    "ou": "oswa",
+    "envoi_en_cours": "Ap voye… {pourcent}%",
+    "succes_titre": "Achiv la depoze!",
+    "succes_message": "IA a pral prepare sekans ou yo. W ap kapab verifye yo epi siyen yo byento.",
+    "voir_archive": "Gade achiv la"
+  },
+  "preparation": {
+    "titre_page": "Preparasyon achiv la",
+    "titre": "Preparasyon pa IA",
+    "relancer": "Relanse",
+    "etape_en_cours": "Nan pwogrè",
+    "etape_terminee": "Fini",
+    "etape_erreur": "Erè",
+    "etape_en_attente": "Nan tann",
+    "aucune_sequence": "Poko gen sekans pou kounye a.",
+    "verifier_sequences": "Verifye sekans yo"
+  },
+  "erreurs": {
+    "introuvable": "Paj la pa jwenn.",
+    "non_autorise": "Aksè pa otorize.",
+    "erreur_serveur": "Erè sèvè. Re-eseye nan yon ti moman.",
+    "erreur_reseau": "Erè rezo. Tcheke koneksyon ou."
+  }
+}

@@ -1,18 +1,25 @@
 /**
  * Configuration de l'internationalisation (PX-02).
  *
- * Langues disponibles : français (défaut), arabe (RTL), anglais.
+ * Langues disponibles :
+ * - français (fr, défaut)
+ * - arabe (ar, RTL)
+ * - anglais (en)
+ * - derja tunisienne (derja, RTL)
+ * - créole haïtien (ht)
+ * - wolof (wo)
+ *
  * La langue est stockée dans le cookie « eterna-langue » et lue
- * côté serveur par le middleware et côté client via le Provider.
+ * côté serveur par le layout et côté client via useLocale.
  */
 
-export const LOCALES = ["fr", "ar", "en"] as const;
+export const LOCALES = ["fr", "ar", "en", "derja", "ht", "wo"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const LOCALE_DEFAUT: Locale = "fr";
 
-/** Sens de lecture droite-à-gauche — uniquement l'arabe pour l'instant. */
-export const RTL_LOCALES: Set<Locale> = new Set(["ar"]);
+/** Sens de lecture droite-à-gauche — arabe et derja tunisienne. */
+export const RTL_LOCALES: Set<Locale> = new Set(["ar", "derja"]);
 
 export const NOM_COOKIE_LANGUE = "eterna-langue";
 
