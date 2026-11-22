@@ -4,7 +4,7 @@
 
 **Restaurer, comprendre et retrouver les archives audiovisuelles, de manière éthique.**
 
-Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (derja comprise) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
+Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (la derja, encore très imparfaitement) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
 
 > Projet présenté au hackathon **IA Éthique 360** (5ᵉ édition), organisé par la Junior Entreprise INSAT et l'Organisation internationale de la Francophonie.
 > Sous-thématique : l'intégration de l'intelligence artificielle dans l'industrie audiovisuelle à vocation culturelle.
@@ -70,7 +70,7 @@ Télévisions, radios, cinémathèques, associations, documentaristes avec leurs
 
 1. **Dépôt** de ses archives sur la plateforme.
 2. **Restauration par IA** de l'image et du son. L'IA nettoie, elle n'invente rien ; l'original est conservé.
-3. **Sous-titres** en français, en arabe et en derja.
+3. **Sous-titres** en français, en arabe standard ou dans une autre langue du modèle de traduction (anglais, espagnol…), à relire. Pas de sous-titres en derja : elle est traitée comme de l'arabe. L'amazigh n'est pas pris en charge.
 4. **Découpage automatique** des longues archives en séquences.
 5. **Conditions d'accès** choisies par l'archiveur : gratuit, payant ou non partagé.
 
@@ -93,7 +93,7 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | Brique                                  | Rôle                                                                                               | Verrou    |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
 | **Restauration**                        | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité   |
-| **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
+| **Transcription**                       | Propose une transcription, puis des sous-titres traduits, tous à relire. La derja est encore très mal transcrite (M-01). | Langue    |
 | **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
 | **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle : en perspective. | Accès     |
