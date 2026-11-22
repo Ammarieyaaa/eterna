@@ -1,10 +1,10 @@
 """Fiches culturelles (P-15) : quelques phrases de contexte, chacune sourcée.
 
 - Demandée par un créateur sur une séquence visible (règle 1), préparée par le worker
-  avec le modèle local (règle 5) : couche séparée, la séquence n'est jamais modifiée
-  (règle 2), marquée « produite par l'IA, non relue par l'archiveur ».
-- Règle 7 : chaque phrase de `affirmations` cite une source de `sources` et un passage
-  recopié mot pour mot, vérifié avant d'être gardé. Sans phrase valable : `vide`.
+  avec un glossaire local (règle 5) : couche séparée, la séquence n'est jamais modifiée
+  (règle 2), marquée « non relue par l'archiveur ».
+- Règle 7 : chaque repère de `affirmations` est une phrase recopiée d'une source de
+  `sources`, avec le passage où le sujet est cité. Aucun repère : `vide`.
 - Visible seulement du créateur qui l'a demandée, de l'archiveur de la séquence et de
   l'équipe. L'archiveur peut la retirer (`retiree`) : ensuite, plus aucune fiche n'est
   préparée pour cette séquence.
@@ -42,16 +42,16 @@ class FicheCulturelle(AvecId, AvecCreation, Base):
     statut: Mapped[str] = mapped_column(
         String(20), default="en_cours", server_default=text("'en_cours'")
     )
-    # [{"texte": ..., "source": "W1", "citation": ...}]
+    # [{"texte": ..., "source": "W1", "citation": ..., "debut_s": ...}]
     affirmations: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
-    # [{"id": "W1", "type": "wikipedia" | "transcription" | "depot", "titre", "url", "debut_s"}]
+    # [{"id": "W1", "type": "wikipedia", "titre", "url", "licence"}]
     sources: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
     modele: Mapped[str | None] = mapped_column(String(300))
-    # Pourquoi la fiche est vide ou en échec, ou que Wikipédia n'a pas répondu.
+    # Pourquoi la fiche est vide ou en échec.
     remarque: Mapped[str | None] = mapped_column(Text)
     prete_le: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     retiree_par: Mapped[uuid.UUID | None] = mapped_column(

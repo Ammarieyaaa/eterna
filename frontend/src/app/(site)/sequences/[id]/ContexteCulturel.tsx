@@ -12,24 +12,24 @@ import { MENTIONS } from "@/lib/transparence";
 /**
  * P-15 · Onglet « Contexte culturel » de la fiche séquence (B3).
  *
- * Le créateur demande la fiche ; le worker la prépare avec le modèle local (règle 5).
- * Chaque phrase renvoie à sa source et au passage recopié (règle 7). Elle n'est pas relue
- * par l'archiveur : lui (et l'équipe) voient toutes les fiches et peuvent les retirer.
+ * Le créateur demande la fiche ; le worker repère, avec un glossaire local (règle 5), les
+ * sujets cités. Chaque repère est une phrase recopiée de Wikipédia, avec le moment où le
+ * sujet est cité (règle 7). Elle n'est pas relue par l'archiveur : lui (et l'équipe) voient
+ * toutes les fiches et peuvent les retirer.
  */
 
 export type SourceFiche = {
   id: string;
-  type: "transcription" | "depot" | "wikipedia";
+  type: "wikipedia";
   titre: string;
-  url?: string;
-  debut_s?: number;
+  url: string;
   licence?: string;
 };
 
 export type FicheCulturelle = {
   id: string;
   statut: "en_cours" | "prete" | "vide" | "echec";
-  affirmations: { texte: string; source: string; citation: string }[];
+  affirmations: { texte: string; source: string; citation: string; debut_s: number }[];
   sources: SourceFiche[];
   remarque: string | null;
   demandeur?: string;
@@ -45,7 +45,7 @@ type Etat =
   | { etat: "erreur"; message: string }
   | { etat: "pret"; reponse: Reponse };
 
-const ATTENTE_MS = 4000;
+const ATTENTE_MS = 1500;
 
 export function ContexteCulturel({
   sequenceId,
@@ -155,8 +155,9 @@ function VueCreateur({
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="max-w-[60ch] text-corps text-secondaire">
-          Quelques phrases de contexte général (prototype). Chaque phrase cite sa source (la transcription, les
-          informations du dépôt ou Wikipédia). Sans source, rien n&apos;est écrit.
+          Des repères sur les lieux, les personnes et les pratiques cités dans cette séquence (prototype). Chaque
+          repère est une phrase de Wikipédia recopiée, avec le moment où le sujet est cité. Sans source, rien
+          n&apos;est écrit.
         </p>
         <Bouton onClick={() => void demander()}>Préparer la fiche culturelle</Bouton>
         <MentionIA>{MENTIONS.ficheCulturelle}</MentionIA>
@@ -165,7 +166,7 @@ function VueCreateur({
   }
   if (fiche.statut === "en_cours") {
     return (
-      <EtatEcran etat="chargement" message="Préparation de la fiche culturelle… Comptez environ une minute." />
+      <EtatEcran etat="chargement" message="Préparation de la fiche culturelle… Quelques secondes." />
     );
   }
   if (fiche.statut === "echec") {
@@ -177,7 +178,16 @@ function VueCreateur({
       />
     );
   }
-  return <Fiche fiche={fiche} allerA={allerA} />;
+  return (
+    <>
+      <Fiche fiche={fiche} allerA={allerA} />
+      {fiche.statut === "vide" && reponse.peut_demander && (
+        <Bouton variante="secondaire" taille="petit" className="self-start" onClick={() => void demander()}>
+          Chercher à nouveau
+        </Bouton>
+      )}
+    </>
+  );
 }
 
 function VueArchiveur({
@@ -238,7 +248,7 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
     <div className="flex flex-col gap-5">
       <ol className="flex flex-col gap-4">
         {fiche.affirmations.map((a) => (
-          <li key={a.texte} className="max-w-[70ch]">
+          <li key={a.source} className="max-w-[70ch]">
             <p className="text-corps text-encre">
               {a.texte}{" "}
               <a
@@ -249,7 +259,14 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
                 [{numeros.get(a.source)}]
               </a>
             </p>
-            <p className="mt-1 font-parole text-petit text-secondaire">« {a.citation} »</p>
+            <button
+              type="button"
+              onClick={() => allerA(a.debut_s)}
+              className="mt-1 text-left text-petit text-secondaire hover:text-encre"
+            >
+              <span className="underline underline-offset-2">Cité à {formaterTimecode(a.debut_s)}</span>
+              <span className="font-parole"> « {a.citation} »</span>
+            </button>
           </li>
         ))}
       </ol>
@@ -258,7 +275,7 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
         <ol className="mt-2 flex flex-col gap-2 text-petit text-secondaire">
           {fiche.sources.map((s) => (
             <li key={s.id} id={`source-${fiche.id}-${s.id}`}>
-              [{numeros.get(s.id)}] <LienSource source={s} allerA={allerA} />
+              [{numeros.get(s.id)}] <LienSource source={s} />
             </li>
           ))}
         </ol>
@@ -269,9 +286,9 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
   );
 }
 
-function LienSource({ source, allerA }: { source: SourceFiche; allerA: (s: number) => void }) {
-  if (source.type === "wikipedia" && source.url) {
-    return (
+function LienSource({ source }: { source: SourceFiche }) {
+  return (
+    <>
       <a
         href={source.url}
         target="_blank"
@@ -282,15 +299,7 @@ function LienSource({ source, allerA }: { source: SourceFiche; allerA: (s: numbe
         <ExternalLink aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
         <span className="sr-only">(nouvel onglet)</span>
       </a>
-    );
-  }
-  if (source.type === "transcription" && source.debut_s !== undefined) {
-    const debut = source.debut_s;
-    return (
-      <button type="button" onClick={() => allerA(debut)} className="text-encre underline underline-offset-2">
-        Transcription, à {formaterTimecode(debut)}
-      </button>
-    );
-  }
-  return <span>{source.titre}</span>;
+      {source.licence && ` · ${source.licence}`}
+    </>
+  );
 }

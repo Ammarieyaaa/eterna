@@ -1,6 +1,6 @@
 """Tâche RQ de la fiche culturelle (P-15), mise en file par l'API.
 
-La fiche est préparée par le modèle local (règle 5) à partir de sources citées (règle 7) ;
+La fiche recopie des phrases sourcées d'un glossaire local (règles 5 et 7), sans modèle ;
 elle reste une couche séparée, la séquence n'est jamais modifiée (règle 2).
 """
 

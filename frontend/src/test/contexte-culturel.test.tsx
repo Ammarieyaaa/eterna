@@ -15,17 +15,19 @@ const PRETE: FicheCulturelle = {
     {
       texte: "La chéchia est un couvre-chef traditionnel en laine feutrée rouge.",
       source: "W1",
-      citation: "un couvre-chef traditionnel en laine feutrée",
+      citation: "des enfants en chéchia",
+      debut_s: 12,
     },
     {
       texte: "Un témoin raconte qu'on allait au souk de la médina le samedi.",
-      source: "T1",
+      source: "W2",
       citation: "on allait au souk de la médina",
+      debut_s: 20,
     },
   ],
   sources: [
     { id: "W1", type: "wikipedia", titre: "Chéchia", url: "https://fr.wikipedia.org/wiki/Ch%C3%A9chia", licence: "CC BY-SA 4.0" },
-    { id: "T1", type: "transcription", titre: "Transcription, 0:12", debut_s: 12 },
+    { id: "W2", type: "wikipedia", titre: "Souk", url: "https://fr.wikipedia.org/wiki/Souk", licence: "CC BY-SA 4.0" },
   ],
   remarque: null,
 };
@@ -56,12 +58,12 @@ describe("ContexteCulturel (P-15)", () => {
     const creer = vi.spyOn(api, "creer").mockResolvedValueOnce({});
     render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
 
-    expect(await screen.findByText(/Chaque phrase cite sa source/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chaque repère est une phrase de Wikipédia recopiée/)).toBeInTheDocument();
     expect(screen.getByText(/non relue par l'archiveur/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Préparer la fiche culturelle" }));
 
     expect(creer).toHaveBeenCalledWith(URL);
-    expect(await screen.findByText(/Comptez environ une minute/)).toBeInTheDocument();
+    expect(await screen.findByText(/Quelques secondes/)).toBeInTheDocument();
   });
 
   it("fiche prête : phrases, passages cités, sources Wikipédia et minutage", async () => {
@@ -71,14 +73,14 @@ describe("ContexteCulturel (P-15)", () => {
     render(<ContexteCulturel sequenceId="s1" connecte allerA={allerA} />);
 
     expect(await screen.findByText(/La chéchia est un couvre-chef/)).toBeInTheDocument();
-    expect(screen.getByText("« un couvre-chef traditionnel en laine feutrée »")).toBeInTheDocument();
+    expect(screen.getByText("« des enfants en chéchia »")).toBeInTheDocument();
     const wikipedia = screen.getByRole("link", { name: /Wikipédia, « Chéchia »/ });
     expect(wikipedia).toHaveAttribute("href", PRETE.sources[0]!.url);
     expect(wikipedia).toHaveAttribute("target", "_blank");
     expect(wikipedia).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByRole("link", { name: "Source 1" })).toHaveAttribute("href", "#source-f1-W1");
 
-    await user.click(screen.getByRole("button", { name: "Transcription, à 0:12" }));
+    await user.click(screen.getByRole("button", { name: /Cité à 0:12/ }));
     expect(allerA).toHaveBeenCalledWith(12);
   });
 
@@ -89,6 +91,7 @@ describe("ContexteCulturel (P-15)", () => {
     render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
     expect(await screen.findByText("Pas assez de sources pour expliquer cette séquence.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Réessayer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Chercher à nouveau" })).toBeInTheDocument();
   });
 
   it("échec du modèle : message et « Réessayer » relance la préparation", async () => {
