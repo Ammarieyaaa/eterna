@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
 import { Champ } from "@/components/Champ";
@@ -21,6 +22,7 @@ type ReponseConnexion = {
 };
 
 export function PageConnexionClient() {
+  const t = useTranslations("connexion");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -95,9 +97,9 @@ export function PageConnexionClient() {
   return (
     <div className="mx-auto w-full max-w-[480px] px-6 py-12 sm:py-16">
       <div className="flex flex-col gap-2">
-        <h1 className="text-h1 font-semibold text-encre">Connexion</h1>
+        <h1 className="text-h1 font-semibold text-encre">{t("titre")}</h1>
         <p className="text-corps text-secondaire">
-          Pour chercher, acheter ou déposer des archives.
+          {t("sous_titre")}
         </p>
       </div>
 
@@ -132,7 +134,7 @@ export function PageConnexionClient() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span className="font-medium">Continuer avec Google</span>
+            <span className="font-medium">{t("continuer_google")}</span>
           </div>
         </button>
 
@@ -153,7 +155,7 @@ export function PageConnexionClient() {
               <path fill="#05a6f0" d="M1 12h10v10H1z" />
               <path fill="#ffba08" d="M12 12h10v10H12z" />
             </svg>
-            <span className="font-medium">Continuer avec Microsoft</span>
+            <span className="font-medium">{t("continuer_microsoft")}</span>
           </div>
         </button>
       </div>
@@ -164,14 +166,14 @@ export function PageConnexionClient() {
           <div className="w-full border-t border-bordure" />
         </div>
         <span className="relative bg-fond px-3 text-petit text-secondaire">
-          ou
+          {t("ou")}
         </span>
       </div>
 
       {/* Formulaire de connexion */}
       <form onSubmit={gererSoumission} className="flex flex-col gap-5">
         <Champ
-          libelle="E-mail"
+          libelle={t("email")}
           type="email"
           id="connexion-email"
           name="email"
@@ -184,7 +186,7 @@ export function PageConnexionClient() {
 
         <div className="flex flex-col gap-2">
           <Champ
-            libelle="Mot de passe"
+            libelle={t("mot_de_passe")}
             type="password"
             id="connexion-mot-de-passe"
             name="mot_de_passe"
@@ -196,7 +198,7 @@ export function PageConnexionClient() {
 
           <div className="mt-1 flex items-center justify-between gap-2">
             <CaseACocher
-              libelle="Rester connecté"
+              libelle={t("rester_connecte")}
               id="connexion-rester-connecte"
               checked={resterConnecte}
               onChange={(e) => setResterConnecte(e.target.checked)}
@@ -205,7 +207,7 @@ export function PageConnexionClient() {
               href="/mot-de-passe-oublie"
               className="text-petit text-secondaire underline hover:text-encre focus-visible:rounded"
             >
-              Mot de passe oublié ?
+              {t("mot_de_passe_oublie")}
             </Link>
           </div>
         </div>
@@ -221,7 +223,7 @@ export function PageConnexionClient() {
               onClick={() => setErreur(null)}
               className="font-medium text-encre underline hover:text-encre/80"
             >
-              Réessayer
+              {t("reessayer")}
             </button>
           </div>
         )}
@@ -233,16 +235,16 @@ export function PageConnexionClient() {
           disabled={chargement}
           className="mt-2 w-full"
         >
-          {chargement ? "Connexion en cours…" : "Se connecter"}
+          {chargement ? t("connexion_en_cours") : t("se_connecter")}
         </Bouton>
 
         <p className="text-center text-corps text-secondaire">
-          Pas encore de compte ?{" "}
+          {t("pas_de_compte")}{" "}
           <Link
             href="/inscription"
             className="font-medium text-encre underline hover:text-encre/80 focus-visible:rounded"
           >
-            Créer un compte
+            {t("creer_compte")}
           </Link>
         </p>
 
@@ -252,12 +254,11 @@ export function PageConnexionClient() {
             onClick={preRemplirEquipe}
             className="text-petit text-secondaire underline hover:text-encre focus-visible:rounded"
           >
-            Accès équipe Eterna
+            {t("acces_equipe")}
           </button>
           {aideEquipe && (
             <p role="status" className="mt-2 text-petit text-secondaire">
-              Connectez-vous avec l&apos;adresse de votre compte d&apos;équipe : un code de sécurité vous sera ensuite
-              demandé.
+              {t("aide_equipe")}
             </p>
           )}
         </div>

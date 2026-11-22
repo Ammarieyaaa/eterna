@@ -3,6 +3,7 @@
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/Avatar";
 import { BoutonFavori } from "@/components/BoutonFavori";
 import { LienBouton } from "@/components/Bouton";
@@ -29,6 +30,7 @@ type Etat =
 
 
 export function FicheSequenceClient({ id, connecte }: { id: string; connecte: boolean }) {
+  const t = useTranslations("fiche_sequence");
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
   const [favori, setFavori] = useState(false);
@@ -69,7 +71,7 @@ export function FicheSequenceClient({ id, connecte }: { id: string; connecte: bo
         }}
         className="inline-flex items-center gap-2 text-petit text-secondaire hover:text-encre"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" /> Retour aux résultats
+        <ArrowLeft aria-hidden="true" className="size-4" /> {t("retour_resultats")}
       </Link>
 
       {etat.etat === "chargement" && <Squelette />}
@@ -77,8 +79,8 @@ export function FicheSequenceClient({ id, connecte }: { id: string; connecte: bo
         <EtatEcran
           etat="vide"
           className="mt-8"
-          message="Cette séquence n'est pas disponible."
-          action={<LienBouton href="/recherche" variante="secondaire" taille="petit">Faire une recherche</LienBouton>}
+          message={t("introuvable")}
+          action={<LienBouton href="/recherche" variante="secondaire" taille="petit">{t("faire_recherche")}</LienBouton>}
         />
       )}
       {etat.etat === "erreur" && (
@@ -90,6 +92,7 @@ export function FicheSequenceClient({ id, connecte }: { id: string; connecte: bo
 }
 
 function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: boolean; favori: boolean }) {
+  const t = useTranslations("fiche_sequence");
   const video = useRef<HTMLVideoElement>(null);
   const [temps, setTemps] = useState(0);
   const lignes = fiche.transcription.lignes;
@@ -115,11 +118,11 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
       </div>
       <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
         <Onglets
-          libelle="À propos de la séquence"
+          libelle={t("a_propos")}
           onglets={[
             {
               id: "transcription",
-              libelle: "Transcription",
+              libelle: t("transcription"),
               contenu: (
                 <div className="pt-6">
                   {lignes.length === 0 ? (
@@ -158,22 +161,22 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
             },
             {
               id: "droits",
-              libelle: "Droits",
+              libelle: t("droits"),
               contenu: (
                 <div className="grid gap-8 pt-6 sm:grid-cols-2">
-                  <ListeDroits titre="Ce que vous pouvez faire" elements={fiche.droits.peut} />
-                  <ListeDroits titre="Ce que vous ne pouvez pas faire" elements={fiche.droits.ne_peut_pas} />
+                  <ListeDroits titre={t("peut_faire")} elements={fiche.droits.peut} />
+                  <ListeDroits titre={t("ne_peut_pas_faire")} elements={fiche.droits.ne_peut_pas} />
                 </div>
               ),
             },
             {
               id: "similaires",
-              libelle: "Vidéos similaires",
+              libelle: t("similaires"),
               contenu: (
                 <div className="pt-2">
                   {fiche.similaires.length > 0 && <MentionIA className="pt-4 pb-2">{MENTIONS.similaires}</MentionIA>}
                   {fiche.similaires.length === 0 ? (
-                    <p className="pt-4 text-corps text-secondaire">Pas encore de séquence proche.</p>
+                    <p className="pt-4 text-corps text-secondaire">{t("pas_de_similaires")}</p>
                   ) : (
                     fiche.similaires.map((r) => (
                       <Resultat key={r.id} resultat={r} connecte={connecte} retour={`/sequences/${fiche.id}`} />
@@ -201,14 +204,14 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
           <Avatar nom={fiche.archiveur} />
           <p className="text-corps text-encre">
             {fiche.archiveur}
-            <span className="block text-petit text-secondaire">a déposé ce film</span>
+            <span className="block text-petit text-secondaire">{t("a_depose_ce_film")}</span>
           </p>
         </div>
 
         <div className="flex gap-3 border-b border-bordure py-5">
           <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-succes" strokeWidth={1.75} />
           <p className="text-corps text-encre">
-            Accord des personnes filmées
+            {t("accord_personnes")}
             <span className="block text-petit text-secondaire">
               {fiche.personnes_filmees > 1
                 ? `Les ${fiche.personnes_filmees} personnes visibles ont donné leur accord.`
@@ -223,8 +226,8 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
           {fiche.prix_des !== null && (
             <div className="flex items-baseline justify-between">
               <p className="text-corps text-encre">
-                À partir de
-                <span className="block text-petit text-secondaire">selon votre usage</span>
+                {t("a_partir_de")}
+                <span className="block text-petit text-secondaire">{t("selon_usage")}</span>
               </p>
               <p className="text-h2 font-semibold text-encre">{formaterPrix(fiche.prix_des)}</p>
             </div>
@@ -236,7 +239,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
         </div>
 
         <div className="flex flex-col gap-3">
-          <LienBouton href={`/sequences/${fiche.id}/licence`}>Choisir une licence</LienBouton>
+          <LienBouton href={`/sequences/${fiche.id}/licence`}>{t("choisir_licence")}</LienBouton>
           <BoutonFavori
             sequenceId={fiche.id}
             titre={fiche.titre}
