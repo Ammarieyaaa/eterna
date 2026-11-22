@@ -1,4 +1,5 @@
-"""Transcription avec timecodes (faster-whisper), en local.
+"""Transcription avec timecodes, en local : faster-whisper, ou LinTO pour la derja
+si `LINTO_DERJA` est activé (PX-08, voir `transcription_linto`).
 
 - Règle 5 : le modèle est lu sur le disque (`local_files_only=True`). Aucune archive ni
   aucun extrait ne quitte la machine ; les poids sont téléchargés une seule fois, à part,
@@ -25,6 +26,8 @@ from app.models import Archive, Segment, TachePreparation
 from app.services import journal
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
+
+from pipelines import transcription_linto
 
 ETAPE = "transcription"
 # Un mot sous ce seuil de probabilité est signalé « incertain » à l'archiveur (C7).
@@ -60,7 +63,9 @@ class ModeleTranscription(Protocol):
 
 
 def nom_modele(langue: str | None) -> str:
-    """Modèle à utiliser : le modèle derja s'il est configuré et que la langue l'exige."""
+    """Modèle à utiliser : pour la derja, LinTO ou le modèle derja s'il est configuré."""
+    if langue in LANGUES_DERJA and settings.linto_derja:
+        return transcription_linto.MODELE
     if langue in LANGUES_DERJA and settings.whisper_modele_derja:
         return settings.whisper_modele_derja
     return settings.whisper_modele
@@ -69,6 +74,8 @@ def nom_modele(langue: str | None) -> str:
 @lru_cache(maxsize=2)
 def charger_modele(nom: str) -> ModeleTranscription:
     """Charge le modèle une seule fois par processus, sans réseau."""
+    if nom == transcription_linto.MODELE:
+        return transcription_linto.ModeleLinto(transcription_linto.dossier_modele())
     from faster_whisper import WhisperModel  # import tardif : lourd, inutile aux tests
 
     return WhisperModel(
@@ -342,7 +349,10 @@ def main() -> None:
 
     if args.telecharger:
         nom = nom_modele(args.langue)
-        telecharger_modele(nom)
+        if nom == transcription_linto.MODELE:
+            transcription_linto.telecharger()
+        else:
+            telecharger_modele(nom)
         print(f"Modèle « {nom} » prêt dans {settings.dossier_modeles}.")
         return
     if not args.audio:
