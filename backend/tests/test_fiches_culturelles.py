@@ -331,6 +331,35 @@ def test_document_plus_valable_sans_montrer_le_contenu(db, client, cause):
     assert _pdf(c, sequence).status_code in (404, 409)
 
 
+def test_ecriture_arabe_liee_de_droite_a_gauche():
+    from app.services.texte_arabe import lier, lignes_visuelles
+
+    assert [ord(c) for c in lier("باب")] == [0xFE91, 0xFE8E, 0xFE8F]
+    assert lier("لا") == "\ufefb"  # ligature lam-alef
+    assert lier("بَاب") == lier("باب")  # sans voyelles brèves
+    assert lignes_visuelles("باب", 99, len) == [lier("باب")[::-1]]
+    # Le latin et les nombres gardent leur sens, la coupe suit l'ordre de lecture.
+    assert lignes_visuelles("باب sport 2026", 99, len) == [
+        "sport 2026 " + lier("باب")[::-1]
+    ]
+    assert lignes_visuelles("باب سور", 4, len) == [
+        lier("باب")[::-1],
+        lier("سور")[::-1],
+    ]
+
+
+def test_texte_du_pdf_reste_echappe():
+    from reportlab.lib.styles import ParagraphStyle
+
+    from app.services.pdf_fiche import pour_pdf
+
+    for police in ("Helvetica", "Eterna"):
+        style = ParagraphStyle("essai", fontName=police, fontSize=8)
+        assert "<b>" not in pour_pdf("<b>gras</b>", style)
+    sans_police = ParagraphStyle("essai", fontName="Helvetica", fontSize=8)
+    assert "[…]" in pour_pdf("porte (باب)", sans_police)  # sans DejaVu : omission
+
+
 def test_ecriture_arabe_omise_proprement():
     from app.services.pdf_fiche import sans_arabe
 
