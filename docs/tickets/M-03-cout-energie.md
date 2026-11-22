@@ -1,16 +1,14 @@
 ---
 id: M-03
-ordre: 33
 titre: Mesure 3 : coût d'une heure d'audio (temps et kWh)
 type: mesure
 domaine: Mesures
 labels: prototype, business
 priorite: P0
+milestone: Finale – 25 nov
 branche: mesure/M-03-cout-energie
-depend_de: P-06
-taille: S
-maquette: 
-figma: 
+depend_de: P-06 (fait)
+taille: S (2 à 4 h)
 issue: 68
 ---
 
@@ -18,69 +16,34 @@ issue: 68
 
 | Priorité | Milestone | Domaine | Taille | Branche |
 |---|---|---|---|---|
-| **P0** | Demi-finale – 21 nov | Mesures | S (2 à 4 h) | `mesure/M-03-cout-energie` |
+| **P0** | Finale – 25 nov | Mesures | S (2 à 4 h) | `mesure/M-03-cout-energie` |
 
-**Dépend de** : P-06 (Pipeline · Indexation : embeddings multilingues dans pgvector)  
-**Débloque** : —
+**Dépend de** : P-06 (fait)
 
 ## Pourquoi
 
-Le traitement local a un coût. Le mesurer (temps et énergie avec CodeCarbon) répond à la question du jury sur la viabilité et l'impact environnemental.
+Le slide « Éthique 360° » et l'axe « Planète » citent ≈ 0,008 kWh par heure d'audio. Ce n'est encore qu'**un relevé brut** de CodeCarbon. Il faut le transformer en mesure officielle, avec le temps par étape, et la compléter par une archive parlée.
 
-## Ce qu'il faut faire
+## Ce qui est déjà prêt
 
-1. Envelopper `preparer_archive` avec CodeCarbon (`EmissionsTracker`, `project_name="eterna"`, fichier de sortie hors du dépôt).
-2. Mesurer une heure d'audio (ou 10 minutes extrapolées, en l'écrivant clairement) : temps par étape, kWh, machine (CPU, RAM).
-3. Résultats dans `docs/mesures.md`.
+- CodeCarbon est branché dans le worker (`worker/taches.py`) : une ligne JSON par étape dans les journaux, et le rapport `emissions.csv` dans le volume `mesures`.
+- Le script `scripts/mesure_cout.py` : relit les journaux et le rapport, et imprime le tableau pour `docs/mesures.md`.
+- **Un premier passage existe** : « Tunis chante et danse », 1 h 07 d'audio (surtout musique et danse), préparé le 20 novembre 2026 en 19 min 12 s, pour 0,00915 kWh (ordinateur portable i7-13620H).
 
-## Fichiers
+## Ce qui reste à faire
 
-- `worker/taches.py` : mesure CodeCarbon
-- `docs/mesures.md` : résultats
+1. **Récupérer les journaux du worker avant tout `docker compose down`** (qui supprimerait le conteneur et ses journaux) : `docker compose logs worker --no-log-prefix > worker.log` et `docker compose cp worker:/srv/mesures/emissions.csv emissions.csv`, hors du dépôt.
+2. **Lancer le script** sur le passage du 20 novembre : `python scripts/mesure_cout.py --logs worker.log --emissions emissions.csv --duree-audio 1:06:47`.
+3. **Second passage, sur une archive parlée** d'au moins 10 minutes (un témoignage), avec toutes les étapes cochées. Un passage de 10 minutes donne une heure par **extrapolation**, écrite comme telle.
+4. **Publier** dans `docs/mesures.md` et le README : temps par étape, kWh, CO₂ (Tunisie), machine, date.
+5. **Écrire les limites** : estimation logicielle (CodeCarbon), pas un wattmètre ; ordinateur portable, pas la VM ; deux archives seulement.
 
 ## Critères d'acceptation
 
-- [ ] Temps par étape et kWh publiés avec la machine utilisée
-- [ ] Une extrapolation est signalée comme telle
+- [ ] Tableau recopié tel que le script l'imprime, pour les deux archives
+- [ ] Toute extrapolation est signalée
+- [ ] Le slide et le README citent le chiffre mesuré, avec ses limites
 
-## Tests et vérifications
+## Règles
 
-```bash
-ruff check worker && ruff format --check worker
-PYTHONPATH=backend:worker python -m pytest -q worker/tests -m 'not lent'
-```
-
-## Prompt pour Claude Code
-
-Raccourci : dans Claude Code, tape `/ticket M-03`. Prompt complet, si tu préfères le coller :
-
-```text
-Tu travailles sur le ticket M-03 d'Eterna : « Mesure 3 : coût d'une heure d'audio (temps et kWh) » (issue #68).
-
-1. Lis CLAUDE.md, puis docs/tickets/M-03-cout-energie.md en entier.
-2. Vérifie que ces tickets sont fermés : P-06. Si l'un d'eux est encore ouvert, arrête-toi et dis-moi lequel bloque.
-3. Prépare la branche et la carte :
-   git switch main && git pull --ff-only && git switch -c mesure/M-03-cout-energie
-   python3 scripts/kanban.py statut M-03 "En cours"
-4. Fais exactement ceci :
-   1) Envelopper `preparer_archive` avec CodeCarbon (`EmissionsTracker`, `project_name="eterna"`, fichier de sortie hors du dépôt).
-   2) Mesurer une heure d'audio (ou 10 minutes extrapolées, en l'écrivant clairement) : temps par étape, kWh, machine (CPU, RAM).
-   3) Résultats dans `docs/mesures.md`.
-5. Contraintes : code, noms de fichiers et commentaires en français, comme le reste du dépôt ; aucun secret, aucune vidéo, aucun audio dans le dépôt ; reste dans le périmètre du ticket ; si un autre fichier doit changer, explique pourquoi dans la PR.
-6. Vérifie, et corrige jusqu'à ce que tout passe :
-   ruff check worker && ruff format --check worker
-   PYTHONPATH=backend:worker python -m pytest -q worker/tests -m 'not lent'
-   Coche dans le fichier du ticket les critères d'acceptation remplis.
-7. Livre :
-   - commits « mesure(M-03): <résumé> (#68) »
-   - git push -u origin mesure/M-03-cout-energie
-   - gh pr create --base main --title "mesure(M-03): Mesure 3 : coût d'une heure d'audio (temps et kWh)" avec le modèle de PR rempli et « Fixes #68 »
-   - python3 scripts/kanban.py statut M-03 "En revue"
-   - ne fusionne pas toi-même : donne-moi le lien de la PR pour la relecture
-```
-
-## Pour finir le ticket
-
-1. `git push -u origin mesure/M-03-cout-energie`
-2. `gh pr create --base main --title "mesure(M-03): Mesure 3 : coût d'une heure d'audio (temps et kWh)"`, avec « Fixes #68 » dans la description
-3. Un autre membre relit et fusionne. La carte passe « En revue » à l'ouverture de la PR, puis « Fait » à la fusion (ticket CI-04).
+Angle « Planète » de la démarche éthique ; règle 5.

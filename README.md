@@ -104,7 +104,7 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 
 ### Nos règles
 
-1. **On ne clone jamais la voix d'un témoin.** Sous-titres par défaut.
+1. **On ne clone jamais la voix d'un témoin.** Sous-titres seulement : pas de doublage par IA (décision arrêtée).
 2. **L'original n'est jamais modifié.** Restauration et sous-titres sont des couches séparées, toujours signalées « IA ».
 3. **Droits inconnus, séquence bloquée.** C'est le réglage par défaut.
 4. **Le contexte est toujours sourcé, jamais inventé.** La fiche culturelle ne génère aucun texte : chaque phrase est recopiée de sa source, avec le passage où le sujet est cité ; sans sujet reconnu, elle ne dit rien. Une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
@@ -114,7 +114,7 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 
 | Angle                   | Notre réponse                                                               | Risque et atténuation                                                              |
 | ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
+| **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : pas de doublage par IA, sous-titres seulement. |
 | **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
 | **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
 | **Cultures et langues** | Le français et l'arabe deviennent cherchables et sous-titrables ; derja très imparfaite, amazigh non pris en charge. | Erreurs de transcription : correction humaine, mention « non relu ».               |
