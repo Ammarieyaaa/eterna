@@ -218,6 +218,15 @@ def fiche_sans_parole(sequence: Sequence, archive: Archive) -> None:
     )
 
 
+def _proposition(sequence: Sequence, *, par_ia: bool) -> dict:
+    return {
+        "sequence_id": str(sequence.id),
+        "titre": sequence.titre,
+        "description": sequence.description,
+        "par_ia": par_ia,
+    }
+
+
 def proposer_fiches(
     db: Session, archive_id: uuid.UUID, generer: Generateur | None = None
 ) -> int:
@@ -241,6 +250,9 @@ def proposer_fiches(
         )
     )
     retenues = rejetees = 0
+    # M-05 : la correction de l'archiveur (C6) écrase le titre de la séquence. On garde
+    # ce qui a été proposé, pour mesurer ce qu'il garde, retouche ou réécrit.
+    propositions: list[dict] = []
     for sequence in sequences:
         if "titres" in (sequence.validations or {}):
             continue  # validée par l'archiveur : on n'y touche plus
@@ -257,6 +269,7 @@ def proposer_fiches(
             # rien inventer (règle 7). On propose quand même un titre tiré de ce qui est
             # connu (titre, lieu, année de l'archive, minutage), à vérifier en C6.
             fiche_sans_parole(sequence, archive)
+            propositions.append(_proposition(sequence, par_ia=False))
             retenues += 1
             continue
         annee = sequence.annee or archive.annee
@@ -271,6 +284,7 @@ def proposer_fiches(
         sequence.titre = fiche.titre
         sequence.description = fiche.description
         sequence.mots_cles = fiche.mots_cles
+        propositions.append(_proposition(sequence, par_ia=True))
         retenues += 1
     db.flush()
     journal.ecrire(
@@ -283,6 +297,7 @@ def proposer_fiches(
             "rejetees": rejetees,
             "modele": f"{settings.llm_depot}/{settings.llm_fichier}",
             "valides": False,
+            "propositions": propositions,
         },
     )
     return retenues
