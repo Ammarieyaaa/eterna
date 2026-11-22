@@ -1,8 +1,8 @@
 # Mesures 4 et 5 : sous-titres français et titres proposés par l'IA
 
 > Tickets M-04 (issue #204) et M-05 (issue #205). **M-04 est mesurée** sur un jeu public de
-> traductions humaines ; **M-05 reste à mesurer**, il manque la relecture humaine. Comme
-> pour les autres mesures (`../mesures.md`), aucun chiffre n'est écrit à la main.
+> traductions humaines ; **M-05 est mesurée** par une relecture humaine, avec un contrôle du
+> fond. Comme pour les autres mesures (`../mesures.md`), aucun chiffre n'est écrit à la main.
 
 ## Mesure 4 : qualité des sous-titres français (chrF)
 
@@ -116,10 +116,55 @@ python scripts/mesure_titres.py --export "$HOME/eterna-mesures/titres.csv"
 
 ### Résultats
 
-> **À mesurer.**
+**À lire ensemble : tout a été gardé, et la majorité de ce qui a été gardé comporte une
+erreur. Le taux « gardé » ne mesure donc pas la qualité des titres et des descriptions.**
+
+Mesure du 2026-11-22, 20 séquences publiées avec une proposition de l'IA.
+À part : 0 sans parole (titre construit sans IA), 0 sans proposition conservée.
+
+| Décision de l'archiveur | Titres | Descriptions |
+|---|---|---|
+| gardé | 20 / 20 (100 %) | 20 / 20 (100 %) |
+| retouché | 0 / 20 (0 %) | 0 / 20 (0 %) |
+| réécrit | 0 / 20 (0 %) | 0 / 20 (0 %) |
+
+Contrôle du fond des 20 fiches gardées telles quelles :
+
+| Verdict du contrôle | Fiches |
+|---|---|
+| erreur claire | 12 / 20 (60 %) |
+| douteux | 4 / 20 (20 %) |
+| sans erreur relevée | 4 / 20 (20 %) |
+
+Le détail du contrôle, séquence par séquence, est dans [`m05-audit.csv`](m05-audit.csv).
+Deux des erreurs sont des descriptions coupées en pleine phrase, vers 400 caractères.
+
+**Ce que ça veut dire.** Les textes du modèle sont bien écrits, donc ils paraissent justes :
+un relecteur de bonne foi les valide (biais d'automatisation). Le marquage « proposé par
+l'IA » et la signature (règles 6 et 9) restent indispensables, mais ils ne suffisent pas.
+Pistes : rejeter les textes coupés, montrer à l'archiveur le passage source de chaque phrase
+(comme la fiche culturelle, P-15), un modèle plus grand.
+
+### Comment ce résultat a été obtenu
+
+Les propositions passées étant écrasées, la procédure ci-dessus n'était pas applicable :
+
+1. 20 séquences publiées d'au moins 100 caractères de parole, tirées au hasard de façon
+   reproductible (tri sur `md5(id || 'M-05')`).
+2. Propositions refaites par le pipeline (même modèle, même consigne, même validation), sans
+   écriture en base, et figées avant la relecture (SHA-256 `116153a03aa99d2674ce9905c71fa489f21deb45875183d049fe87469d9498a6`).
+3. Relecture par **un membre de l'équipe**, dans une fiche hors de C6, préremplie avec la
+   proposition, avec la vidéo et la transcription à portée de clic.
+4. Après coup, contrôle du fond **par un assistant d'IA (Claude), à partir des seules
+   transcriptions automatiques**, sans les vidéos :
+   `python scripts/mesure_titres.py --export <relecture.csv> --audit docs/mesures/m05-audit.csv`.
 
 ### Limites
 
+- Dans les tableaux, « archiveur » désigne ce membre de l'équipe : ce n'en est pas un vrai.
+- **Le contrôle peut se tromper** : il vient d'une IA, qui n'a pas vu les vidéos, et il n'a pas
+  été relu par un humain. Une erreur de transcription peut lui faire voir une erreur de titre.
+- La fiche préremplie, où ne rien toucher vaut « gardé », favorise le taux de 100 %.
 - Peu d'archives, relues par l'équipe et non par de vrais archiveurs.
 - Un titre gardé n'est pas forcément bon : il a seulement été accepté.
 - Les séquences sans parole (titre construit sans IA) sont comptées à part.
