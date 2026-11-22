@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     whisper_modele: str = "small"
     # Modèle alternatif pour la derja, comparé dans M-01. Vide : on garde whisper_modele.
     whisper_modele_derja: str = ""
+    # PX-08 : LinTO (Vosk) pour la derja seulement. Désactivé : rien ne change.
+    linto_derja: bool = False
     # Test de bout en bout (CI-05) : transcription, sous-titres, titres, prix et vecteurs
     # sont simulés, sans aucun modèle. Jamais en production : rien de ce qui en sort n'est réel.
     modeles_simules: bool = False
