@@ -6,10 +6,11 @@ import { Logo } from "./Logo";
 const LIENS: Array<{ libelle: string; href: string; document?: NomDocument }> = [
   { libelle: "Conditions d'utilisation", href: "/conditions", document: "conditions" },
   { libelle: "Confidentialité", href: "/confidentialite", document: "confidentialite" },
+  { libelle: "Vérifier un document", href: "/verifier" },
   { libelle: "Nous écrire", href: "/contact" },
 ];
 
-/** Les documents légaux s'ouvrent dans une fenêtre ; « Nous écrire » mène à sa page. */
+/** Les documents légaux s'ouvrent dans une fenêtre ; les autres liens mènent à leur page. */
 function LienInformation({ lien, className }: { lien: (typeof LIENS)[number]; className: string }) {
   if (lien.document) {
     return (
