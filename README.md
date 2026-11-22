@@ -117,7 +117,7 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 | **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
 | **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
 | **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
-| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés.       | Erreurs de transcription : correction humaine, mention « non relu ».               |
+| **Cultures et langues** | Le français et l'arabe deviennent cherchables et sous-titrables ; derja très imparfaite, amazigh non pris en charge. | Erreurs de transcription : correction humaine, mention « non relu ».               |
 | **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : phrases recopiées de leur source, sinon rien.           |
 | **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
 
