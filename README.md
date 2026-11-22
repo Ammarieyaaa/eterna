@@ -170,7 +170,7 @@ Le choix vise un développement rapide, des outils ouverts et un traitement enti
 | Stockage        | **MinIO** (compatible S3)                                            | Auto-hébergé, liens signés à durée limitée.                                        |
 | Tâches longues  | **Redis** + **RQ**                                                   | File simple pour les traitements vidéo.                                            |
 | Restauration    | **FFmpeg** (débruitage, désentrelacement, stabilisation, couleurs)   | Traitements classiques, qui n'inventent pas de détails.                            |
-| Transcription   | **faster-whisper**, avec un modèle adapté au tunisien                | Exécution locale ; la derja demande un modèle affiné.                              |
+| Transcription   | **faster-whisper** small ; modèle adapté au tunisien en perspective | Exécution locale ; la derja demande un modèle affiné.                              |
 | Découpage       | **PySceneDetect** + segmentation par locuteur                        | Coupes visuelles et changements de voix.                                           |
 | Recherche       | **Embeddings multilingues** (famille E5 ou BGE-M3)                   | Une requête en français retrouve un passage en arabe.                              |
 | Fiches          | **Modèle de langue local** (via Ollama), avec citations obligatoires | Aucune donnée ne sort de la machine.                                               |
@@ -310,13 +310,13 @@ La VM de démonstration en ligne (HTTPS, pare-feu, déploiement) est décrite da
 
 ## Mesures
 
-Trois mesures, faites sur nos propres données, en local. Méthode, machine et procédure :
+Trois mesures, faites en local, sur nos archives de démo ou, pour la derja, sur un jeu public annoté. Méthode, machine et procédure :
 [docs/mesures.md](docs/mesures.md). Aucun chiffre n'est écrit à la main : chaque résultat
 est la sortie d'un script du dépôt.
 
 | Mesure | Résultat | Script |
 |---|---|---|
-| WER sur 5 min de derja : Whisper / LinTO tunisien | à mesurer | `notebooks/mesure_wer.py` |
+| WER sur 10 min de derja annotée (TunSwitch) : Whisper, dans le produit / LinTO, pas encore intégré et avantagé par le test | **82,8 % / 27,1 %** | `notebooks/mesure_wer.py` |
 | Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance (par une IA, corpus de 92 séquences) | **12 / 20 (60 %)** | `scripts/mesure_recherche.py` |
 | Temps et kWh (CodeCarbon) pour 1 h d'audio, sur un portable sans GPU | **17 à 44 min**, 0,008 à 0,025 kWh estimés (deux archives, extrapolé) | `scripts/mesure_cout.py` |
 
@@ -339,14 +339,14 @@ est la sortie d'un script du dépôt.
 - [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
 - [ ] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
 - [x] Parcours de démo testé de bout en bout (Playwright, en CI)
-- [ ] Les 3 mesures : recherche et coût mesurés, WER de la derja à mesurer (voir [Mesures](#mesures))
+- [x] Les 3 mesures : WER de la derja, recherche, coût (voir [Mesures](#mesures))
 - [ ] Titres et descriptions proposés par un modèle local
 - [ ] Restauration de l'image et du son
 - [ ] Fiche culturelle sourcée *(en perspective)*
 
 ## Limites
 
-- **La transcription de la derja reste imparfaite.** Les sous-titres non relus sont signalés comme tels.
+- **La transcription de la derja est très mauvaise avec le modèle actuel** (82,8 % d'erreur par mot) : elle doit être entièrement relue. Les sous-titres non relus sont signalés comme tels.
 - **Restaurer sans inventer est une contrainte.** Nous nous en tenons aux traitements classiques ; les outils qui fabriquent des détails sont écartés.
 - **Une licence automatique ne couvre pas tout.** Le droit à l'image et à la voix des personnes filmées peut exiger un accord distinct.
 - **L'accès à de vraies archives** dépend d'accords avec leurs détenteurs.
