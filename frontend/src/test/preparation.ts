@@ -11,7 +11,7 @@ vi.mock("next-intl", async (importOriginal) => {
     ...actual,
     useTranslations: (section?: string) => {
       return (cle: string, params?: Record<string, string | number>) => {
-        const sec = section ? (fr as Record<string, Record<string, string>>)[section] : (fr as Record<string, unknown>);
+        const sec = section ? (fr as unknown as Record<string, Record<string, string>>)[section] : (fr as unknown as Record<string, unknown>);
         let val = (sec as Record<string, string>)?.[cle] ?? cle;
         if (params && typeof val === "string") {
           for (const [k, v] of Object.entries(params)) {
