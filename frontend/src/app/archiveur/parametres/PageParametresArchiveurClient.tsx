@@ -50,7 +50,7 @@ export function PageParametresArchiveurClient() {
     setP(await api.lire<ParametresArchiveur>("/archiveur/parametres"));
   }
 
-  async function modifierVirements(champs: Partial<{ rib: string; frequence_virement: string }>) {
+  async function modifierVirements(champs: Partial<{ rib: string; mot_de_passe: string; frequence_virement: string }>) {
     setP(await api.modifier<ParametresArchiveur>("/archiveur/parametres", champs));
   }
 
@@ -97,7 +97,8 @@ export function PageParametresArchiveurClient() {
               valeur={p.rib_fin ? `RIB se terminant par ${p.rib_fin}` : null}
               vide="Aucun compte : vos revenus vous attendent"
               aide="RIB de 20 chiffres ou IBAN tunisien. Seuls les 4 derniers chiffres seront affichés."
-              enregistrer={(rib) => modifierVirements({ rib })}
+              avecMotDePasse
+              enregistrer={(rib, mot_de_passe) => modifierVirements({ rib, mot_de_passe })}
             />
             <Frequence valeur={p.frequence_virement} enregistrer={(frequence_virement) => modifierVirements({ frequence_virement })} />
           </Carte>

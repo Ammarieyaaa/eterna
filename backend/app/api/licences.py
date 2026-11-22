@@ -17,6 +17,7 @@ from fastapi import (
     Form,
     Header,
     HTTPException,
+    Request,
     UploadFile,
     status,
 )
@@ -27,6 +28,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
+from app.core.limiter import limiter
 from app.core.security import exiger_role, utilisateur_courant
 from app.models import Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence
@@ -142,6 +144,12 @@ def payer_licence(
 
     L'API refuse tout champ numéro de carte, CVV ou date d'expiration (422).
     """
+    if flouci.configure() and not settings.flouci_mode_test:
+        # Paiement réel branché : sans ce refus, cet appel donnerait la licence gratuite.
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Le paiement simulé est désactivé : payez avec Flouci.",
+        )
     try:
         licence, facture = svc_licences.payer_licence(
             db, utilisateur, licence_id, corps.moyen
@@ -304,11 +312,13 @@ def webhook_flouci(
     status_code=status.HTTP_201_CREATED,
     summary="Demander une licence éducation / recherche",
 )
+@limiter.limit("10/hour")
 def demander_licence_education(
+    request: Request,
     sequence_id: uuid.UUID = Form(...),
     etablissement: str = Form(..., max_length=300),
     statut_personne: str = Form(..., max_length=50),
-    projet: str = Form(...),
+    projet: str = Form(..., max_length=5000),
     justificatif: UploadFile | None = File(default=None),
     utilisateur: Utilisateur = Depends(exiger_role("createur", "admin")),
     db: Session = Depends(get_db),

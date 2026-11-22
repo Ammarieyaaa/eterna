@@ -61,14 +61,18 @@ export function LigneModifiable({
   enregistrer,
   type = "text",
   aide,
+  avecMotDePasse = false,
 }: {
   libelle: string;
   valeur: string | null;
   vide?: string;
-  enregistrer: (valeur: string) => Promise<void>;
+  enregistrer: (valeur: string, motDePasse?: string) => Promise<void>;
   type?: string;
   aide?: string;
+  /** Redemande le mot de passe (changement de RIB). */
+  avecMotDePasse?: boolean;
 }) {
+  const [motDePasse, setMotDePasse] = useState("");
   const [edition, setEdition] = useState(false);
   const [texte, setTexte] = useState(valeur ?? "");
   const [occupe, setOccupe] = useState(false);
@@ -79,7 +83,8 @@ export function LigneModifiable({
     setOccupe(true);
     setErreur(null);
     try {
-      await enregistrer(texte.trim());
+      await enregistrer(texte.trim(), avecMotDePasse ? motDePasse : undefined);
+      setMotDePasse("");
       setEdition(false);
     } catch (e) {
       setErreur(message(e, "L'enregistrement a échoué. Réessayez."));
@@ -104,6 +109,16 @@ export function LigneModifiable({
   return (
     <form onSubmit={valider} className="flex flex-col gap-3 py-4">
       <Champ libelle={libelle} type={type} value={texte} onChange={(e) => setTexte(e.target.value)} aide={aide} erreur={erreur ?? undefined} autoFocus />
+      {avecMotDePasse && (
+        <Champ
+          libelle="Votre mot de passe, pour confirmer ce changement"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={motDePasse}
+          onChange={(e) => setMotDePasse(e.target.value)}
+        />
+      )}
       <div className="flex gap-3">
         <Bouton type="submit" taille="petit" disabled={occupe}>
           {occupe ? "Enregistrement…" : "Enregistrer"}
@@ -113,6 +128,7 @@ export function LigneModifiable({
           taille="petit"
           onClick={() => {
             setTexte(valeur ?? "");
+            setMotDePasse("");
             setEdition(false);
             setErreur(null);
           }}

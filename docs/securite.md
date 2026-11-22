@@ -54,13 +54,75 @@ corrigés par précaution.
 | Export CSV | Formules commençant par tabulation ou retour chariot | Neutralisées comme `= + - @` |
 | Suppression d'un compte | Pièce de vérification et RIB gardés | Effacés avec le compte |
 
-### Reste à faire (connu, assumé pour la démo)
+### Les 6 points restants de cet audit
 
-- Redis sans mot de passe (joignable seulement en local et sur le réseau Docker).
-- Le modèle local (`llm`) est joignable par l'API et l'interface, pas seulement par le worker.
-- Changer le RIB ne redemande pas le mot de passe.
-- Une décision « rétablie » remet la séquence en `publiee` même si elle était bloquée pour une autre
-  raison (la vue la garde cachée, mais l'état affiché est faux).
-- Les liens signés utilisent les identifiants principaux de MinIO : un compte de service en lecture
-  seule serait préférable.
-- Paiement et demande de retrait simultanés : une licence peut rester active quelques instants.
+Corrigés le 22 novembre (PX-12), avec un test chacun : voir ci-dessous.
+
+## Second audit (22 novembre 2026, PX-12)
+
+Méthode : relecture du code par un assistant d'IA sur la version de la finale (sept PR
+réunies) : authentification, rôles et propriété, paiement, retraits, fichiers, Docker, CI ;
+`npm audit` et `pip-audit` ; recherche de secrets dans tout l'historique Git. Les attaques
+sont rejouées dans des tests. Ce n'est **pas un test d'intrusion**, et il n'a pas été fait
+par un spécialiste indépendant.
+
+### Les 6 points du 19 novembre
+
+| Point | Correction | Preuve |
+|---|---|---|
+| Redis sans mot de passe | `REDIS_PASSWORD` (obligatoire en ligne), réseau `donnees` hors de portée de l'interface | `test_compose_securite.py`, essai sur un conteneur |
+| Modèle local joignable par tous | Réseau `modele` sans internet, réservé au worker ; port retiré | `test_compose_securite.py` |
+| RIB sans mot de passe | Mot de passe redemandé, e-mail d'alerte | `test_archiveur_parametres.py` |
+| « Rétablie » republiait tout | État d'avant gardé au journal ; jamais republiée si autre chose la bloque | `test_px12.py` |
+| Liens signés par le compte principal | Compte MinIO en lecture seule (`infra/minio/comptes.sh`) | `test_px12.py`, essai : écrire, effacer et lister refusés |
+| Paiement et retrait simultanés | Verrou commun sur la séquence ; payé après un blocage : licence suspendue | `test_px12.py` |
+
+### Trouvé par ce second audit
+
+| Gravité | Problème | Correction |
+|---|---|---|
+| Critique (configuration) | Un `.env` copié de l'exemple gardait des secrets publics : avec le mot de passe MinIO, on fabrique un lien vers tout original ou pièce d'identité | Démarrage refusé en ligne ; `scripts/securiser_env.py` |
+| Haute | Préemption de compte : s'inscrire avec l'adresse d'une victime et garder l'accès quand elle vient avec Google | Au premier rattachement : mot de passe, sessions, liens et RIB annulés |
+| Haute | Retour Google non lié au navigateur : un lien connectait la victime au compte de l'attaquant | Cookie lié au `state` et au jeton d'inscription |
+| Haute | Avec Flouci réel, le paiement simulé restait ouvert : licence gratuite | Refusé hors mode test |
+| Haute | Un paiement Flouci confirmé après une demande de retrait activait la licence (règle 10) | Licence suspendue |
+| Haute | Lien « mot de passe oublié » écrit dans les journaux, jamais envoyé | Envoyé par e-mail ; jamais journalisé en ligne |
+| Moyenne | Essais simultanés : plus de 5 essais sur un code de signature ou d'équipe | Compteur atomique, limite de débit |
+| Moyenne | Envois de codes et demandes éducation peu ou pas limités | Limites par heure, taille du texte bornée |
+| Moyenne | Dépendances vulnérables (Playwright, PostCSS) | Mises à jour : 0 alerte `npm audit` et `pip-audit` |
+| Faible | Carte complète de l'API publiée (`/docs`, `/openapi.json`) | Coupée en ligne |
+| Faible | Pas d'en-têtes de sécurité sans Caddy | Posés aussi par Next.js |
+| Fiabilité | Fiche culturelle mise en file avant d'être enregistrée | Enregistrée d'abord |
+
+Historique Git : aucune vraie valeur secrète, aucun `.env`, média ou clé privée. Seules les
+valeurs d'exemple de `.env.example` y figurent.
+
+### Risques acceptés, avec leur raison
+
+- **Une demande de retrait anonyme bloque une séquence** : c'est la règle 10. Limite de
+  5 par heure et par adresse, et l'équipe rétablit.
+- **Sans Caddy (interface derrière un tunnel), tous les visiteurs partagent la même limite
+  de débit** : exposer Caddy, pas le port 3000. Derrière un tunnel, lui déclarer ce
+  mandataire de confiance (`trusted_proxies`).
+- **`MODE_DEMO` sans e-mail configuré affiche les codes à l'écran** : mettre
+  `MODE_DEMO=false` dès que le site est public.
+- **L'adresse n'est pas vérifiée à l'inscription par mot de passe.** Un archiveur est
+  vérifié par l'équipe avant de publier, et Google neutralise la préemption.
+- **Actions GitHub tierces épinglées par étiquette**, pas par empreinte.
+- **Plusieurs dépôts de 4 Go simultanés peuvent remplir le disque** : baisser
+  `TAILLE_MAX_ENVOI_MO` sur une petite machine.
+- **Test d'intrusion sur la VM** : à faire quand elle existe.
+
+## Changer les secrets
+
+À faire avant toute exposition publique, et sur tout poste parti de `.env.example`.
+
+```bash
+python3 scripts/securiser_env.py --appliquer   # garde une copie de l'ancien .env
+docker compose up -d db                        # recharge l'environnement ; les données restent
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v p="$POSTGRES_PASSWORD"' < infra/db/mot-de-passe.sql
+docker compose up -d                           # Redis, MinIO et son compte de lecture
+```
+
+Les codes en cours et les liens signés déjà remis cessent de marcher. Les sessions, la base
+et les fichiers ne changent pas.

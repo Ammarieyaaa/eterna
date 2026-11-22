@@ -178,6 +178,8 @@ Le choix vise un développement rapide, des outils ouverts et un traitement enti
 
 ## Sécurité
 
+Deux audits (19 et 22 novembre), avec les attaques rejouées en tests : [docs/securite.md](docs/securite.md). Crédits et licences : page `/credits`.
+
 - **Comptes et rôles.** Trois rôles (archiveur, créateur, administrateur). Mots de passe hachés avec Argon2, session par cookie `HttpOnly`, `Secure`, `SameSite`.
 - **Contrôle d'accès.** Chaque requête vérifie le rôle et la propriété de la ressource. Une archive non publiée n'apparaît jamais dans la recherche.
 - **Fichiers.** Type et taille vérifiés à l'envoi, analyse par `ffprobe` avant tout traitement, noms de fichiers générés côté serveur.
