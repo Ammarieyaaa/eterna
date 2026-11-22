@@ -1,6 +1,6 @@
 /** P-15 · Vérification publique des fiches culturelles en PDF. */
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -30,11 +30,11 @@ async function controlerUnFichier() {
   const fichier = new File(["%PDF"], "fiche.pdf", { type: "application/pdf" });
   Object.defineProperty(fichier, "arrayBuffer", { value: async () => new ArrayBuffer(4) });
   render(<PageVerifierClient />);
-  await userEvent.upload(screen.getByLabelText(/contrôler le fichier PDF/), fichier);
+  await userEvent.upload(screen.getByLabelText("Fichier PDF à contrôler"), fichier);
 }
 
 describe("PageVerifierClient (P-15)", () => {
-  it("lien du QR code : montre le contenu émis, à comparer", async () => {
+  it("par le code : montre le contenu émis, à comparer", async () => {
     code = DOCUMENT.code;
     const lire = vi.spyOn(api, "lire").mockResolvedValueOnce(DOCUMENT);
     render(<PageVerifierClient />);
@@ -54,14 +54,31 @@ describe("PageVerifierClient (P-15)", () => {
   it("fichier modifié : non authentique", async () => {
     vi.spyOn(api, "lire").mockRejectedValueOnce(new ErreurApi("introuvable", 404));
     await controlerUnFichier();
-    expect(await screen.findByText(/Non authentique : ce fichier a été modifié/)).toBeInTheDocument();
+    expect(await screen.findByText(/Ce fichier a été modifié/)).toBeInTheDocument();
+  });
+
+  it("le verdict prend le focus ; on peut en vérifier un autre", async () => {
+    vi.spyOn(api, "lire").mockRejectedValueOnce(new ErreurApi("introuvable", 404));
+    await controlerUnFichier();
+    expect(await screen.findByRole("heading", { name: "Document non authentique" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier un autre document" }));
+    expect(screen.getByRole("button", { name: "Choisir un fichier PDF" })).toBeInTheDocument();
+  });
+
+  it("autre chose qu'un PDF déposé : refusé, sans appel", () => {
+    const lire = vi.spyOn(api, "lire");
+    render(<PageVerifierClient />);
+    const photo = new File(["x"], "photo.jpg", { type: "image/jpeg" });
+    fireEvent.drop(screen.getByTestId("zone-fichier"), { dataTransfer: { files: [photo] } });
+    expect(screen.getByRole("alert")).toHaveTextContent("n'est pas un PDF");
+    expect(lire).not.toHaveBeenCalled();
   });
 
   it("fiche retirée : plus valable, sans le contenu", async () => {
     code = DOCUMENT.code;
     vi.spyOn(api, "lire").mockResolvedValueOnce({ code: DOCUMENT.code, emis_le: DOCUMENT.emis_le, valable: false });
     render(<PageVerifierClient />);
-    expect(await screen.findByText("il n'est plus valable")).toBeInTheDocument();
+    expect(await screen.findByText("Document plus valable")).toBeInTheDocument();
     expect(screen.queryByText("La chéchia est un couvre-chef.")).not.toBeInTheDocument();
   });
 });

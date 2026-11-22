@@ -30,6 +30,7 @@ describe("Espace archiveur (maquette C1)", () => {
       // en bas du menu, à la place du pied de page sur grand écran
       "/conditions",
       "/confidentialite",
+      "/verifier",
       "/contact",
     ]);
     expect(screen.getByText(/\(1\)/)).toBeInTheDocument();

@@ -90,7 +90,7 @@ describe("ContexteCulturel (P-15)", () => {
     const pdf = await screen.findByRole("link", { name: "Télécharger en PDF" });
     expect(pdf).toHaveAttribute("href", "/api/sequences/s1/fiche-culturelle.pdf");
     expect(pdf).toHaveAttribute("download");
-    expect(screen.getByRole("link", { name: "le vérifier" })).toHaveAttribute("href", "/verifier");
+    expect(screen.getByRole("link", { name: "Vérifier un document" })).toHaveAttribute("href", "/verifier");
   });
 
   it("pas assez de sources : le dit, sans erreur", async () => {

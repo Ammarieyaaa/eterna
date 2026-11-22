@@ -260,13 +260,10 @@ def telecharger_pdf(
     # 60 bits au hasard : le code ne se devine pas.
     brut = secrets.token_hex(8)[:15].upper()
     code = "ETR-FC-" + "-".join(brut[i : i + 5] for i in range(0, 15, 5))
-    site = settings.url_interface.rstrip("/")
     proprietaire = db.get(Utilisateur, archive.proprietaire_id)
     contenu = pdf_fiche.generer_fiche_culturelle(
         code=code,
         emise_le=maintenant_utc(),
-        adresse_site=site,
-        adresse_verification=f"{site}/verifier?code={code}",
         sequence_titre=sequence.titre or "(sans titre)",
         sequence_id=str(sequence.id),
         archive_titre=archive.titre,
