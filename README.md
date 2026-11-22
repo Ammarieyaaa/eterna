@@ -80,7 +80,7 @@ Réalisateurs, documentaristes, monteurs, journalistes, vidéastes.
 
 1. **Recherche sémantique** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, sans visionner des heures de bandes.
 2. **Obtention de la séquence**, payante ou gratuite selon le choix de l'archiveur.
-3. **Fiche culturelle à la demande** : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Quelques phrases situent le lieu, l'époque, la pratique filmée ; chacune cite sa source (transcription minutée, informations du dépôt ou Wikipédia) et un passage recopié mot pour mot. Préparée par le modèle local, marquée « non relue par l'archiveur », qui peut la retirer.
+3. **Fiche culturelle à la demande** *(prototype)* : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Elle donne quelques phrases de contexte général, ou aucune faute de sources ; chacune cite sa source (transcription minutée, informations du dépôt ou Wikipédia) et un passage recopié mot pour mot. Préparée par le modèle local, marquée « non relue par l'archiveur », qui peut la retirer. La validation par l'archiveur avant affichage et un contexte plus précis restent en perspective ([PX-05](https://github.com/Ammarieyaaa/eterna/issues/196)).
 
 ### Usage personnel
 
@@ -96,7 +96,7 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
 | **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur, chaque phrase sourcée. | Accès     |
+| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : contexte général, chaque phrase sourcée, non relue. | Accès     |
 
 L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
 
@@ -342,7 +342,8 @@ est la sortie d'un script du dépôt.
 - [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
 - [ ] Titres et descriptions proposés par un modèle local
 - [ ] Restauration de l'image et du son
-- [x] Fiche culturelle sourcée
+- [x] Fiche culturelle sourcée, prototype à la demande du créateur
+- [ ] Fiche culturelle validée par l'archiveur *(en perspective, PX-05)*
 
 ## Limites
 
