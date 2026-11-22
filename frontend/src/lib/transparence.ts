@@ -23,6 +23,9 @@ export const MENTIONS = {
   /** Découpage (C5) : pauses, plans et, quand on parle, changements de sujet (P-14). */
   decoupage:
     "Découpage automatique d'après les pauses, les changements de plan et, quand on parle, les changements de sujet repérés par l'IA : une coupe peut tomber au mauvais endroit.",
+  /** Fiche culturelle (P-15) : modèle local, sources citées, non relue. */
+  ficheCulturelle:
+    "Fiche préparée par l'IA à partir des sources citées, non relue par l'archiveur : elle peut se tromper. Vérifiez chaque source avant de l'utiliser.",
   /** Proposition de prix (P-05, formule). */
   prix: "Prix proposé par une formule (durée, époque, séquences proches), pas par une IA : c'est vous qui décidez.",
   /** Règle 5, au dépôt. */

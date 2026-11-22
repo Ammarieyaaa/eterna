@@ -90,19 +90,31 @@ class Fiche:
 Generateur = Callable[[str, str], str]  # (consigne, message) → texte JSON
 
 
-def generer_llama_cpp(consigne: str, message: str) -> str:
-    """Appel au serveur llama.cpp (API compatible OpenAI), JSON contraint par le schéma."""
+def generer_llama_cpp(
+    consigne: str,
+    message: str,
+    *,
+    schema: dict | None = None,
+    exemple: tuple[str, str] | None = None,
+    max_tokens: int = 300,
+) -> str:
+    """Appel au serveur llama.cpp (API compatible OpenAI), JSON contraint par le schéma.
+
+    Par défaut, le schéma et l'exemple des titres (P-12) ; la fiche culturelle (P-15)
+    passe les siens.
+    """
+    question, reponse_type = exemple or (EXEMPLE_QUESTION, EXEMPLE_REPONSE)
     corps = json.dumps(
         {
             "messages": [
                 {"role": "system", "content": consigne},
-                {"role": "user", "content": EXEMPLE_QUESTION},
-                {"role": "assistant", "content": EXEMPLE_REPONSE},
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": reponse_type},
                 {"role": "user", "content": message},
             ],
             "temperature": 0.2,
-            "max_tokens": 300,
-            "response_format": {"type": "json_object", "schema": SCHEMA},
+            "max_tokens": max_tokens,
+            "response_format": {"type": "json_object", "schema": schema or SCHEMA},
         }
     ).encode("utf-8")
     requete = urllib.request.Request(
