@@ -1,6 +1,7 @@
 # Mesures — Eterna
 
-Trois mesures, faites sur nos propres données et sur une machine de l'équipe :
+Trois mesures, faites sur une machine de l'équipe (la première sur un jeu public de derja
+annotée, les deux autres sur nos archives de démo) :
 
 1. **Transcription de la derja** : taux d'erreur (WER) de Whisper et du modèle LinTO adapté au tunisien.
 2. **Recherche** : part des 20 requêtes de test où la bonne séquence est dans le top 3.
@@ -15,8 +16,8 @@ dépôt (sur Drive ou dans un dossier local), et tout tourne en local (règle 5)
 
 | Mesure | Résultat | Date | Détail |
 |---|---|---|---|
-| WER sur la derja, Whisper | à mesurer | — | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
-| WER sur la derja, LinTO | à mesurer | — | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
+| WER sur la derja, Whisper (le modèle du produit) | **82,8 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
+| WER sur la derja, LinTO (pas dans le produit, avantagé par le jeu de test) | **27,1 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
 | Bonne séquence dans le top 3 | **12 / 20 (60 %)**, en premier : 6 / 20 (30 %) | 22 nov. 2026 | [Mesure 2](#mesure-2--qualité-de-la-recherche-top-3) |
 | Temps et kWh pour 1 h d'audio | **17 à 44 min** ; 0,008 à 0,025 kWh estimés (extrapolations) | 20 et 21 nov. 2026 | [Mesure 3](#mesure-3--coût-dune-heure-daudio-temps-et-kwh) |
 
@@ -40,6 +41,15 @@ du dépôt, avec la pile lancée (`docker compose up -d`). Le dossier de travail
 On peut ajouter un autre modèle Whisper (`--whisper medium`) s'il est téléchargé.
 
 ### Référence
+
+La mesure du 22 novembre utilise la partie test annotée de
+[TunSwitch](https://zenodo.org/records/8370566) (Ben Abdallah et al., 2023, CC BY 4.0) :
+110 extraits, 10,2 minutes de derja mêlée de français et d'anglais, transcrits à la main.
+Pour la refaire : `test_wavs.zip` et `language_annotation/test_cs.csv`, un `<ID>.wav` et un
+`<ID>.txt` par ligne, balises `<fr>` et `<en>` remplacées par une espace, puis la procédure
+ci-dessous avec ce dossier comme corpus.
+
+Référence complémentaire, prise dans nos enregistrements (à faire) :
 
 - **5 minutes** de derja, prises dans les témoignages enregistrés **avec l'accord des intervenants**.
 - Transcrites à la main, puis **relues par deux personnes** de l'équipe.
@@ -71,16 +81,36 @@ expliquer les erreurs.
 
 ### Résultats
 
-> **À mesurer.**
+Mesure du 2026-11-22, 10,2 min d'audio de référence.
+Machine : 13th Gen Intel(R) Core(TM) i7-13620H (16 cœurs logiques), RAM 31,0 Go, aucun (calcul sur CPU), Linux 7.3.5-arch1-1.
 
 | Modèle | WER | CER | Substitutions / suppressions / insertions | Durée de traitement | Temps de calcul par seconde d'audio |
 |---|---|---|---|---|---|
-| Whisper `small` | à mesurer | à mesurer | à mesurer | à mesurer | à mesurer |
-| LinTO `linto-asr-ar-tn-0.1` | à mesurer | à mesurer | à mesurer | à mesurer | à mesurer |
+| Whisper small (faster-whisper, int8) | 82,8 % | 51,1 % | 899 / 292 / 57 (sur 1507 mots) | 381 s | 0,62 s |
+| LinTO linagora/linto-asr-ar-tn-0.1 (Vosk) | 27,1 % | 13,8 % | 238 / 103 / 67 (sur 1507 mots) | 60 s | 0,10 s |
+
+Modèle LinTO : révision `8ad50ec266ecfba2aec33579b4434384c97eb49a`, `vosk-model.zip` de
+SHA-256 `64e999b1bc27237e714ff6650fc7bd86d5ce10eb8d410c3495f46496da5d577d`, Apache-2.0.
+
+**Ce que ça veut dire.** Le modèle du produit n'est pas utilisable sur la derja sans tout
+relire (règle 6) : il la réécrit souvent en arabe standard et met les mots français en
+lettres arabes (99 mots en lettres latines produits, pour 427 dans la référence). Sur ce
+jeu, un modèle adapté au tunisien fait trois fois moins d'erreurs, six fois plus vite, et
+garde le français en lettres latines (387 sur 427).
+
+**LinTO n'est pas dans le produit** (perspective PX-08) : c'est un modèle Kaldi lu avec
+Vosk, `WHISPER_MODELE_DERJA` ne suffit pas à le brancher.
 
 ### Limites
 
-- 5 minutes et deux intervenants : un ordre de grandeur, pas un classement général des modèles.
+- **LinTO est avantagé** : les 40 enregistrements du test ont tous d'autres extraits dans
+  l'entraînement de TunSwitch, qui a servi à entraîner LinTO. Whisper n'a pas cet avantage.
+  Sur des archives jamais vues, l'écart sera sans doute plus petit.
+- **Jeu public, pas nos archives** : des extraits courts et récents, pas d'enregistrements
+  anciens. Écart au ticket : la référence est annotée par les auteurs de TunSwitch, pas
+  relue par deux membres de l'équipe.
+- La derja n'a pas d'orthographe fixe : une graphie différente compte comme une erreur.
+- 10 minutes : un ordre de grandeur, pas un classement général des modèles.
 - Les chiffres publiés par LinTO sur ses propres jeux de test ne sont pas comparables aux
   nôtres : on ne cite que ce que nous avons mesuré sur notre référence.
 - La normalisation choisie (lettres unifiées, ponctuation retirée) baisse le WER des deux
