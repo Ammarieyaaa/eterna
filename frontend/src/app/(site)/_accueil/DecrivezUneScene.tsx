@@ -1,5 +1,8 @@
+"use client";
+
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 
 /**
@@ -29,6 +32,7 @@ const EXEMPLES = [
 ] as const;
 
 export function DecrivezUneScene() {
+  const t = useTranslations("accueil");
   return (
     <section aria-labelledby="titre-decrivez">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -36,11 +40,10 @@ export function DecrivezUneScene() {
           id="titre-decrivez"
           className="max-w-[760px] text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]"
         >
-          Décrivez une scène. La recherche la retrouve.
+          {t("titre_decrivez")}
         </h2>
         <p className="max-w-[440px] text-corps-large text-secondaire">
-          Un lieu, un geste, une époque : quelques mots suffisent, dans votre
-          langue. Essayez avec l&apos;une de ces images.
+          {t("sous_titre_decrivez")}
         </p>
       </div>
 
@@ -83,7 +86,7 @@ export function DecrivezUneScene() {
                   {e.phrase}
                 </span>
                 <span className="shrink-0 rounded-full bg-[#7d0c14] px-3 py-1.5 text-[13px] font-medium text-[#fff]">
-                  Chercher
+                  {t("chercher")}
                 </span>
               </span>
             </Link>

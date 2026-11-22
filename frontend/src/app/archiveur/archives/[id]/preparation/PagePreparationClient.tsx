@@ -3,6 +3,7 @@
 import { Check, CircleAlert, Clock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/Badge";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -60,6 +61,7 @@ export function preparationArretee(p: Preparation): boolean {
 
 /** C4 · Suivi de la préparation : une ligne par étape choisie au dépôt (règle 8). */
 export function PagePreparationClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("preparation");
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
   const [relance, setRelance] = useState<{ occupe: boolean; erreur: string | null }>({ occupe: false, erreur: null });
@@ -122,19 +124,19 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <h1 className="text-h1 font-semibold">{archive.titre}</h1>
         {prete ? (
-          <Badge etat="non-relu">À vérifier</Badge>
+          <Badge etat="non-relu">{t("a_verifier")}</Badge>
         ) : enErreur ? (
-          <Badge etat="bloque">Préparation interrompue</Badge>
+          <Badge etat="bloque">{t("interrompue")}</Badge>
         ) : (
-          <Badge etat="en-traitement">En préparation</Badge>
+          <Badge etat="en-traitement">{t("en_preparation")}</Badge>
         )}
       </div>
       <p className="mt-6 text-corps-large text-secondaire">
         {prete
-          ? "Tout est prêt : vous pouvez vérifier ce que l'IA a préparé. Rien n'est publié avant votre signature."
+          ? t("aide_prete")
           : enErreur
-            ? "La préparation s'est arrêtée à une étape : le message en rouge dit pourquoi. Votre original n'a pas été modifié."
-            : "Vous pouvez quitter cette page : la préparation continue, et l'archive vous attend dans « Mes archives »."}
+            ? t("aide_erreur")
+            : t("aide_en_cours")}
       </p>
 
       {preparation.etapes.length === 0 ? (
@@ -149,7 +151,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {prete ? (
-          <LienBouton href={urlVerification(archive.id)}>Commencer la vérification</LienBouton>
+          <LienBouton href={urlVerification(archive.id)}>{t("commencer_verification")}</LienBouton>
         ) : (
           <>
             <button
@@ -158,22 +160,22 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
               aria-describedby="aide-verification"
               className="inline-flex h-12 items-center rounded-full bg-encre px-6 text-corps font-medium text-inverse opacity-50"
             >
-              Commencer la vérification
+              {t("commencer_verification")}
             </button>
             <p id="aide-verification" className="text-petit text-secondaire">
-              Disponible quand toutes les étapes sont terminées.
+              {t("aide_verification")}
             </p>
           </>
         )}
         {enErreur && (
           <Bouton variante="secondaire" onClick={relancer} disabled={relance.occupe}>
-            {relance.occupe ? "Relance…" : "Relancer la préparation"}
+            {relance.occupe ? t("relance_en_cours") : t("relancer")}
           </Bouton>
         )}
       </div>
       {enErreur && (
         <p className="mt-3 text-petit text-secondaire">
-          Seules les étapes en échec sont refaites ; ce qui est déjà prêt est gardé.
+          {t("aide_relance")}
         </p>
       )}
       {relance.erreur && (
@@ -186,6 +188,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
 }
 
 function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
+  const t = useTranslations("preparation");
   const termine = e.statut === "terminee";
   const enCours = e.statut === "en_cours";
   const echec = e.statut === "echouee";
@@ -217,9 +220,9 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
         )}
       </div>
       <div className="w-[200px] shrink-0 text-right">
-        {termine && <span className="text-petit font-medium text-succes">Terminé</span>}
-        {echec && <span className="text-petit font-medium text-erreur">Échec</span>}
-        {e.statut === "en_attente" && <span className="text-petit text-secondaire">En attente</span>}
+        {termine && <span className="text-petit font-medium text-succes">{t("etape_terminee")}</span>}
+        {echec && <span className="text-petit font-medium text-erreur">{t("etape_erreur")}</span>}
+        {e.statut === "en_attente" && <span className="text-petit text-secondaire">{t("etape_en_attente")}</span>}
         {enCours && (
           <div>
             <span className="text-petit font-medium text-alerte">{e.progression} %</span>
@@ -241,10 +244,11 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
 }
 
 function FilAriane() {
+  const t = useTranslations("preparation");
   return (
     <nav aria-label="Fil d'Ariane">
       <Link href="/archiveur/archives" className="text-petit text-secondaire hover:text-encre hover:underline">
-        Mes archives
+        {t("mes_archives")}
       </Link>
     </nav>
   );

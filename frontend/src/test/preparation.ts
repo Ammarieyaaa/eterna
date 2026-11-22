@@ -15,7 +15,7 @@ vi.mock("next-intl", async (importOriginal) => {
         let val = (sec as Record<string, string>)?.[cle] ?? cle;
         if (params && typeof val === "string") {
           for (const [k, v] of Object.entries(params)) {
-            val = val.replace(`{${k}}`, String(v));
+            val = val.replaceAll(`{${k}}`, String(v));
           }
         }
         return val;

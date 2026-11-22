@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LienDocument } from "@/components/LienDocument";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
 import { Champ } from "@/components/Champ";
@@ -21,6 +22,7 @@ type ReponseInscription = {
 };
 
 export function PageInscriptionClient() {
+  const t = useTranslations("inscription");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -110,16 +112,15 @@ export function PageInscriptionClient() {
   return (
     <div className="mx-auto w-full max-w-[520px] px-6 py-12 sm:py-16">
       <div className="flex flex-col gap-2">
-        <h1 className="text-h1 font-semibold text-encre">Créer un compte</h1>
+        <h1 className="text-h1 font-semibold text-encre">{t("titre")}</h1>
         <p className="text-corps text-secondaire">
-          Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser
-          les vôtres.
+          {t("sous_titre")}
         </p>
       </div>
 
       {/* Choix du profil */}
       <div className="mt-8 flex flex-col gap-2">
-        <label className="text-petit font-medium text-encre">Votre profil</label>
+        <label className="text-petit font-medium text-encre">{t("votre_profil")}</label>
         <div
           role="radiogroup"
           aria-label="Choix du profil"
@@ -138,10 +139,10 @@ export function PageInscriptionClient() {
             )}
           >
             <span className="text-corps font-medium text-encre">
-              Je cherche des archives
+              {t("cherche_archives")}
             </span>
             <span className="text-petit text-secondaire">
-              Créateur, monteur, réalisateur
+              {t("cherche_archives_desc")}
             </span>
           </button>
 
@@ -158,10 +159,10 @@ export function PageInscriptionClient() {
             )}
           >
             <span className="text-corps font-medium text-encre">
-              Je dépose des archives
+              {t("depose_archives")}
             </span>
             <span className="text-petit text-secondaire">
-              Fonds, médias, cinémathèques
+              {t("depose_archives_desc")}
             </span>
           </button>
         </div>
@@ -170,7 +171,7 @@ export function PageInscriptionClient() {
       {/* Formulaire d'inscription */}
       <form onSubmit={gererSoumission} className="mt-6 flex flex-col gap-5">
         <Champ
-          libelle="Nom complet"
+          libelle={t("nom")}
           id="inscription-nom"
           name="nom"
           autoComplete="name"
@@ -181,7 +182,7 @@ export function PageInscriptionClient() {
         />
 
         <Champ
-          libelle="E-mail"
+          libelle={t("email")}
           type="email"
           id="inscription-email"
           name="email"
@@ -198,7 +199,7 @@ export function PageInscriptionClient() {
         />
 
         <Champ
-          libelle="Mot de passe"
+          libelle={t("mot_de_passe")}
           type="password"
           id="inscription-mot-de-passe"
           name="mot_de_passe"
@@ -214,7 +215,7 @@ export function PageInscriptionClient() {
         {profil === "archiveur" && (
           <>
             <Champ
-              libelle="Organisation ou fonds d'archives"
+              libelle={t("organisation")}
               id="inscription-organisation"
               name="organisation"
               required
@@ -224,7 +225,7 @@ export function PageInscriptionClient() {
             />
 
             <Champ
-              libelle="Numéro de téléphone"
+              libelle={t("telephone")}
               type="tel"
               id="inscription-telephone"
               name="telephone"
@@ -240,7 +241,7 @@ export function PageInscriptionClient() {
 
         {/* Cases à cocher éthiques selon le profil */}
         <div className="flex flex-col gap-3 rounded-xl border border-bordure bg-surface p-4">
-          <p className="text-petit font-medium text-encre">Accords et conditions</p>
+          <p className="text-petit font-medium text-encre">{t("accords_conditions")}</p>
 
           {profil === "createur" ? (
             <>
@@ -252,7 +253,7 @@ export function PageInscriptionClient() {
                   <span>
                     J&apos;accepte les{" "}
                     <LienDocument document="conditions" onglet="createurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      conditions d&apos;utilisation pour les créateurs
+                      {t("conditions_createurs")}
                     </LienDocument>
                   </span>
                 }
@@ -266,7 +267,7 @@ export function PageInscriptionClient() {
                   <span>
                     J&apos;accepte la{" "}
                     <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      politique de confidentialité
+                      {t("confidentialite")}
                     </LienDocument>
                   </span>
                 }
@@ -282,7 +283,7 @@ export function PageInscriptionClient() {
                   <span>
                     J&apos;accepte les{" "}
                     <LienDocument document="conditions" onglet="archiveurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      conditions d&apos;utilisation pour les archiveurs
+                      {t("conditions_archiveurs")}
                     </LienDocument>
                   </span>
                 }
@@ -296,7 +297,7 @@ export function PageInscriptionClient() {
                   <span>
                     J&apos;accepte la{" "}
                     <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      politique de confidentialité
+                      {t("confidentialite")}
                     </LienDocument>
                   </span>
                 }
@@ -306,7 +307,7 @@ export function PageInscriptionClient() {
                 id="case-garantit-droits"
                 checked={garantitDroits}
                 onChange={(e) => setGarantitDroits(e.target.checked)}
-                libelle="Je garantis détenir les droits des archives que je déposerai"
+                libelle={t("garantit_droits")}
                 aide="Règle éthique : aucune archive ne peut être publiée sans garantie de détention des droits"
               />
             </>
@@ -324,7 +325,7 @@ export function PageInscriptionClient() {
               onClick={() => setErreur(null)}
               className="font-medium text-encre underline hover:text-encre/80"
             >
-              Réessayer
+              {t("reessayer")}
             </button>
           </div>
         )}
@@ -336,16 +337,16 @@ export function PageInscriptionClient() {
           disabled={chargement || !conditionsRemplies}
           className="mt-2 w-full"
         >
-          {chargement ? "Création du compte en cours…" : "Créer mon compte"}
+          {chargement ? t("creation_en_cours") : t("creer_mon_compte")}
         </Bouton>
 
         <p className="text-center text-corps text-secondaire">
-          Déjà un compte ?{" "}
+          {t("deja_compte")}{" "}
           <Link
             href="/connexion"
             className="font-medium text-encre underline hover:text-encre/80 focus-visible:rounded"
           >
-            Se connecter
+            {t("se_connecter")}
           </Link>
         </p>
       </form>
