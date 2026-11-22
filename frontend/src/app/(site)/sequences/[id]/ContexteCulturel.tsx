@@ -191,11 +191,11 @@ function VueCreateur({
             Télécharger en PDF
           </a>
           <p className="text-petit text-secondaire">
-            Document émis par Eterna, protégé contre la modification. Son code permet à chacun de{" "}
+            Document émis par Eterna, protégé contre la modification. Chacun peut le contrôler avec{" "}
             <Link href="/verifier" className="underline underline-offset-2">
-              le vérifier
+              Vérifier un document
             </Link>
-            .
+            , en bas de chaque page.
           </p>
         </div>
       )}

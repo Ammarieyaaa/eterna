@@ -15,8 +15,6 @@ from functools import lru_cache
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
-from reportlab.graphics.barcode.qr import QrCodeWidget
-from reportlab.graphics.shapes import Drawing
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.pdfencrypt import StandardEncryption
@@ -70,8 +68,6 @@ def generer_fiche_culturelle(
     *,
     code: str,
     emise_le: datetime,
-    adresse_site: str,
-    adresse_verification: str,
     sequence_titre: str,
     sequence_id: str,
     archive_titre: str,
@@ -95,7 +91,7 @@ def generer_fiche_culturelle(
     identite = [
         ("Code de vérification", code),
         ("Émis le", emise_le.strftime("%d/%m/%Y à %H:%M UTC")),
-        ("Émetteur", f"Eterna, {adresse_site}"),
+        ("Émetteur", "Eterna, plateforme d'archives audiovisuelles"),
         ("Séquence", sequence_titre),
         ("Référence", sequence_id),
         ("Archive", archive_titre),
@@ -155,37 +151,41 @@ def generer_fiche_culturelle(
             )
         )
 
-    qr = QrCodeWidget(adresse_verification, barLevel="M")
-    x1, y1, x2, y2 = qr.getBounds()
-    cote = 2.8 * cm
-    dessin = Drawing(
-        cote, cote, transform=[cote / (x2 - x1), 0, 0, cote / (y2 - y1), 0, 0]
-    )
-    dessin.add(qr)
-    controle = Table(
+    verification = Table(
         [
             [
-                dessin,
                 [
                     Paragraph("Vérifier ce document", rubrique),
                     Paragraph(
-                        "Scannez le code, ou saisissez "
-                        f"<font name='{grasse}'>{escape(code)}</font> sur "
-                        f"{escape(adresse_site)}/verifier : le contenu émis par Eterna "
-                        "s'y affiche. Vous pouvez aussi y contrôler le fichier : le "
-                        "moindre changement le rend non authentique.",
-                        petit,
+                        "1. Ouvrez le site Eterna, sans avoir besoin de compte.<br/>"
+                        "2. Tout en bas de la page, cliquez sur "
+                        f"<font name='{grasse}'>« Vérifier un document »</font>.<br/>"
+                        "3. Déposez-y ce fichier PDF : le moindre changement le rend non "
+                        "authentique. Si vous n'avez qu'un exemplaire imprimé, saisissez "
+                        f"le code <font name='{grasse}'>{escape(code)}</font> et comparez "
+                        "le contenu affiché à ce document.",
+                        corps,
                     ),
-                ],
+                ]
             ]
         ],
-        colWidths=[3.3 * cm, 13.7 * cm],
+        colWidths=[17 * cm],
     )
-    controle.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+    verification.setStyle(
+        TableStyle(
+            [
+                ("BOX", (0, 0), (-1, -1), 0.8, ACCENT),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
 
     elements += [
         Spacer(1, 0.4 * cm),
-        KeepTogether([controle]),
+        KeepTogether([verification]),
         Spacer(1, 0.2 * cm),
         Paragraph(
             "Fiche automatique d'un prototype, sans IA générative, non relue par "
@@ -216,7 +216,7 @@ def generer_fiche_culturelle(
         bottomMargin=1.5 * cm,
         title=f"Fiche culturelle Eterna {code}",
         author="Eterna",
-        subject=f"Document vérifiable : {adresse_verification}",
+        subject="Document vérifiable : lien « Vérifier un document » en bas du site Eterna",
         # Lecture, impression et copie permises (CC BY-SA) ; modification refusée.
         encrypt=StandardEncryption(
             "",
