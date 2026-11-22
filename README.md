@@ -317,8 +317,8 @@ est la sortie d'un script du dépôt.
 | Mesure | Résultat | Script |
 |---|---|---|
 | WER sur 5 min de derja : Whisper / LinTO tunisien | à mesurer | `notebooks/mesure_wer.py` |
-| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance | à mesurer | `scripts/mesure_recherche.py` |
-| Temps et kWh (CodeCarbon) pour 1 h d'audio | à mesurer | `scripts/mesure_cout.py` |
+| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance (par une IA, corpus de 92 séquences) | **12 / 20 (60 %)** | `scripts/mesure_recherche.py` |
+| Temps et kWh (CodeCarbon) pour 1 h d'audio, sur un portable sans GPU | **17 à 44 min**, 0,008 à 0,025 kWh estimés (deux archives, extrapolé) | `scripts/mesure_cout.py` |
 
 ## Feuille de route
 
@@ -339,7 +339,7 @@ est la sortie d'un script du dépôt.
 - [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
 - [ ] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
 - [x] Parcours de démo testé de bout en bout (Playwright, en CI)
-- [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
+- [ ] Les 3 mesures : recherche et coût mesurés, WER de la derja à mesurer (voir [Mesures](#mesures))
 - [ ] Titres et descriptions proposés par un modèle local
 - [ ] Restauration de l'image et du son
 - [ ] Fiche culturelle sourcée *(en perspective)*
