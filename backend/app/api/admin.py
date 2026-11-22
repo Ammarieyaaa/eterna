@@ -209,6 +209,7 @@ def decider_education(
 ) -> dict:
     """Accepter crée la licence éducation (gratuite, visible dans Mon espace) ; refuser exige un motif."""
     demande = _demande_ou_404(db, demande_id)
+    db.refresh(demande, with_for_update=True)
     if demande.decision != "en_attente":
         raise HTTPException(409, "Cette demande a déjà été décidée.")
     motif = (corps.motif or "").strip() or None
@@ -220,7 +221,7 @@ def decider_education(
         createur = db.get(Utilisateur, demande.createur_id)
         try:
             licence = svc_licences.creer_licence(
-                db, createur, demande.sequence_id, "education", True
+                db, createur, demande.sequence_id, "education", True, valider=False
             )
         except LookupError:
             raise HTTPException(

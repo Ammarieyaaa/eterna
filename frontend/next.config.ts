@@ -5,6 +5,21 @@ const API_URL_INTERNE = process.env.API_URL_INTERNE ?? "http://localhost:8000";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  // Caddy les pose sur la VM ; ici aussi, pour une interface exposée sans Caddy (tunnel).
+  async headers() {
+    return [
+      {
+        source: "/:chemin*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        ],
+      },
+    ];
+  },
   // Image Docker légère : seul le serveur et ses dépendances sont copiés (CI-03).
   output: "standalone",
   // Le proxy /api coupe par défaut après 30 s : un dépôt de vidéo (envoi, empreinte
