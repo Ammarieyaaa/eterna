@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin();
 
 // Adresse de l'API vue depuis le serveur Next (dans Docker : http://api:8000).
 const API_URL_INTERNE = process.env.API_URL_INTERNE ?? "http://localhost:8000";
@@ -20,4 +23,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default withNextIntl(config);
