@@ -8,13 +8,18 @@
   demandée, à l'archiveur de la séquence et à l'équipe. L'archiveur peut la retirer ;
   ensuite, plus aucune fiche n'est préparée pour cette séquence.
 - Règle 12 : demande et retrait au journal (la préparation y est inscrite par le worker).
+  Chaque PDF émis y laisse son code et l'empreinte du fichier : c'est ce que compare la
+  vérification publique. Elle ne dit jamais qui a demandé le document, et ne montre plus
+  le contenu d'une fiche retirée ou d'une séquence qui n'est plus visible (règle 10).
 """
 
+import hashlib
+import secrets
 import uuid
 from datetime import timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,12 +27,14 @@ from app.core.config import settings
 from app.core.db import get_db
 from app.core.limiter import limiter
 from app.core.security import exiger_role, utilisateur_courant
-from app.models import Archive, FicheCulturelle, Sequence, Utilisateur
+from app.models import Archive, FicheCulturelle, Journal, Sequence, Utilisateur
 from app.models.base import maintenant_utc
-from app.services import journal
+from app.services import journal, pdf_fiche
 from app.services import recherche as service
 
 router = APIRouter(prefix="/sequences", tags=["fiches culturelles"])
+routeur_verification = APIRouter(prefix="/verification", tags=["fiches culturelles"])
+ACTION_PDF = "fiche_culturelle.pdf"
 
 FILE_TACHES = "eterna"
 TACHE_FICHE = "fiche_culturelle.preparer_fiche_culturelle"
@@ -227,3 +234,115 @@ def retirer(
     )
     db.commit()
     return {"retiree": True, "fiches": len(fiches)}
+
+
+# --- PDF vérifiable ------------------------------------------------------------------
+
+
+@router.get("/{sequence_id}/fiche-culturelle.pdf")
+@limiter.limit("20/hour")
+def telecharger_pdf(
+    request: Request,
+    sequence_id: uuid.UUID,
+    utilisateur: Annotated[Utilisateur, Depends(exiger_role("createur"))],
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    """La fiche du créateur en PDF, avec un code de vérification propre à ce fichier."""
+    sequence, archive = _sequence(db, sequence_id)
+    if not service.est_visible(db, sequence.id):
+        raise HTTPException(404, INTROUVABLE)
+    if _retiree(db, sequence.id):
+        raise HTTPException(409, RETIREE)
+    fiche = _fiche_du_createur(db, sequence.id, utilisateur.id)
+    if fiche is None or fiche.statut != "prete":
+        raise HTTPException(404, "Aucune fiche culturelle prête pour cette séquence.")
+
+    # 60 bits au hasard : le code ne se devine pas.
+    brut = secrets.token_hex(8)[:15].upper()
+    code = "ETR-FC-" + "-".join(brut[i : i + 5] for i in range(0, 15, 5))
+    site = settings.url_interface.rstrip("/")
+    proprietaire = db.get(Utilisateur, archive.proprietaire_id)
+    contenu = pdf_fiche.generer_fiche_culturelle(
+        code=code,
+        emise_le=maintenant_utc(),
+        adresse_site=site,
+        adresse_verification=f"{site}/verifier?code={code}",
+        sequence_titre=sequence.titre or "(sans titre)",
+        sequence_id=str(sequence.id),
+        archive_titre=archive.titre,
+        archiveur=proprietaire.organisation or proprietaire.nom,
+        affirmations=fiche.affirmations,
+        sources=fiche.sources,
+    )
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action=ACTION_PDF,
+        objet=sequence,
+        details={
+            "fiche_id": str(fiche.id),
+            "code": code,
+            "empreinte_fichier": hashlib.sha256(contenu).hexdigest(),
+        },
+    )
+    db.commit()
+    return Response(
+        content=contenu,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="eterna-fiche-{code}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+def _document_emis(db: Session, champ: str, valeur: str) -> dict:
+    """Ce qu'Eterna a émis sous ce code ou cette empreinte ; 404 sinon."""
+    emission = db.scalar(
+        select(Journal)
+        .where(Journal.action == ACTION_PDF, Journal.details[champ].astext == valeur)
+        .limit(1)
+    )
+    if emission is None:
+        raise HTTPException(404, "Aucun document émis par Eterna ne correspond.")
+    vue = {
+        "code": emission.details["code"],
+        "emis_le": emission.horodatage.isoformat(),
+        "valable": False,
+    }
+    fiche = db.get(FicheCulturelle, uuid.UUID(emission.details["fiche_id"]))
+    if (
+        fiche is None
+        or fiche.statut != "prete"
+        or _retiree(db, fiche.sequence_id)
+        or not service.est_visible(db, fiche.sequence_id)
+    ):
+        return vue
+    sequence = db.get(Sequence, fiche.sequence_id)
+    return vue | {
+        "valable": True,
+        "sequence": sequence.titre,
+        "affirmations": fiche.affirmations,
+        "sources": fiche.sources,
+    }
+
+
+@routeur_verification.get("/documents/{code}")
+@limiter.limit("30/minute")
+def verifier_code(
+    request: Request, code: str, db: Annotated[Session, Depends(get_db)]
+) -> dict:
+    """Publique : le contenu émis sous ce code, à comparer au document reçu."""
+    return _document_emis(db, "code", code.strip().upper())
+
+
+@routeur_verification.get("/fichiers/{empreinte}")
+@limiter.limit("30/minute")
+def verifier_fichier(
+    request: Request, empreinte: str, db: Annotated[Session, Depends(get_db)]
+) -> dict:
+    """Publique : un fichier est authentique si son empreinte SHA-256 est au journal.
+
+    L'empreinte est calculée dans le navigateur : le fichier n'est jamais envoyé.
+    """
+    return _document_emis(db, "empreinte_fichier", empreinte.strip().lower())

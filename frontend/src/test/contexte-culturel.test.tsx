@@ -84,6 +84,15 @@ describe("ContexteCulturel (P-15)", () => {
     expect(allerA).toHaveBeenCalledWith(12);
   });
 
+  it("fiche prête : téléchargement en PDF et lien de vérification", async () => {
+    vi.spyOn(api, "lire").mockResolvedValueOnce(createur(PRETE));
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+    const pdf = await screen.findByRole("link", { name: "Télécharger en PDF" });
+    expect(pdf).toHaveAttribute("href", "/api/sequences/s1/fiche-culturelle.pdf");
+    expect(pdf).toHaveAttribute("download");
+    expect(screen.getByRole("link", { name: "le vérifier" })).toHaveAttribute("href", "/verifier");
+  });
+
   it("pas assez de sources : le dit, sans erreur", async () => {
     vi.spyOn(api, "lire").mockResolvedValueOnce(
       createur({ ...PRETE, statut: "vide", affirmations: [], sources: [], remarque: "Pas assez de sources pour expliquer cette séquence." }),

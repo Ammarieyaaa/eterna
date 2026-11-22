@@ -1,5 +1,6 @@
 """P-15 · Fiche culturelle : qui la demande, qui la voit, qui la retire, et le journal."""
 
+import hashlib
 import uuid
 from datetime import timedelta
 
@@ -255,3 +256,82 @@ def test_retrait_sans_fiche_404(db, client):
     sequence = publier(db, ["On allait au souk."])
     r = client(_archiveur_de(db, sequence)).post(URL.format(sequence.id) + "/retrait")
     assert r.status_code == 404
+
+
+# --- PDF vérifiable ------------------------------------------------------------------
+
+
+def _pdf(c, sequence):
+    return c.get(URL.format(sequence.id) + ".pdf")
+
+
+def test_pdf_protege_journalise_et_verifiable(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    _prete(db, sequence, createur)
+    c = client(createur)
+
+    r = _pdf(c, sequence)
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert "attachment" in r.headers["content-disposition"]
+    assert r.content.startswith(b"%PDF") and b"/Encrypt" in r.content
+
+    (ligne,) = _journal(db, "fiche_culturelle.pdf", sequence)
+    empreinte = hashlib.sha256(r.content).hexdigest()
+    assert ligne.details["empreinte_fichier"] == empreinte
+    code = ligne.details["code"]
+
+    par_code = c.get(f"/verification/documents/{code.lower()}").json()
+    assert par_code["valable"] is True
+    assert par_code["affirmations"][0]["texte"] == "Une phrase sourcée."
+    assert createur.nom not in str(par_code)  # jamais qui a demandé
+    assert c.get(f"/verification/fichiers/{empreinte}").json()["code"] == code
+
+    # Un seul octet changé, ou un code inventé : pas authentique.
+    modifie = hashlib.sha256(r.content + b" ").hexdigest()
+    assert c.get(f"/verification/fichiers/{modifie}").status_code == 404
+    assert c.get("/verification/documents/ETR-FC-FAUX").status_code == 404
+
+
+def test_verification_publique_sans_compte(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    _prete(db, sequence, createur)
+    _pdf(client(createur), sequence)
+    (ligne,) = _journal(db, "fiche_culturelle.pdf", sequence)
+    app.dependency_overrides.pop(utilisateur_courant)
+    r = TestClient(app).get(f"/verification/documents/{ligne.details['code']}")
+    assert r.status_code == 200 and r.json()["valable"] is True
+
+
+def test_pdf_seulement_pour_le_createur_de_la_fiche(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    _prete(db, sequence, _compte(db, "createur"))
+    assert _pdf(client(_compte(db, "createur", "Karim")), sequence).status_code == 404
+    assert _pdf(client(_archiveur_de(db, sequence)), sequence).status_code == 403
+    assert _journal(db, "fiche_culturelle.pdf", sequence) == []
+
+
+@pytest.mark.parametrize("cause", ["fiche_retiree", "sequence_bloquee"])
+def test_document_plus_valable_sans_montrer_le_contenu(db, client, cause):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    _prete(db, sequence, createur)
+    _pdf(client(createur), sequence)
+    (ligne,) = _journal(db, "fiche_culturelle.pdf", sequence)
+    if cause == "fiche_retiree":
+        client(_archiveur_de(db, sequence)).post(URL.format(sequence.id) + "/retrait")
+    else:
+        sequence.statut = "bloquee"  # règle 10
+        db.flush()
+    c = client(createur)
+    vue = c.get(f"/verification/documents/{ligne.details['code']}").json()
+    assert vue["valable"] is False and "affirmations" not in vue
+    assert _pdf(c, sequence).status_code in (404, 409)
+
+
+def test_ecriture_arabe_omise_proprement():
+    from app.services.pdf_fiche import sans_arabe
+
+    phrase = "Bab Souika (arabe : باب سويقة) est une porte."
+    assert sans_arabe(phrase) == "Bab Souika (arabe : […]) est une porte."
