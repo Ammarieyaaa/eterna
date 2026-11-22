@@ -2,6 +2,7 @@
 
 import { Bookmark, FileText, GraduationCap, KeyRound, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import { ElementNavigation } from "./ElementNavigation";
 import { Logo } from "./Logo";
@@ -11,16 +12,16 @@ const ICONE = { "aria-hidden": true, className: "size-5 shrink-0", strokeWidth: 
 
 /** Rubriques de Mon espace : le tableau de bord, puis une rubrique par `?onglet=`. */
 export const RUBRIQUES_CREATEUR = [
-  { onglet: null, libelle: "Tableau de bord", href: "/mon-espace", icone: <LayoutGrid {...ICONE} /> },
-  { onglet: "licences", libelle: "Mes licences", href: "/mon-espace?onglet=licences", icone: <KeyRound {...ICONE} /> },
+  { onglet: null, libelleKey: "tableau_de_bord", href: "/mon-espace", icone: <LayoutGrid {...ICONE} /> },
+  { onglet: "licences", libelleKey: "mes_licences", href: "/mon-espace?onglet=licences", icone: <KeyRound {...ICONE} /> },
   {
     onglet: "demandes",
-    libelle: "Demandes éducation",
+    libelleKey: "demandes_education",
     href: "/mon-espace?onglet=demandes",
     icone: <GraduationCap {...ICONE} />,
   },
-  { onglet: "factures", libelle: "Factures", href: "/mon-espace?onglet=factures", icone: <FileText {...ICONE} /> },
-  { onglet: "favoris", libelle: "Favoris", href: "/mon-espace?onglet=favoris", icone: <Bookmark {...ICONE} /> },
+  { onglet: "factures", libelleKey: "factures", href: "/mon-espace?onglet=factures", icone: <FileText {...ICONE} /> },
+  { onglet: "favoris", libelleKey: "favoris", href: "/mon-espace?onglet=favoris", icone: <Bookmark {...ICONE} /> },
 ] as const;
 
 /**
@@ -31,6 +32,7 @@ export function NavigationCreateur({ className }: { className?: string }) {
   const chemin = usePathname();
   const onglet = useSearchParams().get("onglet");
   const ici = chemin === "/mon-espace";
+  const t = useTranslations("navigation_createur");
   return (
     <aside
       className={cx(
@@ -39,14 +41,14 @@ export function NavigationCreateur({ className }: { className?: string }) {
       )}
     >
       <div className="hidden h-[72px] shrink-0 items-center px-7 lg:flex">
-        <Logo href="/mon-espace" libelle="Eterna, mon espace" />
+        <Logo href="/mon-espace" libelle={t("logo")} />
       </div>
-      <nav aria-label="Mon espace" className="px-4 py-2 lg:py-3">
+      <nav aria-label={t("aria")} className="px-4 py-2 lg:py-3">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {RUBRIQUES_CREATEUR.map((r) => (
             <ElementNavigation
               key={r.href}
-              libelle={r.libelle}
+              libelle={t(r.libelleKey)}
               href={r.href}
               icone={r.icone}
               styleCompteur="parentheses"
@@ -55,7 +57,7 @@ export function NavigationCreateur({ className }: { className?: string }) {
             />
           ))}
           <ElementNavigation
-            libelle="Paramètres"
+            libelle={t("parametres")}
             href="/compte/parametres"
             icone={<SlidersHorizontal {...ICONE} />}
             styleCompteur="parentheses"

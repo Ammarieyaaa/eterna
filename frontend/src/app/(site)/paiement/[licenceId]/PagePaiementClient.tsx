@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowLeft, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, Lock, ShieldCheck } from "lucide-react";
 import { EnTeteParcours } from "@/components/EnTeteParcours";
 import Link from "next/link";
 import { LienDocument } from "@/components/LienDocument";
