@@ -14,6 +14,11 @@ Exemple, après avoir traité une archive de démo :
     docker compose cp worker:/srv/mesures/emissions.csv emissions.csv
     python scripts/mesure_cout.py --logs worker.log --emissions emissions.csv --duree-audio 10:00
 (worker.log et emissions.csv restent hors du dépôt : ce sont des fichiers de travail.)
+
+Logs perdus (conteneur recréé) : la base garde la fin de chaque étape, dans
+`tache_preparation.modifie_le`. `--etapes` relit son export CSV (colonnes archive_id,
+etape, cree_le, modifie_le) et retrouve la ligne d'énergie par son heure de fin :
+    python scripts/mesure_cout.py --etapes etapes.csv --emissions emissions.csv --duree-audio 10:00
 """
 
 from __future__ import annotations
@@ -23,10 +28,12 @@ import csv
 import json
 import sys
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 UNE_HEURE_S = 3600
+# Écart admis entre la fin de la dernière étape et la ligne écrite par CodeCarbon.
+ECART_FIN_MAX = timedelta(seconds=30)
 
 
 @dataclass
@@ -97,6 +104,43 @@ def lire_emissions(chemin: Path) -> dict[str, str]:
     if not lignes:
         raise SystemExit(f"Aucune ligne du projet « eterna » dans {chemin}")
     return lignes[-1]
+
+
+def lire_etapes(chemin: Path) -> tuple[Traitement, datetime]:
+    """Étapes d'une archive depuis la base, et l'heure de fin de la dernière.
+
+    Les étapes s'enchaînent : chacune dure de la fin de la précédente à la sienne. La
+    première part de la création des tâches, donc compte aussi l'attente dans la file.
+    """
+    with chemin.open(encoding="utf-8") as f:
+        lignes = list(csv.DictReader(f))
+    if len({r["archive_id"] for r in lignes}) != 1:
+        raise SystemExit(f"{chemin} doit contenir les étapes d'une seule archive")
+    debut = min(datetime.fromisoformat(r["cree_le"]) for r in lignes)
+    t = Traitement(lignes[0]["archive_id"])
+    precedente = debut
+    for fin, etape in sorted(
+        (datetime.fromisoformat(r["modifie_le"]), r["etape"]) for r in lignes
+    ):
+        t.etapes.append((etape, (fin - precedente).total_seconds()))
+        precedente = fin
+    t.duree_s = (precedente - debut).total_seconds()
+    return t, precedente
+
+
+def emissions_a(chemin: Path, fin: datetime) -> dict[str, str]:
+    """Ligne CodeCarbon (heure UTC du conteneur) écrite quand le traitement a fini."""
+    with chemin.open(encoding="utf-8") as f:
+        lignes = [r for r in csv.DictReader(f) if r.get("project_name") == "eterna"]
+
+    def ecart(ligne: dict[str, str]) -> timedelta:
+        ecrite = datetime.fromisoformat(ligne["timestamp"]).replace(tzinfo=UTC)
+        return abs(ecrite - fin)
+
+    proche = min(lignes, key=ecart, default=None)
+    if proche is None or ecart(proche) > ECART_FIN_MAX:
+        raise SystemExit(f"Aucune ligne de {chemin} ne finit à {fin.isoformat()}")
+    return proche
 
 
 def duree(texte: str) -> float:
@@ -183,6 +227,14 @@ def rapport(
                 ".", ","
             )
         )
+    if emissions and kwh:
+        ram_kwh = float(emissions.get("ram_energy") or 0)
+        if ram_kwh:
+            lignes += [
+                "",
+                f"Part de la mémoire dans l'énergie estimée : {round(100 * ram_kwh / kwh)} % "
+                f"(puissance retenue par CodeCarbon : {nombre(float(emissions.get('ram_power') or 0))} W).",
+            ]
     return "\n".join(lignes)
 
 
@@ -192,11 +244,12 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description="M-03 : temps par étape et kWh d'une préparation, ramenés à 1 h d'audio."
     )
-    p.add_argument(
-        "--logs",
-        type=Path,
-        required=True,
-        help="logs du worker (« - » pour l'entrée standard)",
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument(
+        "--logs", type=Path, help="logs du worker (« - » pour l'entrée standard)"
+    )
+    source.add_argument(
+        "--etapes", type=Path, help="export CSV des étapes en base (logs perdus)"
     )
     p.add_argument(
         "--duree-audio",
@@ -212,6 +265,18 @@ def main(argv: list[str] | None = None) -> int:
         help="identifiant (ou début) de l'archive ; par défaut la plus récente",
     )
     args = p.parse_args(argv)
+
+    if args.etapes:
+        t, fin = lire_etapes(args.etapes)
+        emissions = emissions_a(args.emissions, fin) if args.emissions else None
+        if emissions:  # le total est celui mesuré par CodeCarbon, sans l'attente
+            t.duree_s = float(emissions["duration"])
+        print(rapport(t, args.duree_audio, emissions, fin.strftime("%Y-%m-%d")))
+        print(
+            "\nÉtapes calculées depuis les heures de fin gardées en base "
+            f"(`{t.etapes[0][0]}` compte aussi l'attente dans la file)."
+        )
+        return 0
 
     texte = (
         sys.stdin.read()
