@@ -30,6 +30,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 REPERES_MAX = 4
+# En arabe, l'article et quelques particules s'écrivent collés au mot qu'ils précèdent.
+ARTICLES_COLLES = ("ال", "وال", "بال", "فال", "لل", "ولل", "عال", "مال", "هال")
 CHEMIN_GLOSSAIRE = Path(__file__).with_name("glossaire_culturel.json")
 AUCUN_REPERE = (
     "Pas assez de sources pour expliquer cette séquence : "
@@ -44,9 +46,24 @@ class Passage:
 
 
 def mots(texte: str) -> list[str]:
+    """Mots sans accents ni voyelles arabes ; ى et ي sont confondus, ة et ه non."""
     decompose = unicodedata.normalize("NFKD", texte.casefold())
     sans_accents = "".join(c for c in decompose if not unicodedata.combining(c))
-    return re.findall(r"\w+", sans_accents)
+    return re.findall(r"\w+", sans_accents.replace("ى", "ي").replace("ـ", ""))
+
+
+def variantes(forme: list[str]) -> list[list[str]]:
+    """La forme, et en arabe la même avec article ou particule collés au premier mot.
+
+    Une forme donnée avec son article ne vaut jamais sans lui. Ni « ب » ni « ل » seuls :
+    trop de mots commencent par ces lettres.
+    """
+    premier, *reste = forme
+    if not "\u0621" <= premier[0] <= "\u064a":
+        return [forme]
+    radical = premier.removeprefix("ال")
+    debuts = [premier, "و" + premier, *(p + radical for p in ARTICLES_COLLES)]
+    return [[debut, *reste] for debut in dict.fromkeys(debuts)]
 
 
 @lru_cache(maxsize=1)
@@ -69,7 +86,7 @@ def reperer(passages: list[Passage], glossaire: dict) -> tuple[list[dict], list[
 
     trouves: list[tuple[int, int, dict]] = []
     for sujet in glossaire["sujets"]:
-        formes = [f for f in map(mots, sujet["formes"]) if f]
+        formes = [v for f in map(mots, sujet["formes"]) if f for v in variantes(f)]
         positions = [
             (debut, debut + len(forme))
             for forme in formes
