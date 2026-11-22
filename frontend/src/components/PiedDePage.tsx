@@ -7,6 +7,7 @@ const LIENS: Array<{ libelle: string; href: string; document?: NomDocument }> = 
   { libelle: "Conditions d'utilisation", href: "/conditions", document: "conditions" },
   { libelle: "Confidentialité", href: "/confidentialite", document: "confidentialite" },
   { libelle: "Vérifier un document", href: "/verifier" },
+  { libelle: "Crédits", href: "/credits" },
   { libelle: "Nous écrire", href: "/contact" },
 ];
 
