@@ -80,7 +80,7 @@ Réalisateurs, documentaristes, monteurs, journalistes, vidéastes.
 
 1. **Recherche sémantique** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, sans visionner des heures de bandes.
 2. **Obtention de la séquence**, payante ou gratuite selon le choix de l'archiveur.
-3. **Fiche culturelle à la demande** *(en perspective, pas encore développée)* : elle expliquera ce qui se passe dans la vidéo, sources à l'appui.
+3. **Fiche culturelle à la demande** *(prototype)* : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Elle repère les lieux, personnes et pratiques cités dans la transcription, grâce à un glossaire local de 56 sujets, et affiche pour chacun une phrase de Wikipédia recopiée, avec sa source et le moment où le sujet est cité. Aucun texte n'est généré. Le glossaire de départ est construit sur nos archives de démo : ailleurs, la fiche sera souvent vide. Elle est marquée « non relue par l'archiveur », qui peut la retirer. Le créateur la télécharge en PDF : chaque fichier porte un code, inscrit avec son empreinte SHA-256 au journal immuable, et la page publique « Vérifier un document » (lien en bas du site) dit si le document vient bien d'Eterna et s'il est intact. Sa validation avant affichage reste en perspective ([PX-05](https://github.com/Ammarieyaaa/eterna/issues/196)).
 
 ### Usage personnel
 
@@ -96,7 +96,7 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
 | **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle : en perspective. | Accès     |
+| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : repères de Wikipédia recopiés et sourcés, sans texte généré, non relue. | Accès     |
 
 L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
 
@@ -107,7 +107,7 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 1. **On ne clone jamais la voix d'un témoin.** Sous-titres par défaut.
 2. **L'original n'est jamais modifié.** Restauration et sous-titres sont des couches séparées, toujours signalées « IA ».
 3. **Droits inconnus, séquence bloquée.** C'est le réglage par défaut.
-4. **Le contexte est toujours sourcé, jamais inventé.** Sans source, la fiche culturelle (en perspective) ne dira rien. Aujourd'hui, une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
+4. **Le contexte est toujours sourcé, jamais inventé.** La fiche culturelle ne génère aucun texte : chaque phrase est recopiée de sa source, avec le passage où le sujet est cité ; sans sujet reconnu, elle ne dit rien. Une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
 5. **Traitement en local.** Les archives ne partent chez aucun fournisseur d'IA tiers et ne servent jamais à entraîner un modèle sans accord.
 
 ### Les six angles
@@ -117,8 +117,8 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 | **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
 | **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
 | **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
-| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés.       | Erreurs de transcription : correction humaine, mention « non relu ».               |
-| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée (en perspective) : sources citées, sinon rien.           |
+| **Cultures et langues** | Le français et l'arabe deviennent cherchables et sous-titrables ; derja très imparfaite, amazigh non pris en charge. | Erreurs de transcription : correction humaine, mention « non relu ».               |
+| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : phrases recopiées de leur source, sinon rien.           |
 | **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
 
 Le détail est dans [docs/ethique.md](docs/ethique.md).
@@ -253,7 +253,7 @@ La première construction prend quelques minutes. L'API applique elle-même les 
 
 ### 4. Télécharger les modèles d'IA (une seule fois par machine)
 
-Tout le traitement est local (règle 5) : les modèles sont téléchargés une fois dans le volume `modeles`, puis lus sans réseau.
+Tout le traitement est local (règle 5) : les modèles sont téléchargés une fois dans le volume `modeles`, puis lus sans réseau. La fiche culturelle aussi : ses phrases de Wikipédia (CC BY-SA 4.0) sont figées dans `worker/pipelines/glossaire_culturel.json`, reconstruit à la main par `scripts/construire_glossaire_culturel.py`.
 
 ```bash
 docker compose run --rm worker python -m pipelines.transcription --telecharger   # transcription (Whisper)
@@ -342,7 +342,8 @@ est la sortie d'un script du dépôt.
 - [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
 - [ ] Titres et descriptions proposés par un modèle local
 - [ ] Restauration de l'image et du son
-- [ ] Fiche culturelle sourcée *(en perspective)*
+- [x] Fiche culturelle sourcée, prototype à la demande du créateur
+- [ ] Fiche culturelle validée par l'archiveur *(en perspective, PX-05)*
 
 ## Limites
 
