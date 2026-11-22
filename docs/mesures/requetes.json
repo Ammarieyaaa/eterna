@@ -7,208 +7,307 @@
     "Seules les séquences validées et signées sont cherchables (règle 1) : la mesure porte sur les archives de démo traitées à l'avance.",
     "Ne jamais changer une requête ratée pour améliorer le score : on publie l'échec et on explique pourquoi."
   ],
-  "ecrites_le": "à compléter",
+  "ecrites_le": "2026-11-22",
   "requetes": [
     {
       "id": "R01",
-      "texte": "un archiviste qui explique pourquoi des recherches sont abandonnées",
+      "texte": "un élu marseillais des années 30 qui a retourné sa veste",
       "attendues": [
         {
-          "titre": "à compléter",
-          "archive": "témoignage du documentaliste en chef"
+          "id": "708e3566-0bc6-4496-847a-9d94c8280103",
+          "repere": "Témoignage de Marseillais, 1979, 0:00-0:43"
+        },
+        {
+          "id": "d707afa7-58f4-41a4-8106-61d8c7e1f72e",
+          "repere": "Témoignage de Marseillais, 1979, 0:43-1:04"
+        },
+        {
+          "id": "f9c2e3e8-3fb5-4d3a-87b0-6d3fd9b7da59",
+          "repere": "Témoignage de Marseillais, 1979, 0:40-0:58"
         }
       ],
-      "note": "requête du scénario de démo (CLAUDE.md)"
+      "note": "parole"
     },
     {
       "id": "R02",
-      "texte": "à compléter",
+      "texte": "des danseuses traditionnelles sur la scène d'un cabaret populaire",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "17482b49-3990-4416-a85d-f19278bda914",
+          "repere": "Tunis chante et danse, 0:00-4:16"
         }
       ],
-      "note": ""
+      "note": "scène"
     },
     {
       "id": "R03",
-      "texte": "à compléter",
+      "texte": "un ancien sportif de combat fier de ses victoires passées",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "cc28c499-2551-4a1c-a150-a3dd41f3eeab",
+          "repere": "Tunis chante et danse, 7:42-9:13"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R04",
-      "texte": "à compléter",
+      "texte": "un enfant qui se promène sur les toits de la vieille ville",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "540e24f4-3e5a-40d2-a28b-fda2712dd8fb",
+          "repere": "Tunis chante et danse, 4:16-6:27"
         }
       ],
-      "note": ""
+      "note": "scène"
     },
     {
       "id": "R05",
-      "texte": "à compléter",
+      "texte": "une berceuse triste pour un bébé décédé",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "ec0b42fa-753a-496c-8295-ccb16bf4fd6d",
+          "repere": "Tunis chante et danse, 13:49-14:25"
         }
       ],
-      "note": ""
+      "note": "difficile"
     },
     {
       "id": "R06",
-      "texte": "à compléter",
+      "texte": "un bey chassé du trône après la Seconde Guerre mondiale",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "a963d94e-28f2-44f2-8b5f-16227517098b",
+          "repere": "Tunis chante et danse, 19:40-20:53"
+        },
+        {
+          "id": "7b8916f7-2ae5-4e13-903a-0d0797869d2a",
+          "repere": "Tunis chante et danse, 18:38-19:40"
         }
       ],
-      "note": ""
+      "note": "lieu et époque"
     },
     {
       "id": "R07",
-      "texte": "à compléter",
+      "texte": "la police coloniale qui tire sur des manifestants",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "dd5e4159-6735-44b8-a383-a64fb26e93b1",
+          "repere": "Tunis chante et danse, 29:25-30:01"
         }
       ],
-      "note": ""
+      "note": "difficile"
     },
     {
       "id": "R08",
-      "texte": "à compléter",
+      "texte": "la fin de l'occupation allemande de Tunis en 1943",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "de9465a4-765d-4556-a2fa-8e55d7f1707e",
+          "repere": "Tunis chante et danse, 30:01-30:40"
+        },
+        {
+          "id": "470c172b-c2bb-4270-9cf2-e32187f5de67",
+          "repere": "Tunis chante et danse, 30:40-31:27"
+        },
+        {
+          "id": "01c5db21-4043-4c76-9a7b-64c9ba24ee41",
+          "repere": "Tunis chante et danse, 31:27-32:08"
         }
       ],
-      "note": ""
+      "note": "lieu et époque"
     },
     {
       "id": "R09",
-      "texte": "à compléter",
+      "texte": "une Française qui a épousé un militant de l'indépendance",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "0243dfc5-a2ae-4320-9bc1-45e639a544c1",
+          "repere": "Tunis chante et danse, 35:04-36:01"
+        },
+        {
+          "id": "e21b3a74-bc39-4ded-b408-30b8eab1bd37",
+          "repere": "Tunis chante et danse, 36:01-36:21"
+        },
+        {
+          "id": "f4025c4b-14c2-469f-974d-fab4ea3c17d2",
+          "repere": "Tunis chante et danse, 36:21-38:04"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R10",
-      "texte": "à compléter",
+      "texte": "un vieux restaurant fréquenté par des célébrités",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "dc053695-b0b9-4612-8775-7d0412ed48b1",
+          "repere": "Tunis chante et danse, 38:33-39:16"
+        },
+        {
+          "id": "6d1bc735-09f1-4c2a-92cc-fcfbeebec38e",
+          "repere": "Tunis chante et danse, 39:16-39:47"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R11",
-      "texte": "à compléter",
+      "texte": "des réfugiés de la révolution d'Octobre",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "b87e3449-5f6f-431f-8bc6-200c3a330a24",
+          "repere": "Tunis chante et danse, 46:51-47:38"
         }
       ],
-      "note": ""
+      "note": "difficile"
     },
     {
       "id": "R12",
-      "texte": "à compléter",
+      "texte": "une résidence bâtie pour le dictateur italien",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "6ad37040-fb9d-413d-b027-4464066ddeb2",
+          "repere": "Tunis chante et danse, 48:48-49:48"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R13",
-      "texte": "à compléter",
+      "texte": "une star de cinéma italienne qui a grandi en Tunisie",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "99c9ded6-f0e4-4d97-a1cc-0eeabb64462c",
+          "repere": "Tunis chante et danse, 52:01-52:36"
+        },
+        {
+          "id": "8cfc2d72-2cf3-4109-99aa-23e0048bc793",
+          "repere": "Tunis chante et danse, 52:36-53:12"
+        },
+        {
+          "id": "64ec5e63-ace1-435e-95f0-145ccbbdcfd6",
+          "repere": "Tunis chante et danse, 53:12-54:18"
+        },
+        {
+          "id": "59d26492-eecc-4aa1-8c60-c341066f18ad",
+          "repere": "Tunis chante et danse, 54:18-54:59"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R14",
-      "texte": "à compléter",
+      "texte": "un fort abandonné au milieu de l'eau",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "58a909c6-dc3c-4be5-ada5-49b7f6cac342",
+          "repere": "Tunis chante et danse, 62:48-64:12"
         }
       ],
-      "note": ""
+      "note": "difficile"
     },
     {
       "id": "R15",
-      "texte": "à compléter",
+      "texte": "des habitués attablés au café en fin de journée à La Marsa",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "6d470a87-5b01-4c28-b4ab-a71a4ac1e102",
+          "repere": "Tunis chante et danse, 56:53-57:20"
+        },
+        {
+          "id": "f1ff8550-5cd5-43ba-8f89-3e2c1a927ac6",
+          "repere": "Tunis chante et danse, 57:20-57:42"
         }
       ],
-      "note": ""
+      "note": "scène"
     },
     {
       "id": "R16",
-      "texte": "à compléter",
+      "texte": "des clichés anciens de l'époque coloniale chez un marchand",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "a11c3ebf-bbea-4405-921b-c83e9384665e",
+          "repere": "Tunis chante et danse, 20:53-21:20"
+        },
+        {
+          "id": "a963d94e-28f2-44f2-8b5f-16227517098b",
+          "repere": "Tunis chante et danse, 19:40-20:53"
         }
       ],
-      "note": ""
+      "note": "scène"
     },
     {
       "id": "R17",
-      "texte": "à compléter",
+      "texte": "les pionnières juives de la chanson tunisienne",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "844c5de6-982d-412b-bb0c-dd319a01d3e8",
+          "repere": "Tunis chante et danse, 44:37-45:08"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R18",
-      "texte": "à compléter",
+      "texte": "une artiste venue de la campagne qui a percé malgré ses parents",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "555a7b13-9d56-4c3b-b77f-ffbbb71b5281",
+          "repere": "Tunis chante et danse, 58:51-59:14"
+        },
+        {
+          "id": "c91c5db4-f72a-45b6-8848-a85e12e3e2f5",
+          "repere": "Tunis chante et danse, 59:14-59:35"
+        },
+        {
+          "id": "c13244a8-feb1-4fbd-bef6-92b26b520804",
+          "repere": "Tunis chante et danse, 59:35-60:08"
         }
       ],
-      "note": ""
+      "note": "parole"
     },
     {
       "id": "R19",
-      "texte": "à compléter",
+      "texte": "السهر في السينما في ليالي رمضان",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "8081ea36-68d1-4123-8d2f-131667d4c400",
+          "repere": "Tunis chante et danse, 32:08-32:29"
+        },
+        {
+          "id": "72b22f6d-3995-4449-89bc-c327793a0205",
+          "repere": "Tunis chante et danse, 32:29-33:03"
         }
       ],
-      "note": ""
+      "note": "arabe"
     },
     {
       "id": "R20",
-      "texte": "à compléter",
+      "texte": "نحب نشوف التران الصغير متاع تونس",
       "attendues": [
         {
-          "titre": "à compléter"
+          "id": "17482b49-3990-4416-a85d-f19278bda914",
+          "repere": "Tunis chante et danse, 0:00-4:16"
+        },
+        {
+          "id": "6c8d6940-a212-4641-817a-64f99dfee15d",
+          "repere": "Tunis chante et danse, 27:16-27:52"
+        },
+        {
+          "id": "f1ff8550-5cd5-43ba-8f89-3e2c1a927ac6",
+          "repere": "Tunis chante et danse, 57:20-57:42"
         }
       ],
-      "note": ""
+      "note": "derja"
     }
+  ],
+  "auteur": "Claude (assistant d'IA), à la demande de l'équipe, pas par des créateurs",
+  "methode": [
+    "Requêtes et réponses attendues écrites à partir de la lecture des transcriptions des séquences cherchables, puis commitées et poussées avant toute recherche.",
+    "Biais : l'auteur avait lu ces transcriptions (produites par l'IA, avec des erreurs) et les titres. Il n'a pas regardé les vidéos. Les catégories « scène » décrivent donc des scènes racontées.",
+    "Une séquence est attendue si elle contient elle-même la réponse ; les suites d'un même passage coupé par le découpage et les doublons d'une même archive comptent.",
+    "Les réponses attendues n'ont pas été relues par un membre de l'équipe.",
+    "L'ancienne R01 (« un archiviste qui explique pourquoi des recherches sont abandonnées », scénario de démo) a été retirée avant la mesure : le témoignage du documentaliste en chef n'est pas cherchable dans la base mesurée, elle n'avait aucune réponse possible."
   ]
 }
