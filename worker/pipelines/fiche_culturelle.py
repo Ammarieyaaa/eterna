@@ -8,8 +8,9 @@
   rejetée si le passage n'est pas dans la source, si elle contient une année ou un nom
   propre absent de la source, ou si ses mots ne viennent pas de la source. Aucune phrase
   retenue : la fiche est « vide » (« Pas assez de sources »), sans erreur.
-- Wikipédia injoignable : on continue avec les sources de l'archive. Modèle injoignable :
-  la fiche passe « en échec », le créateur peut réessayer.
+- Wikipédia injoignable : on continue avec les sources de l'archive ; si elles ne
+  suffisent pas, ou si le modèle est injoignable, la fiche passe « en échec » et le
+  créateur peut réessayer.
 """
 
 from __future__ import annotations
@@ -532,6 +533,14 @@ def preparer(
         fiche.prete_le = maintenant_utc()
         if retenues:
             fiche.statut = "prete"
+        elif not wikipedia:
+            # Une panne de réseau n'est pas une réponse : le créateur peut réessayer
+            # (une fiche « vide » est définitive).
+            fiche.statut = "echec"
+            remarques = [
+                "Wikipédia n'a pas répondu et l'archive seule ne suffit pas. "
+                "Vérifiez la connexion à internet, puis réessayez."
+            ]
         else:
             fiche.statut = "vide"
             remarques.insert(0, "Pas assez de sources pour expliquer cette séquence.")

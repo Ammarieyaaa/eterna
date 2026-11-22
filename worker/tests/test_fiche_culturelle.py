@@ -125,8 +125,10 @@ def _fiche(db, *, statut="en_cours"):
     return fiche, sequence
 
 
-def _journal(db, action):
-    return db.scalars(select(Journal).where(Journal.action == action)).all()
+def _journal(db, action, fiche):
+    # Seulement les lignes de cette fiche : la base locale peut en contenir d'autres.
+    lignes = db.scalars(select(Journal).where(Journal.action == action))
+    return [ligne for ligne in lignes if ligne.details.get("fiche_id") == str(fiche.id)]
 
 
 # --- Vérification des phrases (règle 7) ---------------------------------------------
@@ -252,7 +254,7 @@ def test_fiche_prete_avec_ses_sources(db):
     message = generer.messages[0]
     assert "[D] Informations du dépôt" in message
     assert "[T1 0:12]" in message and "[W1] Wikipédia, « Chéchia »" in message
-    (ligne,) = _journal(db, "fiche_culturelle.preparee")
+    (ligne,) = _journal(db, "fiche_culturelle.preparee", fiche)
     assert ligne.details["statut"] == "prete" and ligne.details["relue"] is False
     assert ligne.details["retenues"] == 2
 
@@ -267,7 +269,10 @@ def test_wikipedia_injoignable_sources_de_l_archive(db):
     chercher = Chercheur(erreur=fc.WikipediaInjoignable("pas de réseau"))
     assert fc.preparer(db, fiche.id, Generateur(_reponse(a)), chercher) == "prete"
     assert "Wikipédia n'a pas répondu" in fiche.remarque
-    assert _journal(db, "fiche_culturelle.preparee")[0].details["wikipedia"] is False
+    assert (
+        _journal(db, "fiche_culturelle.preparee", fiche)[0].details["wikipedia"]
+        is False
+    )
 
 
 def test_aucune_phrase_valable_fiche_vide(db):
@@ -278,6 +283,16 @@ def test_aucune_phrase_valable_fiche_vide(db):
     )
     assert fiche.affirmations == [] and fiche.sources == []
     assert fiche.remarque.startswith("Pas assez de sources")
+
+
+def test_wikipedia_injoignable_sans_phrase_echec_relancable(db):
+    fiche, _ = _fiche(db)
+    inventee = _affirmation(citation="une phrase qui n'existe nulle part ici")
+    chercher = Chercheur(erreur=fc.WikipediaInjoignable("DNS"))
+    assert (
+        fc.preparer(db, fiche.id, Generateur(_reponse(inventee)), chercher) == "echec"
+    )
+    assert "réessayez" in fiche.remarque
 
 
 def test_modele_injoignable_echec(db):

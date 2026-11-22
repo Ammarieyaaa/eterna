@@ -67,8 +67,12 @@ def _archiveur_de(db, sequence: Sequence) -> Utilisateur:
     return db.get(Utilisateur, archive.proprietaire_id)
 
 
-def _journal(db, action):
-    return db.scalars(select(Journal).where(Journal.action == action)).all()
+def _journal(db, action, sequence):
+    # Seulement les lignes de cette séquence : la base locale peut en contenir d'autres.
+    requete = select(Journal).where(
+        Journal.action == action, Journal.objet_id == str(sequence.id)
+    )
+    return db.scalars(requete).all()
 
 
 def _prete(db, sequence, createur, **champs) -> FicheCulturelle:
@@ -103,7 +107,7 @@ def test_le_createur_demande_mise_en_file_et_journal(db, client):
     assert nom == "fiche_culturelle.preparer_fiche_culturelle"
     fiche = db.get(FicheCulturelle, uuid.UUID(fiche_id))
     assert fiche.demandeur_id == createur.id and fiche.sequence_id == sequence.id
-    (ligne,) = _journal(db, "fiche_culturelle.demandee")
+    (ligne,) = _journal(db, "fiche_culturelle.demandee", sequence)
     assert ligne.acteur == str(createur.id) and ligne.details["fiche_id"] == fiche_id
 
     # Une deuxième demande renvoie la même fiche, sans nouvelle tâche.
@@ -136,7 +140,8 @@ def test_file_injoignable_503_sans_fiche(db, client):
     c = client(_compte(db, "createur"))
     c.file.erreur = ConnectionError("redis arrêté")
     assert c.post(URL.format(sequence.id)).status_code == 503
-    assert db.scalars(select(FicheCulturelle)).all() == []
+    requete = select(FicheCulturelle).where(FicheCulturelle.sequence_id == sequence.id)
+    assert db.scalars(requete).all() == []
 
 
 def test_nouvel_essai_apres_un_echec(db, client):
@@ -221,7 +226,7 @@ def test_l_archiveur_retire_et_plus_aucune_fiche_ensuite(db, client):
     r = client(archiveur).post(URL.format(sequence.id) + "/retrait")
     assert r.status_code == 200 and r.json()["fiches"] == 1
     assert fiche.statut == "retiree" and fiche.retiree_par == archiveur.id
-    (ligne,) = _journal(db, "fiche_culturelle.retiree")
+    (ligne,) = _journal(db, "fiche_culturelle.retiree", sequence)
     assert ligne.acteur == str(archiveur.id)
 
     c = client(createur)
