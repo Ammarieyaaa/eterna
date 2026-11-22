@@ -45,7 +45,7 @@ d'IA sans contresens relevé (pas encore par un humain). Le glossaire a été co
 archives : ce score ne dit rien d'autres archives. Le repérage dépend de la transcription et
 peut se tromper de sujet, d'où le passage affiché et le retrait par l'archiveur.
 
-## Questions ouvertes
+## Décisions arrêtées
 
-- Doublage par IA : non proposé pour l'instant. La position reste à arrêter en équipe.
-- Droit à l'image et à la voix des personnes filmées : procédure de retrait à définir.
+- **Pas de doublage par IA.** Eterna propose des sous-titres, jamais de doublage : aucune voix de témoin n'est clonée, imitée ni remplacée par une voix de synthèse. Décision de l'équipe pour la finale (novembre 2026), cohérente avec la règle « jamais de clonage de voix » et avec l'angle « Créateurs » (le travail des doubleurs n'est pas remplacé).
+- **Droit à l'image et à la voix des personnes filmées.** L'archiveur déclare les accords séquence par séquence ; un accord manquant bloque la séquence. Toute personne peut demander un retrait : la séquence est bloquée immédiatement, l'équipe décide ensuite, et chaque décision est inscrite au journal (règle 10).

@@ -1,16 +1,14 @@
 ---
 id: M-02
-ordre: 32
 titre: Mesure 2 : qualité de la recherche (bonne séquence dans le top 3)
 type: mesure
 domaine: Mesures
 labels: prototype, ia
 priorite: P0
+milestone: Finale – 25 nov
 branche: mesure/M-02-qualite-recherche
-depend_de: P-08
-taille: S
-maquette: 
-figma: 
+depend_de: P-08 (fait)
+taille: S (2 à 4 h)
 issue: 67
 ---
 
@@ -18,69 +16,37 @@ issue: 67
 
 | Priorité | Milestone | Domaine | Taille | Branche |
 |---|---|---|---|---|
-| **P0** | Demi-finale – 21 nov | Mesures | S (2 à 4 h) | `mesure/M-02-qualite-recherche` |
+| **P0** | Finale – 25 nov | Mesures | S (2 à 4 h) | `mesure/M-02-qualite-recherche` |
 
-**Dépend de** : P-08 (Pipeline · Recherche par le sens avec « pourquoi ce résultat »)  
-**Débloque** : —
+**Dépend de** : P-08 (fait)
 
 ## Pourquoi
 
-« La recherche marche » doit se prouver : sur 20 requêtes écrites à l'avance, combien trouvent la bonne séquence dans les 3 premiers résultats ?
+« La recherche marche » doit se prouver. C'est la mesure la plus rapide à obtenir, et la plus parlante pour le jury : *« sur 20 recherches écrites à l'avance, X trouvent la bonne séquence dans les 3 premiers résultats »*.
 
-## Ce qu'il faut faire
+## Ce qui est déjà prêt
 
-1. Écrire 20 requêtes de test **avant** de regarder les résultats, avec la séquence attendue pour chacune : `docs/mesures/requetes.json` (texte seulement, aucun média).
-2. `scripts/mesure_recherche.py` : appelle `/recherche` (URL en argument), calcule la part des requêtes dont la séquence attendue est dans le top 3, et le rang moyen.
-3. Résultats dans `docs/mesures.md` (date, données utilisées, score, requêtes ratées et pourquoi).
+- Le script `scripts/mesure_recherche.py` : interroge `GET /recherche`, calcule le top 3, le top 1 et le rang moyen, refuse de calculer tant qu'une requête est incomplète, imprime l'empreinte SHA-256 du fichier de requêtes.
+- Le fichier `docs/mesures/requetes.json`, **mais 19 requêtes sur 20 sont encore « à compléter »** : seule R01 (le témoignage du documentaliste en chef) est écrite.
 
-## Fichiers
+## Ce qui reste à faire
 
-- `docs/mesures/requetes.json` : 20 requêtes et réponses attendues
-- `scripts/mesure_recherche.py` : calcul du score
-- `docs/mesures.md` : résultats
+1. **Publier les archives de démo** dans la base locale (signées, donc cherchables) : les témoignages (`scripts/charger_demo.py`), « Tunis chante et danse », et toute archive réellement déposée. Attention : les exemples de la page d'accueil (Hanoï, Montréal, Annaba) sont des **photos d'illustration**, pas des archives : une requête ne compte que si sa séquence attendue existe vraiment dans la base.
+2. **Écrire les 19 requêtes manquantes, avant toute recherche**, avec la ou les séquences attendues (titre validé en C6). Varier :
+   - des requêtes **en français** qui doivent trouver une parole **en derja** ;
+   - des descriptions de **scène** (« une caravane de chameaux le long d'une avenue ») ;
+   - des **lieux et des époques** (« une rue de Montréal vers 1910 ») ;
+   - quelques requêtes **difficiles**, sans mot commun avec la transcription.
+3. **Commiter `requetes.json` avant de lancer la mesure** : l'historique git prouve que les requêtes n'ont pas été adaptées aux résultats.
+4. **Lancer** `python scripts/mesure_recherche.py --url http://localhost:8000` (pile lancée).
+5. **Publier** dans `docs/mesures.md` et le README : top 3, top 1, rang moyen, date, **toutes les requêtes ratées** avec ce que la recherche a renvoyé et pourquoi.
 
 ## Critères d'acceptation
 
-- [ ] 20 requêtes écrites avant la mesure
-- [ ] Score top 3 et rang moyen publiés avec la date
-- [ ] Les requêtes ratées sont listées honnêtement
+- [ ] 20 requêtes complètes, commitées avant la mesure
+- [ ] Score publié avec la date et l'empreinte du fichier de requêtes
+- [ ] Les requêtes ratées sont listées, et aucune n'est réécrite pour améliorer le score
 
-## Tests et vérifications
+## Règles
 
-```bash
-python3 scripts/mesure_recherche.py --url http://localhost:8000
-```
-
-## Prompt pour Claude Code
-
-Raccourci : dans Claude Code, tape `/ticket M-02`. Prompt complet, si tu préfères le coller :
-
-```text
-Tu travailles sur le ticket M-02 d'Eterna : « Mesure 2 : qualité de la recherche (bonne séquence dans le top 3) » (issue #67).
-
-1. Lis CLAUDE.md, puis docs/tickets/M-02-qualite-recherche.md en entier.
-2. Vérifie que ces tickets sont fermés : P-08. Si l'un d'eux est encore ouvert, arrête-toi et dis-moi lequel bloque.
-3. Prépare la branche et la carte :
-   git switch main && git pull --ff-only && git switch -c mesure/M-02-qualite-recherche
-   python3 scripts/kanban.py statut M-02 "En cours"
-4. Fais exactement ceci :
-   1) Écrire 20 requêtes de test **avant** de regarder les résultats, avec la séquence attendue pour chacune : `docs/mesures/requetes.json` (texte seulement, aucun média).
-   2) `scripts/mesure_recherche.py` : appelle `/recherche` (URL en argument), calcule la part des requêtes dont la séquence attendue est dans le top 3, et le rang moyen.
-   3) Résultats dans `docs/mesures.md` (date, données utilisées, score, requêtes ratées et pourquoi).
-5. Contraintes : code, noms de fichiers et commentaires en français, comme le reste du dépôt ; aucun secret, aucune vidéo, aucun audio dans le dépôt ; reste dans le périmètre du ticket ; si un autre fichier doit changer, explique pourquoi dans la PR.
-6. Vérifie, et corrige jusqu'à ce que tout passe :
-   python3 scripts/mesure_recherche.py --url http://localhost:8000
-   Coche dans le fichier du ticket les critères d'acceptation remplis.
-7. Livre :
-   - commits « mesure(M-02): <résumé> (#67) »
-   - git push -u origin mesure/M-02-qualite-recherche
-   - gh pr create --base main --title "mesure(M-02): Mesure 2 : qualité de la recherche (bonne séquence dans le top 3)" avec le modèle de PR rempli et « Fixes #67 »
-   - python3 scripts/kanban.py statut M-02 "En revue"
-   - ne fusionne pas toi-même : donne-moi le lien de la PR pour la relecture
-```
-
-## Pour finir le ticket
-
-1. `git push -u origin mesure/M-02-qualite-recherche`
-2. `gh pr create --base main --title "mesure(M-02): Mesure 2 : qualité de la recherche (bonne séquence dans le top 3)"`, avec « Fixes #67 » dans la description
-3. Un autre membre relit et fusionne. La carte passe « En revue » à l'ouverture de la PR, puis « Fait » à la fusion (ticket CI-04).
+1 et 10 : seules les séquences publiées et non retirées sont cherchables.
