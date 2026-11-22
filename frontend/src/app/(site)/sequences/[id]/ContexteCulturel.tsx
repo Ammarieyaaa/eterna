@@ -155,8 +155,8 @@ function VueCreateur({
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="max-w-[60ch] text-corps text-secondaire">
-          Quelques phrases pour situer ce que vous voyez : le lieu, l&apos;époque, la pratique filmée. Chaque phrase cite
-          sa source (la transcription, les informations du dépôt ou Wikipédia). Sans source, rien n&apos;est écrit.
+          Quelques phrases de contexte général (prototype). Chaque phrase cite sa source (la transcription, les
+          informations du dépôt ou Wikipédia). Sans source, rien n&apos;est écrit.
         </p>
         <Bouton onClick={() => void demander()}>Préparer la fiche culturelle</Bouton>
         <MentionIA>{MENTIONS.ficheCulturelle}</MentionIA>
