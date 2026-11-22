@@ -1,11 +1,12 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Bouton, LienBouton } from "@/components/Bouton";
+import { Bouton, classesBouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { MentionIA } from "@/components/MentionIA";
-import { api, ErreurApi } from "@/lib/api";
+import { api, BASE_API, ErreurApi } from "@/lib/api";
 import { formaterTimecode } from "@/lib/recherche";
 import { MENTIONS } from "@/lib/transparence";
 
@@ -124,7 +125,7 @@ export function ContexteCulturel({
         (etat.reponse.controle ? (
           <VueArchiveur reponse={etat.reponse} allerA={allerA} retirer={retirer} />
         ) : (
-          <VueCreateur reponse={etat.reponse} allerA={allerA} demander={demander} />
+          <VueCreateur reponse={etat.reponse} allerA={allerA} demander={demander} urlPdf={`${BASE_API}${url}.pdf`} />
         ))}
       {action && (
         <p role="alert" className="text-petit text-erreur">
@@ -139,10 +140,12 @@ function VueCreateur({
   reponse,
   allerA,
   demander,
+  urlPdf,
 }: {
   reponse: Extract<Reponse, { controle: false }>;
   allerA: (s: number) => void;
   demander: () => Promise<void>;
+  urlPdf: string;
 }) {
   const { fiche } = reponse;
   if (reponse.retiree) {
@@ -181,6 +184,21 @@ function VueCreateur({
   return (
     <>
       <Fiche fiche={fiche} allerA={allerA} />
+      {fiche.statut === "prete" && (
+        <div className="flex flex-col items-start gap-2 border-t border-bordure pt-4">
+          <a href={urlPdf} download className={classesBouton("secondaire", "petit")}>
+            <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            Télécharger en PDF
+          </a>
+          <p className="text-petit text-secondaire">
+            Document émis par Eterna, protégé contre la modification. Son code permet à chacun de{" "}
+            <Link href="/verifier" className="underline underline-offset-2">
+              le vérifier
+            </Link>
+            .
+          </p>
+        </div>
+      )}
       {fiche.statut === "vide" && reponse.peut_demander && (
         <Bouton variante="secondaire" taille="petit" className="self-start" onClick={() => void demander()}>
           Chercher à nouveau

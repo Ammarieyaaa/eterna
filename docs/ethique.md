@@ -25,6 +25,13 @@ règles 6 et 9, elle n'est **jamais publique** :
 - demande, préparation et retrait sont inscrits au journal (règle 12) ;
 - la séquence elle-même n'est jamais modifiée (règle 2).
 
+Le créateur peut la télécharger en PDF. La protection du fichier contre la modification se
+contourne : la preuve est au journal, qui garde le code et l'empreinte SHA-256 de chaque
+fichier émis. La page publique `/verifier` ne dit jamais qui a demandé le document, et ne
+montre plus son contenu si la fiche est retirée ou si la séquence n'est plus visible
+(règle 10). Seul le détenteur du code, qui ne se devine pas, peut lire ce contenu : « jamais
+publique » veut dire jamais listée ni cherchable, mais le créateur peut transmettre son PDF.
+
 ## Fiche culturelle : pourquoi l'IA n'y écrit rien
 
 La première version faisait rédiger le modèle local, avec une citation vérifiée mot à mot.

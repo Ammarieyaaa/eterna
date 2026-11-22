@@ -76,6 +76,8 @@ Un créateur qui trouve une séquence veut comprendre ce qu'il voit : de quel li
 - [x] L'archiveur retire une fiche ; plus aucune fiche ensuite pour cette séquence
 - [x] Demande, préparation et retrait au journal
 - [x] États chargement, vide et erreur dans l'onglet
+- [x] PDF du créateur, protégé contre la modification, avec code et empreinte au journal
+- [x] Page publique `/verifier` : code ou fichier ; fiche retirée, document « plus valable »
 
 ## Tests et vérifications
 
