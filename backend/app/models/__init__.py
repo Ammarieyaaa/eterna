@@ -7,6 +7,7 @@ from app.models.archives import Archive, TachePreparation
 from app.models.base import Base
 from app.models.comptes import JetonReinitialisation, Session, Utilisateur
 from app.models.contact import MessageContact
+from app.models.fiches_culturelles import FicheCulturelle
 from app.models.journal import Journal
 from app.models.licences import (
     DemandeEducation,
@@ -28,6 +29,7 @@ __all__ = [
     "DemandeEducation",
     "DemandeRetrait",
     "Facture",
+    "FicheCulturelle",
     "Favori",
     "JetonReinitialisation",
     "Journal",
