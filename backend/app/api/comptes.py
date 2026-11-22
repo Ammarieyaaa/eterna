@@ -1,8 +1,10 @@
 """Routes : gestion des comptes et authentification."""
 
+import secrets
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,10 +29,11 @@ from app.models.comptes import Utilisateur
 from app.schemas.comptes import (
     Connexion,
     Inscription,
+    InscriptionGoogle,
     MiseAJourUtilisateur,
     UtilisateurPublic,
 )
-from app.services import code_equipe, journal
+from app.services import code_equipe, google, journal
 
 router = APIRouter(prefix="/comptes", tags=["comptes"])
 
@@ -302,3 +305,154 @@ def verifier_code_equipe(
         raise HTTPException(400, str(erreur)) from None
     db.commit()
     return {"statut": "valide", "destination": "/admin"}
+
+
+# ---------------------------------------------------------------------------
+# Connexion avec Google (PX-01)
+# ---------------------------------------------------------------------------
+
+DUREE_ETAT_GOOGLE_S = 10 * 60
+DUREE_INSCRIPTION_GOOGLE_S = 15 * 60
+
+
+def _vers_connexion(erreur: str) -> RedirectResponse:
+    return RedirectResponse(f"/connexion?erreur={erreur}", status_code=302)
+
+
+@router.get("/google", summary="Continuer avec Google : envoie vers Google")
+@limiter.limit("20/minute")
+def google_debut(
+    request: Request,
+    magasin: Annotated[Any, Depends(magasin_codes)],
+    suite: str | None = None,
+) -> RedirectResponse:
+    """`state` et `nonce` à usage unique, gardés 10 minutes (Redis)."""
+    if not google.configure():
+        return _vers_connexion("google_indisponible")
+    state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    magasin.ecrire(
+        f"eterna:google:etat:{state}",
+        {"nonce": nonce, "suite": google.suite_interne(suite)},
+        DUREE_ETAT_GOOGLE_S,
+    )
+    return RedirectResponse(google.url_autorisation(state, nonce), status_code=302)
+
+
+@router.get("/google/retour", summary="Retour de Google")
+@limiter.limit("20/minute")
+def google_retour(
+    request: Request,
+    magasin: Annotated[Any, Depends(magasin_codes)],
+    db: Session = Depends(get_db),
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+) -> RedirectResponse:
+    """Vérifie l'identité, puis connecte, ou envoie vers « Compléter l'inscription »."""
+    cle = f"eterna:google:etat:{state}" if state else None
+    etat = magasin.lire(cle) if cle else None
+    if cle:
+        magasin.effacer(cle)  # usage unique, même en cas d'échec
+    if error or not code or etat is None:
+        return _vers_connexion("google")
+    try:
+        identite = google.identite(code, etat["nonce"])
+    except google.GoogleRefuse:
+        return _vers_connexion("google")
+
+    utilisateur = db.scalar(
+        select(Utilisateur).where(Utilisateur.email == identite.email)
+    )
+    if utilisateur is None:
+        jeton = secrets.token_urlsafe(32)
+        magasin.ecrire(
+            f"eterna:google:inscription:{jeton}",
+            {"email": identite.email, "nom": identite.nom, "suite": etat["suite"]},
+            DUREE_INSCRIPTION_GOOGLE_S,
+        )
+        return RedirectResponse(f"/inscription/google?jeton={jeton}", status_code=302)
+    if utilisateur.role == "admin":
+        # L'équipe garde son mot de passe et son code de sécurité (A4).
+        return _vers_connexion("google_equipe")
+
+    session, jeton_session = creer_session(db, utilisateur.id, rester_connecte=False)
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="connexion.google",
+        objet=utilisateur,
+    )
+    db.commit()
+    reponse = RedirectResponse(etat["suite"], status_code=302)
+    poser_cookie_session(reponse, jeton_session, rester_connecte=False)
+    return reponse
+
+
+@router.get(
+    "/google/inscription/{jeton}",
+    summary="Adresse et nom venus de Google, pour finir l'inscription",
+)
+def google_inscription_lire(
+    jeton: str, magasin: Annotated[Any, Depends(magasin_codes)]
+) -> dict:
+    donnees = magasin.lire(f"eterna:google:inscription:{jeton}")
+    if donnees is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "Ce lien a expiré : recommencez avec « Continuer avec Google ».",
+        )
+    return {"email": donnees["email"], "nom": donnees["nom"]}
+
+
+@router.post(
+    "/google/inscription",
+    response_model=UtilisateurPublic,
+    status_code=status.HTTP_201_CREATED,
+    summary="Finir l'inscription après Google (rôle et conditions)",
+)
+@limiter.limit("10/hour")
+def google_inscription(
+    request: Request,
+    body: InscriptionGoogle,
+    response: Response,
+    magasin: Annotated[Any, Depends(magasin_codes)],
+    db: Session = Depends(get_db),
+) -> Utilisateur:
+    cle = f"eterna:google:inscription:{body.jeton}"
+    donnees = magasin.lire(cle)
+    if donnees is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "Ce lien a expiré : recommencez avec « Continuer avec Google ».",
+        )
+    if db.scalar(select(Utilisateur).where(Utilisateur.email == donnees["email"])):
+        magasin.effacer(cle)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Cette adresse email est déjà enregistrée"
+        )
+    utilisateur = Utilisateur(
+        email=donnees["email"],
+        nom=body.nom.strip(),
+        role=body.role,
+        organisation=body.organisation.strip() if body.organisation else None,
+        telephone=body.telephone.strip() if body.telephone else None,
+        # Aucun mot de passe choisi : une valeur aléatoire jamais communiquée. La personne
+        # peut en définir un plus tard avec « Mot de passe oublié ».
+        mot_de_passe_hash=hacher_mot_de_passe(secrets.token_urlsafe(32)),
+        statut_verification="a_verifier" if body.role == "archiveur" else "verifie",
+    )
+    db.add(utilisateur)
+    db.flush()
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="compte.inscription",
+        objet=utilisateur,
+        details={"role": utilisateur.role, "via": "google"},
+    )
+    _, jeton = creer_session(db, utilisateur.id, rester_connecte=False)
+    poser_cookie_session(response, jeton, rester_connecte=False)
+    magasin.effacer(cle)
+    db.commit()
+    db.refresh(utilisateur)
+    return utilisateur
