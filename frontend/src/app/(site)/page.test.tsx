@@ -1,7 +1,6 @@
 /** B1 · Accueil : barre de recherche, exemples, « Décrivez une scène », « Explorer les archives ». */
 
 import { act, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
