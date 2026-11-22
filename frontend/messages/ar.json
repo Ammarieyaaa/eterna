@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "إيتيرنا",
+    "titre_modele": "%s · إيتيرنا",
+    "description_site": "ابحث عن المشهد الدقيق في أرشيفات الفيديو للعالم الناطق بالفرنسية."
+  },
+  "navigation": {
+    "aller_contenu": "الانتقال إلى المحتوى",
+    "explorer": "استكشاف",
+    "comment_ca_marche": "كيف يعمل",
+    "pour_les_archiveurs": "للأرشيفيين",
+    "se_connecter": "تسجيل الدخول",
+    "creer_compte": "إنشاء حساب",
+    "rechercher": "بحث",
+    "rechercher_archives": "البحث في الأرشيفات",
+    "rechercher_placeholder": "ابحث عن مشهد أو مكان أو لغة"
+  },
+  "selecteur_langue": {
+    "choisir": "اللغة",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "accueil": {
+    "titre": "ابحث عن المشهد الدقيق.",
+    "sous_titre": "أرشيفات مصورة من كل أنحاء العالم الناطق بالفرنسية. صف ما تبحث عنه بكلماتك، شاهد، ثم احصل على الترخيص.",
+    "titre_etapes": "ترخيص مقطع في ثلاث خطوات",
+    "titre_explorer": "استكشاف الأرشيفات",
+    "titre_archiveurs": "أودع أفلامك وتسجيلاتك.",
+    "sous_titre_archiveurs": "أنت تتحقق من كل شيء، وتحدد السعر، وتستلم 70٪ من كل ترخيص.",
+    "cta_archiveurs": "إيداع أرشيفات",
+    "etape_numero": "الخطوة {n}",
+    "etapes": [
+      {
+        "titre": "ابحث عن مشهد",
+        "texte": "صفه بكلماتك. البحث يفهم مقاطع الفيديو بلغتها."
+      },
+      {
+        "titre": "اختر ترخيصك",
+        "texte": "حسب استخدامك: وثائقي، دراسة، أو شبكات اجتماعية. مجاني للتعليم بوثيقة إثبات."
+      },
+      {
+        "titre": "نزّل المقطع",
+        "texte": "الفيديو بجودة عالية، ترجمته، وشهادة الترخيص الخاصة بك."
+      }
+    ],
+    "fragment_recherche_exemple": "سوق في داكار عام 1974",
+    "fragment_chercher": "بحث",
+    "fragment_licence": [
+      { "nom": "وثائقي", "detail": "بث، مهرجانات" },
+      { "nom": "شبكات اجتماعية", "detail": "منشور واحد" },
+      { "nom": "تعليم", "detail": "مجاني، بوثيقة" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "مقطع بجودة عالية", "type": "MP4" },
+      { "nom": "ترجمة بالعربية", "type": "SRT" },
+      { "nom": "شهادة الترخيص", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "بحث",
+    "placeholder_recherche": "ابحث عن مشهد أو مكان أو حقبة…",
+    "filtres": "فلاتر",
+    "filtre_usage": "الاستخدام",
+    "filtre_region": "المنطقة",
+    "filtre_langue": "اللغة",
+    "filtre_de": "من",
+    "filtre_a": "إلى",
+    "tous_usages": "جميع الاستخدامات",
+    "toutes_regions": "جميع المناطق",
+    "toutes_langues": "جميع اللغات",
+    "resultats": "{n} نتيجة",
+    "aucun_resultat": "لا توجد نتائج",
+    "aucun_resultat_message": "جرّب كلمات أخرى أو وسّع الفلاتر.",
+    "erreur_chargement": "خطأ في التحميل.",
+    "page_precedente": "الصفحة السابقة",
+    "page_suivante": "الصفحة التالية",
+    "page_n_sur_total": "الصفحة {n} من {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "مقطع",
+    "retour_resultats": "العودة إلى النتائج",
+    "introuvable": "هذا المقطع غير متاح.",
+    "erreur": "خطأ في التحميل.",
+    "reessayer": "إعادة المحاولة",
+    "obtenir_licence": "الحصول على ترخيص",
+    "ajouter_favoris": "إضافة إلى المفضلة",
+    "retirer_favoris": "إزالة من المفضلة",
+    "se_connecter_favoris": "سجّل دخولك لإضافته إلى المفضلة.",
+    "duree": "المدة",
+    "annee": "السنة",
+    "lieu": "المكان",
+    "langue": "اللغة",
+    "sous_titres": "الترجمة",
+    "description": "الوصف",
+    "transcription": "النص",
+    "verifie_par_archiveur": "تم التحقق من قِبَل الأرشيفي"
+  },
+  "deposer": {
+    "titre_page": "إيداع أرشيف",
+    "titre": "إيداع أرشيف",
+    "sous_titre": "لا شيء ينشر هنا: ستتحقق وتوقع لاحقاً.",
+    "champ_fichier": "ملف فيديو أو صوت",
+    "champ_titre": "العنوان",
+    "champ_annee": "سنة التصوير",
+    "champ_lieu": "مكان التصوير",
+    "champ_langues": "اللغات المنطوقة",
+    "champ_description": "الوصف",
+    "champ_sous_titres": "لغات الترجمة",
+    "champ_droits": "أملك حقوق هذا المحتوى أو مخوّل بإيداعه.",
+    "champ_accord": "أفهم أن الذكاء الاصطناعي سيحلل هذا المحتوى.",
+    "champ_conditions": "أوافق على شروط الاستخدام.",
+    "bouton_envoyer": "إرسال",
+    "bouton_choisir": "اختر ملفاً",
+    "glisser_deposer": "اسحب وأفلت ملفك هنا",
+    "ou": "أو",
+    "envoi_en_cours": "جاري الإرسال… {pourcent}٪",
+    "succes_titre": "تم إيداع الأرشيف!",
+    "succes_message": "سيقوم الذكاء الاصطناعي بإعداد مقاطعك. ستتمكن من مراجعتها وتوقيعها قريباً.",
+    "voir_archive": "عرض الأرشيف",
+    "erreur_fichier": "ملف غير صالح.",
+    "taille_max": "الحجم الأقصى: {taille}",
+    "formats_acceptes": "الصيغ المقبولة: فيديو أو صوت"
+  },
+  "preparation": {
+    "titre_page": "إعداد الأرشيف",
+    "titre": "الإعداد بالذكاء الاصطناعي",
+    "relancer": "إعادة التشغيل",
+    "etape_en_cours": "جاري",
+    "etape_terminee": "مكتمل",
+    "etape_erreur": "خطأ",
+    "etape_en_attente": "في الانتظار",
+    "aucune_sequence": "لا توجد مقاطع حتى الآن.",
+    "verifier_sequences": "التحقق من المقاطع"
+  },
+  "erreurs": {
+    "introuvable": "الصفحة غير موجودة.",
+    "non_autorise": "وصول غير مسموح.",
+    "erreur_serveur": "خطأ في الخادم. أعد المحاولة بعد لحظة.",
+    "erreur_reseau": "خطأ في الشبكة. تحقق من اتصالك."
+  }
+}

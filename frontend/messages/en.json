@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "Eterna",
+    "titre_modele": "%s · Eterna",
+    "description_site": "Find the exact scene in filmed archives from the French-speaking world."
+  },
+  "navigation": {
+    "aller_contenu": "Skip to content",
+    "explorer": "Explore",
+    "comment_ca_marche": "How it works",
+    "pour_les_archiveurs": "For archivists",
+    "se_connecter": "Sign in",
+    "creer_compte": "Create account",
+    "rechercher": "Search",
+    "rechercher_archives": "Search archives",
+    "rechercher_placeholder": "Search for a scene, place, or language"
+  },
+  "selecteur_langue": {
+    "choisir": "Language",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "accueil": {
+    "titre": "Find the exact scene.",
+    "sous_titre": "Filmed archives from across the French-speaking world. Describe what you're looking for in your own words, watch, then get the licence.",
+    "titre_etapes": "A licensed sequence in three steps",
+    "titre_explorer": "Explore the archives",
+    "titre_archiveurs": "Submit your films and recordings.",
+    "sous_titre_archiveurs": "You review everything, set the price, and receive 70% of every licence.",
+    "cta_archiveurs": "Submit archives",
+    "etape_numero": "Step {n}",
+    "etapes": [
+      {
+        "titre": "Search for a scene",
+        "texte": "Describe it in your own words. The search understands videos in their own language."
+      },
+      {
+        "titre": "Choose your licence",
+        "texte": "By intended use: documentary, coursework, or social media. Free for education, with proof."
+      },
+      {
+        "titre": "Download the sequence",
+        "texte": "The high-quality video, its subtitles, and your licence certificate."
+      }
+    ],
+    "fragment_recherche_exemple": "a market in Dakar in 1974",
+    "fragment_chercher": "Search",
+    "fragment_licence": [
+      { "nom": "Documentary", "detail": "Broadcasting, festivals" },
+      { "nom": "Social media", "detail": "One publication" },
+      { "nom": "Education", "detail": "Free, with proof" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "High-quality sequence", "type": "MP4" },
+      { "nom": "English subtitles", "type": "SRT" },
+      { "nom": "Licence certificate", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "Search",
+    "placeholder_recherche": "Search for a scene, place, era…",
+    "filtres": "Filters",
+    "filtre_usage": "Usage",
+    "filtre_region": "Region",
+    "filtre_langue": "Language",
+    "filtre_de": "From",
+    "filtre_a": "To",
+    "tous_usages": "All uses",
+    "toutes_regions": "All regions",
+    "toutes_langues": "All languages",
+    "resultats": "{n} result(s)",
+    "aucun_resultat": "No results",
+    "aucun_resultat_message": "Try different words or broaden your filters.",
+    "erreur_chargement": "Loading error.",
+    "page_precedente": "Previous page",
+    "page_suivante": "Next page",
+    "page_n_sur_total": "Page {n} of {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "Sequence",
+    "retour_resultats": "Back to results",
+    "introuvable": "This sequence is not available.",
+    "erreur": "Loading error.",
+    "reessayer": "Retry",
+    "obtenir_licence": "Get a licence",
+    "ajouter_favoris": "Add to favourites",
+    "retirer_favoris": "Remove from favourites",
+    "se_connecter_favoris": "Sign in to add to favourites.",
+    "duree": "Duration",
+    "annee": "Year",
+    "lieu": "Location",
+    "langue": "Language",
+    "sous_titres": "Subtitles",
+    "description": "Description",
+    "transcription": "Transcript",
+    "verifie_par_archiveur": "Verified by archivist"
+  },
+  "deposer": {
+    "titre_page": "Submit an archive",
+    "titre": "Submit an archive",
+    "sous_titre": "Nothing is published here: you will review and sign afterwards.",
+    "champ_fichier": "Video or audio file",
+    "champ_titre": "Title",
+    "champ_annee": "Year of filming",
+    "champ_lieu": "Location of filming",
+    "champ_langues": "Languages spoken",
+    "champ_description": "Description",
+    "champ_sous_titres": "Subtitle languages",
+    "champ_droits": "I hold the rights to this content or am authorised to submit it.",
+    "champ_accord": "I understand that AI will analyse this content.",
+    "champ_conditions": "I accept the terms of use.",
+    "bouton_envoyer": "Send",
+    "bouton_choisir": "Choose a file",
+    "glisser_deposer": "Drag and drop your file here",
+    "ou": "or",
+    "envoi_en_cours": "Sending… {pourcent}%",
+    "succes_titre": "Archive submitted!",
+    "succes_message": "The AI will prepare your sequences. You will be able to review and sign them shortly.",
+    "voir_archive": "View archive",
+    "erreur_fichier": "Invalid file.",
+    "taille_max": "Max size: {taille}",
+    "formats_acceptes": "Accepted formats: video or audio"
+  },
+  "preparation": {
+    "titre_page": "Archive preparation",
+    "titre": "AI preparation",
+    "relancer": "Restart",
+    "etape_en_cours": "In progress",
+    "etape_terminee": "Done",
+    "etape_erreur": "Error",
+    "etape_en_attente": "Waiting",
+    "aucune_sequence": "No sequences yet.",
+    "verifier_sequences": "Review sequences"
+  },
+  "erreurs": {
+    "introuvable": "Page not found.",
+    "non_autorise": "Access denied.",
+    "erreur_serveur": "Server error. Please try again shortly.",
+    "erreur_reseau": "Network error. Check your connection."
+  }
+}

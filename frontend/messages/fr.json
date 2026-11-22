@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "Eterna",
+    "titre_modele": "%s · Eterna",
+    "description_site": "Retrouvez la scène exacte dans les archives filmées de la francophonie."
+  },
+  "navigation": {
+    "aller_contenu": "Aller au contenu",
+    "explorer": "Explorer",
+    "comment_ca_marche": "Comment ça marche",
+    "pour_les_archiveurs": "Pour les archiveurs",
+    "se_connecter": "Se connecter",
+    "creer_compte": "Créer un compte",
+    "rechercher": "Rechercher",
+    "rechercher_archives": "Rechercher dans les archives",
+    "rechercher_placeholder": "Rechercher une scène, un lieu, une langue"
+  },
+  "selecteur_langue": {
+    "choisir": "Langue",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "accueil": {
+    "titre": "Retrouvez la scène exacte.",
+    "sous_titre": "Des archives filmées de toute la francophonie. Décrivez ce que vous cherchez avec vos mots, regardez, puis obtenez la licence.",
+    "titre_etapes": "Une séquence sous licence en trois étapes",
+    "titre_explorer": "Explorer les archives",
+    "titre_archiveurs": "Déposez vos films et vos enregistrements.",
+    "sous_titre_archiveurs": "Vous vérifiez tout, vous fixez le prix et vous recevez 70 % de chaque licence.",
+    "cta_archiveurs": "Déposer des archives",
+    "etape_numero": "Étape {n}",
+    "etapes": [
+      {
+        "titre": "Cherchez une scène",
+        "texte": "Décrivez-la avec vos mots. La recherche comprend les vidéos dans leur langue."
+      },
+      {
+        "titre": "Choisissez votre licence",
+        "texte": "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation, sur justificatif."
+      },
+      {
+        "titre": "Téléchargez la séquence",
+        "texte": "La vidéo en haute qualité, ses sous-titres et votre attestation de licence."
+      }
+    ],
+    "fragment_recherche_exemple": "un marché à Dakar en 1974",
+    "fragment_chercher": "Chercher",
+    "fragment_licence": [
+      { "nom": "Documentaire", "detail": "Diffusion, festivals" },
+      { "nom": "Réseaux sociaux", "detail": "Une publication" },
+      { "nom": "Éducation", "detail": "Gratuit, sur justificatif" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "Séquence en haute qualité", "type": "MP4" },
+      { "nom": "Sous-titres en français", "type": "SRT" },
+      { "nom": "Attestation de licence", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "Recherche",
+    "placeholder_recherche": "Chercher une scène, un lieu, une époque…",
+    "filtres": "Filtres",
+    "filtre_usage": "Usage",
+    "filtre_region": "Région",
+    "filtre_langue": "Langue",
+    "filtre_de": "De",
+    "filtre_a": "À",
+    "tous_usages": "Tous les usages",
+    "toutes_regions": "Toutes les régions",
+    "toutes_langues": "Toutes les langues",
+    "resultats": "{n} résultat(s)",
+    "aucun_resultat": "Aucun résultat",
+    "aucun_resultat_message": "Essayez d'autres mots ou élargissez vos filtres.",
+    "erreur_chargement": "Erreur de chargement.",
+    "page_precedente": "Page précédente",
+    "page_suivante": "Page suivante",
+    "page_n_sur_total": "Page {n} sur {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "Séquence",
+    "retour_resultats": "Retour aux résultats",
+    "introuvable": "Cette séquence n'est pas disponible.",
+    "erreur": "Erreur de chargement.",
+    "reessayer": "Réessayer",
+    "obtenir_licence": "Obtenir une licence",
+    "ajouter_favoris": "Ajouter aux favoris",
+    "retirer_favoris": "Retirer des favoris",
+    "se_connecter_favoris": "Connectez-vous pour ajouter aux favoris.",
+    "duree": "Durée",
+    "annee": "Année",
+    "lieu": "Lieu",
+    "langue": "Langue",
+    "sous_titres": "Sous-titres",
+    "description": "Description",
+    "transcription": "Transcription",
+    "verifie_par_archiveur": "Vérifié par l'archiveur"
+  },
+  "deposer": {
+    "titre_page": "Déposer une archive",
+    "titre": "Déposer une archive",
+    "sous_titre": "Rien n'est publié ici : vous vérifierez et signerez ensuite.",
+    "champ_fichier": "Fichier vidéo ou audio",
+    "champ_titre": "Titre",
+    "champ_annee": "Année de tournage",
+    "champ_lieu": "Lieu de tournage",
+    "champ_langues": "Langues parlées",
+    "champ_description": "Description",
+    "champ_sous_titres": "Langues de sous-titres",
+    "champ_droits": "Je détiens les droits sur ce contenu ou suis autorisé(e) à le déposer.",
+    "champ_accord": "Je comprends que l'IA analysera ce contenu.",
+    "champ_conditions": "J'accepte les conditions d'utilisation.",
+    "bouton_envoyer": "Envoyer",
+    "bouton_choisir": "Choisir un fichier",
+    "glisser_deposer": "Glissez-déposez votre fichier ici",
+    "ou": "ou",
+    "envoi_en_cours": "Envoi en cours… {pourcent} %",
+    "succes_titre": "Archive déposée !",
+    "succes_message": "L'IA va préparer vos séquences. Vous pourrez les vérifier et les signer bientôt.",
+    "voir_archive": "Voir l'archive",
+    "erreur_fichier": "Fichier invalide.",
+    "taille_max": "Taille max : {taille}",
+    "formats_acceptes": "Formats acceptés : vidéo ou audio"
+  },
+  "preparation": {
+    "titre_page": "Préparation de l'archive",
+    "titre": "Préparation par l'IA",
+    "relancer": "Relancer",
+    "etape_en_cours": "En cours",
+    "etape_terminee": "Terminée",
+    "etape_erreur": "Erreur",
+    "etape_en_attente": "En attente",
+    "aucune_sequence": "Aucune séquence pour l'instant.",
+    "verifier_sequences": "Vérifier les séquences"
+  },
+  "erreurs": {
+    "introuvable": "Page introuvable.",
+    "non_autorise": "Accès non autorisé.",
+    "erreur_serveur": "Erreur du serveur. Réessayez dans un instant.",
+    "erreur_reseau": "Erreur réseau. Vérifiez votre connexion."
+  }
+}
