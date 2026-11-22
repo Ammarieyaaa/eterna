@@ -19,7 +19,10 @@
     "choisir": "Langue",
     "fr": "Français",
     "ar": "العربية",
-    "en": "English"
+    "en": "English",
+    "derja": "تونسي (دِرجة)",
+    "ht": "Kreyòl ayisyen",
+    "wo": "Wolof"
   },
   "accueil": {
     "titre": "Retrouvez la scène exacte.",

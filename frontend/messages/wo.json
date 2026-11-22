@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "Eterna",
+    "titre_modele": "%s · Eterna",
+    "description_site": "Gis nataal bi ci dencukaayu wideyoo yu réewi làkki farañse."
+  },
+  "navigation": {
+    "aller_contenu": "Jàll ci ëmbit gi",
+    "explorer": "Gëstu",
+    "comment_ca_marche": "Naka lauy doxee",
+    "pour_les_archiveurs": "Ñi yor dencukaay yi",
+    "se_connecter": "Dugg",
+    "creer_compte": "Sos sàqum",
+    "rechercher": "Seet",
+    "rechercher_archives": "Seet ci dencukaay yi",
+    "rechercher_placeholder": "Seet sèn, barab, làkk"
+  },
+  "selecteur_langue": {
+    "choisir": "Làkk",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English",
+    "derja": "تونسي (دِرجة)",
+    "ht": "Kreyòl ayisyen",
+    "wo": "Wolof"
+  },
+  "accueil": {
+    "titre": "Gis nataal bi nga soxla.",
+    "sous_titre": "Dencukaayi wideyoo yu réewi làkki farañse. Waxal li nga bëgg ak sa baat, seetal, teg ci am sa licence.",
+    "titre_etapes": "Am séquence sous licence ci ñetti yeex",
+    "titre_explorer": "Gëstu dencukaay yi",
+    "titre_archiveurs": "Dugalal sa nataal ak sa bindu yi.",
+    "sous_titre_archiveurs": "Yaa koy seetlu lépp, tëral njëg gi, te am 70% ci bépp licence.",
+    "cta_archiveurs": "Dugal dencukaay",
+    "etape_numero": "Yeex {n}",
+    "etapes": [
+      {
+        "titre": "Seetal ab nataal",
+        "texte": "Waxal ak say baat. Seet gi dafay dégg wideyoo yi ci seen làkk."
+      },
+      {
+        "titre": "Tànnal sa licence",
+        "texte": "Ni nga koy jëfandikoo: documentaire, jang o mbaa réseaux sociaux. Baax na ci njàngale bu am justificatif."
+      },
+      {
+        "titre": "Yebal séquence bi",
+        "texte": "Wideyoo bu baax, sous-titres yi ak sa attestation de licence."
+      }
+    ],
+    "fragment_recherche_exemple": "jaara ci Ndakaaru ci atum 1974",
+    "fragment_chercher": "Seet",
+    "fragment_licence": [
+      { "nom": "Documentaire", "detail": "Tassare, festivals" },
+      { "nom": "Réseaux sociaux", "detail": "Genn piblikasioŋ" },
+      { "nom": "Éducation", "detail": "Gratuit, bu am justificatif" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "Séquence bu baax", "type": "MP4" },
+      { "nom": "Sous-titres ci wolof", "type": "SRT" },
+      { "nom": "Attestation de licence", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "Seet",
+    "placeholder_recherche": "Seet ab nataal, barab, jamono…",
+    "filtres": "Filtres",
+    "filtre_usage": "Jëfandikoo",
+    "filtre_region": "Diiwaan",
+    "filtre_langue": "Làkk",
+    "filtre_de": "La dale",
+    "filtre_a": "Ba",
+    "tous_usages": "Jëfandikoo yépp",
+    "toutes_regions": "Diiwaan yépp",
+    "toutes_langues": "Làkk yépp",
+    "resultats": "{n} nataal",
+    "aucun_resultat": "Gisul dara",
+    "aucun_resultat_message": "Jéemalen yeneen baat mbaa yaatal filtres yi.",
+    "erreur_chargement": "Njumte ci yeb gi.",
+    "page_precedente": "Xët bu jiitu",
+    "page_suivante": "Xët bu tegu",
+    "page_n_sur_total": "Xët {n} ci {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "Séquence",
+    "retour_resultats": "Dellu ci li nga gis",
+    "introuvable": "Séquence bi amul fi.",
+    "erreur": "Njumte ci yeb gi.",
+    "reessayer": "Jéemat",
+    "obtenir_licence": "Jël licence",
+    "ajouter_favoris": "Dugal ci favoris",
+    "retirer_favoris": "Dindi ci favoris",
+    "se_connecter_favoris": "Duggal ci sa sàqum ngir dugal ko ci favoris.",
+    "duree": "Dir",
+    "annee": "At",
+    "lieu": "Barab",
+    "langue": "Làkk",
+    "sous_titres": "Sous-titres",
+    "description": "Fànk",
+    "transcription": "Transcription",
+    "verifie_par_archiveur": "Seetlu nañu ko (vérifié)"
+  },
+  "deposer": {
+    "titre_page": "Dugal dencukaay",
+    "titre": "Dugal dencukaay",
+    "sous_titre": "Dara du pibliye léegi: dinga ko seetlu te sànye ko ci kanam.",
+    "champ_fichier": "Fichier wideyoo mbaa kàddu",
+    "champ_titre": "Koj",
+    "champ_annee": "Atum nataal bi",
+    "champ_lieu": "Barabu nataal bi",
+    "champ_langues": "Làkk yi ñu wax",
+    "champ_description": "Fànk",
+    "champ_sous_titres": "Làkki sous-titres",
+    "champ_droits": "Man maa yor droits yi ci li mbaa am naa ndigël ngir dugal ko.",
+    "champ_accord": "Dégg naa ne IA bi dina seetlu ëmbit gi.",
+    "champ_conditions": "Nangu naa conditions d'utilisation yi.",
+    "bouton_envoyer": "Yònnee",
+    "bouton_choisir": "Tànn ab fichier",
+    "glisser_deposer": "Rëdal te dugal sa fichier fi",
+    "ou": "mbaa",
+    "envoi_en_cours": "Mangi yònnee… {pourcent}%",
+    "succes_titre": "Dencukaay bi dugal nañu ko!",
+    "succes_message": "IA bi dina waajal say séquences. Dinga leen mën seetlu te sànye leen léegi.",
+    "voir_archive": "Gis dencukaay bi"
+  },
+  "preparation": {
+    "titre_page": "Waajal dencukaay bi",
+    "titre": "Waajal ak IA",
+    "relancer": "Dóorataat",
+    "etape_en_cours": "Mangi ci yoon",
+    "etape_terminee": "Jeex na",
+    "etape_erreur": "Njumte",
+    "etape_en_attente": "Mu ngi nég",
+    "aucune_sequence": "Amul bénn séquence léegi.",
+    "verifier_sequences": "Seetlu séquences yi"
+  },
+  "erreurs": {
+    "introuvable": "Xët bi amul.",
+    "non_autorise": "Aksé bi baaxul.",
+    "erreur_serveur": "Njumte ci serveur bi. Jéemat ci kanam.",
+    "erreur_reseau": "Njumte ci réseau bi. Seetal sa connexion."
+  }
+}

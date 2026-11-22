@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "titre_site": "إيتيرنا",
+    "titre_modele": "%s · إيتيرنا",
+    "description_site": "لوّج على المشهد بالضّبط في أرشيف الفيديو متع العالم الناطق بالفرنسية."
+  },
+  "navigation": {
+    "aller_contenu": "تعدّى للمحتوى",
+    "explorer": "اكتشف",
+    "comment_ca_marche": "كيفاش يخدم",
+    "pour_les_archiveurs": "للأرشيفيين",
+    "se_connecter": "كونيكتي",
+    "creer_compte": "حلّ حساب",
+    "rechercher": "لوّج",
+    "rechercher_archives": "لوّج في الأرشيف",
+    "rechercher_placeholder": "لوّج على مشهد، بلاصة، لغة"
+  },
+  "selecteur_langue": {
+    "choisir": "اللغة",
+    "fr": "Français",
+    "ar": "العربية",
+    "en": "English",
+    "derja": "تونسي (دِرجة)",
+    "ht": "Kreyòl ayisyen",
+    "wo": "Wolof"
+  },
+  "accueil": {
+    "titre": "لوّج على المشهد بالضّبط.",
+    "sous_titre": "أرشيفات مصوّرة من العالم الفرانكوفوني الكل. وصّف اللي تلوّج عليه بكلامك، تفرّج، ومبعد خوذ الرخصة.",
+    "titre_etapes": "مقطع برخصة في ثلاثة خطوات",
+    "titre_explorer": "اكتشف الأرشيف",
+    "titre_archiveurs": "هبّط أفلامك وتسجيلاتك.",
+    "sous_titre_archiveurs": "أنتِ تثبّت في كل شي، تحطّ السوم، وتاخو 70% من كل رخصة.",
+    "cta_archiveurs": "هبّط أرشيف",
+    "etape_numero": "المرحلة {n}",
+    "etapes": [
+      {
+        "titre": "لوّج على مشهد",
+        "texte": "وصّفو بكلامك. التلويج يفهم الفيديوهات بلغتهم الأصلية."
+      },
+      {
+        "titre": "اختار رخصتك",
+        "texte": "على حساب الاستعمال متاعك: وثائقي، قراية، وإلا ريزو سوسيو. بلاش للتعليم مع ما يثبت."
+      },
+      {
+        "titre": "هبّط المقطع",
+        "texte": "الفيديو بجودة عالية، مع الترجيع والشهادة متع الرخصة متاعك."
+      }
+    ],
+    "fragment_recherche_exemple": "سوق في دكار عام 1974",
+    "fragment_chercher": "لوّج",
+    "fragment_licence": [
+      { "nom": "وثائقي", "detail": "بث، مهرجانات" },
+      { "nom": "ريزو سوسيو", "detail": "نشرة وحدة" },
+      { "nom": "تعليم", "detail": "بلاش، مع ما يثبت" }
+    ],
+    "fragment_fichiers": [
+      { "nom": "مقطع بجودة عالية", "type": "MP4" },
+      { "nom": "ترجمة بتونسي", "type": "SRT" },
+      { "nom": "شهادة الرخصة", "type": "PDF" }
+    ]
+  },
+  "recherche": {
+    "titre_page": "تلويج",
+    "placeholder_recherche": "لوّج على مشهد، بلاصة، وقت…",
+    "filtres": "فلاتر",
+    "filtre_usage": "الاستعمال",
+    "filtre_region": "المنطقة",
+    "filtre_langue": "اللغة",
+    "filtre_de": "من",
+    "filtre_a": "لـ",
+    "tous_usages": "الاستعمالات الكل",
+    "toutes_regions": "المناطق الكل",
+    "toutes_langues": "اللغات الكل",
+    "resultats": "{n} نتيجة",
+    "aucun_resultat": "حتّى نتيجة",
+    "aucun_resultat_message": "جرّب كلمات أخرين وإلا وسّع الفلاتر.",
+    "erreur_chargement": "غلطة في التحميل.",
+    "page_precedente": "الصفحة السابقة",
+    "page_suivante": "الصفحة الجاية",
+    "page_n_sur_total": "صفحة {n} من {total}"
+  },
+  "fiche_sequence": {
+    "titre_page": "مقطع",
+    "retour_resultats": "ارجع للنتائج",
+    "introuvable": "المقطع هذا موش متوفّر.",
+    "erreur": "غلطة في التحميل.",
+    "reessayer": "عاود جرّب",
+    "obtenir_licence": "خوذ رخصة",
+    "ajouter_favoris": "زيد في الفافوري",
+    "retirer_favoris": "نحّي مالفافوري",
+    "se_connecter_favoris": "ادخل لحسابك باش تزيد للفافوري.",
+    "duree": "المدة",
+    "annee": "العام",
+    "lieu": "البلاصة",
+    "langue": "اللغة",
+    "sous_titres": "الترجمة",
+    "description": "الوصف",
+    "transcription": "التفريغ",
+    "verifie_par_archiveur": "متحقّق من الأرشيفي"
+  },
+  "deposer": {
+    "titre_page": "هبّط أرشيف",
+    "titre": "هبّط أرشيف",
+    "sous_titre": "حتّى شي ما يهبط للعامة توّا: تثبّت وتصحّح من بعد.",
+    "champ_fichier": "فيديو وإلا أوديو",
+    "champ_titre": "العنوان",
+    "champ_annee": "عام التصوير",
+    "champ_lieu": "بلاصة التصوير",
+    "champ_langues": "اللغات المتكلمة",
+    "champ_description": "الوصف",
+    "champ_sous_titres": "لغات الترجمة",
+    "champ_droits": "عندي الحقوق على المحتوى هذا وإلا مسموح لي باش نهبّطو.",
+    "champ_accord": "فاهم اللي الذكاء الاصطناعي باش يحلل المحتوى هذا.",
+    "champ_conditions": "موافق على شروط الاستعمال.",
+    "bouton_envoyer": "ابعث",
+    "bouton_choisir": "اختار فيشي",
+    "glisser_deposer": "جرّ وسيّب الفيشي لهنا",
+    "ou": "وإلا",
+    "envoi_en_cours": "قاعد يتبعث… {pourcent}%",
+    "succes_titre": "الأرشيف هبط!",
+    "succes_message": "الذكاء الاصطناعي باش يحضّر المقاطع. تنجم تثبّت فيهم وتصحّح عن قريب.",
+    "voir_archive": "شوف الأرشيف"
+  },
+  "preparation": {
+    "titre_page": "تحضير الأرشيف",
+    "titre": "التحضير بالذكاء الاصطناعي",
+    "relancer": "عاود من جديد",
+    "etape_en_cours": "قاعد يخدم",
+    "etape_terminee": "كمّل",
+    "etape_erreur": "غلطة",
+    "etape_en_attente": "يستنّى",
+    "aucune_sequence": "ما ثمة حتى مقطع لحد توّا.",
+    "verifier_sequences": "ثبّت في المقاطع"
+  },
+  "erreurs": {
+    "introuvable": "الصفحة موش موجودة.",
+    "non_autorise": "ما عندكش الحق تدخل لهنا.",
+    "erreur_serveur": "غلطة في السيرفور. عاود بعد شوية.",
+    "erreur_reseau": "مشكل في الكونكسيون. ثبّت في الأنترنات."
+  }
+}
