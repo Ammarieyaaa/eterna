@@ -1,9 +1,9 @@
 """Fiche culturelle d'une séquence (P-15) : demandée par un créateur, contrôlée par l'archiveur.
 
 - Règle 1 : seulement pour une séquence visible.
-- Règle 5 : préparée par le worker avec le modèle local ; seuls des termes de recherche
-  publics (lieu, année, mots-clés publiés) partent vers Wikipédia.
-- Règle 7 : chaque phrase cite sa source (vérifiée dans le worker), sinon rien.
+- Règle 5 : préparée par le worker avec un glossaire local ; rien ne sort.
+- Règle 7 : chaque repère est une phrase recopiée de sa source, avec le passage où le
+  sujet est cité ; sinon rien.
 - La fiche n'est pas relue par l'archiveur : elle n'est montrée qu'au créateur qui l'a
   demandée, à l'archiveur de la séquence et à l'équipe. L'archiveur peut la retirer ;
   ensuite, plus aucune fiche n'est préparée pour cette séquence.
@@ -157,19 +157,20 @@ def demander(
     db: Annotated[Session, Depends(get_db)],
     file: Annotated[Any, Depends(file_fiches)],
 ) -> dict:
-    """Met la préparation en file. Une fiche déjà prête (ou en cours) est renvoyée telle quelle."""
+    """Met la préparation en file. Une fiche prête ou en cours est renvoyée telle quelle ;
+    une fiche vide ou en échec est refaite (le glossaire grandit)."""
     sequence, _ = _sequence(db, sequence_id)
     if not service.est_visible(db, sequence.id):
         raise HTTPException(404, INTROUVABLE)
     if _retiree(db, sequence.id):
         raise HTTPException(409, RETIREE)
     fiche = _fiche_du_createur(db, sequence.id, utilisateur.id)
-    if fiche is not None and _statut(fiche)[0] != "echec":
+    if fiche is not None and _statut(fiche)[0] not in ("echec", "vide"):
         return _vue(fiche)
     if fiche is None:
         fiche = FicheCulturelle(sequence_id=sequence.id, demandeur_id=utilisateur.id)
         db.add(fiche)
-    else:  # nouvel essai après un échec
+    else:  # nouvel essai après une fiche vide ou en échec
         fiche.statut, fiche.remarque = "en_cours", None
         fiche.cree_le, fiche.prete_le = maintenant_utc(), None
         fiche.affirmations, fiche.sources = [], []

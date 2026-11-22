@@ -162,6 +162,19 @@ def test_nouvel_essai_apres_un_echec(db, client):
     assert len(c.file.taches) == 1
 
 
+def test_fiche_vide_refaite_a_la_demande(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    fiche = FicheCulturelle(
+        sequence_id=sequence.id, demandeur_id=createur.id, statut="vide"
+    )
+    db.add(fiche)
+    db.flush()
+    c = client(createur)
+    assert c.post(URL.format(sequence.id)).status_code == 202
+    assert fiche.statut == "en_cours" and len(c.file.taches) == 1
+
+
 def test_preparation_perdue_devient_un_echec(db, client):
     sequence = publier(db, ["On allait au souk."])
     createur = _compte(db, "createur")
