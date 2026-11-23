@@ -38,6 +38,32 @@ téléphone et une vérification que personne ne peut faire à sa place.
 - Si l'envoi échoue (mauvais mot de passe, réseau), l'écran affiche « L'e-mail n'a pas pu
   partir » et le code n'est pas gardé.
 
+## Recevoir les codes des comptes de démonstration
+
+Les comptes de démonstration (`python -m app.seed`) ont des adresses fictives
+`@demo.eterna` : un code envoyé à `amina@demo.eterna` n'arrive nulle part. Pour la démo,
+on les fait pointer vers la boîte de l'équipe avec un alias « + », que Gmail livre dans
+la même boîte :
+
+```env
+DEMO_EMAIL_BASE=eterna.plateforme@gmail.com
+```
+
+Puis relancer le seed : `docker compose exec api python -m app.seed`. Les adresses
+deviennent `eterna.plateforme+amina@gmail.com`, `eterna.plateforme+ines@gmail.com`, etc.,
+et la connexion se fait avec ces nouvelles adresses. Le seed retrouve aussi les comptes
+sous leur ancienne adresse : rien n'est créé en double. Vider la variable et relancer le
+seed rend les adresses fictives.
+
+Pour donner à chaque compte sa propre boîte (par exemple celles des membres de
+l'équipe), `DEMO_EMAILS` passe avant `DEMO_EMAIL_BASE` :
+
+```env
+DEMO_EMAILS=createur=<adresse>,archiveur=<adresse>,admin=<adresse>
+```
+
+Ces adresses restent dans `.env` : jamais d'adresse personnelle dans le dépôt.
+
 ## Limites de Gmail
 
 Environ 500 e-mails par jour depuis un compte gratuit : largement assez pour la démo.

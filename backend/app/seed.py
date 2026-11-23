@@ -46,6 +46,35 @@ COMPTES_DEMO = [
 ]
 
 
+def adresse_demo(adresse: str, base: str | None) -> str:
+    """Adresse réelle d'un compte de démo, pour recevoir les codes par e-mail (A6).
+
+    Avec `DEMO_EMAIL_BASE=eterna.demo@gmail.com`, « nadia.benali@exemple.org » devient
+    « eterna.demo+nadia.benali@gmail.com » : tous les codes arrivent dans la même boîte.
+    Sans base, l'adresse fictive est gardée. `DEMO_EMAILS` (voir `adresses_par_role`)
+    passe avant la base.
+    """
+    if not base or "@" not in base:
+        return adresse
+    local, _, domaine = base.strip().partition("@")
+    return f"{local}+{adresse.split('@')[0]}@{domaine}".lower()
+
+
+def adresses_par_role(valeur: str | None) -> dict[str, str]:
+    """Lit `DEMO_EMAILS=createur=a@x.org,archiveur=b@y.org,admin=c@z.org` (A6).
+
+    Une adresse précise par compte de démo, pour qu'il reçoive ses codes dans une vraie
+    boîte. Ces adresses restent dans `.env`, jamais dans le dépôt.
+    """
+    adresses: dict[str, str] = {}
+    for morceau in (valeur or "").split(","):
+        role, _, adresse = morceau.partition("=")
+        role, adresse = role.strip(), adresse.strip().lower()
+        if role in {"createur", "archiveur", "admin"} and "@" in adresse:
+            adresses[role] = adresse
+    return adresses
+
+
 def seed() -> list[Utilisateur]:
     """Crée ou met à jour les comptes de démonstration."""
     mot_de_passe = os.environ.get("DEMO_MOT_DE_PASSE")
@@ -75,11 +104,22 @@ def seed() -> list[Utilisateur]:
     resultats: list[Utilisateur] = []
 
     with SessionLocal() as db:
-        for donnees in COMPTES_DEMO:
+        base = os.environ.get("DEMO_EMAIL_BASE") or None
+        precises = adresses_par_role(os.environ.get("DEMO_EMAILS"))
+        for modele in COMPTES_DEMO:
+            adresse = precises.get(modele["role"]) or adresse_demo(
+                modele["email"], base
+            )
+            donnees = modele | {"email": adresse}
+            # On retrouve le compte sous son adresse actuelle ou sous l'adresse fictive :
+            # ses archives et ses licences restent les siennes.
             existant = db.scalar(
-                select(Utilisateur).where(Utilisateur.email == donnees["email"])
+                select(Utilisateur).where(
+                    Utilisateur.email.in_({donnees["email"], modele["email"]})
+                )
             )
             if existant:
+                existant.email = donnees["email"]
                 existant.nom = donnees["nom"]
                 existant.role = donnees["role"]
                 existant.organisation = donnees["organisation"]
