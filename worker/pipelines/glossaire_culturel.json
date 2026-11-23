@@ -1,7 +1,7 @@
 {
   "source": "Wikipédia en français",
   "licence": "CC BY-SA 4.0",
-  "releve_le": "2026-11-22",
+  "releve_le": "2026-11-23",
   "sujets": [
     {
       "titre": "Ramadan",
@@ -893,6 +893,538 @@
       "url": "https://fr.wikipedia.org/w/index.php?oldid=241344431",
       "formes": [
         "مهرجان قرطاج"
+      ]
+    },
+    {
+      "titre": "Sousse",
+      "phrase": "Sousse (arabe : سوسة, Sūsa, /suːsæ/ ) est une ville portuaire de l'Est de la Tunisie, située à 143 kilomètres au sud de Tunis, et ouverte sur le golfe d'Hammamet (mer Méditerranée).",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241471606",
+      "formes": [
+        "sousse",
+        "مدينة سوسة",
+        "ولاية سوسة"
+      ]
+    },
+    {
+      "titre": "Bizerte",
+      "phrase": "Bizerte ou Banzart (arabe : بنزرت  /bɪnzɑrt/) est une ville du Nord de la Tunisie située entre la mer Méditerranée et le lac de Bizerte.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240647480",
+      "formes": [
+        "bizerte",
+        "بنزرت"
+      ]
+    },
+    {
+      "titre": "Gabès",
+      "phrase": "Gabès (arabe : ڨابس /gɛːbɪs/ ) est une ville du Sud-Est de la Tunisie, située dans la région historique de l'Arad.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240648065",
+      "formes": [
+        "gabes",
+        "قابس"
+      ]
+    },
+    {
+      "titre": "Gafsa",
+      "phrase": "Gafsa (arabe : ڨفصة  [gɑfsˤæ]), l'antique Capsa, est une ville du sud-ouest de la Tunisie et le chef-lieu du gouvernorat homonyme.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240615499",
+      "formes": [
+        "gafsa",
+        "قفصة"
+      ]
+    },
+    {
+      "titre": "Mahdia",
+      "phrase": "Mahdia (arabe : المهدية  [mæhdiæ]) est une ville côtière tunisienne située au centre-est du pays, à environ 200 kilomètres au sud de la capitale Tunis.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240614825",
+      "formes": [
+        "mahdia",
+        "المهدية"
+      ]
+    },
+    {
+      "titre": "Hammamet",
+      "phrase": "Hammamet (arabe : حمّامات, Ḥammāmāt, /ħɑmɛmɛːt/ ) est une ville tunisienne située au nord-est, sur la côte sud-est du cap Bon, à une soixantaine de kilomètres au sud de Tunis.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241192722",
+      "formes": [
+        "hammamet",
+        "مدينة الحمامات"
+      ]
+    },
+    {
+      "titre": "Tabarka",
+      "phrase": "Tabarka (arabe : طبرقة  [tˤbɑrqæ]) est une ville côtière du Nord-Ouest de la Tunisie située à environ 175 kilomètres de Tunis et à quelques kilomètres de la frontière algéro-tunisienne.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238720126",
+      "formes": [
+        "tabarka",
+        "طبرقة"
+      ]
+    },
+    {
+      "titre": "Tataouine",
+      "phrase": "Tataouine (arabe : تطاوين  [tætˤuːin]), anciennement appelée Foum Tataouine, est une ville du sud-est de la Tunisie située à 531 kilomètres de sa capitale Tunis.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241089865",
+      "formes": [
+        "tataouine",
+        "تطاوين"
+      ]
+    },
+    {
+      "titre": "Douz",
+      "phrase": "Douz (arabe : دوز ) est une ville du sud de la Tunisie connue comme la « porte du Sahara ».",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=236541379",
+      "formes": [
+        "douz"
+      ]
+    },
+    {
+      "titre": "Matmata",
+      "phrase": "Matmata (arabe : مطماطة ) est un village du sud de la Tunisie dépendant du gouvernorat de Gabès.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=237278861",
+      "formes": [
+        "matmata",
+        "مطماطة"
+      ]
+    },
+    {
+      "titre": "Kélibia",
+      "phrase": "Kélibia (arabe : قليبية  [qlibjæ]), appelée Aspis lors de la première guerre punique, est une ville côtière du Nord-Est de la Tunisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240371094",
+      "formes": [
+        "kelibia",
+        "قليبية"
+      ]
+    },
+    {
+      "titre": "Béja",
+      "phrase": "Béja (arabe : باجة  [bɛːʒæ]) est une ville du Nord-Ouest de la Tunisie située à une centaine de kilomètres de Tunis et à une cinquantaine de kilomètres de la frontière tuniso-algérienne.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240445340",
+      "formes": [
+        "beja",
+        "باجة"
+      ]
+    },
+    {
+      "titre": "Le Kef",
+      "phrase": "Le Kef (arabe : الكاف  [ɪl'kɛːf]) est une ville du Nord-Ouest de la Tunisie et le chef-lieu du gouvernorat du même nom.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241029218",
+      "formes": [
+        "le kef",
+        "مدينة الكاف",
+        "ولاية الكاف"
+      ]
+    },
+    {
+      "titre": "Zaghouan",
+      "phrase": "Zaghouan (arabe : زغوان  [zæʁuɛːn]) est une ville du nord de la Tunisie et le chef-lieu du gouvernorat du même nom.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240648760",
+      "formes": [
+        "zaghouan",
+        "زغوان"
+      ]
+    },
+    {
+      "titre": "Testour",
+      "phrase": "Testour (arabe : تستور ) est une ville du Nord-Ouest de la Tunisie, située à 77 km au sud-ouest de Tunis.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=232968131",
+      "formes": [
+        "testour",
+        "تستور"
+      ]
+    },
+    {
+      "titre": "Dougga",
+      "phrase": "Dougga (arabe : دڨة ) ou Thugga est un site archéologique situé dans la délégation de Téboursouk au Nord-Ouest de la Tunisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241538290",
+      "formes": [
+        "dougga",
+        "thugga"
+      ]
+    },
+    {
+      "titre": "Amphithéâtre d'El Jem",
+      "phrase": "L'amphithéâtre d'El Jem (arabe : مسرح الجم), aussi appelé Colisée de Thysdrus, est un amphithéâtre romain situé dans l'actuelle ville tunisienne d'El Jem, l'antique Thysdrus de la province romaine d'Afrique.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241089739",
+      "formes": [
+        "el jem",
+        "amphitheatre d'el jem",
+        "قصر الجم"
+      ]
+    },
+    {
+      "titre": "Cap Bon",
+      "phrase": "Le cap Bon (arabe : الرأس الطيب ou الوطن القبلي, dans l'Antiquité Hermaeum Promontorium) est un cap qui constitue la pointe nord-est de la Tunisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=237614020",
+      "formes": [
+        "cap bon",
+        "الوطن القبلي"
+      ]
+    },
+    {
+      "titre": "La Marsa",
+      "phrase": "La Marsa ou El Marsa (arabe : المرسى  [ɪl'mærsˤɑ]) est une ville tunisienne située à 18 kilomètres au Nord-Est de Tunis.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238866852",
+      "formes": [
+        "la marsa"
+      ]
+    },
+    {
+      "titre": "Musée national du Bardo (Tunisie)",
+      "phrase": "Le musée national du Bardo (arabe : المتحف الوطني بباردو) est un musée de Tunis, capitale de la Tunisie, situé dans la banlieue du Bardo.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=239606166",
+      "formes": [
+        "musee du bardo",
+        "musee national du bardo",
+        "متحف باردو",
+        "المتحف الوطني بباردو"
+      ]
+    },
+    {
+      "titre": "Habib Bourguiba",
+      "phrase": "Habib Bourguiba (arabe : الحبيب بورقيبة), de son nom complet Habib Ben Ali Bourguiba, né probablement le 3 août 1903 à Monastir et mort le 6 avril 2000 dans la même ville, est un homme d'État tunisien, président de la République entre 1957 et 1987.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241285649",
+      "formes": [
+        "habib bourguiba",
+        "الحبيب بورقيبة",
+        "الزعيم بورقيبة"
+      ]
+    },
+    {
+      "titre": "Farhat Hached",
+      "phrase": "Farhat Hached (arabe : فرحات حشاد), né le 2 février 1914 à El Abassia (Kerkennah) et assassiné le 5 décembre 1952 près de Radès, est un dirigeant syndical et nationaliste tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=237319998",
+      "formes": [
+        "farhat hached",
+        "فرحات حشاد"
+      ]
+    },
+    {
+      "titre": "Tahar Haddad",
+      "phrase": "Tahar Haddad (arabe : الطاهر الحداد), né le 4 décembre 1899 à Tunis et mort le 7 décembre 1935, est un intellectuel, syndicaliste et homme politique tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240657268",
+      "formes": [
+        "tahar haddad",
+        "الطاهر الحداد"
+      ]
+    },
+    {
+      "titre": "Zine el-Abidine Ben Ali",
+      "phrase": "Zine el-Abidine Ben Ali (arabe : زين العابدين بن علي), né le 3 septembre 1936 à Hammam Sousse (Tunisie) et mort le 19 septembre 2019 à Djeddah (Arabie saoudite), est un militaire et homme d'État tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241227460",
+      "formes": [
+        "zine el abidine ben ali",
+        "زين العابدين بن علي"
+      ]
+    },
+    {
+      "titre": "Mohamed Bouazizi",
+      "phrase": "Mohamed Bouazizi (arabe : محمد البوعزيزي), de son nom complet Tarek al-Tayeb Mohamed Bouazizi (طارق محمد البوعزيزي), né le 29 mars 1984 à Sidi Bouzid et mort le 4 janvier 2011 à Ben Arous, est un vendeur ambulant tunisien dont le suicide par immolation le 17 décembre 2010 — dont il meurt deux semaines plus tard — est à l'origine des émeutes qui concourent au déclenchement de la révolution tunisienne évinçant le président Zine el-Abidine Ben Ali du pouvoir, et par extension aux protestations et révolutions dans d'autres pays arabes connues sous le nom de Printemps arabe.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240332985",
+      "formes": [
+        "bouazizi",
+        "محمد البوعزيزي",
+        "البوعزيزي"
+      ]
+    },
+    {
+      "titre": "Révolution tunisienne",
+      "phrase": "La révolution tunisienne (en arabe : الثورة التونسية), parfois appelée « révolution du jasmin » (en arabe : ثورة الياسمين), est une révolution considérée comme partiellement non violente, qui par une suite de manifestations et de sit-in durant quatre semaines entre décembre 2010 et janvier 2011, a abouti au départ du président de la République de Tunisie, Zine el-Abidine Ben Ali, en poste depuis 1987.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=239442270",
+      "formes": [
+        "revolution tunisienne",
+        "revolution du jasmin",
+        "الثورة التونسية",
+        "ثورة الياسمين",
+        "ثورة الحرية والكرامة"
+      ]
+    },
+    {
+      "titre": "Hannibal Barca",
+      "phrase": "Hannibal Barca (en phénicien : 𐤇𐤍𐤁𐤏𐤋, Hanni-ba'al est un nom théophore signifiant « qui a la faveur de Baal » et Barca, « foudre »), généralement appelé Annibal ou Hannibal, né en 247 av. J.-C. à Carthage (au nord-est de l'actuelle Tunis en Tunisie) et mort entre 183 et 181 av. J.-C. en Bithynie (près de l'actuelle Bursa en Turquie), est un général et homme politique carthaginois, considéré comme l'un des plus grands tacticiens militaires de l'Histoire.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240192974",
+      "formes": [
+        "hannibal",
+        "حنبعل"
+      ]
+    },
+    {
+      "titre": "Didon",
+      "phrase": "Didon (Dido), Elyssa, Elissa, Elisha, Elysha ou Hélissa est une princesse phénicienne, fondatrice légendaire et première reine de Carthage.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240153131",
+      "formes": [
+        "didon",
+        "elyssa",
+        "عليسة"
+      ]
+    },
+    {
+      "titre": "Oqba Ibn Nafi al-Fihri",
+      "phrase": "Oqba Ibn Nafi (en arabe : عقبة بن نافع (ʿOqba ibn Nāfiʿ)), né vers 622 (l'an I de l'Hégire) à La Mecque, et mort en 683 à Tabouda lors de la bataille de Tahouda, est un gouverneur et général arabe du califat des Rachidoune, sous le règne d'Omar, puis plus tard, du califat omeyyade sous les règnes de Muawiya Ier et Yazid Ier.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240250386",
+      "formes": [
+        "okba ibn nafi",
+        "oqba ibn nafi",
+        "عقبة بن نافع"
+      ]
+    },
+    {
+      "titre": "Dihya",
+      "phrase": "Dihya (en berbère : ⴷⵉⵁⵢⴰ), surnommée la Kahina ou la Kahéna, est une reine guerrière berbère qui a combattu les Omeyyades en s'opposant à la conquête musulmane du Maghreb au VIIe siècle.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241097505",
+      "formes": [
+        "kahena",
+        "kahina",
+        "الكاهنة"
+      ]
+    },
+    {
+      "titre": "Grande mosquée de Kairouan",
+      "phrase": "La grande mosquée de Kairouan (arabe : الجامع الكبير بالقيروان), également appelée mosquée Oqba Ibn Nafi (جامع عقبة بن نافع) en souvenir de son fondateur Oqba Ibn Nafi, est l'une des principales mosquées de Tunisie, située à Kairouan.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241030211",
+      "formes": [
+        "grande mosquee de kairouan",
+        "mosquee okba",
+        "جامع عقبة"
+      ]
+    },
+    {
+      "titre": "Lotfi Bouchnak",
+      "phrase": "Lotfi Bouchnak (arabe : لطفي بوشناق), également orthographié Lotfi Bouchnaq, né le 18 janvier 1954 à Tunis, est un chanteur, oudiste et compositeur tunisien élève de La Rachidia.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238763940",
+      "formes": [
+        "lotfi bouchnak",
+        "لطفي بوشناق"
+      ]
+    },
+    {
+      "titre": "Saber Rebaï",
+      "phrase": "Saber Rebaï (arabe : صابر الرباعي), né le 13 mars 1967 à Sfax, est un chanteur et compositeur tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238764324",
+      "formes": [
+        "saber rebai",
+        "صابر الرباعي"
+      ]
+    },
+    {
+      "titre": "Latifa Arfaoui",
+      "phrase": "Latifa Arfaoui, de son nom complet Latifa Bint Alayah Al Arfaoui (arabe : لطيفه بنت عليه العرفاوي) mais plus connue sous le nom de scène Latifa (لطيفة), née le 14 février 1961 à La Manouba, est une chanteuse tunisienne originaire du gouvernorat de Béja.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240521809",
+      "formes": [
+        "latifa arfaoui",
+        "لطيفة العرفاوي"
+      ]
+    },
+    {
+      "titre": "Anouar Brahem",
+      "phrase": "Anouar Brahem (arabe : أنور ابراهم), né le 20 octobre 1957 à Tunis, est un oudiste et compositeur tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=236026755",
+      "formes": [
+        "anouar brahem",
+        "أنور براهم"
+      ]
+    },
+    {
+      "titre": "Emel Mathlouthi",
+      "phrase": "Emel Mathlouthi (arabe : آمال المثلوثي), aussi connue sous le nom d'Emel, née le 11 janvier 1982 à Tunis, est une chanteuse, auteure-compositrice et productrice de musique tunisienne.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=234945475",
+      "formes": [
+        "emel mathlouthi",
+        "آمال المثلوثي"
+      ]
+    },
+    {
+      "titre": "Hédi Jouini",
+      "phrase": "Hédi Jouini (arabe : الهادي الجويني), de son vrai nom Mohamed Hédi Ben Abdessalem Ben Ahmed Ben Hassine, né le 1er novembre 1909 à Tunis et mort le 30 novembre 1990, est un chanteur, oudiste et compositeur tunisien.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=232748109",
+      "formes": [
+        "hedi jouini",
+        "الهادي الجويني"
+      ]
+    },
+    {
+      "titre": "Étoile sportive du Sahel",
+      "phrase": "L'Étoile sportive du Sahel ou ESS (arabe : النجم الرياضي الساحلي) est un club omnisports tunisien fondé le 11 mai 1925 et basé à Sousse.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238577376",
+      "formes": [
+        "etoile du sahel",
+        "etoile sportive du sahel",
+        "النجم الساحلي"
+      ]
+    },
+    {
+      "titre": "Club sportif sfaxien",
+      "phrase": "Le Club sportif sfaxien (arabe : النادي الرياضي الصفاقسي), abrégé CSS, est un club omnisports tunisien fondé en 1912, mais officiellement reconnu par les autorités françaises en 1928.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240841753",
+      "formes": [
+        "club sportif sfaxien",
+        "النادي الصفاقسي"
+      ]
+    },
+    {
+      "titre": "Ons Jabeur",
+      "phrase": "Ons Jabeur (arabe : أنس جابر), née le 28 août 1994 à Ksar Hellal, est une joueuse de tennis tunisienne, professionnelle depuis 2010.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241490527",
+      "formes": [
+        "ons jabeur",
+        "أنس جابر"
+      ]
+    },
+    {
+      "titre": "Équipe de Tunisie de football",
+      "phrase": "L'équipe de Tunisie de football (arabe : منتخب تونس لكرة القدم) est l'équipe nationale qui représente la Tunisie dans le football international masculin, depuis son premier match le 2 juin 1957 contre la Libye.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241439465",
+      "formes": [
+        "aigles de carthage",
+        "نسور قرطاج",
+        "المنتخب التونسي"
+      ]
+    },
+    {
+      "titre": "Journées cinématographiques de Carthage",
+      "phrase": "Les Journées cinématographiques de Carthage (arabe : أيام قرطاج السينمائية) ou JCC sont un festival de cinéma créé en 1966.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238158444",
+      "formes": [
+        "journees cinematographiques de carthage",
+        "أيام قرطاج السينمائية"
+      ]
+    },
+    {
+      "titre": "Festival international d'Hammamet",
+      "phrase": "Le Festival international d'Hammamet (arabe : مهرجان الحمامات الدولي) est un festival annuel de musique et d'art organisé depuis 1964 dans la ville côtière d'Hammamet en Tunisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=237641335",
+      "formes": [
+        "festival de hammamet",
+        "مهرجان الحمامات"
+      ]
+    },
+    {
+      "titre": "Festival international du Sahara",
+      "phrase": "Le Festival international du Sahara (arabe : المهرجان الدولي للصحراء بدوز) est un festival annuel organisé dans la ville tunisienne de Douz.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=229649342",
+      "formes": [
+        "festival du sahara",
+        "مهرجان الصحراء"
+      ]
+    },
+    {
+      "titre": "Achoura",
+      "phrase": "Achoura (arabe : عَاشُورَاء, ʿāšūrāʾ), est un événement religieux en islam, qui a lieu le 10e jour de mouharram, le premier mois de l'année dans le calendrier musulman.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=239866365",
+      "formes": [
+        "achoura",
+        "عاشوراء",
+        "عاشورا"
+      ]
+    },
+    {
+      "titre": "Deglet nour",
+      "phrase": "La deglet nour (en arabe : دڨلة نور, en berbère : ⴷⴳⵍⵜ ⵏⵓⵕ) est une variété de dattes originaire d'Algérie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241148504",
+      "formes": [
+        "deglet nour",
+        "دقلة نور"
+      ]
+    },
+    {
+      "titre": "Mesfouf",
+      "phrase": "Le mesfouf (مسفوف mesfuf), ou masfouf, appelé thameqfoult en région kabyle, est une variante de couscous à base de semoule roulée finement et de beurre, généralement accompagnée de petits pois ou de raisins secs.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240870963",
+      "formes": [
+        "masfouf",
+        "مسفوف"
+      ]
+    },
+    {
+      "titre": "Chorba",
+      "phrase": "La chorba (en arabe : شُرْبَة, šurba ; en turc : çorba  ; en albanais : çorba ; en persan : شوربا ; en amharique : ሾርባ), chorwa (en pachto : شوروا), chourpa (en russe : шурпа), chorpa (en ouïghour : شورپا), chorpo (en kirghize : шорпо), sorpa (en kazakh : сорпа), chaṛḇa (en tamazight : ⵛⴰⵕⴱⴰ, caṛba), est une soupe traditionnelle d'Afrique du Nord, des Balkans, de l'Europe de l'Est, de l'Asie centrale, du  Moyen-Orient, de l'Asie du Sud et du Tchad.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=238923729",
+      "formes": [
+        "chorba"
+      ]
+    },
+    {
+      "titre": "Poterie de Sejnane",
+      "phrase": "La poterie de Sejnane est un savoir-faire artisanal pratiqué dans la région de Sejnane en Tunisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=234054881",
+      "formes": [
+        "poterie de sejnane",
+        "potieres de sejnane",
+        "فخار سجنان"
+      ]
+    },
+    {
+      "titre": "Margoum",
+      "phrase": "Le margoum ou mergoum est un tissage de laine utilisé comme tapis de sol dont les origines sont arabo-berbères.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=233461175",
+      "formes": [
+        "mergoum",
+        "margoum",
+        "مرقوم"
+      ]
+    },
+    {
+      "titre": "Organisation internationale de la francophonie",
+      "phrase": "L’Organisation internationale de la francophonie (OIF) est une organisation intergouvernementale composée de 90 États ou gouvernements, qui sont pour la plupart d'anciens territoires de l'Empire colonial français.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241366554",
+      "formes": [
+        "organisation internationale de la francophonie",
+        "المنظمة الدولية للفرنكوفونية"
+      ]
+    },
+    {
+      "titre": "Francophonie",
+      "phrase": "La francophonie, également appelée monde francophone ou encore espace francophone, est l'ensemble des personnes et des institutions qui utilisent le français comme langue de première socialisation, langue d'usage, langue administrative, langue d'enseignement ou langue choisie.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241387099",
+      "formes": [
+        "francophonie",
+        "الفرنكوفونية",
+        "الفرانكفونية"
+      ]
+    },
+    {
+      "titre": "Léopold Sédar Senghor",
+      "phrase": "Léopold Sédar Senghor (), né le 9 octobre 1906 à Joal (Sénégal, AOF) et mort le 20 décembre 2001 à Verson, est un homme d'État sénégalais, poète, écrivain et premier président de la république du Sénégal.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=240784177",
+      "formes": [
+        "senghor",
+        "leopold sedar senghor",
+        "سنغور"
+      ]
+    },
+    {
+      "titre": "Narguilé",
+      "phrase": "Le narguilé, ou la chicha (ou encore hookah, mot hindi passé en anglais), est une pipe à eau utilisée pour fumer du tabac.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241296830",
+      "formes": [
+        "chicha",
+        "narguile",
+        "شيشة"
+      ]
+    },
+    {
+      "titre": "Souk",
+      "phrase": "Un souk (en arabe : سوق) est un marché forain éphémère du monde arabe, généralement hebdomadaire.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=228506671",
+      "formes": [
+        "souk",
+        "souks"
+      ]
+    },
+    {
+      "titre": "Protectorat français de Tunisie",
+      "phrase": "Le protectorat français de Tunisie (en arabe : الحماية الفرنسية في تونس, al-Ḥimāya al-Fransīya fī Tūnis) est institué par le traité du Bardo du 12 mai 1881 au terme d'une rapide conquête militaire.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=241245534",
+      "formes": [
+        "protectorat francais",
+        "الحماية الفرنسية"
+      ]
+    },
+    {
+      "titre": "Ghriba",
+      "phrase": "Les ghriba (« étrangère » en langue arabe) sont des synagogues particulières que l'on retrouve en plusieurs endroits d'Afrique du Nord.",
+      "url": "https://fr.wikipedia.org/w/index.php?oldid=204120268",
+      "formes": [
+        "ghriba",
+        "كنيس الغريبة"
       ]
     }
   ]
