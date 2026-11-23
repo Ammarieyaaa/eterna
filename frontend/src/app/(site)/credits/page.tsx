@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import genere from "@/lib/credits.genere.json";
 import { DONNEES, LOGICIELS, MODELES, POLICES, type Credit } from "@/lib/credits";
 
@@ -9,6 +10,17 @@ export const metadata: Metadata = {
 
 const lien = "rounded-sm text-encre underline underline-offset-2 hover:no-underline";
 
+/** Les rubriques, dans l'ordre de la page : on va droit à celle qu'on cherche. */
+const RUBRIQUES = [
+  { id: "archives", titre: "Archives" },
+  { id: "modeles", titre: "Modèles d'IA" },
+  { id: "donnees", titre: "Jeux de données" },
+  { id: "wikipedia", titre: "Textes de la fiche culturelle" },
+  { id: "photographies", titre: "Photographies" },
+  { id: "logiciels", titre: "Logiciels" },
+  { id: "polices", titre: "Polices et icônes" },
+];
+
 /** Crédits et licences : l'attribution demandée par CC BY, CC BY-SA et les licences libres. */
 export default function Credits() {
   return (
@@ -18,6 +30,18 @@ export default function Credits() {
         Eterna repose sur le travail d&apos;autres personnes. Voici ce que nous utilisons, qui l&apos;a fait, et sous
         quelle licence.
       </p>
+
+      <nav aria-label="Rubriques de la page" className="mt-6">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-petit">
+          {RUBRIQUES.map((r) => (
+            <li key={r.id}>
+              <a href={`#${r.id}`} className={lien}>
+                {r.titre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <Rubrique id="archives" titre="Les archives">
         <p className="text-corps text-secondaire">
@@ -50,15 +74,17 @@ export default function Credits() {
           Le reste de l&apos;article est omis ; dans les PDF, l&apos;arabe est affiché sans ses voyelles brèves.
           Chaque lien mène à la version citée, avec son historique.
         </p>
-        <ul className="mt-4 grid gap-x-8 gap-y-1.5 text-petit sm:grid-cols-2">
-          {genere.articles.map((article) => (
-            <li key={article.url}>
-              <a href={article.url} className={lien} target="_blank" rel="noopener noreferrer">
-                {article.titre}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Repli libelle={`Voir les ${genere.articles.length} articles`}>
+          <ul className="grid gap-x-8 gap-y-1.5 text-petit sm:grid-cols-2">
+            {genere.articles.map((article) => (
+              <li key={article.url}>
+                <a href={article.url} className={lien} target="_blank" rel="noopener noreferrer">
+                  {article.titre}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Repli>
       </Rubrique>
 
       <Rubrique id="photographies" titre="Photographies de l'accueil">
@@ -66,17 +92,19 @@ export default function Credits() {
           Images de décor, indiquées dans le domaine public par Wikimedia Commons. Ce ne sont pas des séquences
           d&apos;Eterna : elles ne sont pas vendues.
         </p>
-        <ul className="mt-4 flex flex-col gap-1.5 text-petit text-secondaire">
-          {genere.photos.map((photo) => (
-            <li key={photo.fichier}>
-              <a href={photo.url} className={lien} target="_blank" rel="noopener noreferrer">
-                {photo.fichier.replace(/\.jpg$/, "").replaceAll("-", " ")}
-              </a>
-              {" · "}
-              {photo.auteur}
-            </li>
-          ))}
-        </ul>
+        <Repli libelle={`Voir les ${genere.photos.length} photographies`}>
+          <ul className="flex flex-col gap-1.5 text-petit text-secondaire">
+            {genere.photos.map((photo) => (
+              <li key={photo.fichier}>
+                <a href={photo.url} className={lien} target="_blank" rel="noopener noreferrer">
+                  {photo.fichier.replace(/\.jpg$/, "").replaceAll("-", " ")}
+                </a>
+                {" · "}
+                {photo.auteur}
+              </li>
+            ))}
+          </ul>
+        </Repli>
       </Rubrique>
 
       <Rubrique id="logiciels" titre="Logiciels">
@@ -104,12 +132,32 @@ export default function Credits() {
 
 function Rubrique({ id, titre, children }: { id: string; titre: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className="mt-10">
+    <section id={id} aria-labelledby={`${id}-titre`} className="mt-10 scroll-mt-24">
       <h2 id={`${id}-titre`} className="mb-3 text-h3 font-semibold text-encre">
         {titre}
       </h2>
       {children}
     </section>
+  );
+}
+
+/**
+ * Longue liste repliée par défaut : les liens restent dans la page (l'attribution est
+ * due), mais n'en occupent plus la moitié. Un <details> natif s'ouvre au clavier.
+ */
+function Repli({ libelle, children }: { libelle: string; children: React.ReactNode }) {
+  return (
+    <details className="group mt-4 rounded-xl border border-bordure bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-3.5 text-corps font-medium text-encre hover:bg-fond focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre [&::-webkit-details-marker]:hidden">
+        {libelle}
+        <ChevronDown
+          aria-hidden="true"
+          className="size-5 shrink-0 text-secondaire transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          strokeWidth={1.75}
+        />
+      </summary>
+      <div className="border-t border-bordure px-5 py-4">{children}</div>
+    </details>
   );
 }
 
