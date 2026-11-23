@@ -435,7 +435,8 @@ def fusionner_sequences(
 
 
 @router.post("/{archive_id}/signature/code", status_code=status.HTTP_201_CREATED)
-@limiter.limit("5/minute")
+# Par heure aussi : chaque code redonne 5 essais, et chaque envoi est un e-mail.
+@limiter.limit("5/minute;20/hour")
 def demander_code(
     request: Request,
     archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
@@ -458,7 +459,9 @@ def demander_code(
 
 
 @router.post("/{archive_id}/signature", status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 def signer_et_publier(
+    request: Request,
     demande: DemandeSignature,
     archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
     utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],

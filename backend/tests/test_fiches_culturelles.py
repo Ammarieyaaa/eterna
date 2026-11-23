@@ -136,13 +136,14 @@ def test_sequence_non_visible_404(db, client):
     assert c.post(URL.format(uuid.uuid4())).status_code == 404
 
 
-def test_file_injoignable_503_sans_fiche(db, client):
+def test_file_injoignable_503_et_relancable(db, client):
     sequence = publier(db, ["On allait au souk."])
     c = client(_compte(db, "createur"))
     c.file.erreur = ConnectionError("redis arrêté")
     assert c.post(URL.format(sequence.id)).status_code == 503
     requete = select(FicheCulturelle).where(FicheCulturelle.sequence_id == sequence.id)
-    assert db.scalars(requete).all() == []
+    [fiche] = db.scalars(requete).all()
+    assert fiche.statut == "echec"
 
 
 def test_nouvel_essai_apres_un_echec(db, client):
