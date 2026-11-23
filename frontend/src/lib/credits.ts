@@ -38,7 +38,7 @@ export const LOGICIELS: Credit[] = [
   { nom: "argon2-cffi et SlowApi", auteur: "Hynek Schlawack, Laurent Savaete", usage: "mots de passe, limitation de débit", licence: "MIT", url: "https://github.com/hynek/argon2-cffi" },
   { nom: "PostgreSQL et pgvector", auteur: "PostgreSQL Global Development Group, Andrew Kane", usage: "base de données", licence: "Licence PostgreSQL", url: "https://www.postgresql.org/about/licence/" },
   { nom: "MinIO", auteur: "MinIO, Inc. (paquet Pigsty)", usage: "stockage des fichiers", licence: "AGPL 3.0", url: "https://github.com/minio/minio" },
-  { nom: "Redis 7.4", auteur: "Redis Ltd.", usage: "codes et file de tâches", licence: "RSALv2 ou SSPLv1 (code source disponible)", url: "https://redis.io/legal/licenses/" },
+  { nom: "Redis", auteur: "Redis Ltd.", usage: "codes et file de tâches", licence: "RSALv2 ou SSPLv1 (code source disponible)", url: "https://redis.io/legal/licenses/" },
   { nom: "Next.js, React et Tailwind CSS", auteur: "Vercel, Meta, Tailwind Labs", usage: "interface", licence: "MIT", url: "https://nextjs.org" },
 ];
 
