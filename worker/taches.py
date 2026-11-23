@@ -141,6 +141,20 @@ def etape_audio(ctx: Contexte) -> str:
     return "Son extrait (16 kHz, mono)."
 
 
+def langue_transcription(langues: list[str]) -> str | None:
+    """Langue donnée au modèle ; None : elle est détectée.
+
+    PX-08 : avec LinTO activé, une archive déclarée derja et arabe part en derja, sinon
+    Whisper la détecterait comme de l'arabe standard et LinTO ne servirait jamais.
+    """
+    if len(langues) == 1:
+        return langues[0]
+    if settings.linto_derja and {"derja", "aeb"} & set(langues):
+        if set(langues) <= {"derja", "aeb", "ar"}:
+            return "derja"
+    return None
+
+
 def etape_transcription(ctx: Contexte) -> str:
     from pipelines.transcription import transcrire_archive
 
@@ -149,7 +163,7 @@ def etape_transcription(ctx: Contexte) -> str:
         ctx.db,
         ctx.archive.id,
         str(ctx.audio),
-        langue=langues[0] if len(langues) == 1 else None,
+        langue=langue_transcription(langues),
     )
     return f"{nombre} passages transcrits, à relire."
 
