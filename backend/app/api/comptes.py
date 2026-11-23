@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.archives import magasin_codes
+from app.core.config import settings
 from app.core.db import get_db
 from app.core.limiter import limiter
 from app.core.security import (
@@ -33,7 +34,7 @@ from app.schemas.comptes import (
     MiseAJourUtilisateur,
     UtilisateurPublic,
 )
-from app.services import code_equipe, google, journal
+from app.services import code_equipe, google, journal, rattachement
 
 router = APIRouter(prefix="/comptes", tags=["comptes"])
 
@@ -313,6 +314,26 @@ def verifier_code_equipe(
 
 DUREE_ETAT_GOOGLE_S = 10 * 60
 DUREE_INSCRIPTION_GOOGLE_S = 15 * 60
+# Lie l'aller et le retour au même navigateur : sans lui, un lien de retour envoyé à une
+# victime la connecterait au compte de l'attaquant.
+COOKIE_GOOGLE = "eterna_google"
+
+
+def _lier_navigateur(reponse: Response, valeur: str, duree_s: int) -> None:
+    reponse.set_cookie(
+        key=COOKIE_GOOGLE,
+        value=hacher_jeton(valeur),
+        max_age=duree_s,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+        path="/",
+    )
+
+
+def _meme_navigateur(request: Request, valeur: str) -> bool:
+    recu = request.cookies.get(COOKIE_GOOGLE, "")
+    return secrets.compare_digest(recu.encode(), hacher_jeton(valeur).encode())
 
 
 def _vers_connexion(erreur: str) -> RedirectResponse:
@@ -335,7 +356,9 @@ def google_debut(
         {"nonce": nonce, "suite": google.suite_interne(suite)},
         DUREE_ETAT_GOOGLE_S,
     )
-    return RedirectResponse(google.url_autorisation(state, nonce), status_code=302)
+    reponse = RedirectResponse(google.url_autorisation(state, nonce), status_code=302)
+    _lier_navigateur(reponse, state, DUREE_ETAT_GOOGLE_S)
+    return reponse
 
 
 @router.get("/google/retour", summary="Retour de Google")
@@ -349,6 +372,9 @@ def google_retour(
     error: str | None = None,
 ) -> RedirectResponse:
     """Vérifie l'identité, puis connecte, ou envoie vers « Compléter l'inscription »."""
+    if state and not _meme_navigateur(request, state):
+        # Un retour venu d'un autre navigateur : on n'y touche pas.
+        return _vers_connexion("google")
     cle = f"eterna:google:etat:{state}" if state else None
     etat = magasin.lire(cle) if cle else None
     if cle:
@@ -370,11 +396,16 @@ def google_retour(
             {"email": identite.email, "nom": identite.nom, "suite": etat["suite"]},
             DUREE_INSCRIPTION_GOOGLE_S,
         )
-        return RedirectResponse(f"/inscription/google?jeton={jeton}", status_code=302)
+        reponse = RedirectResponse(
+            f"/inscription/google?jeton={jeton}", status_code=302
+        )
+        _lier_navigateur(reponse, jeton, DUREE_INSCRIPTION_GOOGLE_S)
+        return reponse
     if utilisateur.role == "admin":
         # L'équipe garde son mot de passe et son code de sécurité (A4).
         return _vers_connexion("google_equipe")
 
+    rattachement.securiser_premier_rattachement(db, utilisateur)
     session, jeton_session = creer_session(db, utilisateur.id, rester_connecte=False)
     journal.ecrire(
         db,
@@ -393,9 +424,13 @@ def google_retour(
     summary="Adresse et nom venus de Google, pour finir l'inscription",
 )
 def google_inscription_lire(
-    jeton: str, magasin: Annotated[Any, Depends(magasin_codes)]
+    request: Request, jeton: str, magasin: Annotated[Any, Depends(magasin_codes)]
 ) -> dict:
-    donnees = magasin.lire(f"eterna:google:inscription:{jeton}")
+    donnees = (
+        magasin.lire(f"eterna:google:inscription:{jeton}")
+        if _meme_navigateur(request, jeton)
+        else None
+    )
     if donnees is None:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND,
@@ -419,7 +454,7 @@ def google_inscription(
     db: Session = Depends(get_db),
 ) -> Utilisateur:
     cle = f"eterna:google:inscription:{body.jeton}"
-    donnees = magasin.lire(cle)
+    donnees = magasin.lire(cle) if _meme_navigateur(request, body.jeton) else None
     if donnees is None:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND,

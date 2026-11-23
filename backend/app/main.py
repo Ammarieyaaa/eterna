@@ -24,7 +24,14 @@ from app.api.telechargement import router as telechargement_router
 from app.core.config import settings
 from app.core.limiter import limiter
 
-app = FastAPI(title="Eterna", version="0.1.0")
+# En ligne, la carte de toutes les routes (admin compris) n'est pas publiée.
+app = FastAPI(
+    title="Eterna",
+    version="0.1.0",
+    docs_url=None if settings.cookie_secure else "/docs",
+    redoc_url=None if settings.cookie_secure else "/redoc",
+    openapi_url=None if settings.cookie_secure else "/openapi.json",
+)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

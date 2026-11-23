@@ -182,13 +182,6 @@ def demander(
         fiche.cree_le, fiche.prete_le = maintenant_utc(), None
         fiche.affirmations, fiche.sources = [], []
     db.flush()
-    try:
-        file.enqueue(TACHE_FICHE, str(fiche.id), job_timeout=900)
-    except Exception:  # noqa: BLE001 (Redis injoignable)
-        db.rollback()
-        raise HTTPException(
-            503, "La préparation n'a pas pu démarrer. Réessayez dans un instant."
-        ) from None
     journal.ecrire(
         db,
         acteur=str(utilisateur.id),
@@ -196,7 +189,15 @@ def demander(
         objet=sequence,
         details={"fiche_id": str(fiche.id)},
     )
+    # Validé avant la mise en file : le worker, très rapide, doit trouver la fiche.
     db.commit()
+    try:
+        file.enqueue(TACHE_FICHE, str(fiche.id), job_timeout=900)
+    except Exception:  # noqa: BLE001 (Redis injoignable)
+        message = "La préparation n'a pas pu démarrer. Réessayez dans un instant."
+        fiche.statut, fiche.remarque = "echec", message
+        db.commit()
+        raise HTTPException(503, message) from None
     db.refresh(fiche)
     return _vue(fiche)
 
