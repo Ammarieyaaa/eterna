@@ -11,6 +11,8 @@ sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
 pgvector==0.5.1
 faster-whisper==1.2.1
+# Moteur LinTO de la derja (PX-08), Apache-2.0.
+vosk==0.3.45
 # Découpage des phrases pour la traduction M2M-100 (P-04).
 sentencepiece==0.2.3
 scenedetect[opencv]==0.7.3

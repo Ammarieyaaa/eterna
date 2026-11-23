@@ -189,6 +189,18 @@ def transcripteur_whisper(nom: str) -> Transcripteur:
     return transcrire_extrait
 
 
+def transcripteur_pipeline() -> Transcripteur:
+    """Ce que fait le produit pour une archive en derja, quel que soit le moteur réglé."""
+    from pipelines.transcription import charger_modele, nom_modele, transcrire
+
+    modele = charger_modele(nom_modele("derja"))  # chargé avant le chronomètre
+
+    def transcrire_extrait(audio: Path, _brut: bytes) -> str:
+        return " ".join(s.texte for s in transcrire(str(audio), "derja", modele))
+
+    return transcrire_extrait
+
+
 def transcripteur_linto(dossier: Path) -> Transcripteur:
     """Modèle LinTO tunisien (Kaldi), lu avec Vosk, sans réseau."""
     try:
@@ -419,6 +431,11 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
         help="dossier vosk-model du modèle LinTO tunisien",
     )
     p.add_argument(
+        "--pipeline",
+        action="store_true",
+        help="le pipeline tel qu'il est réglé pour la derja (LINTO_DERJA, WHISPER_MODELE_DERJA)",
+    )
+    p.add_argument(
         "--sortie", type=Path, help="dossier hors du dépôt pour le détail JSON"
     )
     p.add_argument(
@@ -437,9 +454,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.telecharger_linto:
         print(f"Modèle LinTO prêt : {telecharger_linto(args.telecharger_linto)}")
         return 0
-    if not args.corpus or not (args.whisper or args.linto):
+    if not args.corpus or not (args.whisper or args.linto or args.pipeline):
         print(
-            "Il faut --corpus et au moins un modèle (--whisper ou --linto). Voir --help.",
+            "Il faut --corpus et au moins un modèle (--whisper, --linto ou --pipeline). Voir --help.",
             file=sys.stderr,
         )
         return 2
@@ -456,6 +473,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.linto:
         modeles.append(
             (f"LinTO {MODELE_LINTO} (Vosk)", lambda: transcripteur_linto(args.linto))
+        )
+
+    if args.pipeline:
+        from pipelines.transcription import nom_modele
+
+        modeles.append(
+            (f"Pipeline derja ({nom_modele('derja')})", transcripteur_pipeline)
         )
 
     resultats = []
