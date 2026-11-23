@@ -1,9 +1,10 @@
 """Pipeline P-05 : proposition de prix par l'IA.
 
 Formule transparente :
-  - Base : 60 DT (60 000 millimes)
-  - Facteur durée : < 30 s → ×0,7 | 30-60 s → ×1,0 | > 60 s → ×1,3
-  - Facteur époque : avant 1960 → ×1,4 | 1960-1980 → ×1,2 | 1980-2000 → ×1,0 | après → ×0,9
+  - Base : 30 DT (30 000 millimes), soit 15 à 47 DT selon la séquence (60 DT avant le
+    23 novembre 2026 : jugé trop cher par l'équipe pour le public visé)
+  - Facteur durée : < 30 s → ×0,7 | 30-60 s → ×1,0 | > 60 s → ×1,2
+  - Facteur époque : avant 1960 → ×1,3 | 1960-1980 → ×1,2 | 1980-2000 → ×1,0 | après → ×0,9
   - Facteur concurrence : 0 proche → ×1,0 | 1-5 → ×0,9 | > 5 → ×0,8
   - Réseaux = 45 % du documentaire, arrondi au dinar
   - Éducation = 0 (toujours gratuit)
@@ -26,20 +27,20 @@ from sqlalchemy.orm import Session
 
 # ─── Constantes ────────────────────────────────────────────────────────────────
 
-PRIX_BASE_MILLIMES = 60_000  # 60 DT
+PRIX_BASE_MILLIMES = 30_000  # 30 DT
 
 # Facteurs durée (secondes)
 SEUIL_DUREE_COURTE = 30
 SEUIL_DUREE_LONGUE = 60
 FACTEUR_DUREE_COURTE = 0.7
 FACTEUR_DUREE_NORMALE = 1.0
-FACTEUR_DUREE_LONGUE = 1.3
+FACTEUR_DUREE_LONGUE = 1.2
 
 # Facteurs époque (année de tournage)
 SEUIL_EPOQUE_TRES_ANCIENNE = 1960
 SEUIL_EPOQUE_ANCIENNE = 1980
 SEUIL_EPOQUE_RECENTE = 2000
-FACTEUR_TRES_ANCIEN = 1.4
+FACTEUR_TRES_ANCIEN = 1.3
 FACTEUR_ANCIEN = 1.2
 FACTEUR_MODERNE = 1.0
 FACTEUR_RECENT = 0.9
@@ -236,7 +237,7 @@ def proposer_prix_archive(db: Session, archive_id: uuid.UUID) -> int:
         objet=archive,
         details={
             "sequences": len(sequences),
-            "formule": "60 DT × durée × époque × séquences proches publiées",
+            "formule": "30 DT × durée × époque × séquences proches publiées",
             "valides": False,  # l'archiveur valide en C9 (règle 8)
         },
     )

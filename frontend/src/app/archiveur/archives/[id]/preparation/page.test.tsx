@@ -52,7 +52,12 @@ describe("C4 · préparation", () => {
     expect(lignes[0]).toHaveTextContent("Votre fichier est gardé tel quel.");
     expect(lignes[0]).toHaveTextContent("Terminé");
     expect(lignes[1]).toHaveTextContent("12 séquences trouvées.");
-    expect(screen.getByRole("progressbar", { name: "Sous-titres traduits" })).toHaveAttribute("aria-valuenow", "64");
+    // Pas de pourcentage figé : l'étape en cours est annoncée « En cours d'exécution ».
+    const barre = screen.getByRole("progressbar", { name: "Sous-titres traduits" });
+    expect(barre).not.toHaveAttribute("aria-valuenow");
+    expect(barre).toHaveAttribute("aria-valuetext", "En cours d'exécution");
+    expect(screen.getByText("En cours d'exécution")).toBeInTheDocument();
+    expect(screen.queryByText("0 %")).not.toBeInTheDocument();
     expect(lignes[3]).toHaveTextContent("En attente");
   });
 

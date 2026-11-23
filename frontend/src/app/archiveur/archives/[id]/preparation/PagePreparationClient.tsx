@@ -225,16 +225,15 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
         {e.statut === "en_attente" && <span className="text-petit text-secondaire">{t("etape_en_attente")}</span>}
         {enCours && (
           <div>
-            <span className="text-petit font-medium text-alerte">{e.progression} %</span>
+            {/* Une étape ne donne pas son avancement : pas de pourcentage figé à 0 %. */}
+            <span className="text-petit font-medium text-alerte">En cours d&apos;exécution</span>
             <div
               role="progressbar"
               aria-label={e.libelle}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={e.progression}
+              aria-valuetext="En cours d'exécution"
               className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface"
             >
-              <div className="h-full bg-encre" style={{ width: `${e.progression}%` }} />
+              <div className="h-full w-1/3 bg-encre motion-safe:animate-pulse" />
             </div>
           </div>
         )}
