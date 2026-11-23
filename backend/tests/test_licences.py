@@ -894,3 +894,67 @@ def test_telechargement_refuse_apres_expiration(db):
     assert licence.statut == "expiree"
     with pytest.raises(telechargement.TelechargementRefuse, match="se renouvelle"):
         telechargement.verifier_droit(licence)
+
+
+# ---------------------------------------------------------------------------
+# Licence éducation refusée par l'archiveur au dépôt
+# ---------------------------------------------------------------------------
+
+
+def _sans_education(db: Session, prix_millimes: int = 90_000) -> Sequence:
+    from app.models import Archive
+
+    seq = _sequence_publiee(db, prix_millimes)
+    db.get(Archive, seq.archive_id).education_gratuite = False
+    db.flush()
+    return seq
+
+
+def test_education_fermee_refusee_partout(db):
+    """Devis, licence et demande éducation refusés ; les usages payants restent ouverts."""
+    createur = _utilisateur(db)
+    seq = _sans_education(db)
+    try:
+        client = _client(db, createur)
+        devis = client.post(
+            "/licences/devis", json={"sequence_id": str(seq.id), "usage": "education"}
+        )
+        assert devis.status_code == 409
+        assert "ne propose pas de licence éducation" in devis.json()["detail"]
+        demande = client.post(
+            "/licences/education",
+            data={
+                "sequence_id": str(seq.id),
+                "etablissement": "INSAT Tunis",
+                "statut_personne": "Enseignant-chercheur",
+                "projet": "Projet de recherche",
+            },
+        )
+        assert demande.status_code == 409
+        payant = client.post(
+            "/licences/devis",
+            json={"sequence_id": str(seq.id), "usage": "documentaire"},
+        )
+        assert payant.status_code == 200, payant.text
+    finally:
+        app.dependency_overrides.clear()
+    with pytest.raises(svc.EducationFermee):
+        svc.creer_licence(db, createur, seq.id, "education", True)
+
+
+def test_fiche_et_recherche_suivent_le_choix(db):
+    from app.services import recherche
+
+    ouverte, fermee = _sequence_publiee(db), _sans_education(db)
+    try:
+        client = _client(db, _utilisateur(db))
+        assert (
+            client.get(f"/sequences/{ouverte.id}").json()["gratuit_education"] is True
+        )
+        assert (
+            client.get(f"/sequences/{fermee.id}").json()["gratuit_education"] is False
+        )
+    finally:
+        app.dependency_overrides.clear()
+    conditions, _ = recherche._conditions(recherche.Filtres(usage="education"))
+    assert "a.education_gratuite" in conditions

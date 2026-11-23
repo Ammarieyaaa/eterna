@@ -46,7 +46,7 @@
       },
       {
         "titre": "Choisissez votre licence",
-        "texte": "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation, sur justificatif."
+        "texte": "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation si l'archiveur l'autorise, sur justificatif."
       },
       {
         "titre": "Téléchargez la séquence",
@@ -66,7 +66,7 @@
       },
       {
         "nom": "Éducation",
-        "detail": "Gratuit, sur justificatif"
+        "detail": "Gratuit si l'archiveur l'autorise, sur justificatif"
       }
     ],
     "fragment_fichiers": [
@@ -236,6 +236,8 @@
   "inscription": {
     "titre": "Créer un compte",
     "sous_titre": "Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser les vôtres.",
+    "titre_google": "Compléter votre inscription",
+    "sous_titre_google": "Votre adresse est vérifiée par Google. Choisissez votre profil et acceptez les conditions pour terminer.",
     "votre_profil": "Votre profil",
     "cherche_archives": "Je cherche des archives",
     "cherche_archives_desc": "Créateur, monteur, réalisateur",
@@ -243,6 +245,7 @@
     "depose_archives_desc": "Fonds, médias, cinémathèques",
     "nom": "Nom complet",
     "email": "E-mail",
+    "verifiee_google": "Vérifiée par Google",
     "mot_de_passe": "Mot de passe",
     "organisation": "Organisation ou fonds d'archives",
     "telephone": "Numéro de téléphone",
@@ -257,11 +260,14 @@
     "se_connecter": "Se connecter",
     "reessayer": "Réessayer",
     "erreur_email": "Adresse e-mail invalide. Exemple : nom@exemple.com",
-    "erreur_email_existant": "Cette adresse e-mail est déjà utilisée."
+    "erreur_email_existant": "Cette adresse e-mail est déjà utilisée.",
+    "ou": "ou"
   },
   "pied_de_page": {
     "conditions": "Conditions d'utilisation",
     "confidentialite": "Confidentialité",
+    "verifier_document": "Vérifier un document",
+    "credits": "Crédits",
     "nous_ecrire": "Nous écrire",
     "droits_reserves": "© 2026 Eterna"
   },

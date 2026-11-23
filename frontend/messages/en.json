@@ -46,7 +46,7 @@
       },
       {
         "titre": "Choose your licence",
-        "texte": "By intended use: documentary, coursework, or social media. Free for education, with proof."
+        "texte": "By intended use: documentary, coursework, or social media. Free for education if the archive holder allows it, with proof."
       },
       {
         "titre": "Download the sequence",
@@ -66,7 +66,7 @@
       },
       {
         "nom": "Education",
-        "detail": "Free, with proof"
+        "detail": "Free if the archive holder allows it, with proof"
       }
     ],
     "fragment_fichiers": [
@@ -236,6 +236,8 @@
   "inscription": {
     "titre": "Create an account",
     "sous_titre": "Join Eterna to access audiovisual archives or showcase your own.",
+    "titre_google": "Complete your sign-up",
+    "sous_titre_google": "Your address is verified by Google. Choose your profile and accept the terms to finish.",
     "votre_profil": "Your profile",
     "cherche_archives": "I am looking for archives",
     "cherche_archives_desc": "Creator, editor, filmmaker",
@@ -243,6 +245,7 @@
     "depose_archives_desc": "Archives, media, cinematheques",
     "nom": "Full name",
     "email": "Email",
+    "verifiee_google": "Verified by Google",
     "mot_de_passe": "Password",
     "organisation": "Organisation or archive collection",
     "telephone": "Phone number",
@@ -257,11 +260,14 @@
     "se_connecter": "Sign in",
     "reessayer": "Retry",
     "erreur_email": "Invalid email address. Example: name@example.com",
-    "erreur_email_existant": "This email address is already in use."
+    "erreur_email_existant": "This email address is already in use.",
+    "ou": "or"
   },
   "pied_de_page": {
     "conditions": "Terms of use",
     "confidentialite": "Privacy",
+    "verifier_document": "Verify a document",
+    "credits": "Credits",
     "nous_ecrire": "Contact us",
     "droits_reserves": "© 2026 Eterna"
   },

@@ -177,6 +177,39 @@ describe("PageInscriptionClient – Inscription (A2)", () => {
     expect(routerRefreshMock).toHaveBeenCalled();
   });
 
+  it("après Google : adresse en lecture seule, sans mot de passe, envoie le jeton", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, "creer").mockResolvedValueOnce({
+      id: "uuid-g",
+      email: "nadia@exemple.org",
+      nom: "Nadia Benali",
+      role: "createur",
+    });
+
+    render(<PageInscriptionClient google={{ jeton: "jeton-1", email: "nadia@exemple.org", nom: "Nadia Benali" }} />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Compléter votre inscription");
+    expect(screen.getByLabelText(/E-mail/i)).toHaveValue("nadia@exemple.org");
+    expect(screen.getByLabelText(/E-mail/i)).toHaveAttribute("readonly");
+    expect(screen.queryByLabelText(/Mot de passe/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Continuer avec Google/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: /conditions d'utilisation/i }));
+    await user.click(screen.getByRole("checkbox", { name: /politique de confidentialité/i }));
+    await user.click(screen.getByRole("button", { name: "Créer mon compte" }));
+
+    expect(api.creer).toHaveBeenCalledWith("/comptes/google/inscription", {
+      jeton: "jeton-1",
+      nom: "Nadia Benali",
+      role: "createur",
+      conditions_acceptees: true,
+      organisation: null,
+      telephone: null,
+      garantit_droits: false,
+    });
+    expect(routerPushMock).toHaveBeenCalledWith("/");
+  });
+
   it("inscrit un archiveur et redirige vers /archiveur", async () => {
     const user = userEvent.setup();
     vi.spyOn(api, "creer").mockResolvedValueOnce({

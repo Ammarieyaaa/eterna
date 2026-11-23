@@ -37,6 +37,7 @@ services:
     image: caddy:2.8-alpine
     restart: unless-stopped
     depends_on: [api, web, minio]
+    networks: [facade, fichiers]
     ports:
       - "80:80"
       - "443:443"

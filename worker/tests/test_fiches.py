@@ -3,6 +3,7 @@
 import json
 import urllib.error
 import uuid
+from pathlib import Path
 
 import pytest
 from app.models import Archive, Journal, Segment, Sequence, Utilisateur
@@ -119,6 +120,33 @@ def test_reponse_invalide_rejetee(reponse):
     assert lire_fiche(reponse, TRANSCRIPTION, 1979) is None
 
 
+@pytest.mark.parametrize(
+    "champs",
+    [
+        # Coupures réelles relevées en base : la limite du schéma ferme la chaîne.
+        {"titre": "Durant les années 20 à Tunis, le narrateur s'est livré à des"},
+        {"titre": ("mot " * 15)},  # 60 avec l'espace de fin, 59 une fois nettoyé
+        {"description": ("Il raconte la ville. " * 20)[:388] + " et il y avait"},
+        {"description": "y" * 398},
+    ],
+)
+def test_texte_coupe_a_la_limite_rejete(champs):
+    assert lire_fiche(_reponse(**champs), TRANSCRIPTION, 1979) is None
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [
+        {"titre": "Un poème sur la différence entre le fanatisme et la réalité"},  # 59
+        {"description": "y" * 398 + "."},
+        {"description": "y" * 397 + " !"},
+        {"description": "Un témoin évoque la ville"},  # courte, sans point : gardée
+    ],
+)
+def test_texte_long_mais_complet_garde(champs):
+    assert lire_fiche(_reponse(**champs), TRANSCRIPTION, 1979) is not None
+
+
 def test_annee_inventee_rejetee_regle_7():
     # 1962 n'est ni dite dans la transcription, ni donnée par l'archiviste.
     assert lire_fiche(_reponse(titre="Marseille en 1962"), TRANSCRIPTION, 1979) is None
@@ -202,6 +230,47 @@ def test_sequence_validee_non_touchee_et_sans_parole_sourcee(db):
     assert muette.titre == f"{archive.titre}, partie {muette.numero}"
     assert archive.titre in muette.description
     assert "Aucune parole transcrite" in muette.description
+
+
+# --- Propositions gardées pour la mesure (M-05) --------------------------------------
+
+
+def test_proposition_gardee_meme_si_l_archiveur_corrige(db):
+    archive, [redigee, muette] = _archive(db, sequences=2)
+    for g in db.scalars(select(Segment).where(Segment.sequence_id == muette.id)):
+        db.delete(g)
+    db.flush()
+    assert proposer_fiches(db, archive.id, Generateur([_reponse()])) == 2
+    propose = redigee.titre
+
+    # L'archiveur corrige en C6, puis signe.
+    redigee.titre = "Henri Tasso, maire"
+    redigee.statut = muette.statut = "publiee"
+    db.flush()
+
+    ligne = db.scalars(
+        select(Journal).where(
+            Journal.objet_id == str(archive.id), Journal.action == "titres_proposes"
+        )
+    ).one()
+    gardees = {p["sequence_id"]: p for p in ligne.details["propositions"]}
+    assert gardees[str(redigee.id)]["titre"] == propose
+    assert gardees[str(redigee.id)]["par_ia"] is True
+    assert gardees[str(muette.id)]["par_ia"] is False
+
+    # La requête de la mesure retrouve la proposition et la version signée.
+    sql = (
+        Path(__file__).resolve().parents[2] / "scripts" / "mesure_titres.sql"
+    ).read_text(encoding="utf-8")
+    requete = sql[sql.index("WITH derniere") : sql.rindex(") TO STDOUT")]
+    lignes = {
+        str(r.sequence_id): r
+        for r in db.connection().exec_driver_sql(requete.replace("%", "%%")).all()
+    }
+    assert lignes[str(redigee.id)].titre_propose == propose
+    assert lignes[str(redigee.id)].titre_valide == "Henri Tasso, maire"
+    assert lignes[str(redigee.id)].par_ia == "true"
+    assert lignes[str(muette.id)].par_ia == "false"
 
 
 # --- Appel au serveur et étape du pipeline ---------------------------------------------

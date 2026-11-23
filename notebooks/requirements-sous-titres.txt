@@ -1,0 +1,3 @@
+# Outil de la mesure M-04 (chrF) — version exacte figée. Pas dans l'image du worker :
+# on l'installe seulement le temps de la mesure (voir docs/mesures/sous-titres-et-titres.md).
+sacrebleu==2.6.0

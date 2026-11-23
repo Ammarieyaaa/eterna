@@ -46,7 +46,7 @@
       },
       {
         "titre": "Tànnal sa licence",
-        "texte": "Ni nga koy jëfandikoo: documentaire, jang o mbaa réseaux sociaux. Baax na ci njàngale bu am justificatif."
+        "texte": "Ni nga koy jëfandikoo: documentaire, jang o mbaa réseaux sociaux. Baax na ci njàngale su ki moom archive bi nangoo, bu am justificatif."
       },
       {
         "titre": "Yebal séquence bi",
@@ -66,7 +66,7 @@
       },
       {
         "nom": "Éducation",
-        "detail": "Gratuit, bu am justificatif"
+        "detail": "Gratuit su ki moom archive bi nangoo, bu am justificatif"
       }
     ],
     "fragment_fichiers": [
@@ -236,6 +236,8 @@
   "inscription": {
     "titre": "Sos sàqum",
     "sous_titre": "Bokk ci Eterna ngir jot ci dencukaay yi mbaa fésal say dencukaay.",
+    "titre_google": "Matal sa bindu",
+    "sous_titre_google": "Google seetlu na sa adrees. Tànnal sa profil te nangu conditions yi ngir matal.",
     "votre_profil": "Sa profil",
     "cherche_archives": "Mangi seet ay dencukaay",
     "cherche_archives_desc": "Sosal, monteur, réalisateur",
@@ -243,6 +245,7 @@
     "depose_archives_desc": "Fonds, médias, cinémathèques",
     "nom": "Sant ak tur",
     "email": "Imel",
+    "verifiee_google": "Google seetlu na ko",
     "mot_de_passe": "Mot de passe",
     "organisation": "Organisation mbaa dencukaay",
     "telephone": "Nimeero téléphone",
@@ -257,11 +260,14 @@
     "se_connecter": "Dugg",
     "reessayer": "Jéemat",
     "erreur_email": "Adrès imel bi baaxul. Nijeele: nom@exemple.com",
-    "erreur_email_existant": "Adrès imel bi jëfandikoo nañu ko."
+    "erreur_email_existant": "Adrès imel bi jëfandikoo nañu ko.",
+    "ou": "mbaa"
   },
   "pied_de_page": {
     "conditions": "Conditions d'utilisation",
     "confidentialite": "Confidentialité",
+    "verifier_document": "Seet ab dokimaa",
+    "credits": "Crédits",
     "nous_ecrire": "Bind leen",
     "droits_reserves": "© 2026 Eterna"
   },

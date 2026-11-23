@@ -9,7 +9,7 @@
 - Règle 8 : seulement si l'archiveur a coché l'option ; tout reste « Proposé par l'IA »
   (badge de C6) jusqu'à sa validation. Une séquence déjà validée n'est jamais touchée.
 
-Réponse invalide (JSON cassé, trop long, année inventée) : la séquence reste « À écrire »,
+Réponse invalide (JSON cassé, trop long, coupé, année inventée) : la séquence reste « À écrire »,
 sans erreur. Modèle injoignable : l'étape se termine sans proposition, l'archiveur écrit.
 """
 
@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session
 
 TITRE_MAX = 60
 DESCRIPTION_MAX = 400
+MARGE_COUPE = 5  # caractères perdus en retirant espaces et guillemets en bout de texte
 MOTS_CLES = 5
 TRANSCRIPTION_MAX = 3000  # caractères envoyés au modèle (contexte de 4096 jetons)
 
@@ -147,8 +148,23 @@ def _recopie(description: str, transcription: str, seuil: float = 0.6) -> bool:
     return sum(s in source for s in suites) / len(suites) >= seuil
 
 
+def _coupe(titre_brut: str, description: str) -> bool:
+    """Vrai si la limite du schéma a arrêté le modèle au milieu de sa phrase.
+
+    La grammaire JSON ferme la chaîne à la limite : le texte coupé reste du JSON valide.
+    Un titre n'a pas de point final : seul un titre qui atteint la limite (espace de fin
+    comprise) est coupé. Une description l'est près de la limite, sans fin de phrase.
+    """
+    if len(titre_brut) >= TITRE_MAX:
+        return True
+    fin = description.rstrip("»\"') ")
+    return len(description) >= DESCRIPTION_MAX - MARGE_COUPE and not fin.endswith(
+        (".", "!", "?", "…", "؟")
+    )
+
+
 def lire_fiche(texte: str, transcription: str, annee: int | None) -> Fiche | None:
-    """Valide la réponse du modèle. None si elle est invalide ou invente une année."""
+    """Valide la réponse du modèle. None si elle est invalide, coupée, ou invente une année."""
     try:
         d = json.loads(texte)
     except (TypeError, ValueError):
@@ -161,6 +177,8 @@ def lire_fiche(texte: str, transcription: str, annee: int | None) -> Fiche | Non
     if not titre or not description or not isinstance(mots, list):
         return None
     if len(titre) > TITRE_MAX or len(description) > DESCRIPTION_MAX:
+        return None
+    if _coupe(str(d.get("titre") or ""), description):
         return None
     mots_cles = list(
         dict.fromkeys(str(m).strip().lower() for m in mots if str(m).strip())
@@ -200,6 +218,15 @@ def fiche_sans_parole(sequence: Sequence, archive: Archive) -> None:
     )
 
 
+def _proposition(sequence: Sequence, *, par_ia: bool) -> dict:
+    return {
+        "sequence_id": str(sequence.id),
+        "titre": sequence.titre,
+        "description": sequence.description,
+        "par_ia": par_ia,
+    }
+
+
 def proposer_fiches(
     db: Session, archive_id: uuid.UUID, generer: Generateur | None = None
 ) -> int:
@@ -223,6 +250,9 @@ def proposer_fiches(
         )
     )
     retenues = rejetees = 0
+    # M-05 : la correction de l'archiveur (C6) écrase le titre de la séquence. On garde
+    # ce qui a été proposé, pour mesurer ce qu'il garde, retouche ou réécrit.
+    propositions: list[dict] = []
     for sequence in sequences:
         if "titres" in (sequence.validations or {}):
             continue  # validée par l'archiveur : on n'y touche plus
@@ -239,6 +269,7 @@ def proposer_fiches(
             # rien inventer (règle 7). On propose quand même un titre tiré de ce qui est
             # connu (titre, lieu, année de l'archive, minutage), à vérifier en C6.
             fiche_sans_parole(sequence, archive)
+            propositions.append(_proposition(sequence, par_ia=False))
             retenues += 1
             continue
         annee = sequence.annee or archive.annee
@@ -253,6 +284,7 @@ def proposer_fiches(
         sequence.titre = fiche.titre
         sequence.description = fiche.description
         sequence.mots_cles = fiche.mots_cles
+        propositions.append(_proposition(sequence, par_ia=True))
         retenues += 1
     db.flush()
     journal.ecrire(
@@ -265,6 +297,7 @@ def proposer_fiches(
             "rejetees": rejetees,
             "modele": f"{settings.llm_depot}/{settings.llm_fichier}",
             "valides": False,
+            "propositions": propositions,
         },
     )
     return retenues

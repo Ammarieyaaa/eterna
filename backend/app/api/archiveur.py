@@ -6,12 +6,21 @@ celle enregistrée sur chaque licence par l'API (règle 11 : 70 %).
 """
 
 import io
+import logging
 import re
 import uuid
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -22,8 +31,9 @@ from app.core.security import exiger_role, verifier_mot_de_passe
 from app.models import Archive, Licence, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.signatures import Attestation
-from app.services import journal, stockage
+from app.services import courriel, journal, stockage
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/archiveur", tags=["archiveur"])
 
 Archiveur = Annotated[Utilisateur, Depends(exiger_role("archiveur"))]
@@ -252,6 +262,8 @@ class MiseAJourVirements(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     rib: str | None = Field(default=None, max_length=40)
+    # Exigé pour changer de RIB : une session volée ne suffit pas à détourner les virements.
+    mot_de_passe: str | None = Field(default=None, max_length=128)
     frequence_virement: Literal["mensuel", "trimestriel"] | None = None
 
 
@@ -298,13 +310,43 @@ def parametres(utilisateur: Archiveur, db: Base) -> ParametresArchiveur:
     return _parametres(db, utilisateur)
 
 
+def _prevenir_changement_rib(adresse: str, fin: str) -> None:
+    try:
+        courriel.envoyer(
+            adresse,
+            "Votre compte bancaire Eterna a changé",
+            "Bonjour,\n\n"
+            f"Vos virements Eterna iront désormais sur le compte se terminant par {fin}.\n\n"
+            "Si vous n'êtes pas à l'origine de ce changement, changez votre mot de passe "
+            "et écrivez à l'équipe Eterna tout de suite.\n\n— Eterna\n",
+        )
+    except courriel.EnvoiCourrielImpossible:
+        logger.warning("Alerte de changement de RIB non envoyée.")
+
+
 @router.patch("/parametres", response_model=ParametresArchiveur)
+@limiter.limit("10/minute")
 def modifier_virements(
-    corps: MiseAJourVirements, utilisateur: Archiveur, db: Base
+    request: Request,
+    corps: MiseAJourVirements,
+    arriere_plan: BackgroundTasks,
+    utilisateur: Archiveur,
+    db: Base,
 ) -> ParametresArchiveur:
     """Compte bancaire et fréquence des virements ; le changement va au journal."""
     if corps.rib is not None:
-        utilisateur.rib = rib_normalise(corps.rib)
+        rib = rib_normalise(corps.rib)
+        if not corps.mot_de_passe or not verifier_mot_de_passe(
+            utilisateur.mot_de_passe_hash, corps.mot_de_passe
+        ):
+            raise HTTPException(
+                400,
+                "Le mot de passe est incorrect : il est demandé pour changer de compte "
+                "bancaire. Inscrit avec Google ? Choisissez-en un avec « Mot de passe oublié ».",
+            )
+        utilisateur.rib = rib
+        if courriel.configure():
+            arriere_plan.add_task(_prevenir_changement_rib, utilisateur.email, rib[-4:])
     if corps.frequence_virement is not None:
         utilisateur.frequence_virement = corps.frequence_virement
     journal.ecrire(

@@ -3,8 +3,9 @@
 Sécurité :
 - « Mot de passe oublié » répond toujours la même chose : on ne révèle pas si une adresse
   a un compte. Le lien est à usage unique, valable 30 minutes ; seule son empreinte est
-  stockée. Aucun service d'e-mail n'est branché dans ce prototype : le lien est inscrit
-  dans les journaux du serveur (logger `eterna.courriel`), jamais renvoyé au navigateur.
+  stockée. Il part par e-mail (SMTP_*). Sans e-mail configuré, et hors ligne seulement
+  (sans HTTPS), il est inscrit dans les journaux du serveur (logger `eterna.courriel`).
+  Il n'est jamais renvoyé au navigateur.
 - Changer ou réinitialiser le mot de passe ferme les autres sessions.
 - Supprimer son compte demande le mot de passe ; les licences sont gardées (comptabilité
   des archiveurs) mais détachées de toute donnée personnelle.
@@ -15,7 +16,15 @@ import uuid
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import delete, select, update
@@ -44,7 +53,7 @@ from app.models import (
 )
 from app.models import Session as SessionModel
 from app.models.base import maintenant_utc
-from app.services import journal, stockage
+from app.services import courriel, journal, stockage
 
 router = APIRouter(prefix="/comptes", tags=["comptes"])
 Base = Annotated[Session, Depends(get_db)]
@@ -87,10 +96,27 @@ def _fermer_sessions(
     db.execute(requete)
 
 
+def _envoyer_lien(adresse: str, lien: str) -> None:
+    try:
+        courriel.envoyer(
+            adresse,
+            "Votre nouveau mot de passe Eterna",
+            "Bonjour,\n\n"
+            f"Pour choisir un nouveau mot de passe Eterna : {lien}\n\n"
+            f"Ce lien ne sert qu'une fois, pendant {int(DUREE_LIEN.total_seconds() // 60)} "
+            "minutes. Si vous n'avez rien demandé, ignorez ce message.\n\n— Eterna\n",
+        )
+    except courriel.EnvoiCourrielImpossible:
+        logger.warning("Lien de réinitialisation non envoyé (e-mail indisponible).")
+
+
 @router.post("/mot-de-passe-oublie", status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("5/hour")
 def mot_de_passe_oublie(
-    request: Request, corps: DemandeReinitialisation, db: Base
+    request: Request,
+    corps: DemandeReinitialisation,
+    arriere_plan: BackgroundTasks,
+    db: Base,
 ) -> dict:
     """Prépare un lien de réinitialisation. Même réponse que le compte existe ou non."""
     utilisateur = db.scalar(
@@ -113,13 +139,21 @@ def mot_de_passe_oublie(
         )
         db.commit()
         origine = (settings.liste_origines or ["http://localhost:3000"])[0]
-        # Pas de service d'e-mail dans le prototype : le lien va aux journaux du serveur.
-        journal_courriel.warning(
-            "Lien de réinitialisation pour %s : %s/mot-de-passe/nouveau?jeton=%s",
-            utilisateur.email,
-            origine,
-            jeton,
-        )
+        if courriel.configure():
+            # Après la réponse : le temps de réponse ne révèle pas si le compte existe.
+            arriere_plan.add_task(
+                _envoyer_lien,
+                utilisateur.email,
+                f"{origine}/mot-de-passe/nouveau?jeton={jeton}",
+            )
+        elif not settings.cookie_secure:
+            # En local seulement : en ligne, lire les journaux donnerait tous les comptes.
+            journal_courriel.warning(
+                "Lien de réinitialisation pour %s : %s/mot-de-passe/nouveau?jeton=%s",
+                utilisateur.email,
+                origine,
+                jeton,
+            )
     return {"statut": "envoye"}
 
 
