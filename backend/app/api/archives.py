@@ -103,6 +103,7 @@ def deposer(
     options: Annotated[str | None, Form(description="Options de l'IA, en JSON")] = None,
     droits_detenus: Annotated[bool, Form()] = False,
     accord_personnes: Annotated[bool, Form()] = False,
+    education_gratuite: Annotated[bool, Form()] = True,
     formulaires_accord: Annotated[list[UploadFile] | None, File()] = None,
 ) -> Archive:
     """Dépose une archive : original intact, empreinte, options, puis préparation."""
@@ -146,6 +147,7 @@ def deposer(
         options_ia=options_ia.model_dump(),
         droits_detenus=droits_detenus,
         accord_personnes=accord_personnes,
+        education_gratuite=education_gratuite,
     )
     db.add(archive)
     db.flush()
@@ -164,6 +166,7 @@ def deposer(
             "formulaires_accord": cles_formulaires,
             "droits_detenus": droits_detenus,
             "accord_personnes": accord_personnes,
+            "education_gratuite": education_gratuite,
         },
     )
     db.commit()

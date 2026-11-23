@@ -329,3 +329,21 @@ def test_mes_archives_recherche(db, connecte):
 
     res_vide = client.get("/archives?q=InexistantXYZ").json()
     assert res_vide == []
+
+
+@ffmpeg_absent
+@pytest.mark.parametrize(
+    ("champ", "attendu"), [({}, True), ({"education_gratuite": "false"}, False)]
+)
+def test_education_gratuite_choisie_au_depot(db, connecte, tmp_path, champ, attendu):
+    archiveur = _utilisateur(db, "archiveur")
+
+    reponse = _deposer(connecte(archiveur), _media(tmp_path), **champ)
+
+    assert reponse.status_code == 201, reponse.text
+    assert reponse.json()["education_gratuite"] is attendu  # cochée par défaut
+    assert (
+        db.get(Archive, uuid.UUID(reponse.json()["id"])).education_gratuite is attendu
+    )
+    ligne = db.query(Journal).filter_by(objet_id=reponse.json()["id"]).one()
+    assert ligne.details["education_gratuite"] is attendu

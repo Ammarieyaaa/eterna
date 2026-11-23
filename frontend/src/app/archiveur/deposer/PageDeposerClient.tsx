@@ -75,6 +75,7 @@ export function PageDeposerClient() {
   const [languesSousTitres, setLanguesSousTitres] = useState("Français");
   const [droits, setDroits] = useState(false);
   const [accord, setAccord] = useState(false);
+  const [education, setEducation] = useState(true);
   const [formulaires, setFormulaires] = useState<File[]>([]);
   const [conditions, setConditions] = useState(false);
   const [envoi, setEnvoi] = useState<Envoi>({ etat: "repos" });
@@ -118,6 +119,7 @@ export function PageDeposerClient() {
           options: { ...options, langues_sous_titres: codesLangues(languesSousTitres) },
           droitsDetenus: droits,
           accordPersonnes: accord,
+          educationGratuite: education,
           formulaires,
           conditionsAcceptees: conditions,
         },
@@ -293,6 +295,12 @@ export function PageDeposerClient() {
                 libelle="Les personnes filmées ont donné leur accord"
                 checked={accord}
                 onChange={(e) => setAccord(e.target.checked)}
+              />
+              <CaseACocher
+                libelle="Autoriser la licence éducation gratuite"
+                aide="Enseignants et chercheurs l'obtiennent sans payer, sur justificatif vérifié par l'équipe Eterna. Décochée, vos séquences ne s'obtiennent qu'avec une licence payante."
+                checked={education}
+                onChange={(e) => setEducation(e.target.checked)}
               />
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
