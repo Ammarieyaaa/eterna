@@ -69,10 +69,10 @@ describe("EnTeteSite (maquette B2)", () => {
     expect(screen.getByRole("button", { name: /mon espace/i })).toBeInTheDocument();
   });
 
-  it("sans compte : « Se connecter » et « Créer un compte »", () => {
+  it("sans compte : « Se connecter » seulement, l'inscription passe par la connexion", () => {
     render(<EnTeteSite utilisateur={null} />);
     expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
-    expect(screen.getByRole("link", { name: "Créer un compte" })).toHaveAttribute("href", "/inscription");
+    expect(screen.queryByRole("link", { name: "Créer un compte" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /mon espace/i })).not.toBeInTheDocument();
   });
 });
