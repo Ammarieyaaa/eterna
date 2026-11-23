@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
 import { LienBouton } from "./Bouton";
@@ -11,18 +12,13 @@ import { ChampRecherche } from "./ChampRecherche";
 import { Logo } from "./Logo";
 import { BoutonTheme } from "./BoutonTheme";
 import { MenuCompte } from "./MenuCompte";
+import { SelecteurLangue } from "./SelecteurLangue";
 
 type Props = {
   utilisateur: Utilisateur | null;
   /** Barre de recherche ; par défaut masquée sur l'accueil, qui a sa propre grande barre. */
   afficherRecherche?: boolean;
 };
-
-const RUBRIQUES = [
-  { libelle: "Explorer", href: "/recherche" },
-  { libelle: "Comment ça marche", href: "/#titre-etapes" },
-  { libelle: "Pour les archiveurs", href: "/#titre-archiveurs" },
-];
 
 /**
  * En-tête du site créateur (maquettes B1 à B11, composant « En-tête », nœud 56:2747) :
@@ -35,6 +31,14 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
   const chemin = usePathname();
   const accueil = chemin === "/";
   const recherche = afficherRecherche ?? !accueil;
+  const t = useTranslations("navigation");
+
+  const RUBRIQUES = [
+    { libelle: t("explorer"), href: "/recherche" },
+    { libelle: t("comment_ca_marche"), href: "/#titre-etapes" },
+    { libelle: t("pour_les_archiveurs"), href: "/#titre-archiveurs" },
+  ];
+
   if (accueil && !recherche) return <EnTeteAccueil utilisateur={utilisateur} />;
   return (
     <header className="sticky top-0 z-20 border-b border-bordure bg-surface">
@@ -43,8 +47,8 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
         {recherche && (
           <ChampRecherche
             taille="compact"
-            libelle="Rechercher dans les archives"
-            placeholder="Rechercher une scène, un lieu, une langue"
+            libelle={t("rechercher_archives")}
+            placeholder={t("rechercher_placeholder")}
             className="hidden w-full max-w-[420px] md:flex"
           />
         )}
@@ -63,11 +67,12 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
           </nav>
         )}
         <div className="flex-1" />
+        <SelecteurLangue />
         <BoutonTheme />
         {recherche && (
           <Link
             href="/recherche"
-            aria-label="Rechercher"
+            aria-label={t("rechercher")}
             className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-encre hover:bg-sureleve md:hidden"
           >
             <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -82,11 +87,11 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
               className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline"
             >
               <span aria-hidden="true" className="point-rec" />
-              Se connecter
+              {t("se_connecter")}
             </Link>
             <span className="hidden sm:inline-flex">
               <LienBouton href="/inscription" taille="petit">
-                Créer un compte
+                {t("creer_compte")}
               </LienBouton>
             </span>
           </>
@@ -106,6 +111,13 @@ const LIEN_SALLE =
  */
 function EnTeteAccueil({ utilisateur }: { utilisateur: Utilisateur | null }) {
   const [defile, setDefile] = useState(false);
+  const t = useTranslations("navigation");
+
+  const RUBRIQUES = [
+    { libelle: t("explorer"), href: "/recherche" },
+    { libelle: t("comment_ca_marche"), href: "/#titre-etapes" },
+    { libelle: t("pour_les_archiveurs"), href: "/#titre-archiveurs" },
+  ];
 
   useEffect(() => {
     const suivre = () => setDefile(window.scrollY > 24);
@@ -147,19 +159,20 @@ function EnTeteAccueil({ utilisateur }: { utilisateur: Utilisateur | null }) {
           ))}
           {!utilisateur && (
             <Link href="/inscription" className={LIEN_SALLE}>
-              Créer un compte
+              {t("creer_compte")}
             </Link>
           )}
         </nav>
         <div className="flex-1 lg:hidden" />
 
+        <SelecteurLangue />
         <BoutonTheme className="text-encre/80" />
         {utilisateur ? (
           <MenuCompte utilisateur={utilisateur} />
         ) : (
           <Link href="/connexion" className={cx(LIEN_SALLE, "inline-flex items-center gap-3")}>
             <span aria-hidden="true" className="point-rec" />
-            Se connecter
+            {t("se_connecter")}
           </Link>
         )}
       </div>

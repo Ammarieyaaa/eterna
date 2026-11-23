@@ -2,12 +2,39 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
 import { CompteOval } from "./CompteOval";
 import { seDeconnecter } from "./deconnexion";
 
+type EntreeMenu = { libelleKey: string; href: string };
+
 /** Créateur : chaque entrée ouvre l'onglet correspondant de « Mon espace ». */
+export const ENTREES_MENU_COMPTE_KEYS: EntreeMenu[] = [
+  { libelleKey: "mes_licences", href: "/mon-espace?onglet=licences" },
+  { libelleKey: "mes_demandes", href: "/mon-espace?onglet=demandes" },
+  { libelleKey: "mes_factures", href: "/mon-espace?onglet=factures" },
+  { libelleKey: "mes_favoris", href: "/mon-espace?onglet=favoris" },
+  { libelleKey: "parametres_compte", href: "/compte/parametres" },
+];
+
+/** Entrées du menu selon le rôle : chacun retrouve son espace depuis n'importe quelle page. */
+export const ENTREES_PAR_ROLE_KEYS: Record<Utilisateur["role"], EntreeMenu[]> = {
+  createur: ENTREES_MENU_COMPTE_KEYS,
+  archiveur: [
+    { libelleKey: "espace_archiveur", href: "/archiveur" },
+    { libelleKey: "mes_archives", href: "/archiveur/archives" },
+    { libelleKey: "revenus", href: "/archiveur/revenus" },
+    { libelleKey: "parametres", href: "/archiveur/parametres" },
+  ],
+  admin: [
+    { libelleKey: "espace_equipe", href: "/admin" },
+    { libelleKey: "journal", href: "/admin/journal" },
+  ],
+};
+
+// Compatibilité avec les tests existants qui référencent ENTREES_MENU_COMPTE
 export const ENTREES_MENU_COMPTE = [
   { libelle: "Mes licences", href: "/mon-espace?onglet=licences" },
   { libelle: "Mes demandes", href: "/mon-espace?onglet=demandes" },
@@ -16,7 +43,6 @@ export const ENTREES_MENU_COMPTE = [
   { libelle: "Paramètres du compte", href: "/compte/parametres" },
 ] as const;
 
-/** Entrées du menu selon le rôle : chacun retrouve son espace depuis n'importe quelle page. */
 export const ENTREES_PAR_ROLE: Record<Utilisateur["role"], ReadonlyArray<{ libelle: string; href: string }>> = {
   createur: ENTREES_MENU_COMPTE,
   archiveur: [
@@ -40,8 +66,10 @@ type Props = {
 };
 
 /** Bouton « Mon espace » et son menu (maquette En-tête, variante Menu=Ouvert). */
-export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
-  const entrees = ENTREES_PAR_ROLE[utilisateur.role] ?? ENTREES_MENU_COMPTE;
+export function MenuCompte({ utilisateur, libelle }: Props) {
+  const t = useTranslations("menu_compte");
+  const libelleEffectif = libelle ?? t("mon_espace");
+  const entrees = ENTREES_PAR_ROLE_KEYS[utilisateur.role] ?? ENTREES_MENU_COMPTE_KEYS;
   const [ouvert, setOuvert] = useState(false);
   const idMenu = useId();
   const racine = useRef<HTMLDivElement>(null);
@@ -69,13 +97,13 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
   }
 
   function auClavier(evenement: KeyboardEvent) {
-    const entrees = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
-    const index = entrees.indexOf(document.activeElement as HTMLElement);
+    const entreesDom = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const index = entreesDom.indexOf(document.activeElement as HTMLElement);
     const cible = {
-      ArrowDown: (index + 1) % entrees.length,
-      ArrowUp: (index - 1 + entrees.length) % entrees.length,
+      ArrowDown: (index + 1) % entreesDom.length,
+      ArrowUp: (index - 1 + entreesDom.length) % entreesDom.length,
       Home: 0,
-      End: entrees.length - 1,
+      End: entreesDom.length - 1,
     }[evenement.key];
     if (evenement.key === "Escape") {
       evenement.preventDefault();
@@ -84,7 +112,7 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
       setOuvert(false);
     } else if (cible !== undefined) {
       evenement.preventDefault();
-      entrees[cible]?.focus();
+      entreesDom[cible]?.focus();
     }
   }
 
@@ -105,7 +133,7 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
       >
         <CompteOval />
         {/* Sur petit écran, l'avatar seul : le libellé reste lu par les lecteurs d'écran. */}
-        <span className="sr-only sm:not-sr-only sm:max-w-[220px] sm:truncate">{libelle}</span>
+        <span className="sr-only sm:not-sr-only sm:max-w-[220px] sm:truncate">{libelleEffectif}</span>
       </button>
       {ouvert && (
         <div
@@ -123,12 +151,12 @@ export function MenuCompte({ utilisateur, libelle = "Mon espace" }: Props) {
           <div role="separator" className="h-px bg-bordure" />
           {entrees.map((entree) => (
             <Link key={entree.href} href={entree.href} role="menuitem" tabIndex={-1} className={classesEntree} onClick={() => setOuvert(false)}>
-              {entree.libelle}
+              {t(entree.libelleKey as keyof typeof t)}
             </Link>
           ))}
           <div role="separator" className="h-px bg-bordure" />
           <button type="button" role="menuitem" tabIndex={-1} className={classesEntree} onClick={seDeconnecter}>
-            Se déconnecter
+            {t("se_deconnecter")}
           </button>
         </div>
       )}

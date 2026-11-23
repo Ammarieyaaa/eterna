@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CaseACocher } from "@/components/CaseACocher";
 import { classesSaisie } from "@/components/Champ";
 import { ChampRecherche } from "@/components/ChampRecherche";
@@ -34,6 +35,7 @@ type Etat =
  * changent l'URL (router.replace), ce qui rend de nouveau la page avec les nouveaux paramètres.
  */
 export function PageRecherche({ connecte, recherche }: { connecte: boolean; recherche: string }) {
+  const t = useTranslations("recherche");
   const params = new URLSearchParams(recherche);
   const router = useRouter();
   const chemin = usePathname();
@@ -105,21 +107,24 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-corps text-secondaire" aria-live="polite">
               {etat.etat === "pret"
-                ? `${etat.donnees.total} séquence${etat.donnees.total > 1 ? "s" : ""} trouvée${etat.donnees.total > 1 ? "s" : ""}`
+                ? t("sequences_trouvees", {
+                    n: etat.donnees.total,
+                    s: etat.donnees.total > 1 ? "s" : "",
+                  })
                 : " "}
             </p>
-            <p className="text-petit text-encre">Trier : les plus proches de votre recherche</p>
+            <p className="text-petit text-encre">{t("trier_proches")}</p>
           </div>
 
           {params.get("archive") && (
             <p className="mt-3 flex flex-wrap items-center gap-3 text-petit text-secondaire">
-              Seulement les séquences de cette archive.
+              {t("seulement_archive")}
               <button
                 type="button"
                 onClick={() => changer({ archive: null })}
                 className="text-encre underline underline-offset-2 hover:no-underline"
               >
-                Voir toutes les archives
+                {t("voir_toutes_archives")}
               </button>
             </p>
           )}
@@ -132,7 +137,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               onClick={() => setFiltresOuverts((o) => !o)}
               className="inline-flex h-11 items-center gap-2 self-start justify-self-start rounded-full border border-bordure-forte px-5 text-corps font-medium text-encre hover:bg-surface lg:hidden"
             >
-              {filtresOuverts ? "Masquer les filtres" : "Filtrer"}
+              {filtresOuverts ? t("masquer_filtres") : t("filtrer")}
               {nombreFiltres > 0 && (
                 <span className="rounded-full bg-encre px-2 py-0.5 text-legende text-inverse">{nombreFiltres}</span>
               )}
@@ -143,21 +148,21 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               className={cx("flex-col gap-8 lg:flex", filtresOuverts ? "flex" : "hidden")}
             >
               <GroupeFiltre
-                titre="Usage autorisé"
+                titre={t("usage_autorise")}
                 nom="usage"
                 options={USAGES.map((u) => ({ valeur: u.valeur, libelle: u.libelle }))}
                 actuel={params.get("usage")}
                 changer={changer}
               />
               <GroupeFiltre
-                titre="Région"
+                titre={t("region")}
                 nom="region"
                 options={REGIONS.map((r) => ({ valeur: r, libelle: r }))}
                 actuel={params.get("region")}
                 changer={changer}
               />
               <GroupeFiltre
-                titre="Langue"
+                titre={t("langue")}
                 nom="langue"
                 options={LANGUES_FILTRE.map((l) => ({ valeur: l, libelle: nomLangue(l) ?? l }))}
                 actuel={params.get("langue")}
@@ -170,7 +175,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
                   onClick={() => changer(Object.fromEntries(FILTRES.map((f) => [f, null])))}
                   className="self-start text-petit text-encre underline underline-offset-2"
                 >
-                  Effacer les filtres
+                  {t("effacer_filtres")}
                 </button>
               )}
             </aside>
@@ -183,7 +188,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               {etat.etat === "pret" && etat.donnees.resultats.length === 0 && (
                 <EtatEcran
                   etat="vide"
-                  message="Aucune séquence ne correspond. Essayez d'autres mots."
+                  message={t("aucun_resultat_message")}
                   action={<Exemples />}
                 />
               )}

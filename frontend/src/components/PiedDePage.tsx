@@ -1,28 +1,34 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { NomDocument } from "./DocumentLegal";
 import { LienDocument } from "./LienDocument";
 import { Logo } from "./Logo";
+import { SelecteurLangue } from "./SelecteurLangue";
 
-const LIENS: Array<{ libelle: string; href: string; document?: NomDocument }> = [
-  { libelle: "Conditions d'utilisation", href: "/conditions", document: "conditions" },
-  { libelle: "Confidentialité", href: "/confidentialite", document: "confidentialite" },
-  { libelle: "Vérifier un document", href: "/verifier" },
-  { libelle: "Crédits", href: "/credits" },
-  { libelle: "Nous écrire", href: "/contact" },
+type Lien = { cle: string; href: string; document?: NomDocument };
+
+const STRUCTURE: Lien[] = [
+  { cle: "conditions", href: "/conditions", document: "conditions" },
+  { cle: "confidentialite", href: "/confidentialite", document: "confidentialite" },
+  { cle: "verifier_document", href: "/verifier" },
+  { cle: "credits", href: "/credits" },
+  { cle: "nous_ecrire", href: "/contact" },
 ];
 
 /** Les documents légaux s'ouvrent dans une fenêtre ; les autres liens mènent à leur page. */
-function LienInformation({ lien, className }: { lien: (typeof LIENS)[number]; className: string }) {
+function LienInformation({ lien, libelle, className }: { lien: Lien; libelle: string; className: string }) {
   if (lien.document) {
     return (
       <LienDocument document={lien.document} className={className}>
-        {lien.libelle}
+        {libelle}
       </LienDocument>
     );
   }
   return (
     <Link href={lien.href} className={className}>
-      {lien.libelle}
+      {libelle}
     </Link>
   );
 }
@@ -32,14 +38,19 @@ function LienInformation({ lien, className }: { lien: (typeof LIENS)[number]; cl
  * le pied de page y répétait le logo du menu et flottait sous le contenu.
  */
 export function LiensInformation({ className }: { className?: string }) {
+  const t = useTranslations("pied_de_page");
   return (
     <ul aria-label="Informations" className={className}>
-      {LIENS.map((lien) => (
+      {STRUCTURE.map((lien) => (
         <li key={lien.href}>
-          <LienInformation lien={lien} className="rounded-sm text-petit text-secondaire hover:text-encre hover:underline" />
+          <LienInformation
+            lien={lien}
+            libelle={t(lien.cle)}
+            className="rounded-sm text-petit text-secondaire hover:text-encre hover:underline"
+          />
         </li>
       ))}
-      <li className="pt-2 text-petit text-secondaire">© 2026 Eterna</li>
+      <li className="pt-2 text-petit text-secondaire">{t("droits_reserves")}</li>
     </ul>
   );
 }
@@ -49,18 +60,26 @@ export function LiensInformation({ className }: { className?: string }) {
  * d'information à côté, puis « © 2026 Eterna » à droite. Sur mobile, tout s'empile dans cet ordre.
  */
 export function PiedDePage() {
+  const t = useTranslations("pied_de_page");
   return (
     <footer className="border-t border-bordure bg-fond">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-6 py-8 sm:flex-row sm:items-center sm:gap-10 lg:px-16">
         <Logo href="/" symboleSeul className="self-start sm:self-auto" />
         <ul aria-label="Informations" className="flex flex-wrap gap-x-7 gap-y-2 text-petit text-secondaire">
-          {LIENS.map((lien) => (
+          {STRUCTURE.map((lien) => (
             <li key={lien.href}>
-              <LienInformation lien={lien} className="rounded-sm hover:text-encre hover:underline" />
+              <LienInformation
+                lien={lien}
+                libelle={t(lien.cle)}
+                className="rounded-sm hover:text-encre hover:underline"
+              />
             </li>
           ))}
         </ul>
-        <p className="text-petit text-secondaire sm:ml-auto">© 2026 Eterna</p>
+        <div className="flex flex-wrap items-center gap-4 sm:ml-auto">
+          <SelecteurLangue />
+          <p className="text-petit text-secondaire">{t("droits_reserves")}</p>
+        </div>
       </div>
     </footer>
   );
