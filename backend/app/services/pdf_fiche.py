@@ -237,7 +237,7 @@ def generer_fiche_culturelle(
         KeepTogether([verification]),
         Spacer(1, 0.2 * cm),
         Paragraph(
-            "Fiche automatique d'un prototype, sans IA générative, non relue par "
+            "Fiche automatique d'un prototype, sans IA générative, relue et validée par "
             "l'archiveur : les phrases sont recopiées de Wikipédia, les sujets repérés "
             "dans une transcription faite par l'IA, qui peut se tromper. L'arabe y est "
             "affiché sans ses voyelles brèves ; une écriture absente de la police est "
