@@ -76,21 +76,40 @@ def _journal(db, action, sequence):
     return db.scalars(requete).all()
 
 
-def _prete(db, sequence, createur, **champs) -> FicheCulturelle:
+def _prete(db, sequence, createur, validee=True, **champs) -> FicheCulturelle:
+    """Une fiche prête ; validée par l'archiveur par défaut (PX-05)."""
+    if validee:
+        champs.setdefault("validee_par", _archiveur_de(db, sequence).id)
+        champs.setdefault("validee_le", maintenant_utc())
+    champs.setdefault(
+        "affirmations",
+        [{"texte": "Une phrase sourcée.", "source": "W1", "citation": "c"}],
+    )
+    champs.setdefault(
+        "sources", [{"id": "W1", "type": "wikipedia", "titre": "Chéchia"}]
+    )
     fiche = FicheCulturelle(
         sequence_id=sequence.id,
         demandeur_id=createur.id,
         statut="prete",
-        affirmations=[
-            {"texte": "Une phrase sourcée.", "source": "W1", "citation": "c"}
-        ],
-        sources=[{"id": "W1", "type": "wikipedia", "titre": "Chéchia"}],
         prete_le=maintenant_utc(),
         **champs,
     )
     db.add(fiche)
     db.flush()
     return fiche
+
+
+DEUX_REPERES = {
+    "affirmations": [
+        {"texte": "La chéchia est un couvre-chef.", "source": "W1", "citation": "c"},
+        {"texte": "Un souk est un marché.", "source": "W2", "citation": "s"},
+    ],
+    "sources": [
+        {"id": "W1", "type": "wikipedia", "titre": "Chéchia"},
+        {"id": "W2", "type": "wikipedia", "titre": "Souk"},
+    ],
+}
 
 
 # --- Demander ------------------------------------------------------------------------
@@ -227,6 +246,112 @@ def test_un_autre_archiveur_ne_controle_pas(db, client):
     vue = c.get(URL.format(sequence.id)).json()
     assert vue["controle"] is False and vue["fiche"] is None
     assert c.post(URL.format(sequence.id) + "/retrait").status_code == 404
+
+
+# --- Validation par l'archiveur (PX-05) ----------------------------------------------
+
+
+def _valider(c, sequence, fiche, ecarter=()):
+    return c.post(
+        URL.format(sequence.id) + f"/{fiche.id}/validation",
+        json={"ecarter": list(ecarter)},
+    )
+
+
+def test_avant_validation_le_createur_ne_voit_aucun_repere(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    _prete(db, sequence, createur, validee=False)
+    c = client(createur)
+
+    fiche = c.get(URL.format(sequence.id)).json()["fiche"]
+    assert fiche["statut"] == "a_valider" and fiche["validee"] is False
+    assert fiche["affirmations"] == [] and fiche["sources"] == []
+    r = _pdf(c, sequence)
+    assert r.status_code == 409 and "validation" in r.json()["detail"]
+    assert _journal(db, "fiche_culturelle.pdf", sequence) == []
+    # Redemander ne relance rien : la fiche attend l'archiveur.
+    assert c.post(URL.format(sequence.id)).json()["statut"] == "a_valider"
+    assert c.file.taches == []
+
+
+def test_l_archiveur_voit_la_fiche_a_relire(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    _prete(db, sequence, _compte(db, "createur"), validee=False, **DEUX_REPERES)
+    vue = client(_archiveur_de(db, sequence)).get(URL.format(sequence.id)).json()
+    (fiche,) = vue["fiches"]
+    assert fiche["statut"] == "prete" and fiche["validee"] is False
+    assert [a["source"] for a in fiche["affirmations"]] == ["W1", "W2"]
+
+
+def test_l_archiveur_ecarte_un_repere_et_valide(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    fiche = _prete(db, sequence, createur, validee=False, **DEUX_REPERES)
+    archiveur = _archiveur_de(db, sequence)
+
+    r = _valider(client(archiveur), sequence, fiche, ecarter=["W2"])
+    assert r.status_code == 200 and r.json()["validee"] is True
+    assert fiche.validee_par == archiveur.id and fiche.validee_le is not None
+    (ligne,) = _journal(db, "fiche_culturelle.validee", sequence)
+    assert ligne.acteur == str(archiveur.id)
+    assert ligne.details == {"fiche_id": str(fiche.id), "gardes": 1, "ecartes": ["W2"]}
+
+    vue = client(createur).get(URL.format(sequence.id)).json()["fiche"]
+    assert vue["statut"] == "prete"
+    assert [a["source"] for a in vue["affirmations"]] == ["W1"]
+    assert [s["id"] for s in vue["sources"]] == ["W1"]  # plus de source orpheline
+    assert _pdf(client(createur), sequence).status_code == 200
+
+
+def test_tout_ecarter_donne_une_fiche_vide_qui_n_est_pas_refaite(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    fiche = _prete(db, sequence, createur, validee=False, **DEUX_REPERES)
+    _valider(client(_archiveur_de(db, sequence)), sequence, fiche, ["W1", "W2"])
+    assert fiche.statut == "vide" and fiche.affirmations == []
+
+    c = client(createur)
+    vue = c.get(URL.format(sequence.id)).json()["fiche"]
+    assert vue["statut"] == "vide" and vue["validee"] is True
+    assert "écarté" in vue["remarque"]
+    c.post(URL.format(sequence.id))
+    assert c.file.taches == []  # la décision de l'archiveur tient
+
+
+def test_l_equipe_peut_valider(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    fiche = _prete(db, sequence, _compte(db, "createur"), validee=False)
+    assert _valider(client(_compte(db, "admin")), sequence, fiche).status_code == 200
+
+
+def test_seul_l_archiveur_de_la_sequence_valide(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    createur = _compte(db, "createur")
+    fiche = _prete(db, sequence, createur, validee=False)
+    for compte in (createur, _compte(db, "archiveur", nom="Autre")):
+        assert _valider(client(compte), sequence, fiche).status_code == 404
+    assert fiche.validee_le is None
+    assert _journal(db, "fiche_culturelle.validee", sequence) == []
+
+
+def test_validation_refusee_si_deja_faite_pas_prete_ou_repere_inconnu(db, client):
+    sequence = publier(db, ["On allait au souk."])
+    c = client(_archiveur_de(db, sequence))
+    deja = _prete(db, sequence, _compte(db, "createur"))
+    assert _valider(c, sequence, deja).status_code == 409
+
+    en_cours = _prete(db, sequence, _compte(db, "createur", nom="K"), validee=False)
+    en_cours.statut = "en_cours"
+    db.flush()
+    assert _valider(c, sequence, en_cours).status_code == 409
+
+    fiche = _prete(db, sequence, _compte(db, "createur", nom="L"), validee=False)
+    assert _valider(c, sequence, fiche, ["W9"]).status_code == 422
+    assert fiche.validee_le is None
+
+    autre = publier(db, ["Autre séquence."])
+    assert _valider(c, autre, fiche).status_code == 404
 
 
 # --- Retrait -------------------------------------------------------------------------

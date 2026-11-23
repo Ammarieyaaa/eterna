@@ -4,10 +4,12 @@
 - Règle 5 : préparée par le worker avec un glossaire local ; rien ne sort.
 - Règle 7 : chaque repère est une phrase recopiée de sa source, avec le passage où le
   sujet est cité ; sinon rien.
-- La fiche n'est pas relue par l'archiveur : elle n'est montrée qu'au créateur qui l'a
-  demandée, à l'archiveur de la séquence et à l'équipe. L'archiveur peut la retirer ;
+- PX-05, règles 6 et 9 : une fiche prête attend l'archiveur de la séquence (ou l'équipe).
+  Il relit chaque repère, peut en écarter, puis valide ; alors seulement le créateur qui
+  l'a demandée la voit et peut la télécharger en PDF. L'archiveur peut aussi la retirer ;
   ensuite, plus aucune fiche n'est préparée pour cette séquence.
-- Règle 12 : demande et retrait au journal (la préparation y est inscrite par le worker).
+- Règle 12 : demande, validation et retrait au journal (la préparation y est inscrite
+  par le worker).
   Chaque PDF émis y laisse son code et l'empreinte du fichier : c'est ce que compare la
   vérification publique. Elle ne dit jamais qui a demandé le document, et ne montre plus
   le contenu d'une fiche retirée ou d'une séquence qui n'est plus visible (règle 10).
@@ -20,6 +22,7 @@ from datetime import timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -43,6 +46,7 @@ DELAI_PREPARATION = timedelta(minutes=15)
 
 INTROUVABLE = "Cette séquence n'est pas disponible."
 RETIREE = "L'archiveur a retiré la fiche culturelle de cette séquence."
+TOUT_ECARTE = "L'archiveur a écarté tous les repères de cette fiche."
 
 
 def file_fiches() -> Any:
@@ -87,8 +91,14 @@ def _statut(fiche: FicheCulturelle) -> tuple[str, str | None]:
     return fiche.statut, fiche.remarque
 
 
-def _vue(fiche: FicheCulturelle, demandeur: str | None = None) -> dict:
+def _vue(
+    fiche: FicheCulturelle, demandeur: str | None = None, *, controle: bool = False
+) -> dict:
+    """Pour le créateur, une fiche prête mais pas encore validée devient « a_valider » :
+    il sait qu'elle existe, mais n'en voit aucun repère (règles 6 et 9)."""
     statut, remarque = _statut(fiche)
+    if statut == "prete" and fiche.validee_le is None and not controle:
+        statut = "a_valider"
     vue = {
         "id": str(fiche.id),
         "statut": statut,
@@ -98,6 +108,8 @@ def _vue(fiche: FicheCulturelle, demandeur: str | None = None) -> dict:
         "remarque": remarque,
         "cree_le": fiche.cree_le.isoformat(),
         "prete_le": fiche.prete_le.isoformat() if fiche.prete_le else None,
+        "validee": fiche.validee_le is not None,
+        "validee_le": fiche.validee_le.isoformat() if fiche.validee_le else None,
     }
     if demandeur is not None:
         vue["demandeur"] = demandeur
@@ -142,7 +154,7 @@ def lire(
             "controle": True,
             "peut_demander": False,
             "retiree": retiree,
-            "fiches": [_vue(fiche, nom) for fiche, nom in lignes],
+            "fiches": [_vue(fiche, nom, controle=True) for fiche, nom in lignes],
         }
     if not service.est_visible(db, sequence.id):
         raise HTTPException(404, INTROUVABLE)
@@ -172,7 +184,10 @@ def demander(
     if _retiree(db, sequence.id):
         raise HTTPException(409, RETIREE)
     fiche = _fiche_du_createur(db, sequence.id, utilisateur.id)
-    if fiche is not None and _statut(fiche)[0] not in ("echec", "vide"):
+    # Une fiche validée par l'archiveur n'est pas refaite, même vide : il l'a décidé.
+    if fiche is not None and (
+        _statut(fiche)[0] not in ("echec", "vide") or fiche.validee_le is not None
+    ):
         return _vue(fiche)
     if fiche is None:
         fiche = FicheCulturelle(sequence_id=sequence.id, demandeur_id=utilisateur.id)
@@ -181,6 +196,7 @@ def demander(
         fiche.statut, fiche.remarque = "en_cours", None
         fiche.cree_le, fiche.prete_le = maintenant_utc(), None
         fiche.affirmations, fiche.sources = [], []
+        fiche.validee_par, fiche.validee_le = None, None  # nouvelle fiche, à relire
     db.flush()
     journal.ecrire(
         db,
@@ -200,6 +216,62 @@ def demander(
         raise HTTPException(503, message) from None
     db.refresh(fiche)
     return _vue(fiche)
+
+
+class Validation(BaseModel):
+    """Les repères que l'archiveur écarte, désignés par leur source (« W2 »)."""
+
+    ecarter: list[str] = Field(default_factory=list, max_length=200)
+
+
+@router.post("/{sequence_id}/fiche-culturelle/{fiche_id}/validation")
+def valider(
+    sequence_id: uuid.UUID,
+    fiche_id: uuid.UUID,
+    corps: Validation,
+    utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],
+    db: Annotated[Session, Depends(get_db)],
+) -> dict:
+    """PX-05 · L'archiveur (ou l'équipe) relit une fiche prête, écarte les repères qu'il
+    refuse et valide le reste : le créateur la voit ensuite. Une seule validation."""
+    sequence, archive = _sequence(db, sequence_id)
+    if not _controle(archive, utilisateur):
+        raise HTTPException(404, INTROUVABLE)
+    fiche = db.get(FicheCulturelle, fiche_id)
+    if fiche is None or fiche.sequence_id != sequence.id:
+        raise HTTPException(404, "Cette fiche culturelle n'existe pas.")
+    if _statut(fiche)[0] != "prete":
+        raise HTTPException(409, "Seule une fiche prête peut être validée.")
+    if fiche.validee_le is not None:
+        raise HTTPException(409, "Cette fiche est déjà validée.")
+    connues = {a.get("source") for a in fiche.affirmations}
+    inconnues = set(corps.ecarter) - connues
+    if inconnues:
+        raise HTTPException(422, "Repère inconnu dans cette fiche.")
+
+    ecartes = set(corps.ecarter)
+    gardees = [a for a in fiche.affirmations if a.get("source") not in ecartes]
+    citees = {a.get("source") for a in gardees}
+    # Nouvelles listes : la colonne JSONB n'enregistre qu'une valeur réassignée.
+    fiche.affirmations = gardees
+    fiche.sources = [s for s in fiche.sources if s.get("id") in citees]
+    if not gardees:
+        fiche.statut, fiche.remarque = "vide", TOUT_ECARTE
+    fiche.validee_par, fiche.validee_le = utilisateur.id, maintenant_utc()
+    journal.ecrire(
+        db,
+        acteur=str(utilisateur.id),
+        action="fiche_culturelle.validee",
+        objet=sequence,
+        details={
+            "fiche_id": str(fiche.id),
+            "gardes": len(gardees),
+            "ecartes": sorted(ecartes),
+        },
+    )
+    db.commit()
+    db.refresh(fiche)
+    return _vue(fiche, controle=True)
 
 
 @router.post("/{sequence_id}/fiche-culturelle/retrait")
@@ -257,6 +329,8 @@ def telecharger_pdf(
     fiche = _fiche_du_createur(db, sequence.id, utilisateur.id)
     if fiche is None or fiche.statut != "prete":
         raise HTTPException(404, "Aucune fiche culturelle prête pour cette séquence.")
+    if fiche.validee_le is None:
+        raise HTTPException(409, "La fiche attend la validation de l'archiveur.")
 
     # 60 bits au hasard : le code ne se devine pas.
     brut = secrets.token_hex(8)[:15].upper()
@@ -312,6 +386,7 @@ def _document_emis(db: Session, champ: str, valeur: str) -> dict:
     if (
         fiche is None
         or fiche.statut != "prete"
+        or fiche.validee_le is None
         or _retiree(db, fiche.sequence_id)
         or not service.est_visible(db, fiche.sequence_id)
     ):

@@ -3,7 +3,9 @@
 import { Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/Badge";
 import { Bouton, classesBouton, LienBouton } from "@/components/Bouton";
+import { CaseACocher } from "@/components/CaseACocher";
 import { EtatEcran } from "@/components/EtatEcran";
 import { MentionIA } from "@/components/MentionIA";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
@@ -15,8 +17,11 @@ import { MENTIONS } from "@/lib/transparence";
  *
  * Le créateur demande la fiche ; le worker repère, avec un glossaire local (règle 5), les
  * sujets cités. Chaque repère est une phrase recopiée de Wikipédia, avec le moment où le
- * sujet est cité (règle 7). Elle n'est pas relue par l'archiveur : lui (et l'équipe) voient
- * toutes les fiches et peuvent les retirer.
+ * sujet est cité (règle 7).
+ *
+ * PX-05 (règles 6 et 9) : l'archiveur (ou l'équipe) relit chaque fiche prête, écarte les
+ * repères qu'il refuse et valide le reste. Avant, le créateur sait seulement qu'elle attend.
+ * L'archiveur peut aussi retirer toutes les fiches de la séquence.
  */
 
 export type SourceFiche = {
@@ -29,10 +34,13 @@ export type SourceFiche = {
 
 export type FicheCulturelle = {
   id: string;
-  statut: "en_cours" | "prete" | "vide" | "echec";
+  /** « a_valider » : prête, mais l'archiveur ne l'a pas encore validée (vue du créateur). */
+  statut: "en_cours" | "prete" | "a_valider" | "vide" | "echec";
   affirmations: { texte: string; source: string; citation: string; debut_s: number }[];
   sources: SourceFiche[];
   remarque: string | null;
+  validee?: boolean;
+  validee_le?: string | null;
   demandeur?: string;
 };
 
@@ -97,6 +105,8 @@ export function ContexteCulturel({
     }
   };
   const demander = () => agir(() => api.creer(url));
+  const valider = (ficheId: string, ecarter: string[]) =>
+    agir(() => api.creer(`${url}/${ficheId}/validation`, { ecarter }));
   const retirer = () => {
     if (!window.confirm("Retirer la fiche culturelle ? Plus aucune ne pourra être préparée pour cette séquence.")) return;
     void agir(() => api.creer(`${url}/retrait`));
@@ -123,9 +133,15 @@ export function ContexteCulturel({
       {etat.etat === "erreur" && <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />}
       {etat.etat === "pret" &&
         (etat.reponse.controle ? (
-          <VueArchiveur reponse={etat.reponse} allerA={allerA} retirer={retirer} />
+          <VueArchiveur reponse={etat.reponse} allerA={allerA} retirer={retirer} valider={valider} />
         ) : (
-          <VueCreateur reponse={etat.reponse} allerA={allerA} demander={demander} urlPdf={`${BASE_API}${url}.pdf`} />
+          <VueCreateur
+            reponse={etat.reponse}
+            allerA={allerA}
+            demander={demander}
+            actualiser={() => void charger()}
+            urlPdf={`${BASE_API}${url}.pdf`}
+          />
         ))}
       {action && (
         <p role="alert" className="text-petit text-erreur">
@@ -140,11 +156,13 @@ function VueCreateur({
   reponse,
   allerA,
   demander,
+  actualiser,
   urlPdf,
 }: {
   reponse: Extract<Reponse, { controle: false }>;
   allerA: (s: number) => void;
   demander: () => Promise<void>;
+  actualiser: () => void;
   urlPdf: string;
 }) {
   const { fiche } = reponse;
@@ -163,13 +181,26 @@ function VueCreateur({
           n&apos;est écrit.
         </p>
         <Bouton onClick={() => void demander()}>Préparer la fiche culturelle</Bouton>
-        <MentionIA>{MENTIONS.ficheCulturelle}</MentionIA>
+        <MentionIA>{MENTIONS.ficheCulturelleDemande}</MentionIA>
       </div>
     );
   }
   if (fiche.statut === "en_cours") {
     return (
       <EtatEcran etat="chargement" message="Préparation de la fiche culturelle… Quelques secondes." />
+    );
+  }
+  if (fiche.statut === "a_valider") {
+    return (
+      <EtatEcran
+        etat="vide"
+        message="Votre fiche culturelle est prête. L'archiveur de cette séquence la relit avant qu'elle vous soit montrée : revenez un peu plus tard."
+        action={
+          <Bouton variante="secondaire" taille="petit" onClick={actualiser}>
+            Actualiser
+          </Bouton>
+        }
+      />
     );
   }
   if (fiche.statut === "echec") {
@@ -199,7 +230,8 @@ function VueCreateur({
           </p>
         </div>
       )}
-      {fiche.statut === "vide" && reponse.peut_demander && (
+      {/* Une fiche que l'archiveur a validée, même vide, n'est pas refaite : il l'a décidé. */}
+      {fiche.statut === "vide" && reponse.peut_demander && !fiche.validee && (
         <Bouton variante="secondaire" taille="petit" className="self-start" onClick={() => void demander()}>
           Chercher à nouveau
         </Bouton>
@@ -212,10 +244,12 @@ function VueArchiveur({
   reponse,
   allerA,
   retirer,
+  valider,
 }: {
   reponse: Extract<Reponse, { controle: true }>;
   allerA: (s: number) => void;
   retirer: () => void;
+  valider: (ficheId: string, ecarter: string[]) => Promise<void>;
 }) {
   if (reponse.retiree && reponse.fiches.length === 0) {
     return (
@@ -229,17 +263,20 @@ function VueArchiveur({
     return (
       <EtatEcran
         etat="vide"
-        message="Aucun créateur n'a encore demandé de fiche culturelle pour cette séquence. Vous verrez ici chaque fiche préparée, et pourrez la retirer."
+        message="Aucun créateur n'a encore demandé de fiche culturelle pour cette séquence. Vous verrez ici chaque fiche préparée : rien n'est montré au créateur avant votre validation."
       />
     );
   }
+  const aRelire = reponse.fiches.filter((f) => f.statut === "prete" && !f.validee).length;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-corps text-secondaire">
-          {reponse.fiches.length > 1
-            ? `${reponse.fiches.length} fiches préparées à la demande de créateurs, non relues.`
-            : "1 fiche préparée à la demande d'un créateur, non relue."}
+          {aRelire === 0
+            ? "Toutes les fiches de cette séquence sont validées."
+            : aRelire > 1
+              ? `${aRelire} fiches attendent votre validation. Le créateur ne voit rien avant.`
+              : "1 fiche attend votre validation. Le créateur ne voit rien avant."}
         </p>
         <Bouton variante="secondaire" taille="petit" onClick={retirer}>
           Retirer la fiche culturelle
@@ -247,10 +284,100 @@ function VueArchiveur({
       </div>
       {reponse.fiches.map((fiche) => (
         <section key={fiche.id} aria-label={`Fiche demandée par ${fiche.demandeur}`} className="rounded-xl bg-surface p-5">
-          <p className="mb-3 font-narrow text-meta text-secondaire">Demandée par {fiche.demandeur}</p>
-          <Fiche fiche={fiche} allerA={allerA} />
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <p className="font-narrow text-meta text-secondaire">Demandée par {fiche.demandeur}</p>
+            {fiche.validee ? (
+              <Badge etat="valide">Validée</Badge>
+            ) : (
+              fiche.statut === "prete" && <Badge etat="non-relu">À relire</Badge>
+            )}
+          </div>
+          {fiche.statut === "prete" && !fiche.validee ? (
+            <Relecture fiche={fiche} allerA={allerA} valider={valider} />
+          ) : (
+            <Fiche fiche={fiche} allerA={allerA} />
+          )}
         </section>
       ))}
+    </div>
+  );
+}
+
+/**
+ * PX-05 · L'archiveur garde ou écarte chaque repère, puis valide. Un repère écarté n'est
+ * jamais montré au créateur ; tout écarter donne une fiche vide, qui n'est pas refaite.
+ */
+function Relecture({
+  fiche,
+  allerA,
+  valider,
+}: {
+  fiche: FicheCulturelle;
+  allerA: (s: number) => void;
+  valider: (ficheId: string, ecarter: string[]) => Promise<void>;
+}) {
+  const [ecartes, setEcartes] = useState<Set<string>>(() => new Set());
+  const [envoi, setEnvoi] = useState(false);
+  const gardes = fiche.affirmations.length - ecartes.size;
+  const basculer = (source: string, garder: boolean) =>
+    setEcartes((avant) => {
+      const apres = new Set(avant);
+      if (garder) apres.delete(source);
+      else apres.add(source);
+      return apres;
+    });
+  const titres = new Map(fiche.sources.map((s) => [s.id, s.titre]));
+
+  return (
+    <div className="flex flex-col gap-5">
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-3 text-corps text-encre">
+          Décochez les repères qui ne conviennent pas à cette séquence.
+        </legend>
+        {fiche.affirmations.map((a) => (
+          <div key={a.source} className="max-w-[70ch] border-b border-bordure pb-4 last:border-b-0 last:pb-0">
+            <CaseACocher
+              checked={!ecartes.has(a.source)}
+              onChange={(e) => basculer(a.source, e.target.checked)}
+              libelle={
+                <span className="text-corps text-encre">
+                  {a.texte} <span className="text-petit text-secondaire">(Wikipédia, « {titres.get(a.source)} »)</span>
+                </span>
+              }
+            />
+            <button
+              type="button"
+              onClick={() => allerA(a.debut_s)}
+              className="mt-1 ml-8 text-left text-petit text-secondaire hover:text-encre"
+            >
+              <span className="underline underline-offset-2">Cité à {formaterTimecode(a.debut_s)}</span>{" "}
+              <span className="font-parole" dir="auto">« {a.citation} »</span>
+            </button>
+          </div>
+        ))}
+      </fieldset>
+      <MentionIA>{MENTIONS.ficheCulturelleARelire}</MentionIA>
+      <div className="flex flex-col items-start gap-2 border-t border-bordure pt-4">
+        <Bouton
+          disabled={envoi}
+          onClick={async () => {
+            setEnvoi(true);
+            await valider(fiche.id, [...ecartes]);
+            setEnvoi(false);
+          }}
+        >
+          {envoi
+            ? "Validation…"
+            : gardes === 0
+              ? "Valider sans aucun repère"
+              : `Valider la fiche (${gardes} repère${gardes > 1 ? "s" : ""})`}
+        </Bouton>
+        <p className="text-petit text-secondaire">
+          {gardes === 0
+            ? "Le créateur verra que vous avez écarté tous les repères."
+            : "Le créateur verra seulement les repères cochés. La validation est inscrite au journal."}
+        </p>
+      </div>
     </div>
   );
 }
