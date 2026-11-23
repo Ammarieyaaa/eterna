@@ -62,15 +62,17 @@ class FichierVerifie:
 # --- Clients S3 -----------------------------------------------------------------
 
 
-def _nouveau_client(endpoint: str) -> Any:
+def _nouveau_client(
+    endpoint: str, identifiant: str | None = None, secret: str | None = None
+) -> Any:
     import boto3
     from botocore.config import Config
 
     return boto3.client(
         "s3",
         endpoint_url=endpoint,
-        aws_access_key_id=settings.minio_root_user,
-        aws_secret_access_key=settings.minio_root_password,
+        aws_access_key_id=identifiant or settings.minio_root_user,
+        aws_secret_access_key=secret or settings.minio_root_password,
         region_name="us-east-1",
         config=Config(signature_version="s3v4"),
     )
@@ -84,8 +86,16 @@ def client() -> Any:
 
 @lru_cache(maxsize=1)
 def _client_public() -> Any:
-    """Client S3 qui signe pour l'adresse publique (le navigateur ouvre le lien)."""
-    return _nouveau_client(settings.s3_endpoint_public)
+    """Client S3 qui signe pour l'adresse publique (le navigateur ouvre le lien).
+
+    Avec le compte en lecture seule s'il est réglé : un lien qui fuit, ou la clé qui le
+    signe, ne permet ni d'écrire ni d'effacer.
+    """
+    return _nouveau_client(
+        settings.s3_endpoint_public,
+        settings.minio_lecture_user,
+        settings.minio_lecture_password,
+    )
 
 
 def assurer_buckets(s3: Any | None = None) -> None:

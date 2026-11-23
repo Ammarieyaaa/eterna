@@ -31,6 +31,7 @@ describe("Espace archiveur (maquette C1)", () => {
       "/conditions",
       "/confidentialite",
       "/verifier",
+      "/credits",
       "/contact",
     ]);
     expect(screen.getByText(/\(1\)/)).toBeInTheDocument();

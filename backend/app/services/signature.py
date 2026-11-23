@@ -53,6 +53,7 @@ class MagasinCodes(Protocol):
     def lire(self, cle: str) -> dict[str, Any] | None: ...
     def ecrire(self, cle: str, valeur: dict[str, Any], duree_s: int) -> None: ...
     def effacer(self, cle: str) -> None: ...
+    def incrementer(self, cle: str, duree_s: int) -> int: ...
 
 
 class MagasinRedis:
@@ -73,6 +74,13 @@ class MagasinRedis:
     def effacer(self, cle: str) -> None:
         self.redis.delete(cle)
 
+    def incrementer(self, cle: str, duree_s: int) -> int:
+        # Transaction : des essais envoyés en parallèle sont tous comptés.
+        with self.redis.pipeline(transaction=True) as lot:
+            lot.incr(cle)
+            lot.expire(cle, duree_s)
+            return int(lot.execute()[0])
+
 
 class MagasinMemoire:
     """Pour les tests."""
@@ -91,6 +99,11 @@ class MagasinMemoire:
 
     def effacer(self, cle: str) -> None:
         self.valeurs.pop(cle, None)
+
+    def incrementer(self, cle: str, duree_s: int) -> int:
+        actuel = self.lire(cle) or {"n": 0}
+        self.ecrire(cle, {"n": actuel["n"] + 1}, duree_s)
+        return actuel["n"] + 1
 
 
 def _cle(archive_id: uuid.UUID, utilisateur_id: uuid.UUID) -> str:
@@ -128,11 +141,8 @@ def envoyer_code(
         )
     code = f"{secrets.randbelow(10**6):06d}"
     cle = _cle(archive.id, utilisateur.id)
-    magasin.ecrire(
-        cle,
-        {"empreinte": _empreinte_code(archive.id, code), "essais": 0},
-        DUREE_CODE_S,
-    )
+    magasin.ecrire(cle, {"empreinte": _empreinte_code(archive.id, code)}, DUREE_CODE_S)
+    magasin.effacer(f"{cle}:essais")
     if not par_courriel:
         return CodeEnvoye(DUREE_CODE_S, True, code)
     try:
@@ -157,13 +167,12 @@ def verifier_code(
     etat = magasin.lire(cle)
     if etat is None:
         raise CodeRefuse("Code expiré ou absent : demandez un nouveau code.")
-    if etat["essais"] >= ESSAIS_MAX:
+    # Compté avant de comparer, en une opération : 100 essais simultanés en font 100.
+    if magasin.incrementer(f"{cle}:essais", DUREE_CODE_S) > ESSAIS_MAX:
         raise TropDEssais("Trop d'essais : demandez un nouveau code.")
     if not secrets.compare_digest(
         etat["empreinte"], _empreinte_code(archive.id, code.strip())
     ):
-        etat["essais"] += 1
-        magasin.ecrire(cle, etat, DUREE_CODE_S)
         raise CodeRefuse("Code incorrect.")
     magasin.effacer(cle)
 
@@ -250,9 +259,16 @@ def signer(
     nom_complet = nom_complet.strip()
     if not nom_complet:
         raise SignatureImpossible("Écrivez votre nom complet.")
+    sequences = sequences_de(db, archive.id)
+    if not archive.education_gratuite and not any(
+        s.prix_documentaire_millimes for s in sequences
+    ):
+        raise SignatureImpossible(
+            "Aucun moyen d'obtenir ces séquences : fixez un prix, ou autorisez la "
+            "licence éducation gratuite."
+        )
     verifier_code(magasin, archive, utilisateur, code)
 
-    sequences = sequences_de(db, archive.id)
     sans_accord = {
         a.sequence_id
         for a in db.scalars(
@@ -294,7 +310,11 @@ def signer(
         "sequences_bloquees": bloquees,
         "etapes_validees": sorted(sequences[0].validations or {}),
         "prix_millimes": {"min": min(prix), "max": max(prix)} if prix else None,
-        "usages": ["documentaire", "education", "reseaux"] if prix else ["education"],
+        "usages": [
+            u
+            for u in ("documentaire", "education", "reseaux")
+            if (archive.education_gratuite if u == "education" else bool(prix))
+        ],
     }
     attestation = Attestation(
         archive_id=archive.id,

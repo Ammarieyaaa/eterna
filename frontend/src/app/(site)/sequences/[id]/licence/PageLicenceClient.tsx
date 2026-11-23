@@ -225,12 +225,16 @@ export function PageLicenceClient({
                             {u.libelle}
                           </span>
                           <span className="block text-petit text-secondaire">
-                            {u.aide}
+                            {!d && u.usage === "education" && fiche.gratuit_education === false
+                              ? "L'archiveur ne propose pas de licence éducation gratuite pour cette séquence."
+                              : u.aide}
                           </span>
                         </span>
                         <span className="text-corps text-encre">
                           {!d
-                            ? "Indisponible"
+                            ? !d && u.usage === "education" && fiche.gratuit_education === false
+                              ? "Non proposée"
+                              : "Indisponible"
                             : d.prix_millimes === 0
                               ? "Gratuit"
                               : formaterPrix(d.prix_millimes)}

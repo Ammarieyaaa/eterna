@@ -17,6 +17,7 @@ from fastapi import (
     Form,
     Header,
     HTTPException,
+    Request,
     UploadFile,
     status,
 )
@@ -27,6 +28,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
+from app.core.limiter import limiter
 from app.core.security import exiger_role, utilisateur_courant
 from app.models import Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence
@@ -81,6 +83,10 @@ def calculer_devis(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
         ) from exc
+    except svc_licences.EducationFermee as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -116,6 +122,10 @@ def creer_licence(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
         ) from exc
+    except svc_licences.EducationFermee as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -142,6 +152,12 @@ def payer_licence(
 
     L'API refuse tout champ numéro de carte, CVV ou date d'expiration (422).
     """
+    if flouci.configure() and not settings.flouci_mode_test:
+        # Paiement réel branché : sans ce refus, cet appel donnerait la licence gratuite.
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Le paiement simulé est désactivé : payez avec Flouci.",
+        )
     try:
         licence, facture = svc_licences.payer_licence(
             db, utilisateur, licence_id, corps.moyen
@@ -304,11 +320,13 @@ def webhook_flouci(
     status_code=status.HTTP_201_CREATED,
     summary="Demander une licence éducation / recherche",
 )
+@limiter.limit("10/hour")
 def demander_licence_education(
+    request: Request,
     sequence_id: uuid.UUID = Form(...),
     etablissement: str = Form(..., max_length=300),
     statut_personne: str = Form(..., max_length=50),
-    projet: str = Form(...),
+    projet: str = Form(..., max_length=5000),
     justificatif: UploadFile | None = File(default=None),
     utilisateur: Utilisateur = Depends(exiger_role("createur", "admin")),
     db: Session = Depends(get_db),
@@ -319,10 +337,15 @@ def demander_licence_education(
     pendant l'instruction.
     """
     # Règles 1 et 10 : rien n'est envoyé au stockage pour une séquence invisible.
-    if svc_licences.sequence_visible(db, sequence_id) is None:
+    sequence = svc_licences.sequence_visible(db, sequence_id)
+    if sequence is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Séquence introuvable ou non publiée.",
+        )
+    if not svc_licences.education_ouverte(db, sequence):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=svc_licences.EDUCATION_FERMEE
         )
 
     cle_justificatif: str | None = None

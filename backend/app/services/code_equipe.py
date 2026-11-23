@@ -79,10 +79,9 @@ def envoyer_code(
         )
     code = f"{secrets.randbelow(10**6):06d}"
     magasin.ecrire(
-        _cle(session.id),
-        {"empreinte": _empreinte(session.id, code), "essais": 0},
-        DUREE_CODE_S,
+        _cle(session.id), {"empreinte": _empreinte(session.id, code)}, DUREE_CODE_S
     )
+    magasin.effacer(f"{_cle(session.id)}:essais")
     if not par_courriel:
         return CodeEnvoye(
             DUREE_CODE_S, fin_telephone(utilisateur.telephone), True, code
@@ -115,12 +114,12 @@ def verifier_code(
     etat = magasin.lire(cle)
     if etat is None:
         raise CodeRefuse("Code expiré ou absent : demandez un nouveau code.")
-    if etat["essais"] >= ESSAIS_MAX:
+    # Compté avant de comparer, en une opération (essais simultanés compris).
+    essais = magasin.incrementer(f"{cle}:essais", DUREE_CODE_S)
+    if essais > ESSAIS_MAX:
         raise TropDEssais("Trop d'essais : demandez un nouveau code.")
     if not secrets.compare_digest(etat["empreinte"], _empreinte(session.id, code)):
-        etat["essais"] += 1
-        magasin.ecrire(cle, etat, DUREE_CODE_S)
-        restants = ESSAIS_MAX - etat["essais"]
+        restants = ESSAIS_MAX - essais
         if restants == 0:
             journal.ecrire(
                 db,
