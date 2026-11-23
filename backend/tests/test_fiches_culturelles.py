@@ -365,3 +365,18 @@ def test_ecriture_arabe_omise_proprement():
 
     phrase = "Bab Souika (arabe : باب سويقة) est une porte."
     assert sans_arabe(phrase) == "Bab Souika (arabe : […]) est une porte."
+
+
+def test_ecriture_absente_de_la_police_remplacee():
+    from app.services.pdf_fiche import _polices, sans_glyphes_absents
+
+    normale, _ = _polices()
+    if normale != "Eterna":
+        pytest.skip("police DejaVu absente")
+    phrase = "Hannibal Barca (en phénicien : 𐤇𐤍𐤁𐤏𐤋 𐤁𐤓𐤒, « foudre ») est né à Carthage."
+    assert sans_glyphes_absents(phrase, normale) == (
+        "Hannibal Barca (en phénicien : […], « foudre ») est né à Carthage."
+    )
+    # L'arabe, le français et le berbère (tifinagh) restent.
+    for texte in ("Sfax (arabe : صفاقس)", "Élève à Tunis", "seksu ⵙⴽⵙⵓ"):
+        assert sans_glyphes_absents(texte, normale) == texte
