@@ -61,8 +61,29 @@ def sans_arabe(texte: str) -> str:
     return ARABE.sub("[…]", texte)
 
 
+def sans_glyphes_absents(texte: str, police: str) -> str:
+    """Remplace par […] les écritures que la police n'a pas (phénicien, amharique…).
+
+    Sinon le PDF montrerait des carrés vides. Les lettres arabes sont gardées : leurs
+    formes liées sont calculées ensuite. Des mots absents qui se suivent donnent un seul […].
+    """
+    try:
+        glyphes = pdfmetrics.getFont(police).face.charToGlyph
+    except (KeyError, AttributeError):
+        return texte
+    marque = "".join(
+        "\x00"
+        if not c.isspace() and ord(c) not in glyphes and not ARABE.match(c)
+        else c
+        for c in texte
+    )
+    return re.sub(r"\x00+(?:\s+\x00+)*", "[…]", marque)
+
+
 def pour_pdf(texte: str, style: ParagraphStyle) -> str:
     """Texte échappé pour un paragraphe, l'arabe lié et de droite à gauche."""
+    if style.fontName.startswith("Eterna"):
+        texte = sans_glyphes_absents(texte, style.fontName)
     if not ARABE.search(texte):
         return escape(texte)
     if not style.fontName.startswith("Eterna"):
@@ -219,7 +240,8 @@ def generer_fiche_culturelle(
             "Fiche automatique d'un prototype, sans IA générative, non relue par "
             "l'archiveur : les phrases sont recopiées de Wikipédia, les sujets repérés "
             "dans une transcription faite par l'IA, qui peut se tromper. L'arabe y est "
-            "affiché sans ses voyelles brèves. Ce document n'est ni une licence ni "
+            "affiché sans ses voyelles brèves ; une écriture absente de la police est "
+            "remplacée par […]. Ce document n'est ni une licence ni "
             "une preuve des faits cités : il atteste seulement ce qu'Eterna a émis. Les "
             "phrases de Wikipédia restent réutilisables sous CC BY-SA 4.0.",
             petit,
