@@ -94,11 +94,11 @@ small, Intel Core i7-12700K, 8 fils d'exécution, recherche en faisceau de 5 :
 
 ### Nos mesures
 
-- **WER sur la derja (M-01)** : **82,8 % pour Whisper small**, contre
+- **WER sur la derja (M-01)** : **82,8 % pour Whisper small**, le modèle du produit, contre
   **27,1 % pour LinTO** tunisien (Apache-2.0, licence vérifiée le 22 novembre 2026 : usage
   commercial permis), sur 10 minutes de TunSwitch. LinTO y est avantagé par son
-  entraînement. C'est un modèle Kaldi lu avec Vosk, intégré pour la derja seulement
-  derrière `LINTO_DERJA` ([`derja-linto.md`](derja-linto.md)).
+  entraînement. C'est un modèle Kaldi lu avec Vosk : `WHISPER_MODELE_DERJA` n'accepte que
+  des modèles faster-whisper, l'intégrer demande du code (PX-08).
 - **Temps pour une heure d'audio (M-03)** : préparation complète en 17 à 44 minutes,
   transcription comprise (extrapolé de deux archives).
 
@@ -284,10 +284,9 @@ moins de coupes. C'est pour ça que le découpage utilise aussi les pauses et le
 - **« Vos modèles sont-ils les meilleurs ? »** Non : ce sont les meilleurs **utilisables
   légalement dans un produit payant, sur processeur**. Les meilleurs ont été écartés pour
   leur licence (NLLB-200, Qwen2.5-3B) ou pour leur poids (Whisper large, e5-large).
-- **« Quelle est la précision sur la derja ? »** Whisper small y fait 82,8 %
-  d'erreur par mot (M-01, jeu public annoté). Nous l'avons remplacé, pour la derja, par
-  LinTO, adapté au tunisien : 27,1 % sur le même test, qui lui est favorable. La relecture
-  reste obligatoire.
+- **« Quelle est la précision sur la derja ? »** Mauvaise avec le modèle actuel : 82,8 %
+  d'erreur par mot sur un jeu public annoté (M-01), d'où la relecture obligatoire. LinTO,
+  adapté au tunisien, y fait 27,1 % (avantagé par son entraînement) : c'est la suite.
 
 ## Sources
 
