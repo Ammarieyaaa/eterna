@@ -22,9 +22,9 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 | **Marche** | Licences documentaire, réseaux sociaux et éducation ; partage 70 / 30 affiché des deux côtés |
 | **Marche** | Demandes de retrait (séquence bloquée tout de suite), espace de l'équipe, journal en ajout seul |
 | **Marche** | Connexion avec Google, codes de sécurité par e-mail, interface en 6 langues |
+| **Marche** | Fiche culturelle (prototype) : repères sourcés, sans texte généré, relus et validés par l'archiveur avant d'être montrés au créateur |
 | **En partie** | Derja : bien meilleure avec LinTO (réglage `LINTO_DERJA`), mais encore 27 % d'erreur par mot ; sa traduction reste faible |
 | **En partie** | Paiement : Flouci réel en environnement de test ; carte, e-DINAR et PayPal simulés |
-| **En partie** | Fiche culturelle : prototype sourcé, sans texte généré, pas encore validée par l'archiveur |
 | **Pas encore** | Amazigh, paiement réel en production, usage personnel, offre institutions |
 
 ---
@@ -96,7 +96,7 @@ Réalisateurs, documentaristes, monteurs, journalistes, vidéastes.
 
 1. **Recherche sémantique** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, sans visionner des heures de bandes.
 2. **Obtention de la séquence**, payante ou gratuite selon le choix de l'archiveur.
-3. **Fiche culturelle à la demande** *(prototype)* : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Elle repère les lieux, personnes et pratiques cités dans la transcription, grâce à un glossaire local de 147 sujets, reconnus aussi en écriture arabe, et affiche pour chacun une phrase de Wikipédia recopiée, avec sa source et le moment où le sujet est cité. Aucun texte n'est généré. Le glossaire a été construit et complété à partir de nos archives de démo : ailleurs, la fiche sera souvent vide. Elle est marquée « non relue par l'archiveur », qui peut la retirer. Le créateur la télécharge en PDF : chaque fichier porte un code, inscrit avec son empreinte SHA-256 au journal immuable, et la page publique « Vérifier un document » (lien en bas du site) dit si le document vient bien d'Eterna et s'il est intact. Sa validation avant affichage reste en perspective ([PX-05](https://github.com/Ammarieyaaa/eterna/issues/196)).
+3. **Fiche culturelle à la demande** *(prototype)* : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Elle repère les lieux, personnes et pratiques cités dans la transcription, grâce à un glossaire local de 147 sujets, reconnus aussi en écriture arabe, et affiche pour chacun une phrase de Wikipédia recopiée, avec sa source et le moment où le sujet est cité. Aucun texte n'est généré. Le glossaire a été construit et complété à partir de nos archives de démo : ailleurs, la fiche sera souvent vide. Elle n'est montrée au créateur qu'après validation par l'archiveur, qui relit chaque repère et peut en écarter (ou retirer la fiche) ; la validation est inscrite au journal. Le créateur la télécharge ensuite en PDF : chaque fichier porte un code, inscrit avec son empreinte SHA-256 au journal immuable, et la page publique « Vérifier un document » (lien en bas du site) dit si le document vient bien d'Eterna et s'il est intact. Les documents joints par l'archiveur comme sources restent à faire.
 
 ### Usage personnel *(en perspective, pas encore développé)*
 
@@ -112,7 +112,7 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | **Transcription**                       | Propose une transcription, puis des sous-titres traduits, tous à relire. La derja reste imparfaite (M-01). | Langue    |
 | **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : repères de Wikipédia recopiés et sourcés, sans texte généré, non relue. | Accès     |
+| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : repères de Wikipédia recopiés et sourcés, sans texte généré, validés par l'archiveur. | Accès     |
 
 L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
 
@@ -386,7 +386,7 @@ Tous tournent en local (règle 5), sous licence ouverte et utilisable commercial
 - [x] Derja : modèle tunisien LinTO, derrière un réglage
 - [x] Connexion avec Google et codes de sécurité par e-mail
 - [x] Fiche culturelle sourcée, prototype à la demande du créateur
-- [ ] Fiche culturelle validée par l'archiveur *(en perspective, PX-05)*
+- [x] Fiche culturelle validée par l'archiveur avant d'être montrée (PX-05)
 - [ ] Paiement réel par carte et par e-DINAR *(PX-03, PX-04)*
 - [ ] Amazigh, avec ses locuteurs crédités et payés *(en perspective, PX-07)*
 

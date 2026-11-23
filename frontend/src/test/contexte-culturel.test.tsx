@@ -59,7 +59,7 @@ describe("ContexteCulturel (P-15)", () => {
     render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
 
     expect(await screen.findByText(/Chaque repère est une phrase de Wikipédia recopiée/)).toBeInTheDocument();
-    expect(screen.getByText(/non relue par l'archiveur/)).toBeInTheDocument();
+    expect(screen.getByText(/L'archiveur la relit et la valide avant qu'elle vous soit montrée/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Préparer la fiche culturelle" }));
 
     expect(creer).toHaveBeenCalledWith(URL);
@@ -136,6 +136,82 @@ describe("ContexteCulturel (P-15)", () => {
     await user.click(screen.getByRole("button", { name: "Retirer la fiche culturelle" }));
     expect(creer).toHaveBeenCalledWith(`${URL}/retrait`);
     expect(await screen.findByText(/Vous avez retiré la fiche culturelle/)).toBeInTheDocument();
+  });
+
+  it("PX-05 · fiche pas encore validée : le créateur attend, sans aucun repère ni PDF", async () => {
+    const user = userEvent.setup();
+    const attente = { ...PRETE, statut: "a_valider" as const, affirmations: [], sources: [], validee: false };
+    const lire = vi.spyOn(api, "lire").mockResolvedValue(createur(attente));
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+
+    expect(await screen.findByText(/L'archiveur de cette séquence la relit/)).toBeInTheDocument();
+    expect(screen.queryByText(/La chéchia/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Télécharger en PDF" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Actualiser" }));
+    expect(lire).toHaveBeenCalledTimes(2);
+  });
+
+  it("PX-05 · fiche validée : la mention le dit", async () => {
+    vi.spyOn(api, "lire").mockResolvedValueOnce(createur({ ...PRETE, validee: true }));
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+    expect(await screen.findByText(/relue et validée par l'archiveur/)).toBeInTheDocument();
+  });
+
+  it("PX-05 · tout écarté par l'archiveur : fiche vide, pas de nouvel essai", async () => {
+    vi.spyOn(api, "lire").mockResolvedValueOnce(
+      createur({
+        ...PRETE,
+        statut: "vide",
+        affirmations: [],
+        sources: [],
+        validee: true,
+        remarque: "L'archiveur a écarté tous les repères de cette fiche.",
+      }),
+    );
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+    expect(await screen.findByText("L'archiveur a écarté tous les repères de cette fiche.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Chercher à nouveau" })).not.toBeInTheDocument();
+  });
+
+  it("PX-05 · l'archiveur écarte un repère puis valide le reste", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, "lire")
+      .mockResolvedValueOnce({ controle: true, peut_demander: false, retiree: false, fiches: [{ ...PRETE, validee: false, demandeur: "Nadia" }] })
+      .mockResolvedValueOnce({
+        controle: true,
+        peut_demander: false,
+        retiree: false,
+        fiches: [{ ...PRETE, affirmations: [PRETE.affirmations[0]!], sources: [PRETE.sources[0]!], validee: true, demandeur: "Nadia" }],
+      });
+    const creer = vi.spyOn(api, "creer").mockResolvedValueOnce({});
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+
+    expect(await screen.findByText("1 fiche attend votre validation. Le créateur ne voit rien avant.")).toBeInTheDocument();
+    expect(screen.getByText("À relire")).toBeInTheDocument();
+    const cases = screen.getAllByRole("checkbox");
+    expect(cases).toHaveLength(2);
+    for (const c of cases) expect(c).toBeChecked();
+
+    await user.click(cases[1]!);
+    await user.click(screen.getByRole("button", { name: "Valider la fiche (1 repère)" }));
+    expect(creer).toHaveBeenCalledWith(`${URL}/f1/validation`, { ecarter: ["W2"] });
+    expect(await screen.findByText("Toutes les fiches de cette séquence sont validées.")).toBeInTheDocument();
+    expect(screen.getByText("Validée")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("PX-05 · tout décocher : le bouton le dit avant de valider", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, "lire").mockResolvedValueOnce({
+      controle: true,
+      peut_demander: false,
+      retiree: false,
+      fiches: [{ ...PRETE, validee: false, demandeur: "Nadia" }],
+    });
+    render(<ContexteCulturel sequenceId="s1" connecte allerA={vi.fn()} />);
+    for (const c of await screen.findAllByRole("checkbox")) await user.click(c);
+    expect(screen.getByRole("button", { name: "Valider sans aucun repère" })).toBeInTheDocument();
+    expect(screen.getByText("Le créateur verra que vous avez écarté tous les repères.")).toBeInTheDocument();
   });
 
   it("erreur de chargement : message en français et « Réessayer »", async () => {

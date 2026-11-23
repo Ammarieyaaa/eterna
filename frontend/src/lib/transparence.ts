@@ -23,9 +23,15 @@ export const MENTIONS = {
   /** Découpage (C5) : pauses, plans et, quand on parle, changements de sujet (P-14). */
   decoupage:
     "Découpage automatique d'après les pauses, les changements de plan et, quand on parle, les changements de sujet repérés par l'IA : une coupe peut tomber au mauvais endroit.",
-  /** Fiche culturelle (P-15) : glossaire local, aucun texte généré, non relue. */
+  /** Fiche culturelle (P-15, PX-05) : glossaire local, aucun texte généré, validée par l'archiveur. */
   ficheCulturelle:
-    "Fiche automatique, sans IA générative, non relue par l'archiveur : les phrases sont recopiées de Wikipédia. Les sujets sont repérés dans la transcription de l'IA, qui peut se tromper : vérifiez le passage cité.",
+    "Fiche préparée automatiquement, sans IA générative, sources citées, puis relue et validée par l'archiveur : les phrases sont recopiées de Wikipédia. Les sujets sont repérés dans la transcription de l'IA, qui peut se tromper : vérifiez le passage cité.",
+  /** Avant la demande : ce que le créateur obtiendra, et quand. */
+  ficheCulturelleDemande:
+    "Fiche préparée automatiquement, sans IA générative, sources citées. L'archiveur la relit et la valide avant qu'elle vous soit montrée.",
+  /** Côté archiveur, avant validation : ce qu'il doit vérifier. */
+  ficheCulturelleARelire:
+    "Fiche préparée automatiquement, sans IA générative, sources citées. Les sujets sont repérés dans la transcription de l'IA, qui peut se tromper : vérifiez chaque passage cité avant de valider.",
   /** Proposition de prix (P-05, formule). */
   prix: "Prix proposé par une formule (durée, époque, séquences proches), pas par une IA : c'est vous qui décidez.",
   /** Règle 5, au dépôt. */
