@@ -10,12 +10,16 @@
 - Règle 3 : on sous-titre, on ne double pas.
 
 La derja n'existe pas dans M2M-100 : elle est traduite comme de l'arabe (sa
-transcription est en écriture arabe). La qualité réelle est mesurée en M-01.
+transcription est en écriture arabe), toujours vers le français d'abord, puis du
+français vers les autres langues. Les mots qu'elle contient en lettres latines (souvent
+du français) sont gardés tels quels, et les passages sans ponctuation sont traduits par
+phrases entières. Qualité mesurée en M-04.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence as Suite
@@ -31,6 +35,12 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 LONGUEUR_LIGNE = 42
+# Décodage de M2M-100, choisi sur la derja de FLORES (M-04) : faisceau de 4, jamais trois
+# mots répétés, sortie bornée. chrF 44,6 → 45,4, et plus aucune phrase qui boucle
+# (« Mme Mme Mme… ») sur 1 012, contre 6 avec l'ancien réglage (faisceau de 2).
+FAISCEAU = 4
+SANS_REPETITION_DE = 3
+JETONS_MAX = 200
 LIGNES_MAX = 2
 DUREE_MIN_S = 1.0
 
@@ -87,7 +97,9 @@ class TraducteurM2M:
         resultats = self.modele.translate_batch(
             lots,
             target_prefix=[[f"__{cible}__"]] * len(lots),
-            beam_size=2,
+            beam_size=FAISCEAU,
+            no_repeat_ngram_size=SANS_REPETITION_DE,
+            max_decoding_length=JETONS_MAX,
             max_batch_size=16,
         )
         # Le premier jeton est la langue cible (« __en__ ») : on l'enlève.
@@ -168,6 +180,118 @@ def mettre_en_forme(texte: str, debut_s: float, fin_s: float) -> list[Ligne]:
     return resultat
 
 
+# --- Phrases et mots latins ----------------------------------------------------------
+
+# Sources traduites d'abord en français, puis du français vers les autres langues : une
+# seule traduction difficile, et toutes les langues disent la même chose que le français
+# que l'archiveur relit.
+SOURCES_PAR_LE_FRANCAIS = {"derja", "aeb"}
+FIN_DE_PHRASE = re.compile(r"[.!?…؟]\s*$")
+ECART_MAX_S = 1.0
+MOTS_MAX_PHRASE = 30
+# Une suite de mots en lettres latines (souvent du français dans la derja). Gardée telle
+# quelle à partir de 3 mots : un sigle ou un nom isolé (METI, Apple) reste dans la phrase,
+# sinon la couper en morceaux fait perdre le sens (mesuré sur FLORES : -3 points de chrF).
+LATIN = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ'’-]+(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ'’-]+)*")
+MOTS_LATINS_MIN = 3
+
+
+@dataclass(frozen=True)
+class Phrase:
+    """Passages consécutifs d'une séquence, traduits ensemble."""
+
+    sequence_id: uuid.UUID
+    langue: str
+    debut_s: float
+    fin_s: float
+    texte: str
+    a_verifier: bool
+
+
+def grouper_en_phrases(segments: list[Segment], langue_archive: str) -> list[Phrase]:
+    """Réunit les passages sans ponctuation finale, proches et courts.
+
+    LinTO ne ponctue pas : traduire chaque bout seul donne des contresens. On réunit un
+    passage au suivant s'il ne finit pas une phrase, s'il le suit de près (1 s au plus),
+    dans la même séquence et la même langue, jusqu'à 30 mots.
+    """
+    phrases: list[Phrase] = []
+    for g in segments:
+        langue = (g.langue or langue_archive).lower()
+        texte = g.texte.strip()
+        if not texte:
+            continue
+        precedente = phrases[-1] if phrases else None
+        if (
+            precedente is not None
+            and precedente.sequence_id == g.sequence_id
+            and precedente.langue == langue
+            and not FIN_DE_PHRASE.search(precedente.texte)
+            and g.debut_s - precedente.fin_s <= ECART_MAX_S
+            and len(precedente.texte.split()) + len(texte.split()) <= MOTS_MAX_PHRASE
+        ):
+            phrases[-1] = Phrase(
+                precedente.sequence_id,
+                langue,
+                precedente.debut_s,
+                max(precedente.fin_s, g.fin_s),
+                f"{precedente.texte} {texte}",
+                precedente.a_verifier or bool(g.mots_incertains),
+            )
+        else:
+            phrases.append(
+                Phrase(
+                    g.sequence_id,
+                    langue,
+                    g.debut_s,
+                    g.fin_s,
+                    texte,
+                    bool(g.mots_incertains),
+                )
+            )
+    return phrases
+
+
+def _traduire(
+    traducteur: Traducteur | None, textes: list[str], source: str, cible: str
+) -> list[str]:
+    if not textes:
+        return []
+    return (traducteur or charger_traducteur()).traduire(textes, source, cible)
+
+
+def traduire_en_gardant_le_latin(
+    traducteur: Traducteur | None, textes: list[str], source: str
+) -> list[str]:
+    """Vers le français, sans retraduire les mots déjà en lettres latines.
+
+    Seuls les morceaux en écriture arabe passent par le modèle ; un passage d'au moins
+    3 mots latins (du français, le plus souvent) reste tel quel, à sa place.
+    """
+    morceaux: list[list[tuple[bool, str]]] = []  # (à traduire, texte)
+    for texte in textes:
+        parties: list[tuple[bool, str]] = []
+        position = 0
+        for m in LATIN.finditer(texte):
+            if len(m.group().split()) < MOTS_LATINS_MIN:
+                continue
+            avant = texte[position : m.start()].strip()
+            if avant:
+                parties.append((True, avant))
+            parties.append((False, m.group()))
+            position = m.end()
+        reste = texte[position:].strip()
+        if reste:
+            parties.append((True, reste))
+        morceaux.append(parties)
+    a_traduire = [p for parties in morceaux for traduire, p in parties if traduire]
+    traduits = iter(_traduire(traducteur, a_traduire, source, "fr"))
+    return [
+        " ".join(next(traduits) if traduire else p for traduire, p in parties)
+        for parties in morceaux
+    ]
+
+
 # --- Génération ----------------------------------------------------------------------
 
 
@@ -220,42 +344,64 @@ def generer_sous_titres(
         )
     )
 
+    groupes = grouper_en_phrases(segments, langue_archive)
     nombre = 0
     ignorees: set[str] = set()
+    pivot_utilise = False
+    francais: dict[int, str] = {}  # derja → français, calculé une fois (pivot)
     for cible in langues:
         try:
             code_cible = code_m2m(cible)
         except LangueNonPriseEnCharge:
             ignorees.add(cible)
             continue
+        a_faire = [
+            (i, g) for i, g in enumerate(groupes) if (g.sequence_id, cible) not in relus
+        ]
         # Traduction par lots, une langue source à la fois.
-        par_source: dict[str, list[Segment]] = defaultdict(list)
-        for g in segments:
-            if (g.sequence_id, cible) in relus:
-                continue
-            source = g.langue or langue_archive
+        par_source: dict[str, list[tuple[int, Phrase]]] = defaultdict(list)
+        for i, g in a_faire:
             try:
-                par_source[code_m2m(source)].append(g)
+                code_m2m(g.langue)
             except LangueNonPriseEnCharge:
-                ignorees.add(source)
-        a_faire = sorted(
-            (g for groupe in par_source.values() for g in groupe),
-            key=lambda g: g.debut_s,
-        )
-        textes: dict[uuid.UUID, str] = {}
-        for code_source, groupe in par_source.items():
+                ignorees.add(g.langue)
+                continue
+            par_source[g.langue].append((i, g))
+        textes: dict[int, str] = {}
+        for langue_source, lot in par_source.items():
+            code_source = code_m2m(langue_source)
             if code_source == code_cible:
-                traductions = [
-                    g.texte for g in groupe
-                ]  # même langue : la transcription
-            else:
-                traductions = (traducteur or charger_traducteur()).traduire(
-                    [g.texte for g in groupe], code_source, code_cible
+                # Même langue (ou même écriture) : la transcription telle quelle.
+                textes.update({i: g.texte for i, g in lot})
+                continue
+            if langue_source not in SOURCES_PAR_LE_FRANCAIS:
+                traduits = _traduire(
+                    traducteur, [g.texte for _, g in lot], code_source, code_cible
                 )
-            textes.update({g.id: t for g, t in zip(groupe, traductions, strict=True)})
+                textes.update({i: t for (i, _), t in zip(lot, traduits, strict=True)})
+                continue
+            # Derja : vers le français d'abord (mots latins gardés), puis du français.
+            manquants = [(i, g) for i, g in lot if i not in francais]
+            if manquants:
+                traduits = traduire_en_gardant_le_latin(
+                    traducteur, [g.texte for _, g in manquants], code_source
+                )
+                francais.update(
+                    {i: t for (i, _), t in zip(manquants, traduits, strict=True)}
+                )
+            if code_cible == "fr":
+                textes.update({i: francais[i] for i, _ in lot})
+            else:
+                pivot_utilise = True
+                traduits = _traduire(
+                    traducteur, [francais[i] for i, _ in lot], "fr", code_cible
+                )
+                textes.update({i: t for (i, _), t in zip(lot, traduits, strict=True)})
 
-        for g in a_faire:
-            for ligne in mettre_en_forme(textes[g.id], g.debut_s, g.fin_s):
+        for i, g in a_faire:
+            if i not in textes:
+                continue
+            for ligne in mettre_en_forme(textes[i], g.debut_s, g.fin_s):
                 db.add(
                     SousTitre(
                         sequence_id=g.sequence_id,
@@ -263,7 +409,7 @@ def generer_sous_titres(
                         debut_s=ligne.debut_s,
                         fin_s=ligne.fin_s,
                         texte=ligne.texte,
-                        a_verifier=bool(g.mots_incertains),
+                        a_verifier=g.a_verifier,
                         relu=False,
                     )
                 )
@@ -280,6 +426,8 @@ def generer_sous_titres(
             # Absentes de M2M-100 (ex. amazigh) : pas de sous-titre, rien d'inventé.
             "langues_ignorees": sorted(ignorees),
             "modele": settings.traduction_modele,
+            # Derja : traduite vers le français, puis du français vers les autres.
+            "par_le_francais": pivot_utilise,
             "relus": False,
         },
     )
