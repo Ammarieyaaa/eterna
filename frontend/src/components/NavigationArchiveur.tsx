@@ -1,4 +1,5 @@
 import { Archive, Check, FileText, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import { Logo } from "./Logo";
 import { ElementNavigation } from "./ElementNavigation";
@@ -17,12 +18,13 @@ type Props = {
  * Le logo et le compte (avec « Se déconnecter ») sont dans l'en-tête.
  */
 export function NavigationArchiveur({ aVerifier, className }: Props) {
+  const t = useTranslations("navigation_archiveur");
   const entrees = [
-    { libelle: "Tableau de bord", href: "/archiveur", icone: <LayoutGrid {...ICONE} />, exact: true },
-    { libelle: "Mes archives", href: "/archiveur/archives", icone: <Archive {...ICONE} /> },
-    { libelle: "À vérifier", href: "/archiveur/a-verifier", icone: <Check {...ICONE} />, compteur: aVerifier || undefined },
-    { libelle: "Revenus", href: "/archiveur/revenus", icone: <FileText {...ICONE} /> },
-    { libelle: "Paramètres", href: "/archiveur/parametres", icone: <SlidersHorizontal {...ICONE} /> },
+    { libelle: t("tableau_de_bord"), href: "/archiveur", icone: <LayoutGrid {...ICONE} />, exact: true },
+    { libelle: t("mes_archives"), href: "/archiveur/archives", icone: <Archive {...ICONE} /> },
+    { libelle: t("a_verifier"), href: "/archiveur/a-verifier", icone: <Check {...ICONE} />, compteur: aVerifier || undefined },
+    { libelle: t("revenus"), href: "/archiveur/revenus", icone: <FileText {...ICONE} /> },
+    { libelle: t("parametres"), href: "/archiveur/parametres", icone: <SlidersHorizontal {...ICONE} /> },
   ];
   return (
     <aside
@@ -32,9 +34,9 @@ export function NavigationArchiveur({ aVerifier, className }: Props) {
       )}
     >
       <div className="hidden h-[72px] shrink-0 items-center px-7 lg:flex">
-        <Logo href="/archiveur" libelle="Eterna, tableau de bord" />
+        <Logo href="/archiveur" libelle={t("logo")} />
       </div>
-      <nav aria-label="Espace archiveur" className="px-4 py-2 lg:py-3">
+      <nav aria-label={t("aria")} className="px-4 py-2 lg:py-3">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {entrees.map((entree) => (
             <ElementNavigation key={entree.href} {...entree} styleCompteur="parentheses" styleActif="sureleve" />

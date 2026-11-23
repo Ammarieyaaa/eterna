@@ -14,6 +14,10 @@ import "@fontsource/newsreader/latin-400.css";
 import "@fontsource/montserrat/latin-600.css";
 import "../styles/tokens.css";
 import { SCRIPT_THEME } from "@/lib/theme";
+import { NextIntlClientProvider } from "next-intl";
+import { lireLocale } from "@/lib/locale.server";
+import { chargerMessages } from "@/lib/messagesI18n";
+import { estRTL } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: { default: "Eterna", template: "%s · Eterna" },
@@ -26,10 +30,14 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default function RacineLayout({ children }: { children: React.ReactNode }) {
+export default async function RacineLayout({ children }: { children: React.ReactNode }) {
+  const locale = await lireLocale();
+  const messages = await chargerMessages(locale);
+  const dir = estRTL(locale) ? "rtl" : "ltr";
+
   return (
     // suppressHydrationWarning : SCRIPT_THEME peut poser data-theme avant React (mode sombre retenu).
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
       </head>
@@ -41,7 +49,9 @@ export default function RacineLayout({ children }: { children: React.ReactNode }
         >
           Aller au contenu
         </a>
-        {children}
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

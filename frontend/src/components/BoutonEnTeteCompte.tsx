@@ -1,16 +1,18 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LienBouton } from "@/components/Bouton";
 
 /** Bouton d'en-tête adapté à la page du dossier (compte). */
 export function BoutonEnTeteCompte() {
   const chemin = usePathname();
+  const t = useTranslations("menu_compte");
 
   if (chemin === "/connexion") {
     return (
       <LienBouton href="/inscription" variante="secondaire" taille="petit">
-        Créer un compte
+        {t("creer_compte")}
       </LienBouton>
     );
   }
@@ -22,14 +24,14 @@ export function BoutonEnTeteCompte() {
   if (chemin === "/inscription" || chemin.startsWith("/mot-de-passe")) {
     return (
       <LienBouton href="/connexion" variante="secondaire" taille="petit">
-        Se connecter
+        {t("se_deconnecter")}
       </LienBouton>
     );
   }
 
   return (
     <LienBouton href="/" variante="secondaire" taille="petit">
-      Retour au site
+      {t("retour_site")}
     </LienBouton>
   );
 }
