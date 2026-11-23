@@ -83,6 +83,10 @@ def calculer_devis(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
         ) from exc
+    except svc_licences.EducationFermee as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -117,6 +121,10 @@ def creer_licence(
     except LookupError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
+    except svc_licences.EducationFermee as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
         ) from exc
     except ValueError as exc:
         raise HTTPException(
@@ -329,10 +337,15 @@ def demander_licence_education(
     pendant l'instruction.
     """
     # Règles 1 et 10 : rien n'est envoyé au stockage pour une séquence invisible.
-    if svc_licences.sequence_visible(db, sequence_id) is None:
+    sequence = svc_licences.sequence_visible(db, sequence_id)
+    if sequence is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Séquence introuvable ou non publiée.",
+        )
+    if not svc_licences.education_ouverte(db, sequence):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=svc_licences.EDUCATION_FERMEE
         )
 
     cle_justificatif: str | None = None

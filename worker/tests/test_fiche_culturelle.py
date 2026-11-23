@@ -189,6 +189,39 @@ def test_fiche_retiree_jamais_touchee(db):
     assert fiche.statut == "retiree"
 
 
+@pytest.mark.parametrize(
+    "parole",
+    ["سخون لبلابي", "توكلنا في اللبلابي الني", "واللبلابي", "بالّلبلابي", "لبلابى"],
+)
+def test_ecriture_arabe_et_particules_collees(parole):
+    _, sources = fc.reperer([fc.Passage(0, parole)], fc.charger_glossaire())
+    assert [s["titre"] for s in sources] == ["Lablabi"]
+
+
+@pytest.mark.parametrize(
+    "parole",
+    [
+        "يا زيت زيتونة",  # une olive, pas la mosquée
+        "تعبر الافريقي",  # pas le Club africain
+        "المولد الكهربائي",  # un groupe électrogène, pas le Mouled
+        "عطيني بريكة",  # un briquet, pas un brik
+        "كيف جربه",  # « il l'a essayé », pas Djerba
+        "شيء مألوف",  # « familier », pas le malouf
+        "المزود بالماء",  # le fournisseur, pas le mezoued
+    ],
+)
+def test_mots_arabes_ambigus_ignores(parole):
+    assert fc.reperer([fc.Passage(0, parole)], fc.charger_glossaire()) == ([], [])
+
+
+def test_formes_collees_sans_collision():
+    vues: dict[str, str] = {}
+    for sujet in fc.charger_glossaire()["sujets"]:
+        for forme in map(fc.mots, sujet["formes"]):
+            for variante in map(" ".join, fc.variantes(forme)):
+                assert vues.setdefault(variante, sujet["titre"]) == sujet["titre"]
+
+
 def test_sans_reseau(db, monkeypatch):
     import urllib.request
 

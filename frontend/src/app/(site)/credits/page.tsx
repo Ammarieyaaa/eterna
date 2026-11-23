@@ -47,7 +47,7 @@ export default function Credits() {
             CC BY-SA 4.0
           </a>
           . Relevées le {new Date(genere.releve_le).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" })}.
-          Le reste de l&apos;article est omis ; dans les PDF, les mentions en écriture arabe sont remplacées par […].
+          Le reste de l&apos;article est omis ; dans les PDF, l&apos;arabe est affiché sans ses voyelles brèves.
           Chaque lien mène à la version citée, avec son historique.
         </p>
         <ul className="mt-4 grid gap-x-8 gap-y-1.5 text-petit sm:grid-cols-2">

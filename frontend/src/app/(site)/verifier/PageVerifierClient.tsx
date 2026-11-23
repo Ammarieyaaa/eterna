@@ -281,7 +281,7 @@ function Resultat({ document, controle }: { document: Document; controle: Contro
             <li key={a.source}>
               <p className="text-corps text-encre">{a.texte}</p>
               <p className="mt-1 text-petit text-secondaire">
-                {a.debut_s === undefined ? "Cité" : `Cité à ${formaterTimecode(a.debut_s)}`} : « {a.citation} ».
+                {a.debut_s === undefined ? "Cité" : `Cité à ${formaterTimecode(a.debut_s)}`} : « <bdi>{a.citation}</bdi> ».
                 Wikipédia, « {document.sources?.find((s) => s.id === a.source)?.titre} ».
               </p>
             </li>

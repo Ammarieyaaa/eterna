@@ -37,7 +37,7 @@ Un créateur qui trouve une séquence veut comprendre ce qu'il voit : de quel li
    français, recopiée, avec sa révision, et les formes sous lesquelles il est cité
    (`scripts/glossaire_culturel_sujets.tsv`, `scripts/construire_glossaire_culturel.py`).
 2. **Repérage.** En local et sans réseau, dans la transcription : mots entiers, accents et
-   ponctuation ignorés. Au plus 4 repères, dans l'ordre où ils sont cités.
+   ponctuation ignorés. En arabe, voyelles ignorées, article et particules collés admis. Au plus 4 repères, dans l'ordre où ils sont cités.
 3. **Affichage.** Chaque repère donne sa phrase, sa source et le passage minuté où le sujet
    est cité. Aucun sujet reconnu : « Pas assez de sources pour expliquer cette séquence ».
 4. **Parcours.** Le créateur demande la fiche depuis la fiche séquence (onglet
@@ -76,6 +76,7 @@ Un créateur qui trouve une séquence veut comprendre ce qu'il voit : de quel li
 - [x] L'archiveur retire une fiche ; plus aucune fiche ensuite pour cette séquence
 - [x] Demande, préparation et retrait au journal
 - [x] États chargement, vide et erreur dans l'onglet
+- [x] Sujets reconnus aussi en écriture arabe (transcription de la derja)
 - [x] PDF du créateur, protégé contre la modification, avec code et empreinte au journal
 - [x] Page publique `/verifier` : code ou fichier ; fiche retirée, document « plus valable »
 
