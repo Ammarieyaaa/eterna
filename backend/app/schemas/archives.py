@@ -21,6 +21,7 @@ class ArchiveResume(BaseModel):
     options_ia: dict
     droits_detenus: bool
     accord_personnes: bool
+    education_gratuite: bool = True
     cree_le: datetime
     licences_vendues: int = 0
     revenus_millimes: int = 0

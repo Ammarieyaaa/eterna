@@ -13,7 +13,7 @@ Pour ouvrir un écran dans Figma, ajouter `?node-id=` au lien (le `:` de l'ident
 | --- | --- | --- |
 | **P0** | Demi-finale, 21 nov. | A1, B1, B2, B3, B4, B6, C3, C4, C7, C10 + pipeline et CI/CD (voir `docs/tickets/`) |
 | **P1** | Finale, 25 nov. | A2, A3, B5, B7, B8, B9, B11, C1, C2, C5, C6, C8, C9, C11, C12, D2, D4 |
-| **Perspective** | Après le hackathon | A4, B10, C13, D1, D3, D5, D6, connexion Google et Microsoft, vrais paiements (carte, e-DINAR, Flouci, PayPal) |
+| **Perspective** | Après le hackathon | A4, B10, C13, D1, D3, D5, D6, vrais paiements (carte, e-DINAR, Flouci, PayPal) |
 
 P0 correspond au scénario de démo : se connecter, déposer, préparer par l'IA, relire les sous-titres, signer, publier, chercher, voir la fiche, obtenir une licence simulée. A1 est passé en P0 parce que la démo enchaîne une archiveuse puis une créatrice.
 
@@ -59,7 +59,7 @@ Dans les espaces archiveur et admin, le menu de gauche ne contient que les rubri
 ### A1 · Connexion (P1) : node 39:1497
 - **Cas d'usage** : se connecter.
 - **À afficher** : « Continuer avec Google », « Continuer avec Microsoft », ou e-mail et mot de passe ; « Rester connecté » ; « Mot de passe oublié ? » ; lien vers l'inscription ; liens Conditions et Confidentialité ; lien « Accès équipe Eterna ».
-- **Démo** : e-mail et mot de passe suffisent. Google et Microsoft sont en perspective.
+- **Démo** : e-mail et mot de passe suffisent. Google est disponible (PX-01, `docs/connexion-google.md`) ; Microsoft est retiré.
 
 ### A2 · Inscription (P1) : node 39:1560
 - **Cas d'usage** : créer un compte.

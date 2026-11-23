@@ -113,11 +113,35 @@ def test_csv_neutralise_les_formules():
     assert not _formule(42)
 
 
+SECRETS = {
+    "database_url": "postgresql+psycopg://eterna:fort@db:5432/eterna",
+    "minio_root_password": "fort",
+    "minio_lecture_user": "eterna-lecture",
+    "minio_lecture_password": "fort-aussi",
+    "redis_url": "redis://:fort@redis:6379/0",
+}
+
+
+@pytest.mark.parametrize(
+    ("champ", "valeur", "nom"),
+    [
+        ("database_url", "postgresql://eterna:changez-moi@db/eterna", "POSTGRES"),
+        ("minio_root_password", "changez-moi-aussi", "MINIO_ROOT"),
+        ("minio_lecture_user", "", "MINIO_LECTURE"),
+        ("redis_url", "redis://redis:6379/0", "REDIS"),
+    ],
+)
+def test_secrets_d_exemple_refuses_en_ligne(champ, valeur, nom):
+    reglages = SECRETS | {champ: valeur}
+    with pytest.raises(ValueError, match=nom):
+        Settings(cookie_secure=True, secret_key="x" * 44, **reglages)
+
+
 def test_cle_secrete_obligatoire_en_ligne():
     with pytest.raises(ValueError):
         Settings(cookie_secure=True, secret_key="")
     with pytest.raises(ValueError):
         Settings(cookie_secure=True, secret_key="generez-une-cle-longue-et-aleatoire")
-    assert Settings(cookie_secure=True, secret_key="x" * 44).cookie_secure
+    assert Settings(cookie_secure=True, secret_key="x" * 44, **SECRETS).cookie_secure
     # En local (sans HTTPS), aucune exigence : la démo démarre sans configuration.
     assert Settings(cookie_secure=False, secret_key="").secret_key == ""

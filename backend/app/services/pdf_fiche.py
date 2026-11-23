@@ -31,12 +31,14 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from app.services.texte_arabe import lignes_visuelles
+
 ACCENT = HexColor("#7D0C14")
 GRIS = HexColor("#555555")
 FOND = HexColor("#F5F3F1")
 DOSSIER_POLICES = Path("/usr/share/fonts/truetype/dejavu")
-# reportlab ne lie pas les lettres arabes : plutôt que de les déformer, on les omet,
-# et le document le dit.
+LARGEUR_ARABE = 11 * cm  # laisse la place de « Cité à … » sur la même ligne
+# Une suite de mots arabes. Sans DejaVu, qui a leurs formes liées, on l'omet.
 ARABE = re.compile(
     r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]"
     r"(?:[^A-Za-zÀ-ÿ0-9()\[\];,.]*[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿])*"
@@ -57,6 +59,32 @@ def _polices() -> tuple[str, str]:
 
 def sans_arabe(texte: str) -> str:
     return ARABE.sub("[…]", texte)
+
+
+def pour_pdf(texte: str, style: ParagraphStyle) -> str:
+    """Texte échappé pour un paragraphe, l'arabe lié et de droite à gauche."""
+    if not ARABE.search(texte):
+        return escape(texte)
+    if not style.fontName.startswith("Eterna"):
+        return escape(sans_arabe(texte))
+
+    def ecrire(morceau: str) -> str:
+        lignes = lignes_visuelles(
+            morceau,
+            LARGEUR_ARABE,
+            lambda s: pdfmetrics.stringWidth(s, style.fontName, style.fontSize),
+        )
+        # Espaces insécables : reportlab ne doit pas recouper une ligne déjà retournée.
+        return "<br/>".join(escape(ligne).replace(" ", "\u00a0") for ligne in lignes)
+
+    arabes = sum("\u0621" <= c <= "\u064a" for c in texte)
+    if arabes > sum(c.isascii() and c.isalpha() for c in texte):
+        return ecrire(texte)
+    morceaux, debut = [], 0
+    for mention in ARABE.finditer(texte):
+        morceaux += [escape(texte[debut : mention.start()]), ecrire(mention.group())]
+        debut = mention.end()
+    return "".join(morceaux) + escape(texte[debut:])
 
 
 def _minutage(secondes: float) -> str:
@@ -101,7 +129,7 @@ def generer_fiche_culturelle(
         [
             [
                 Paragraph(escape(cle), petit),
-                Paragraph(escape(sans_arabe(valeur)), corps),
+                Paragraph(pour_pdf(valeur, corps), corps),
             ]
             for cle, valeur in identite
         ],
@@ -133,7 +161,7 @@ def generer_fiche_culturelle(
         url = source.get("url", "")
         # Une ancienne fiche peut ne pas avoir de minutage.
         moment = f" à {_minutage(a['debut_s'])}" if "debut_s" in a else ""
-        cite = f"Cité{moment} : « {sans_arabe(a['citation'])} »"
+        cite = f"Cité{moment} : « {pour_pdf(a['citation'], petit)} »"
         origine = "Source : Wikipédia, « {} », {}".format(
             source.get("titre", ""), source.get("licence", "")
         )
@@ -141,8 +169,8 @@ def generer_fiche_culturelle(
             KeepTogether(
                 [
                     Paragraph(f"{numero}. {escape(source.get('titre', ''))}", rubrique),
-                    Paragraph(escape(sans_arabe(a["texte"])), corps),
-                    Paragraph(escape(cite), petit),
+                    Paragraph(pour_pdf(a["texte"], corps), corps),
+                    Paragraph(cite, petit),
                     Paragraph(
                         f"{escape(origine)} · <link href={quoteattr(url)}>{escape(url)}</link>",
                         petit,
@@ -190,8 +218,8 @@ def generer_fiche_culturelle(
         Paragraph(
             "Fiche automatique d'un prototype, sans IA générative, non relue par "
             "l'archiveur : les phrases sont recopiées de Wikipédia, les sujets repérés "
-            "dans une transcription faite par l'IA, qui peut se tromper. Les mentions en "
-            "écriture arabe sont remplacées par […]. Ce document n'est ni une licence ni "
+            "dans une transcription faite par l'IA, qui peut se tromper. L'arabe y est "
+            "affiché sans ses voyelles brèves. Ce document n'est ni une licence ni "
             "une preuve des faits cités : il atteste seulement ce qu'Eterna a émis. Les "
             "phrases de Wikipédia restent réutilisables sous CC BY-SA 4.0.",
             petit,

@@ -18,7 +18,7 @@ import { etapeSuivante, minutesSecondes, urlEtape } from "@/lib/verification";
 export type StatutAccord = "accord" | "manquant" | "refuse";
 type Personne = { id?: string; description: string; statut: StatutAccord };
 type Moi = { nom: string; organisation: string | null };
-type Archive = { droits_detenus?: boolean };
+type Archive = { droits_detenus?: boolean; education_gratuite?: boolean };
 
 const STATUTS: Array<{ valeur: StatutAccord; libelle: string }> = [
   { valeur: "accord", libelle: "Accord signé" },
@@ -68,6 +68,12 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
   if (verification.statut_archive !== "a_verifier") return <ArchiveNonModifiable statut={verification.statut_archive} />;
 
   const droitsDetenus = (archive as Archive).droits_detenus !== false;
+  const educationGratuite = (archive as Archive).education_gratuite !== false;
+  const usagesAutorises = [
+    "Documentaire",
+    ...(educationGratuite ? ["Éducation et recherche, gratuit"] : []),
+    "Réseaux sociaux",
+  ];
   const nbBloquees = sequences.filter((s) => bloquee(personnes[s.id] ?? [])).length;
   const descriptionsVides = Object.values(personnes).some((l) => l.some((p) => !p.description.trim()));
 
@@ -229,7 +235,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
               Usages autorisés
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
-              {["Documentaire", "Éducation et recherche, gratuit", "Réseaux sociaux"].map((u) => (
+              {usagesAutorises.map((u) => (
                 <li key={u} className="flex items-center gap-2 text-corps">
                   <Check aria-hidden="true" className="size-4 text-succes" strokeWidth={2} />
                   {u}
@@ -238,6 +244,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
             </ul>
             <p className="mt-3 text-petit text-secondaire">
               Documentaire et réseaux sociaux : seulement pour les séquences auxquelles vous donnez un prix (étape suivante).
+              {!educationGratuite && " Vous avez refusé la licence éducation gratuite au dépôt."}
             </p>
           </section>
           <section aria-labelledby="titre-interdit" className="rounded-xl bg-surface p-6">
