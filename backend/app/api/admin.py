@@ -228,6 +228,8 @@ def decider_education(
                 409,
                 "La séquence n'est plus disponible : la licence ne peut pas être accordée.",
             ) from None
+        except svc_licences.EducationFermee as exc:
+            raise HTTPException(409, str(exc)) from None
         licence.statut = "active"
         licence_id = str(licence.id)
     demande.decision = "acceptee" if corps.decision == "accepter" else "refusee"

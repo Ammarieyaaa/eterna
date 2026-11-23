@@ -117,7 +117,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
           {avecProposition
             ? "L'IA s'appuie sur la durée, l'époque et le nombre de séquences proches déjà publiées (même lieu, même décennie)."
             : "Aucune proposition de prix pour l'instant : c'est vous qui fixez le prix."}{" "}
-          Réseaux sociaux : 45 % du prix documentaire. Éducation : toujours gratuit.
+          Réseaux sociaux : 45 % du prix documentaire. Éducation : gratuit si vous l&apos;avez autorisée au dépôt.
         </span>
       </p>
 
