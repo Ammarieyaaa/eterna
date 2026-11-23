@@ -18,7 +18,7 @@ function rendre(onglet: string | null = null) {
   return render(<PageMonEspaceClient />);
 }
 
-import { ENTREES_MENU_COMPTE } from "@/components/MenuCompte";
+import { ENTREES_MENU_COMPTE_KEYS } from "@/components/MenuCompte";
 import { NavigationCreateur } from "@/components/NavigationCreateur";
 import { PageMonEspaceClient } from "./PageMonEspaceClient";
 
@@ -185,10 +185,11 @@ describe("B8 · mon espace", () => {
   });
 
   it("le menu du compte ouvre les bons onglets", () => {
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes licences")?.href).toBe("/mon-espace?onglet=licences");
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes demandes")?.href).toBe("/mon-espace?onglet=demandes");
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes factures")?.href).toBe("/mon-espace?onglet=factures");
-    expect(ENTREES_MENU_COMPTE.find((e) => e.libelle === "Mes favoris")?.href).toBe("/mon-espace?onglet=favoris");
+    const lien = (cle: string) => ENTREES_MENU_COMPTE_KEYS.find((e) => e.libelleKey === cle)?.href;
+    expect(lien("mes_licences")).toBe("/mon-espace?onglet=licences");
+    expect(lien("mes_demandes")).toBe("/mon-espace?onglet=demandes");
+    expect(lien("mes_factures")).toBe("/mon-espace?onglet=factures");
+    expect(lien("mes_favoris")).toBe("/mon-espace?onglet=favoris");
   });
 
   it("menu de gauche : la rubrique ouverte est marquée, comme dans l'espace archiveur", () => {

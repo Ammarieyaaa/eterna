@@ -215,19 +215,19 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
       <div className="mt-6 rounded-2xl bg-surface p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <span className="text-petit text-secondaire">Séquence</span>
-          <span className="text-corps font-medium text-encre text-right">
+          <span className="text-corps font-medium text-encre text-end">
             {demande.sequence_titre ?? "Séquence"}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <span className="text-petit text-secondaire">Usage</span>
-          <span className="text-corps font-medium text-encre text-right">Éducation et recherche</span>
+          <span className="text-corps font-medium text-encre text-end">Éducation et recherche</span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <span className="text-petit text-secondaire">Justificatif</span>
-          <span className="text-corps font-medium text-encre text-right">
+          <span className="text-corps font-medium text-encre text-end">
             {demande.nom_justificatif ?? "Justificatif fourni"}
           </span>
         </div>

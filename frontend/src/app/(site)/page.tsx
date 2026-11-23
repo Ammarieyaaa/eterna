@@ -67,18 +67,18 @@ export default async function Accueil() {
           <div className="pellicule-grain" />
           <div className="pellicule-vignette" />
           <div className="pellicule-rideau" />
-          <span className="pellicule-rayure left-[18%] [animation-delay:-.4s]" />
-          <span className="pellicule-rayure left-[63%] [animation-delay:-1.7s]" />
-          <span className="pellicule-rayure left-[84%] [animation-delay:-2.3s]" />
+          <span className="pellicule-rayure start-[18%] [animation-delay:-.4s]" />
+          <span className="pellicule-rayure start-[63%] [animation-delay:-1.7s]" />
+          <span className="pellicule-rayure start-[84%] [animation-delay:-2.3s]" />
         </div>
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-4 hidden sm:block"
         >
-          <span className="absolute bottom-0 left-0 size-8 border-b-[1.5px] border-l-[1.5px] border-encre/50" />
-          <span className="absolute right-0 bottom-0 size-8 border-r-[1.5px] border-b-[1.5px] border-encre/50" />
+          <span className="absolute bottom-0 start-0 size-8 border-b-[1.5px] border-s-[1.5px] border-encre/50" />
+          <span className="absolute end-0 bottom-0 size-8 border-e-[1.5px] border-b-[1.5px] border-encre/50" />
         </span>
-        <Timecode className="absolute right-10 bottom-8 z-10 hidden items-center gap-2 text-petit text-encre sm:flex" />
+        <Timecode className="absolute end-10 bottom-8 z-10 hidden items-center gap-2 text-petit text-encre sm:flex" />
 
         {/* w-full : dans la colonne flex, mx-auto seul rétrécit le bloc à son contenu et le fait déborder sur mobile. */}
         <div className="mx-auto w-full max-w-[1440px] px-6 text-center lg:px-16">
@@ -186,7 +186,7 @@ export default async function Accueil() {
 function FragmentRecherche({ exemple, chercher }: { exemple: string; chercher: string }) {
   return (
     <div className="w-full">
-      <div className="flex h-12 items-center gap-3 rounded-full bg-surface pr-1.5 pl-4">
+      <div className="flex h-12 items-center gap-3 rounded-full bg-surface pe-1.5 ps-4">
         <Search
           className="size-4 shrink-0 text-secondaire"
           strokeWidth={1.75}

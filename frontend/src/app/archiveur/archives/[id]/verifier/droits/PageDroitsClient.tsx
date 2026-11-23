@@ -162,7 +162,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-corps font-medium">
                         Séquence {s.numero}
-                        <span className="ml-2 font-narrow text-meta text-secondaire">
+                        <span className="ms-2 font-narrow text-meta text-secondaire">
                           {minutesSecondes(s.debut_s ?? 0)} à {minutesSecondes(s.fin_s ?? 0)}
                         </span>
                       </h3>

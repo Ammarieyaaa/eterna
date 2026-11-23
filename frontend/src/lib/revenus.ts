@@ -3,6 +3,9 @@
  * Règle 11 : commission transparente, 70 % pour l'archiveur et 30 % pour Eterna.
  */
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "./formats";
+
 export type LigneRevenu = {
   id: string;
   date: string;
@@ -24,58 +27,44 @@ export type RevenusArchiveur = {
   lignes: LigneRevenu[];
 };
 
-/** Convertit des millimes en dinars : 90000 -> "90 DT", ou "Gratuit" si 0. */
-export function formaterMontantDT(millimes: number, avecGratuit = true): string {
-  if (avecGratuit && millimes === 0) return "Gratuit";
-  const dt = millimes / 1000;
-  const texte =
-    dt % 1 === 0
-      ? dt.toLocaleString("fr-FR")
-      : dt.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 3 });
-  return `${texte} DT`;
-}
+/**
+ * Textes du relevé de revenus (C12) dans la langue active : montants, dates, usages et
+ * export CSV (en-têtes traduits ; le séparateur « ; » et le BOM UTF-8 conviennent à Excel).
+ */
+export function useTextesRevenus() {
+  const t = useTranslations("revenus_releve");
+  const f = useFormats();
 
-/** Formate une date ISO en jour mois court : "2026-11-18T..." -> "18 nov." */
-export function formaterDateCourte(iso: string): string {
-  const d = new Date(iso);
-  const jour = d.getUTCDate();
-  const moisNoms = [
-    "janv.",
-    "févr.",
-    "mars",
-    "avr.",
-    "mai",
-    "juin",
-    "juil.",
-    "août",
-    "sept.",
-    "oct.",
-    "nov.",
-    "déc.",
-  ];
-  const mois = moisNoms[d.getUTCMonth()];
-  return `${jour} ${mois}`;
-}
+  /** 90000 → « 90 DT » ; 0 → « Gratuit » (sauf pour les parts). */
+  function montant(millimes: number, avecGratuit = true): string {
+    if (avecGratuit && millimes === 0) return t("gratuit");
+    return f.prix(millimes);
+  }
+  /** « 18 nov. » */
+  function dateCourte(iso: string): string {
+    return f.date(iso, { day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  function usage(valeur: string): string {
+    return t.has(`usages.${valeur}` as never) ? t(`usages.${valeur}` as never) : valeur;
+  }
 
-/** Libellé lisible de l'usage pour le tableau C12. */
-export const LIBELLES_USAGE: Record<string, string> = {
-  documentaire: "Documentaire",
-  reseaux: "Réseaux sociaux",
-  education: "Éducation",
-};
-
-/** Génère un fichier CSV pour l'export du relevé avec BOM UTF-8 pour Excel. */
-export function genererCsvRevenus(lignes: LigneRevenu[]): string {
-  const entetes = ["Date", "Séquence", "Usage", "Prix (DT)", "Votre part (DT)", "Part Eterna (DT)"];
-  const lignesCsv = lignes.map((l) =>
-    [
-      formaterDateCourte(l.date),
-      `"${l.sequence_titre.replace(/"/g, '""')}"`,
-      LIBELLES_USAGE[l.usage] ?? l.usage,
-      formaterMontantDT(l.prix_millimes),
-      formaterMontantDT(l.part_archiveur_millimes, false),
-      formaterMontantDT(l.part_eterna_millimes, false),
-    ].join(";"),
-  );
-  return "\uFEFF" + [entetes.join(";"), ...lignesCsv].join("\r\n");
+  return {
+    montant,
+    dateCourte,
+    usage,
+    csv(lignes: LigneRevenu[]): string {
+      const entetes = [t("csv.date"), t("csv.sequence"), t("csv.usage"), t("csv.prix"), t("csv.votre_part"), t("csv.part_eterna")];
+      const lignesCsv = lignes.map((l) =>
+        [
+          dateCourte(l.date),
+          `"${l.sequence_titre.replace(/"/g, '""')}"`,
+          usage(l.usage),
+          montant(l.prix_millimes),
+          montant(l.part_archiveur_millimes, false),
+          montant(l.part_eterna_millimes, false),
+        ].join(";"),
+      );
+      return "\uFEFF" + [entetes.join(";"), ...lignesCsv].join("\r\n");
+    },
+  };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -25,6 +26,8 @@ type Etat = { etat: "chargement" } | { etat: "pret"; donnees: DonneesVerificatio
 
 /** Archive, fil d'étapes et séquences d'une vérification (C5 à C10), avec rechargement. */
 export function useVerification(archiveId: string) {
+  const t = useTranslations("verification_cadre");
+  const echec = t("chargement_echoue");
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -39,12 +42,12 @@ export function useVerification(archiveId: string) {
         if (!annule) setEtat({ etat: "pret", donnees: { archive, verification, sequences } });
       })
       .catch((e: unknown) => {
-        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : echec });
       });
     return () => {
       annule = true;
     };
-  }, [archiveId, essai]);
+  }, [archiveId, essai, echec]);
 
   const recharger = useCallback(() => setEssai((n) => n + 1), []);
   return { etat, recharger };
@@ -65,6 +68,7 @@ type Props = {
 
 /** Cadre commun des écrans de vérification : fil d'étapes, titre, contenu, « Étape précédente » et action. */
 export function CadreEtape({ etape, titre, intro, mention, donnees, children, pied }: Props) {
+  const t = useTranslations("verification_cadre");
   const precedente = etapePrecedente(donnees.verification.etapes, etape);
   return (
     <div className="mx-auto max-w-[1100px]">
@@ -76,7 +80,7 @@ export function CadreEtape({ etape, titre, intro, mention, donnees, children, pi
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-bordure pt-6">
         {precedente ? (
           <LienBouton href={urlEtape(donnees.archive.id, precedente)} variante="secondaire">
-            Étape précédente
+            {t("etape_precedente")}
           </LienBouton>
         ) : (
           <span />
@@ -95,9 +99,10 @@ export function EtatVerificationEcran({
   etat: Exclude<Etat, { etat: "pret" }>;
   recharger: () => void;
 }) {
+  const t = useTranslations("verification_cadre");
   if (etat.etat === "chargement") {
     return (
-      <div role="status" aria-label="Chargement de la vérification" className="mx-auto max-w-[1100px]">
+      <div role="status" aria-label={t("chargement")} className="mx-auto max-w-[1100px]">
         <div className="h-4 w-1/3 rounded bg-surface" />
         <div className="mt-6 h-6 w-2/3 rounded bg-surface" />
         <div className="mt-10 h-10 w-1/2 rounded bg-surface" />
@@ -110,18 +115,17 @@ export function EtatVerificationEcran({
 
 /** L'archive n'est plus modifiable (déjà publiée ou encore en préparation). */
 export function ArchiveNonModifiable({ statut }: { statut: string }) {
+  const t = useTranslations("verification_cadre");
   return (
     <div className="mx-auto max-w-[1100px]">
       <EtatEcran
         etat="vide"
         message={
-          statut === "publiee"
-            ? "Cette archive est déjà signée et publiée : elle ne se modifie plus."
-            : "Cette archive n'est pas encore prête à vérifier : sa préparation par l'IA doit d'abord se terminer."
+          statut === "publiee" ? t("deja_publiee") : t("pas_prete")
         }
         action={
           <LienBouton href="/archiveur/archives" variante="secondaire" taille="petit">
-            Retour à mes archives
+            {t("retour_archives")}
           </LienBouton>
         }
       />

@@ -417,9 +417,9 @@ function Etape({
       {!fin && (
         <span
           aria-hidden="true"
-          className="absolute top-1/2 -right-3.5 z-10 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-bordure bg-surface text-secondaire lg:grid"
+          className="absolute top-1/2 -end-3.5 z-10 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-bordure bg-surface text-secondaire lg:grid"
         >
-          <ArrowRight className="size-3.5" strokeWidth={1.75} />
+          <ArrowRight className="rtl:-scale-x-100 size-3.5" strokeWidth={1.75} />
         </span>
       )}
     </>
@@ -451,7 +451,7 @@ function Pile({ images }: { images: string[] }) {
           alt=""
           className={cx(
             "h-11 w-16 rounded-md border-2 border-surface object-cover shadow-sm",
-            i > 0 && "-ml-5",
+            i > 0 && "-ms-5",
           )}
         />
       ))}
@@ -591,13 +591,13 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
               ) : null}
               <span
                 aria-hidden="true"
-                className="absolute top-1 right-1 rounded-sm bg-[#000]/60 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
+                className="absolute top-1 end-1 rounded-sm bg-[#000]/60 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
               >
                 {s.numero}
               </span>
               <span
                 aria-hidden="true"
-                className="absolute bottom-1 left-1 rounded-sm bg-[#000]/70 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
+                className="absolute bottom-1 start-1 rounded-sm bg-[#000]/70 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
               >
                 {horodatage(s.debut_s)}
               </span>
@@ -643,7 +643,7 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
             <span className="sr-only"> : {a.titre}</span>
             <ArrowRight
               aria-hidden="true"
-              className="size-4"
+              className="rtl:-scale-x-100 size-4"
               strokeWidth={1.75}
             />
           </LienBouton>
@@ -776,7 +776,7 @@ function Revenus({
                   {JOUR.format(new Date(l.date))} · {USAGE[l.usage] ?? l.usage}
                 </span>
               </span>
-              <span className="text-right text-petit font-medium text-encre">
+              <span className="text-end text-petit font-medium text-encre">
                 {formaterPrix(l.part_archiveur_millimes)}
                 <span className="block font-narrow text-legende font-normal text-secondaire">
                   {l.prix_millimes

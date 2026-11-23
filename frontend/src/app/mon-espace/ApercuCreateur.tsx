@@ -186,7 +186,7 @@ function Chiffre({
       href={href}
       className={cx(
         "group relative flex min-h-36 flex-col gap-2 p-5 transition-colors hover:bg-sureleve/60",
-        !fin && "border-b border-bordure sm:odd:border-r lg:border-r lg:border-b-0",
+        !fin && "border-b border-bordure sm:odd:border-e lg:border-e lg:border-b-0",
       )}
     >
       <span className="flex items-center gap-2 font-narrow text-meta text-secondaire">
@@ -199,7 +199,7 @@ function Chiffre({
       </p>
       <p className="mt-auto flex items-center justify-between gap-2 text-petit text-secondaire">
         {children}
-        <ArrowRight aria-hidden="true" className="size-4 opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.75} />
+        <ArrowRight aria-hidden="true" className="rtl:-scale-x-100 size-4 opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.75} />
       </p>
     </Link>
   );

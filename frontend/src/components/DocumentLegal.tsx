@@ -1,14 +1,16 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Onglets } from "@/components/Onglets";
-import { ARTICLES_CONFIDENTIALITE, DERNIERE_MISE_A_JOUR, ONGLETS_CONDITIONS, type Article } from "@/contenu/conditions";
+import { DERNIERE_MISE_A_JOUR, ONGLETS_CONDITIONS, type Article } from "@/contenu/conditions";
+import { useFormats } from "@/lib/formats";
 
 /** Les deux documents légaux, séparés : chacun a sa page et sa fenêtre de lecture. */
 export type NomDocument = "conditions" | "confidentialite";
 
-export const DOCUMENTS: Record<NomDocument, { titre: string; href: string }> = {
-  conditions: { titre: "Conditions d'utilisation", href: "/conditions" },
-  confidentialite: { titre: "Confidentialité", href: "/confidentialite" },
+export const HREF_DOCUMENTS: Record<NomDocument, string> = {
+  conditions: "/conditions",
+  confidentialite: "/confidentialite",
 };
 
 function Articles({ articles }: { articles: Article[] }) {
@@ -24,8 +26,17 @@ function Articles({ articles }: { articles: Article[] }) {
   );
 }
 
+/** Date de mise à jour ; en arabe et en anglais, le rappel que la version française fait foi. */
 export function DateMiseAJour() {
-  return <p className="text-petit text-secondaire">Mise à jour le {DERNIERE_MISE_A_JOUR}</p>;
+  const t = useTranslations("documents_legaux");
+  const f = useFormats();
+  const francais = useLocale() === "fr";
+  return (
+    <div className="flex flex-col gap-1 text-petit text-secondaire">
+      <p>{t("mise_a_jour", { date: f.dateLongue(DERNIERE_MISE_A_JOUR) })}</p>
+      {!francais && <p>{t("version_fait_foi")}</p>}
+    </div>
+  );
 }
 
 /**
@@ -42,13 +53,18 @@ export function CorpsDocument({
   onglet?: string;
   onChangementOnglet?: (id: string) => void;
 }) {
-  if (document === "confidentialite") return <Articles articles={ARTICLES_CONFIDENTIALITE} />;
-  const initial = ONGLETS_CONDITIONS.find((o) => o.id === onglet)?.id ?? ONGLETS_CONDITIONS[0]?.id;
+  const t = useTranslations("documents_legaux");
+  if (document === "confidentialite") return <Articles articles={t.raw("confidentialite") as Article[]} />;
+  const initial = ONGLETS_CONDITIONS.find((o) => o === onglet) ?? ONGLETS_CONDITIONS[0];
   return (
     <Onglets
-      onglets={ONGLETS_CONDITIONS.map((o) => ({ id: o.id, libelle: o.libelle, contenu: <Articles articles={o.articles} /> }))}
+      onglets={ONGLETS_CONDITIONS.map((id) => ({
+        id,
+        libelle: t(`onglets.${id}.libelle`),
+        contenu: <Articles articles={t.raw(`onglets.${id}.articles`) as Article[]} />,
+      }))}
       initial={initial}
-      libelle="Sections des conditions d'utilisation"
+      libelle={t("sections_conditions")}
       onChangement={onChangementOnglet}
     />
   );

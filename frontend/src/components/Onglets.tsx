@@ -16,7 +16,10 @@ type Props = {
   className?: string;
 };
 
-/** Onglets accessibles (motif WAI-ARIA) : flèches gauche/droite, Début et Fin. */
+/**
+ * Onglets accessibles (motif WAI-ARIA) : flèches gauche/droite, Début et Fin. En arabe (de
+ * droite à gauche), la flèche droite mène à l'onglet précédent, comme le veut le motif.
+ */
 export function Onglets({ onglets, initial, libelle, onChangement, className }: Props) {
   const prefixe = useId();
   const [actif, setActif] = useState(initial ?? onglets[0]?.id);
@@ -29,9 +32,12 @@ export function Onglets({ onglets, initial, libelle, onChangement, className }: 
 
   function auClavier(evenement: KeyboardEvent, index: number) {
     const dernier = onglets.length - 1;
+    const suivant = index === dernier ? 0 : index + 1;
+    const precedent = index === 0 ? dernier : index - 1;
+    const rtl = getComputedStyle(evenement.currentTarget).direction === "rtl";
     const cible = {
-      ArrowRight: index === dernier ? 0 : index + 1,
-      ArrowLeft: index === 0 ? dernier : index - 1,
+      ArrowRight: rtl ? precedent : suivant,
+      ArrowLeft: rtl ? suivant : precedent,
       Home: 0,
       End: dernier,
     }[evenement.key];

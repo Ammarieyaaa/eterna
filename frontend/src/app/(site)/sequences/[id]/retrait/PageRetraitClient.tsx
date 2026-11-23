@@ -85,7 +85,7 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
         href={`/sequences/${sequenceId}`}
         className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        <ArrowLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" strokeWidth={1.75} />
         Retour à la vidéo
       </Link>
       <h1 className="mt-4 text-h1 font-semibold">Demander le retrait d&apos;une vidéo</h1>

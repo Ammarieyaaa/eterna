@@ -2,6 +2,7 @@
 
 import { Bookmark } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
@@ -20,6 +21,7 @@ type Props = {
 
 /** Favori : bascule pour un compte connecté ; sinon, mène à la connexion puis revient. */
 export function BoutonFavori({ sequenceId, titre, connecte, actif = false, retour, avecTexte = false, className }: Props) {
+  const t = useTranslations("favori");
   const [enFavori, setEnFavori] = useState(actif);
   const [envoi, setEnvoi] = useState(false);
   const classes = cx(
@@ -28,9 +30,9 @@ export function BoutonFavori({ sequenceId, titre, connecte, actif = false, retou
       : "inline-flex size-9 items-center justify-center rounded-full text-encre hover:bg-surface",
     className,
   );
-  const libelle = enFavori ? `Retirer « ${titre} » des favoris` : `Ajouter « ${titre} » aux favoris`;
+  const libelle = enFavori ? t("retirer", { titre }) : t("ajouter", { titre });
   const texte = avecTexte ? (
-    <span aria-hidden="true">{enFavori ? "Dans vos favoris" : "Ajouter aux favoris"}</span>
+    <span aria-hidden="true">{enFavori ? t("dans_vos_favoris") : t("ajouter_court")}</span>
   ) : null;
 
   if (!connecte) {

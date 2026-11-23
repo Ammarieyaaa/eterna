@@ -219,7 +219,7 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
           </details>
         )}
       </div>
-      <div className="w-[200px] shrink-0 text-right">
+      <div className="w-[200px] shrink-0 text-end">
         {termine && <span className="text-petit font-medium text-succes">{t("etape_terminee")}</span>}
         {echec && <span className="text-petit font-medium text-erreur">{t("etape_erreur")}</span>}
         {e.statut === "en_attente" && <span className="text-petit text-secondaire">{t("etape_en_attente")}</span>}

@@ -1,28 +1,21 @@
 {
   "meta": {
-    "titre_site": "Eterna",
-    "titre_modele": "%s · Eterna",
-    "description_site": "Retrouvez la scène exacte dans les archives filmées de la francophonie."
+    "description_site": "Retrouvez la scène exacte dans les archives filmées de la francophonie.",
+    "aller_au_contenu": "Aller au contenu"
   },
   "navigation": {
-    "aller_contenu": "Aller au contenu",
     "explorer": "Explorer",
     "comment_ca_marche": "Comment ça marche",
     "pour_les_archiveurs": "Pour les archiveurs",
     "se_connecter": "Se connecter",
-    "creer_compte": "Créer un compte",
     "rechercher": "Rechercher",
     "rechercher_archives": "Rechercher dans les archives",
-    "rechercher_placeholder": "Rechercher une scène, un lieu, une langue"
+    "rechercher_placeholder": "Rechercher une scène, un lieu, une langue",
+    "rubriques": "Rubriques"
   },
   "selecteur_langue": {
-    "choisir": "Langue",
-    "fr": "Français",
-    "ar": "العربية",
-    "en": "English",
-    "derja": "تونسي (دِرجة)",
-    "ht": "Kreyòl ayisyen",
-    "wo": "Wolof"
+    "choisir": "Choisir la langue",
+    "libelle": "Langue de l'interface : {langue}"
   },
   "accueil": {
     "titre": "Retrouvez la scène exacte.",
@@ -215,11 +208,10 @@
   "connexion": {
     "titre": "Connexion",
     "sous_titre": "Pour chercher, acheter ou déposer des archives.",
-    "continuer_google": "Continuer avec Google",
-    "continuer_microsoft": "Continuer avec Microsoft",
     "ou": "ou",
     "email": "E-mail",
     "mot_de_passe": "Mot de passe",
+    "exemple_email": "nom@exemple.com",
     "rester_connecte": "Rester connecté",
     "se_connecter": "Se connecter",
     "connexion_en_cours": "Connexion en cours…",
@@ -231,29 +223,38 @@
     "reessayer": "Réessayer",
     "erreur_identifiants": "E-mail ou mot de passe incorrect.",
     "erreur_trop_essais": "Trop d'essais. Réessayez dans une minute.",
-    "erreur_connexion": "Impossible de joindre Eterna. Vérifiez votre connexion."
+    "erreur_connexion": "Impossible de joindre Eterna. Vérifiez votre connexion.",
+    "erreur_generique": "Une erreur est survenue lors de la connexion."
   },
   "inscription": {
     "titre": "Créer un compte",
-    "sous_titre": "Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser les vôtres.",
     "titre_google": "Compléter votre inscription",
+    "sous_titre": "Rejoignez Eterna pour accéder aux archives audiovisuelles ou valoriser les vôtres.",
     "sous_titre_google": "Votre adresse est vérifiée par Google. Choisissez votre profil et acceptez les conditions pour terminer.",
+    "ou": "ou",
     "votre_profil": "Votre profil",
+    "choix_profil": "Choix du profil",
     "cherche_archives": "Je cherche des archives",
     "cherche_archives_desc": "Créateur, monteur, réalisateur",
     "depose_archives": "Je dépose des archives",
     "depose_archives_desc": "Fonds, médias, cinémathèques",
     "nom": "Nom complet",
+    "exemple_nom": "Ex. Nadia Benali",
     "email": "E-mail",
+    "exemple_email": "nom@exemple.com",
     "verifiee_google": "Vérifiée par Google",
     "mot_de_passe": "Mot de passe",
+    "mot_de_passe_aide": "8 caractères minimum",
     "organisation": "Organisation ou fonds d'archives",
+    "exemple_organisation": "Ex. Fonds Mémoire du Sud",
     "telephone": "Numéro de téléphone",
+    "telephone_aide": "Pour que l'équipe Eterna puisse vous joindre au sujet de vos archives",
     "accords_conditions": "Accords et conditions",
-    "conditions_createurs": "conditions d'utilisation pour les créateurs",
-    "conditions_archiveurs": "conditions d'utilisation pour les archiveurs",
-    "confidentialite": "politique de confidentialité",
+    "accepte_conditions_createurs": "J'accepte les <lien>conditions d'utilisation pour les créateurs</lien>",
+    "accepte_conditions_archiveurs": "J'accepte les <lien>conditions d'utilisation pour les archiveurs</lien>",
+    "accepte_confidentialite": "J'accepte la <lien>politique de confidentialité</lien>",
     "garantit_droits": "Je garantis détenir les droits des archives que je déposerai",
+    "garantit_droits_aide": "Règle éthique : aucune archive ne peut être publiée sans garantie de détention des droits",
     "creer_mon_compte": "Créer mon compte",
     "creation_en_cours": "Création du compte en cours…",
     "deja_compte": "Déjà un compte ?",
@@ -261,7 +262,12 @@
     "reessayer": "Réessayer",
     "erreur_email": "Adresse e-mail invalide. Exemple : nom@exemple.com",
     "erreur_email_existant": "Cette adresse e-mail est déjà utilisée.",
-    "ou": "ou"
+    "erreur_verifier": "Vérifiez les informations saisies et assurez-vous d'avoir accepté les conditions requises.",
+    "erreur_generique": "Une erreur est survenue lors de l'inscription.",
+    "erreur_connexion": "Impossible de joindre Eterna. Vérifiez votre connexion.",
+    "chargement": "Chargement…",
+    "lien_google_expire": "Ce lien a expiré. Recommencez avec « Continuer avec Google ».",
+    "revenir_inscription": "Revenir à l'inscription"
   },
   "pied_de_page": {
     "conditions": "Conditions d'utilisation",
@@ -269,9 +275,11 @@
     "verifier_document": "Vérifier un document",
     "credits": "Crédits",
     "nous_ecrire": "Nous écrire",
-    "droits_reserves": "© 2026 Eterna"
+    "droits_reserves": "© 2026 Eterna",
+    "informations": "Informations"
   },
   "menu_compte": {
+    "aria": "Mon compte",
     "mon_espace": "Mon espace",
     "mes_licences": "Mes licences",
     "mes_demandes": "Mes demandes",
@@ -285,7 +293,7 @@
     "espace_equipe": "Espace équipe Eterna",
     "journal": "Journal",
     "se_deconnecter": "Se déconnecter",
-    "voir_site": "Voir le site",
+    "se_connecter": "Se connecter",
     "retour_site": "Retour au site",
     "creer_compte": "Créer un compte"
   },
@@ -312,12 +320,511 @@
     "voir_site": "Voir le site",
     "rechercher_archives": "Rechercher dans mes archives",
     "rechercher_sequences": "Rechercher une séquence",
-    "se_deconnecter": "Se déconnecter"
+    "se_deconnecter": "Se déconnecter",
+    "logo_equipe": "Eterna, tableau de bord de l'équipe",
+    "logo_archiveur": "Eterna, tableau de bord",
+    "logo_createur": "Eterna, mon espace"
   },
   "erreurs": {
     "introuvable": "Page introuvable.",
     "non_autorise": "Accès non autorisé.",
     "erreur_serveur": "Erreur du serveur. Réessayez dans un instant.",
     "erreur_reseau": "Erreur réseau. Vérifiez votre connexion."
+  },
+  "commun": {
+    "chargement": "Chargement…",
+    "erreur_survenue": "Une erreur est survenue.",
+    "reessayer": "Réessayer",
+    "rien_a_afficher": "Rien à afficher pour le moment.",
+    "apercu_en_preparation": "Aperçu en préparation",
+    "logo_accueil": "Eterna, accueil",
+    "en_attente": "en attente",
+    "badge": {
+      "valide": "Validé",
+      "non-relu": "Non relu",
+      "bloque": "Bloqué",
+      "en-traitement": "En traitement"
+    },
+    "theme": {
+      "mode_sombre": "Mode sombre",
+      "passer_clair": "Passer en mode clair",
+      "passer_sombre": "Passer en mode sombre"
+    }
+  },
+  "formats": {
+    "separateur": ", ",
+    "prix": "{montant} DT",
+    "duree_secondes": "{secondes} s",
+    "duree_minutes": "{minutes} min {secondes}",
+    "en_langue": "en {langue}",
+    "langues": {
+      "derja": "derja",
+      "fr": "français",
+      "ar": "arabe",
+      "wo": "wolof",
+      "ht": "créole haïtien",
+      "ber": "amazigh",
+      "kab": "kabyle",
+      "ln": "lingala",
+      "apc": "arabe libanais",
+      "en": "anglais",
+      "es": "espagnol"
+    },
+    "duree_heures": "{heures} h {minutes} min"
+  },
+  "listes": {
+    "usages": {
+      "documentaire": "Documentaire",
+      "education": "Éducation et recherche",
+      "reseaux": "Réseaux sociaux"
+    },
+    "regions": {
+      "afrique_ouest": "Afrique de l'Ouest",
+      "maghreb": "Maghreb",
+      "amerique_nord": "Amérique du Nord",
+      "caraibes": "Caraïbes",
+      "proche_orient": "Proche-Orient",
+      "afrique_centrale": "Afrique centrale"
+    },
+    "themes": {
+      "fetes": "Fêtes et mariages",
+      "musique": "Musique",
+      "marches": "Marchés et métiers",
+      "radio_television": "Radio et télévision",
+      "vie_quotidienne": "Vie quotidienne"
+    },
+    "exemples": {
+      "dakar": "un marché à Dakar en 1974",
+      "montreal": "la neige à Montréal",
+      "haiti": "un carnaval en Haïti",
+      "kabyle": "des chants kabyles"
+    }
+  },
+  "google": {
+    "continuer": "Continuer avec Google",
+    "erreurs": {
+      "google": "La connexion avec Google n'a pas abouti. Réessayez, ou connectez-vous avec votre e-mail.",
+      "google_indisponible": "La connexion avec Google n'est pas encore activée sur ce site. Connectez-vous avec votre e-mail.",
+      "google_equipe": "Les comptes de l'équipe Eterna se connectent avec leur e-mail, leur mot de passe et leur code de sécurité."
+    }
+  },
+  "recherche_champ": {
+    "libelle": "Rechercher dans les archives",
+    "exemple": "un marché à Dakar en 1974",
+    "chercher": "Chercher"
+  },
+  "favori": {
+    "retirer": "Retirer « {titre} » des favoris",
+    "ajouter": "Ajouter « {titre} » aux favoris",
+    "dans_vos_favoris": "Dans vos favoris",
+    "ajouter_court": "Ajouter aux favoris"
+  },
+  "resultat": {
+    "sans_titre": "Séquence sans titre",
+    "accord_personnes": "Accord des personnes filmées",
+    "des": "dès {prix}",
+    "gratuit_education": "Gratuit pour l'éducation"
+  },
+  "navigation_admin": {
+    "tableau_de_bord": "Tableau de bord",
+    "education": "Éducation",
+    "archiveurs": "Archiveurs",
+    "signalements": "Signalements",
+    "finances": "Finances",
+    "journal": "Journal",
+    "aria": "Administration",
+    "logo": "Eterna, tableau de bord"
+  },
+  "documents_legaux": {
+    "titres": {
+      "conditions": "Conditions d'utilisation",
+      "confidentialite": "Confidentialité"
+    },
+    "mise_a_jour": "Mise à jour le {date}",
+    "version_fait_foi": "La version française de ce document fait foi.",
+    "sections_conditions": "Sections des conditions d'utilisation",
+    "fermer": "Fermer",
+    "j_ai_lu": "J'ai lu",
+    "onglets": {
+      "createurs": {
+        "libelle": "Pour les créateurs",
+        "articles": [
+          {
+            "titre": "1. Objet et champ d'application",
+            "corps": "Les présentes conditions régissent l'accès des créateurs (réalisateurs, documentaristes, enseignants et toute personne physique ou morale cherchant à obtenir une licence d'utilisation) à la plateforme Eterna. En vous inscrivant, vous acceptez ces conditions dans leur intégralité."
+          },
+          {
+            "titre": "2. Création de compte",
+            "corps": "Vous devez créer un compte personnel avec une adresse électronique valide. Vous êtes responsable de la confidentialité de vos identifiants. Toute activité effectuée depuis votre compte est présumée être la vôtre. Eterna se réserve le droit de suspendre un compte en cas d'utilisation frauduleuse."
+          },
+          {
+            "titre": "3. Types de licences disponibles",
+            "corps": "Trois types de licences sont proposés : (a) Documentaire – pour toute œuvre audiovisuelle à vocation documentaire ou informative ; (b) Réseaux sociaux – pour la diffusion sur les plateformes numériques dans les limites de durée définies lors de l'achat ; (c) Éducation – gratuite sur justificatif d'appartenance à un établissement d'enseignement reconnu, pour un usage strictement pédagogique et non commercial."
+          },
+          {
+            "titre": "4. Licence éducation – conditions particulières",
+            "corps": "La licence éducation est accordée gratuitement aux enseignants et établissements scolaires sur présentation d'un justificatif valide (carte professionnelle, attestation d'établissement). Elle est limitée à un usage pédagogique non commercial en salle de classe ou en ligne dans le cadre d'un cours. Toute diffusion publique ou commerciale est interdite sous cette licence."
+          },
+          {
+            "titre": "5. Droits conférés par la licence",
+            "corps": "Chaque licence confère un droit d'utilisation non exclusif, non cessible et limité à la séquence achetée pour l'usage défini. Les séquences ne peuvent pas être revendues, sous-licenciées ou redistribuées sans accord écrit préalable d'Eterna et de l'archiveur propriétaire des droits."
+          },
+          {
+            "titre": "6. Obligations du créateur",
+            "corps": "Le créateur s'engage à : respecter les droits moraux des personnes filmées ; mentionner la source (Eterna et l'archiveur) dans les œuvres finales selon les modalités précisées dans la licence ; ne pas utiliser les séquences à des fins illicites, discriminatoires ou contraires aux valeurs éthiques de la plateforme."
+          },
+          {
+            "titre": "7. Responsabilité et litiges",
+            "corps": "Eterna agit en tant qu'intermédiaire technique et n'est pas responsable du contenu des archives. En cas de litige concernant une séquence, le créateur doit contacter Eterna par écrit. Les présentes conditions sont régies par le droit français. Tout litige sera soumis à la juridiction compétente de Paris."
+          }
+        ]
+      },
+      "archiveurs": {
+        "libelle": "Pour les archiveurs",
+        "articles": [
+          {
+            "titre": "1. Rôle et responsabilités de l'archiveur",
+            "corps": "L'archiveur est la personne physique ou morale (famille, fonds documentaire, radio, télévision) qui dépose des archives audiovisuelles sur Eterna. Il est seul responsable de la légalité du contenu déposé, des droits afférents et de la véracité des informations fournies."
+          },
+          {
+            "titre": "2. Processus de dépôt et validation",
+            "corps": "Chaque archive déposée est traitée par l'IA d'Eterna (restauration, transcription, découpage en séquences). Aucune séquence n'est publiée sans la validation explicite de l'archiveur. L'archiveur doit vérifier, corriger si nécessaire, et signer chaque séquence avant publication. La signature constitue une attestation datée inscrite au journal immuable d'Eterna."
+          },
+          {
+            "titre": "3. Commission et reversements – règle éthique 11",
+            "corps": "La commission d'Eterna est fixée à 30 % du prix de vente de chaque licence. L'archiveur perçoit 70 % du montant hors taxes. Cette répartition est affichée clairement à l'archiveur lors de la fixation des prix et sur chaque relevé de compte. Les reversements sont effectués mensuellement par virement, dès que le solde dépasse 10 DT."
+          },
+          {
+            "titre": "4. Tarification et liberté de prix",
+            "corps": "L'archiveur fixe librement le prix de chaque licence (documentaire, réseaux sociaux). La licence éducation est toujours gratuite pour l'acheteur ; Eterna ne prélève pas de commission sur ces licences. L'archiveur peut modifier ses tarifs à tout moment ; les licences déjà vendues ne sont pas affectées."
+          },
+          {
+            "titre": "5. Droit de retrait et modération",
+            "corps": "L'archiveur peut demander le retrait d'une séquence à tout moment. La demande bloque immédiatement l'accès à la séquence. L'équipe Eterna examine la demande et prend une décision définitive dans un délai de 48 heures ouvrées. Toute décision est inscrite au journal immuable. Les licences en cours au moment du retrait sont honorées selon leurs termes."
+          },
+          {
+            "titre": "6. Conservation de l'original et intégrité",
+            "corps": "L'original déposé par l'archiveur est conservé intact, avec son empreinte SHA-256. Aucune modification n'est apportée à l'original. Les couches ajoutées par l'IA (transcription, sous-titres, restauration) sont distinctes et marquées « produit par IA ». L'archiveur peut télécharger son original à tout moment."
+          }
+        ]
+      }
+    },
+    "confidentialite": [
+      {
+        "titre": "1. Données collectées",
+        "corps": "Eterna collecte les données nécessaires au fonctionnement de la plateforme : adresse électronique, nom d'affichage, informations de paiement (traitées par un prestataire certifié PCI-DSS), et les archives déposées par les archiveurs. Aucune donnée n'est collectée à des fins publicitaires."
+      },
+      {
+        "titre": "2. Utilisation des données",
+        "corps": "Les données personnelles sont utilisées exclusivement pour : la gestion de votre compte, le traitement des transactions, l'amélioration de la plateforme et la conformité légale. Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression et de portabilité de vos données. Pour exercer ces droits, contactez privacy@eterna.tn."
+      },
+      {
+        "titre": "3. Archives et intelligence artificielle",
+        "corps": "Les archives déposées sont traitées en local par les outils d'IA d'Eterna. Aucune archive n'est envoyée à un fournisseur d'IA tiers. Les archives ne servent pas à entraîner des modèles d'IA sans accord explicite et séparé de l'archiveur. Les transcriptions générées par l'IA sont marquées « non relues » jusqu'à validation par l'archiveur."
+      },
+      {
+        "titre": "4. Cookies et sécurité",
+        "corps": "Eterna utilise un cookie de session sécurisé (HttpOnly, Secure, SameSite=Lax) pour maintenir votre connexion. Aucun cookie publicitaire ou de traçage tiers n'est utilisé. Les mots de passe sont hachés avec l'algorithme Argon2. Les connexions sont limitées en débit pour prévenir les attaques par force brute."
+      }
+    ]
+  },
+  "fil_verification": {
+    "signature": "Signature",
+    "verification_de": "Vérification de « {titre} »",
+    "enregistrer_quitter": "Enregistrer et quitter",
+    "etapes": "Étapes de la vérification",
+    "validee": "(validée)",
+    "actuelle": "(étape actuelle)"
+  },
+  "parcours": {
+    "separateur": ", ",
+    "etapes_aria": "Étapes de la licence",
+    "faite": ": faite",
+    "etapes": {
+      "licence": "Licence",
+      "paiement": "Paiement",
+      "obtenue": "Licence obtenue",
+      "telechargement": "Téléchargement"
+    }
+  },
+  "choix_langues": {
+    "choisir": "Choisir…",
+    "autre": "Autre",
+    "autre_aria": "{libelle} : autre langue",
+    "autre_exemple": "Autre langue, par exemple : peul"
+  },
+  "graphiques": {
+    "infobulle": "{jour} : <fort>{valeur}</fort>",
+    "jour": "Jour",
+    "valeur": "Valeur"
+  },
+  "verification_cadre": {
+    "chargement_echoue": "Le chargement a échoué.",
+    "etape_precedente": "Étape précédente",
+    "chargement": "Chargement de la vérification",
+    "deja_publiee": "Cette archive est déjà signée et publiée : elle ne se modifie plus.",
+    "pas_prete": "Cette archive n'est pas encore prête à vérifier : sa préparation par l'IA doit d'abord se terminer.",
+    "retour_archives": "Retour à mes archives"
+  },
+  "parametres": {
+    "enregistrement_echoue": "L'enregistrement a échoué. Réessayez.",
+    "non_renseigne": "Non renseigné",
+    "modifier": "Modifier",
+    "mot_de_passe_confirmer_changement": "Votre mot de passe, pour confirmer ce changement",
+    "enregistrement": "Enregistrement…",
+    "enregistrer": "Enregistrer",
+    "annuler": "Annuler",
+    "mdp_trop_court": "Le nouveau mot de passe doit faire au moins 8 caractères.",
+    "mdp_differents": "Les deux mots de passe ne sont pas identiques.",
+    "mdp_change": "Mot de passe changé. Vos autres appareils ont été déconnectés.",
+    "changement_echoue": "Le changement a échoué. Réessayez.",
+    "mot_de_passe": "Mot de passe",
+    "mdp_actuel": "Mot de passe actuel",
+    "mdp_nouveau": "Nouveau mot de passe",
+    "mdp_aide": "Au moins 8 caractères.",
+    "mdp_confirmation": "Confirmez le nouveau mot de passe",
+    "changer_mdp": "Changer le mot de passe",
+    "sessions": "Sessions ouvertes",
+    "ce_navigateur": "Ce navigateur",
+    "ce_navigateur_et_autres": "{autres, plural, =0 {Ce navigateur seulement} one {Ce navigateur et # autre appareil} other {Ce navigateur et # autres appareils}}",
+    "deconnecter_autres": "Déconnecter les autres appareils",
+    "choix_non_enregistre": "Votre choix n'a pas été enregistré. Réessayez.",
+    "suppression_echouee": "La suppression a échoué. Réessayez.",
+    "mes_donnees": "Mes données",
+    "mes_donnees_detail": "Une copie de tout ce que nous gardons sur vous",
+    "telecharger": "Télécharger",
+    "mon_compte": "Mon compte",
+    "supprimer_compte": "Supprimer mon compte",
+    "confirmer_suppression": "Confirmer la suppression",
+    "suppression_avertissement": "Votre nom, votre e-mail et vos préférences seront effacés. Cette action ne peut pas être annulée.",
+    "mot_de_passe_confirmer": "Votre mot de passe, pour confirmer",
+    "suppression": "Suppression…",
+    "supprimer_definitivement": "Supprimer définitivement",
+    "sections": "Sections des paramètres",
+    "se_deconnecter": "Se déconnecter"
+  },
+  "mentions": {
+    "sousTitres": "Les sous-titres sont générés par l'IA : elle peut se tromper.",
+    "transcription": "La transcription est faite par l'IA : elle peut se tromper.",
+    "restauration": "Restauration automatique, sans IA générative : l'image et le son sont seulement nettoyés, rien n'est généré ni ajouté. L'original reste intact.",
+    "recherche": "Résultats trouvés par l'IA d'après le sens de votre phrase : certains peuvent être à côté.",
+    "similaires": "Séquences rapprochées par l'IA d'après ce qui y est dit : le lien peut être approximatif.",
+    "titres": "Titres et descriptions proposés par l'IA : elle peut se tromper ou manquer de contexte. Corrigez-les librement.",
+    "decoupage": "Découpage automatique d'après les pauses, les changements de plan et, quand on parle, les changements de sujet repérés par l'IA : une coupe peut tomber au mauvais endroit.",
+    "ficheCulturelle": "Fiche préparée automatiquement, sans IA générative, sources citées, puis relue et validée par l'archiveur : les phrases sont recopiées de Wikipédia. Les sujets sont repérés dans la transcription de l'IA, qui peut se tromper : vérifiez le passage cité.",
+    "ficheCulturelleDemande": "Fiche préparée automatiquement, sans IA générative, sources citées. L'archiveur la relit et la valide avant qu'elle vous soit montrée.",
+    "ficheCulturelleARelire": "Fiche préparée automatiquement, sans IA générative, sources citées. Les sujets sont repérés dans la transcription de l'IA, qui peut se tromper : vérifiez chaque passage cité avant de valider.",
+    "prix": "Prix proposé par une formule (durée, époque, séquences proches), pas par une IA : c'est vous qui décidez.",
+    "traitementLocal": "Tout est traité sur les serveurs d'Eterna : votre archive n'est envoyée à aucun service d'IA extérieur, et ne sert à entraîner aucun modèle."
+  },
+  "licences": {
+    "usages": {
+      "documentaire": {
+        "libelle": "Documentaire",
+        "court": "Documentaire",
+        "aide": "En salle, à la télévision ou en ligne",
+        "avantages": [
+          "Diffusion en salle, à la télévision et en ligne"
+        ],
+        "phrase": "dans un documentaire"
+      },
+      "education": {
+        "libelle": "Éducation et recherche",
+        "court": "Éducation",
+        "aide": "En classe, en conférence ou pour une recherche",
+        "avantages": [
+          "Utilisation en classe, en conférence ou pour une recherche",
+          "Sur justificatif, vérifié par l'équipe"
+        ],
+        "phrase": "en classe ou pour une recherche"
+      },
+      "reseaux": {
+        "libelle": "Réseaux sociaux",
+        "court": "Réseaux sociaux",
+        "aide": "Une publication sur vos réseaux",
+        "avantages": [
+          "Une publication sur vos réseaux sociaux"
+        ],
+        "phrase": "sur vos réseaux sociaux"
+      }
+    },
+    "avantages_communs": [
+      "La vidéo en haute qualité et ses sous-titres",
+      "Une attestation à présenter aux diffuseurs"
+    ],
+    "duree_ans": "{ans, plural, one {# an} other {# ans}}",
+    "duree_mois": "{mois} mois",
+    "le_a": "Le {date} à {heures} h {minutes}"
+  },
+  "admin": {
+    "sujets": {
+      "question": "Question",
+      "archives": "Archives à déposer",
+      "droits": "Droits ou retrait",
+      "presse": "Presse, partenariat",
+      "autre": "Autre"
+    },
+    "categories": {
+      "tout": "Tout",
+      "signatures": "Signatures",
+      "licences": "Licences",
+      "decisions": "Décisions de l'équipe",
+      "connexions": "Connexions"
+    },
+    "date_heure": "{jour}, {heures} h {minutes}",
+    "actions": {
+      "archive_depot": "Archive déposée",
+      "archive_preparee": "Archive préparée par l'IA, prête à vérifier",
+      "archive_relance": "Préparation relancée",
+      "archive_signature": "Archive signée et publiée",
+      "archive_retiree_par_archiveur": "Archive retirée par son archiveur",
+      "transcription": "Transcription faite par l'IA",
+      "decoupage": "Découpage en séquences par l'IA",
+      "sous_titres": "Sous-titres traduits par l'IA",
+      "indexation": "Séquences indexées pour la recherche",
+      "prix_propose": "Prix proposés par la formule",
+      "licence_creee": "Licence demandée",
+      "licence_payee": "Licence payée",
+      "licence_telechargement": "Vidéo téléchargée avec une licence",
+      "licence_education_demandee": "Demande de licence éducation envoyée",
+      "education_acceptee": "Demande éducation acceptée",
+      "education_refusee": "Demande éducation refusée",
+      "retrait_demande": "Demande de retrait : séquence bloquée tout de suite",
+      "retrait_retiree": "Séquence retirée après une demande de retrait",
+      "retrait_retablie": "Séquence rétablie : un accord a été trouvé",
+      "retrait_motif": "Motif de la décision de retrait",
+      "signalement_cree": "Signalement reçu",
+      "signalement_traite": "Signalement traité",
+      "signalement_rejete": "Signalement rejeté",
+      "archiveur_verifie": "Compte archiveur vérifié",
+      "archiveur_refuse": "Compte archiveur refusé",
+      "archiveur_document_envoye": "Document de vérification envoyé",
+      "archiveur_virements_modifies": "Compte bancaire ou fréquence modifiés",
+      "virements_lances": "Virements lancés (simulés)",
+      "contact_traite": "Message « Nous écrire » traité",
+      "connexion_equipe": "Connexion de l'équipe (mot de passe)",
+      "connexion_equipe_code_valide": "Code de sécurité validé : session de l'équipe ouverte",
+      "connexion_equipe_code_bloque": "Code de sécurité bloqué après trop d'essais",
+      "titres_proposes": "Titres et descriptions proposés par l'IA (modèle local)",
+      "compte_inscription": "Compte créé",
+      "compte_deconnexion": "Déconnexion",
+      "compte_export": "Export de ses données",
+      "compte_supprime": "Compte supprimé",
+      "compte_mot_de_passe_change": "Mot de passe changé",
+      "compte_mot_de_passe_reinitialise": "Mot de passe réinitialisé",
+      "compte_reinitialisation_demandee": "Lien « mot de passe oublié » demandé",
+      "compte_sessions_fermees": "Autres appareils déconnectés"
+    }
+  },
+  "revenus_releve": {
+    "gratuit": "Gratuit",
+    "usages": {
+      "documentaire": "Documentaire",
+      "reseaux": "Réseaux sociaux",
+      "education": "Éducation"
+    },
+    "csv": {
+      "date": "Date",
+      "sequence": "Séquence",
+      "usage": "Usage",
+      "prix": "Prix",
+      "votre_part": "Votre part",
+      "part_eterna": "Part Eterna"
+    }
+  },
+  "attestation": {
+    "date_signature": "{jour} à {heures} h {minutes}",
+    "sequences_publiees": "{nombre, plural, =0 {Aucune séquence publiée} one {# séquence publiée} other {# séquences publiées}}",
+    "bloquees": "{nombre, plural, one {# séquence est bloquée.} other {# séquences sont bloquées.}}",
+    "bloquees_accord_de": "{nombre, plural, one {# séquence reste bloquée} other {# séquences restent bloquées}} tant que l'accord de « {personne} » manque.",
+    "bloquees_accords": "{nombre, plural, one {# séquence reste bloquée} other {# séquences restent bloquées}} tant que l'accord des personnes filmées manque.",
+    "sequence": "Séquence {numero}",
+    "sequence_titre": "Séquence {numero} · {titre}",
+    "personne_non_nommee": "personne non nommée",
+    "detail": "{nom} : {motif}",
+    "detail_avec_personnes": "{nom} : {motif} ({personnes})",
+    "motifs": {
+      "accord_manquant": "accord manquant",
+      "bloquee": "bloquée"
+    }
+  },
+  "mot_de_passe_oublie": {
+    "titre": "Mot de passe oublié",
+    "email_invalide": "Saisissez une adresse e-mail valide.",
+    "trop_de_demandes": "Trop de demandes en peu de temps. Réessayez dans une heure.",
+    "echec_envoi": "La demande n'a pas pu être envoyée. Réessayez dans un instant.",
+    "envoye": "Si un compte existe pour cette adresse, un lien pour choisir un nouveau mot de passe vient d'être préparé. Il est valable 30 minutes et ne sert qu'une fois.",
+    "envoye_courriel": "Si un compte existe pour cette adresse, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe. Il est valable 30 minutes et ne sert qu'une fois.",
+    "mode_demo": "Mode démo : aucun e-mail n'est envoyé. Le lien est inscrit dans le journal du serveur, que l'équipe Eterna peut vous transmettre.",
+    "retour_connexion": "Retour à la connexion",
+    "intro": "Indiquez l'adresse e-mail de votre compte : nous préparons un lien pour choisir un nouveau mot de passe.",
+    "email": "E-mail",
+    "exemple_email": "nom@exemple.com",
+    "envoi": "Envoi…",
+    "recevoir_lien": "Recevoir un lien"
+  },
+  "nouveau_mot_de_passe": {
+    "titre": "Nouveau mot de passe",
+    "trop_court": "Le mot de passe doit faire au moins 8 caractères.",
+    "differents": "Les deux mots de passe ne sont pas identiques.",
+    "echec": "Le mot de passe n'a pas pu être changé. Réessayez.",
+    "lien_incomplet": "Ce lien est incomplet. Demandez-en un nouveau.",
+    "mot_de_passe_oublie": "Mot de passe oublié",
+    "change": "Votre mot de passe est changé. Par sécurité, tous vos appareils ont été déconnectés.",
+    "se_connecter": "Se connecter",
+    "nouveau": "Nouveau mot de passe",
+    "aide": "Au moins 8 caractères.",
+    "confirmation": "Confirmez le mot de passe",
+    "demander_lien": "Demander un nouveau lien",
+    "enregistrement": "Enregistrement…",
+    "enregistrer": "Enregistrer le mot de passe"
+  },
+  "code_equipe": {
+    "titre": "Code de sécurité",
+    "envoi_echoue": "Le code n'a pas pu être envoyé.",
+    "six_chiffres": "Entrez les 6 chiffres du code.",
+    "verification_echouee": "Le code n'a pas pu être vérifié.",
+    "intro": "Ce compte fait partie de l'équipe Eterna. Entrez le code envoyé par e-mail.",
+    "intro_adresse": "Ce compte fait partie de l'équipe Eterna. Entrez le code envoyé par e-mail à {adresse}.",
+    "envoi_code": "Envoi du code…",
+    "mode_demo": "Mode démo : code simulé, aucun e-mail envoyé.",
+    "legende": "Code de sécurité à 6 chiffres",
+    "chiffre": "Chiffre {numero} sur {total}",
+    "verification": "Vérification…",
+    "valider": "Valider",
+    "envoi": "Envoi…",
+    "renvoyer": "Renvoyer le code",
+    "nouveau_code": "Un nouveau code a été envoyé.",
+    "reserve": "Accès réservé à l'équipe Eterna. Chaque connexion est inscrite au journal."
+  },
+  "pages": {
+    "conditions": {
+      "titre": "Conditions d'utilisation"
+    },
+    "confidentialite": {
+      "titre": "Confidentialité"
+    },
+    "connexion": {
+      "titre": "Connexion",
+      "description": "Se connecter à Eterna pour chercher, acheter ou déposer des archives."
+    },
+    "inscription": {
+      "titre": "Inscription",
+      "description": "Créer un compte créateur ou archiveur sur Eterna."
+    },
+    "inscription_google": {
+      "titre": "Compléter votre inscription",
+      "description": "Terminer l'inscription sur Eterna après « Continuer avec Google »."
+    },
+    "mot_de_passe_oublie": {
+      "titre": "Mot de passe oublié"
+    },
+    "nouveau_mot_de_passe": {
+      "titre": "Nouveau mot de passe"
+    },
+    "code_equipe": {
+      "titre": "Code de sécurité",
+      "description": "Second facteur des comptes de l'équipe Eterna."
+    }
   }
 }

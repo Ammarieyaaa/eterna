@@ -18,7 +18,7 @@ export function EnTeteArchiveur({ utilisateur, className }: { utilisateur: Utili
   return (
     <header className={cx("border-b border-bordure bg-fond lg:col-start-2 lg:row-start-1", className)}>
       <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-12">
-        <Logo href="/archiveur" libelle="Eterna, tableau de bord" className="lg:hidden" />
+        <Logo href="/archiveur" libelle={t("logo_archiveur")} className="lg:hidden" />
         <ChampRecherche
           taille="compact"
           action="/archiveur/archives"

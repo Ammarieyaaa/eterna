@@ -383,7 +383,7 @@ export function PageTelechargementClient({ licenceId }: { licenceId: string }) {
               ].map(([terme, valeur]) => (
                 <div key={terme} className="flex justify-between gap-4 py-2">
                   <dt className="text-corps text-secondaire">{terme}</dt>
-                  <dd className="text-right text-corps text-encre">{valeur}</dd>
+                  <dd className="text-end text-corps text-encre">{valeur}</dd>
                 </div>
               ))}
             </dl>

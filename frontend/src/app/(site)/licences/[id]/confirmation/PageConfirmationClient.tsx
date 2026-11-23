@@ -98,7 +98,7 @@ function Contenu({
         <CadrePellicule vignette={licence.vignette} />
         <span
           aria-hidden="true"
-          className="absolute -right-4 -bottom-4 inline-flex size-14 items-center justify-center rounded-full border-4 border-surface bg-succes text-inverse"
+          className="absolute -end-4 -bottom-4 inline-flex size-14 items-center justify-center rounded-full border-4 border-surface bg-succes text-inverse"
         >
           <Check className="size-6" strokeWidth={2.25} />
         </span>

@@ -1,14 +1,8 @@
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 
 export type EtatBadge = "valide" | "non-relu" | "bloque" | "en-traitement" | "neutre";
 
-const LIBELLES: Record<EtatBadge, string> = {
-  valide: "Validé",
-  "non-relu": "Non relu",
-  bloque: "Bloqué",
-  "en-traitement": "En traitement",
-  neutre: "",
-};
 
 const POINTS: Record<EtatBadge, string | null> = {
   valide: "bg-succes",
@@ -27,6 +21,7 @@ type Props = {
 
 /** Pastille d'état : un point coloré et un libellé (la couleur ne porte jamais seule l'information). */
 export function Badge({ etat = "neutre", children, className }: Props) {
+  const t = useTranslations("commun.badge");
   const point = POINTS[etat];
   return (
     <span
@@ -36,7 +31,7 @@ export function Badge({ etat = "neutre", children, className }: Props) {
       )}
     >
       {point && <span aria-hidden="true" className={cx("size-1.5 shrink-0 rounded-full", point)} />}
-      {children ?? LIBELLES[etat]}
+      {children ?? (etat === "neutre" ? null : t(etat))}
     </span>
   );
 }

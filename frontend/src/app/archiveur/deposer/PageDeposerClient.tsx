@@ -256,7 +256,7 @@ export function PageDeposerClient() {
               {options.sous_titres && (
                 <ChoixLangues
                   libelle={t("champ_sous_titres")}
-                  className="ml-8"
+                  className="ms-8"
                   options={LANGUES_SOUS_TITRES}
                   valeur={languesSousTitres}
                   changer={setLanguesSousTitres}

@@ -72,7 +72,7 @@ export function FicheSequenceClient({ id, connecte }: { id: string; connecte: bo
         }}
         className="inline-flex items-center gap-2 text-petit text-secondaire hover:text-encre"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" /> {t("retour_resultats")}
+        <ArrowLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" /> {t("retour_resultats")}
       </Link>
 
       {etat.etat === "chargement" && <Squelette />}
@@ -137,7 +137,7 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
                             onClick={() => allerA(ligne.debut_s)}
                             aria-current={i === active ? "true" : undefined}
                             className={cx(
-                              "grid w-full grid-cols-[48px_1fr] items-baseline gap-3 rounded-md border-l-2 px-4 py-3 text-left",
+                              "grid w-full grid-cols-[48px_1fr] items-baseline gap-3 rounded-md border-s-2 px-4 py-3 text-start",
                               i === active ? "border-sous-titre bg-surface" : "border-transparent hover:bg-surface",
                             )}
                           >
@@ -318,10 +318,10 @@ function Lecteur({
           />
         ))}
       </video>
-      <p className="pointer-events-none absolute top-3 left-4 text-petit text-sur-ecran/80">
+      <p className="pointer-events-none absolute top-3 start-4 text-petit text-sur-ecran/80">
         Aperçu Eterna, basse qualité
       </p>
-      <label className="absolute top-3 right-4">
+      <label className="absolute top-3 end-4">
         <span className="sr-only">Langue des sous-titres</span>
         <select
           value={langue}
@@ -343,7 +343,7 @@ function ListeDroits({ titre, elements }: { titre: string; elements: string[] })
   return (
     <div>
       <h2 className="text-corps font-medium text-encre">{titre}</h2>
-      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-corps text-secondaire">
+      <ul className="mt-3 flex list-disc flex-col gap-2 ps-5 text-corps text-secondaire">
         {elements.map((e) => (
           <li key={e}>{e}</li>
         ))}

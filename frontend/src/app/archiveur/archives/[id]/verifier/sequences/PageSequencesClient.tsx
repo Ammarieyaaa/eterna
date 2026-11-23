@@ -101,14 +101,14 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
             ))}
           </div>
 
-          <table className="mt-6 w-full text-left">
+          <table className="mt-6 w-full text-start">
             <thead>
               <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                <th scope="col" className="py-2 pr-4 font-normal">Aperçu</th>
-                <th scope="col" className="py-2 pr-4 font-normal">N°</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Début et fin</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Durée</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Pourquoi la coupe est ici</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Aperçu</th>
+                <th scope="col" className="py-2 pe-4 font-normal">N°</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Début et fin</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Durée</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Pourquoi la coupe est ici</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -189,15 +189,15 @@ function Ligne({
   const lien = "text-petit text-encre underline hover:no-underline disabled:text-secondaire disabled:no-underline";
   return (
     <tr className={cx("border-b border-bordure align-top", choisie && "bg-surface")} onClick={choisir}>
-      <td className="w-40 py-3 pr-4">
+      <td className="w-40 py-3 pe-4">
         <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={`Aperçu de la séquence ${s.numero}`} />
       </td>
-      <td className="py-3 pr-4 text-corps">{s.numero}</td>
-      <td className="py-3 pr-4 text-corps whitespace-nowrap">
+      <td className="py-3 pe-4 text-corps">{s.numero}</td>
+      <td className="py-3 pe-4 text-corps whitespace-nowrap">
         {minutesSecondes(debut)} à {minutesSecondes(fin)}
       </td>
-      <td className="py-3 pr-4 text-corps whitespace-nowrap">{Math.round(fin - debut)} s</td>
-      <td className="py-3 pr-4 text-corps">{s.raison_coupure ?? "Non précisée"}</td>
+      <td className="py-3 pe-4 text-corps whitespace-nowrap">{Math.round(fin - debut)} s</td>
+      <td className="py-3 pe-4 text-corps">{s.raison_coupure ?? "Non précisée"}</td>
       <td className="py-3">
         {recoupe === null ? (
           <div className="flex justify-end gap-4">
@@ -242,7 +242,7 @@ function Ligne({
             <button type="button" className={lien} onClick={fermerRecoupe}>
               Annuler
             </button>
-            <span id={`aide-coupe-${s.id}`} className="w-full text-right text-legende text-secondaire">
+            <span id={`aide-coupe-${s.id}`} className="w-full text-end text-legende text-secondaire">
               Entre {minutesSecondes(debut)} et {minutesSecondes(fin)} (mm:ss)
             </span>
           </div>

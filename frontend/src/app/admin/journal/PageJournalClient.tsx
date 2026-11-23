@@ -108,11 +108,11 @@ export function PageJournalClient() {
       {etat === "chargement" && <EtatEcran etat="chargement" />}
       {etat === "pret" && lignes.length === 0 && <EtatEcran etat="vide" message="Aucun événement dans cette catégorie." />}
       {etat === "pret" && lignes.length > 0 && (
-        <table className="w-full text-left">
+        <table className="w-full text-start">
           <thead>
             <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-              <th scope="col" className="py-2 pr-4 font-normal">Date et heure</th>
-              <th scope="col" className="py-2 pr-4 font-normal">Événement</th>
+              <th scope="col" className="py-2 pe-4 font-normal">Date et heure</th>
+              <th scope="col" className="py-2 pe-4 font-normal">Événement</th>
               <th scope="col" className="py-2 font-normal">Par</th>
             </tr>
           </thead>
@@ -121,8 +121,8 @@ export function PageJournalClient() {
               const detail = resumeDetails(l.details ?? {});
               return (
                 <tr key={l.id} className="border-b border-bordure align-top">
-                  <td className="py-3 pr-4 font-narrow text-meta whitespace-nowrap text-secondaire">{dateHeure(l.horodatage)}</td>
-                  <td className="py-3 pr-4 text-corps">
+                  <td className="py-3 pe-4 font-narrow text-meta whitespace-nowrap text-secondaire">{dateHeure(l.horodatage)}</td>
+                  <td className="py-3 pe-4 text-corps">
                     {libelleAction(l.action)}
                     {detail && <p className="text-petit text-secondaire">{detail}</p>}
                   </td>

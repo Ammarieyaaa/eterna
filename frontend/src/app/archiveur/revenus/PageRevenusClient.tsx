@@ -162,7 +162,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
       ) : (
         <>
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left" aria-label="Dernières licences vendues">
+            <table className="w-full min-w-[700px] border-collapse text-start" aria-label="Dernières licences vendues">
               <thead>
                 <tr className="border-b border-bordure text-petit font-medium text-secondaire">
                   <th scope="col" className="pb-3 w-28">
