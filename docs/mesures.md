@@ -22,7 +22,7 @@ dépôt (sur Drive ou dans un dossier local), et tout tourne en local (règle 5)
 | WER sur la derja, LinTO (dans le produit avec `LINTO_DERJA=true`, avantagé par le jeu de test) | **27,1 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
 | Bonne séquence dans le top 3 | **12 / 20 (60 %)**, en premier : 6 / 20 (30 %) | 22 nov. 2026 | [Mesure 2](#mesure-2--qualité-de-la-recherche-top-3) |
 | Temps et kWh pour 1 h d'audio | **17 à 44 min** ; 0,008 à 0,025 kWh estimés (extrapolations) | 20 et 21 nov. 2026 | [Mesure 3](#mesure-3--coût-dune-heure-daudio-temps-et-kwh) |
-| Sous-titres français, chrF (FLORES-200) | derja **44,6**, arabe 53,3, anglais 63,6 | 22 nov. 2026 | [Mesure 4](mesures/sous-titres-et-titres.md) |
+| Sous-titres français, chrF (FLORES-200) | derja **45,4**, arabe 53,5, anglais 63,6 (44,6, 53,3 et 63,6 avant les réglages du 23 nov.) | 23 nov. 2026 | [Mesure 4](mesures/sous-titres-et-titres.md) |
 | Titres et descriptions de l'IA | **20 / 20 gardés, dont 12 avec une erreur claire** (contrôle par IA) | 22 nov. 2026 | [Mesure 5](mesures/sous-titres-et-titres.md) |
 
 Les commandes ci-dessous marchent dans PowerShell comme dans Git Bash, depuis la racine
