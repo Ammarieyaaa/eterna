@@ -6,7 +6,7 @@ import { useLocale } from "@/lib/useLocale";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { cx } from "@/lib/classes";
 
-/** Noms affichés pour chaque locale — toujours dans leur propre langue / écriture. */
+/** Noms affichés pour chaque locale, toujours dans leur propre langue / écriture. */
 const NOMS: Record<Locale, string> = {
   fr: "Français",
   ar: "العربية",
