@@ -72,13 +72,13 @@ class TestFacteurDuree:
 
     def test_duree_longue(self):
         facteur, _ = _facteur_duree(90)
-        assert facteur == pytest.approx(1.3)
+        assert facteur == pytest.approx(1.2)
 
 
 class TestFacteurEpoque:
     def test_avant_1960(self):
         facteur, _ = _facteur_epoque(1950)
-        assert facteur == pytest.approx(1.4)
+        assert facteur == pytest.approx(1.3)
 
     def test_entre_1960_et_1980(self):
         facteur, _ = _facteur_epoque(1970)
@@ -229,11 +229,11 @@ class TestProposerPrix:
         assert prop.fourchette_haute_millimes > prop.prix_documentaire_millimes
 
     def test_prix_base_duree_normale_epoque_moderne_sans_concurrence(self):
-        """Cas nominal : 45 s, 1990, 0 proche → 60 DT exactement."""
+        """Cas nominal : 45 s, 1990, 0 proche → 30 DT exactement."""
         seq = _sequence(duree_secondes=45, annee_tournage=1990)
         prop = proposer_prix(seq, 0)
-        # fact_duree=1.0, fact_epoque=1.0, fact_conc=1.0 → 60 000
-        assert prop.prix_documentaire_millimes == 60_000
+        # fact_duree=1.0, fact_epoque=1.0, fact_conc=1.0 → 30 000
+        assert prop.prix_documentaire_millimes == 30_000
 
     def test_duree_nulle_traitee_comme_courte(self):
         """Durée nulle ou absente → facteur durée courte."""
@@ -313,16 +313,16 @@ def test_etape_prix_avec_les_vrais_champs_de_la_sequence(db):
 
     assert proposer_prix_archive(db, archive.id) == 2
 
-    # 2 min 30, années 1970, aucune séquence proche publiée : 60 × 1,3 × 1,2 = 93,6 → 94 DT
-    assert longue.prix_propose["prix_documentaire_millimes"] == 94_000
+    # 2 min 30, années 1970, aucune séquence proche publiée : 30 × 1,2 × 1,2 = 43,2 → 43 DT
+    assert longue.prix_propose["prix_documentaire_millimes"] == 43_000
     assert longue.prix_propose["raison"] == (
         "2 min 30 (longue), années 1970 (ancienne), aucune séquence proche publiée"
     )
     assert longue.prix_propose["propose_par"] == "ia"
-    assert longue.prix_documentaire_millimes == 94_000  # « Votre prix » prérempli
+    assert longue.prix_documentaire_millimes == 43_000  # « Votre prix » prérempli
     # Un prix déjà fixé par l'archiveur n'est jamais écrasé.
     assert courte.prix_documentaire_millimes == 35_000
-    assert courte.prix_propose["prix_documentaire_millimes"] == 50_000  # 60 × 0,7 × 1,2
+    assert courte.prix_propose["prix_documentaire_millimes"] == 25_000  # 30 × 0,7 × 1,2
     # Règle 8 : rien n'est validé à la place de l'archiveur.
     assert "prix" not in (longue.validations or {})
     ligne = db.scalars(
