@@ -121,6 +121,7 @@ describe("C3 · formulaire de dépôt", () => {
     expect(corps.get("titre")).toBe("Médina de Tunis, 1990");
     expect(corps.get("droits_detenus")).toBe("true");
     expect(corps.get("accord_personnes")).toBe("false");
+    expect(corps.get("education_gratuite")).toBe("true"); // cochée par défaut
     expect(corps.get("conditions_acceptees")).toBe("true");
     expect(JSON.parse(String(corps.get("options")))).toEqual({
       sequences: true,
@@ -130,6 +131,17 @@ describe("C3 · formulaire de dépôt", () => {
       prix: false,
       restauration: true,
     });
+  });
+
+  it("l'archiveur peut refuser la licence éducation gratuite", async () => {
+    const u = await remplirMinimum();
+    const caseEducation = screen.getByLabelText("Autoriser la licence éducation gratuite");
+    expect(caseEducation).toBeChecked();
+    await u.click(caseEducation);
+    await u.click(screen.getByRole("button", { name: "Déposer et lancer la préparation" }));
+
+    await waitFor(() => expect(pousser).toHaveBeenCalled());
+    expect(FauxXHR.dernier!.corps!.get("education_gratuite")).toBe("false");
   });
 
   it("erreur 422 de l'API : message affiché près du fichier", async () => {
@@ -174,6 +186,7 @@ describe("C3 · outils", () => {
       options: OPTIONS_PAR_DEFAUT,
       droitsDetenus: true,
       accordPersonnes: true,
+      educationGratuite: true,
       formulaires: [],
       conditionsAcceptees: true,
     });

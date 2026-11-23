@@ -136,13 +136,14 @@ def test_sequence_non_visible_404(db, client):
     assert c.post(URL.format(uuid.uuid4())).status_code == 404
 
 
-def test_file_injoignable_503_sans_fiche(db, client):
+def test_file_injoignable_503_et_relancable(db, client):
     sequence = publier(db, ["On allait au souk."])
     c = client(_compte(db, "createur"))
     c.file.erreur = ConnectionError("redis arrêté")
     assert c.post(URL.format(sequence.id)).status_code == 503
     requete = select(FicheCulturelle).where(FicheCulturelle.sequence_id == sequence.id)
-    assert db.scalars(requete).all() == []
+    [fiche] = db.scalars(requete).all()
+    assert fiche.statut == "echec"
 
 
 def test_nouvel_essai_apres_un_echec(db, client):
@@ -328,6 +329,35 @@ def test_document_plus_valable_sans_montrer_le_contenu(db, client, cause):
     vue = c.get(f"/verification/documents/{ligne.details['code']}").json()
     assert vue["valable"] is False and "affirmations" not in vue
     assert _pdf(c, sequence).status_code in (404, 409)
+
+
+def test_ecriture_arabe_liee_de_droite_a_gauche():
+    from app.services.texte_arabe import lier, lignes_visuelles
+
+    assert [ord(c) for c in lier("باب")] == [0xFE91, 0xFE8E, 0xFE8F]
+    assert lier("لا") == "\ufefb"  # ligature lam-alef
+    assert lier("بَاب") == lier("باب")  # sans voyelles brèves
+    assert lignes_visuelles("باب", 99, len) == [lier("باب")[::-1]]
+    # Le latin et les nombres gardent leur sens, la coupe suit l'ordre de lecture.
+    assert lignes_visuelles("باب sport 2026", 99, len) == [
+        "sport 2026 " + lier("باب")[::-1]
+    ]
+    assert lignes_visuelles("باب سور", 4, len) == [
+        lier("باب")[::-1],
+        lier("سور")[::-1],
+    ]
+
+
+def test_texte_du_pdf_reste_echappe():
+    from reportlab.lib.styles import ParagraphStyle
+
+    from app.services.pdf_fiche import pour_pdf
+
+    for police in ("Helvetica", "Eterna"):
+        style = ParagraphStyle("essai", fontName=police, fontSize=8)
+        assert "<b>" not in pour_pdf("<b>gras</b>", style)
+    sans_police = ParagraphStyle("essai", fontName="Helvetica", fontSize=8)
+    assert "[…]" in pour_pdf("porte (باب)", sans_police)  # sans DejaVu : omission
 
 
 def test_ecriture_arabe_omise_proprement():
