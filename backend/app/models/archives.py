@@ -65,6 +65,10 @@ class Archive(AvecId, AvecCreation, Base):
     accord_personnes: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=text("false")
     )
+    # Choix de l'archiveur au dépôt : licence éducation gratuite, sur justificatif.
+    education_gratuite: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
     modifie_le: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=maintenant_utc,

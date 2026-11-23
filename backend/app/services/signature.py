@@ -259,9 +259,16 @@ def signer(
     nom_complet = nom_complet.strip()
     if not nom_complet:
         raise SignatureImpossible("Écrivez votre nom complet.")
+    sequences = sequences_de(db, archive.id)
+    if not archive.education_gratuite and not any(
+        s.prix_documentaire_millimes for s in sequences
+    ):
+        raise SignatureImpossible(
+            "Aucun moyen d'obtenir ces séquences : fixez un prix, ou autorisez la "
+            "licence éducation gratuite."
+        )
     verifier_code(magasin, archive, utilisateur, code)
 
-    sequences = sequences_de(db, archive.id)
     sans_accord = {
         a.sequence_id
         for a in db.scalars(
@@ -303,7 +310,11 @@ def signer(
         "sequences_bloquees": bloquees,
         "etapes_validees": sorted(sequences[0].validations or {}),
         "prix_millimes": {"min": min(prix), "max": max(prix)} if prix else None,
-        "usages": ["documentaire", "education", "reseaux"] if prix else ["education"],
+        "usages": [
+            u
+            for u in ("documentaire", "education", "reseaux")
+            if (archive.education_gratuite if u == "education" else bool(prix))
+        ],
     }
     attestation = Attestation(
         archive_id=archive.id,
