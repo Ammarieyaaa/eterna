@@ -12,10 +12,12 @@ type Lien = { cle: string; href: string; document?: NomDocument };
 const STRUCTURE: Lien[] = [
   { cle: "conditions", href: "/conditions", document: "conditions" },
   { cle: "confidentialite", href: "/confidentialite", document: "confidentialite" },
+  { cle: "verifier_document", href: "/verifier" },
+  { cle: "credits", href: "/credits" },
   { cle: "nous_ecrire", href: "/contact" },
 ];
 
-/** Les documents légaux s'ouvrent dans une fenêtre ; « Nous écrire » mène à sa page. */
+/** Les documents légaux s'ouvrent dans une fenêtre ; les autres liens mènent à leur page. */
 function LienInformation({ lien, libelle, className }: { lien: Lien; libelle: string; className: string }) {
   if (lien.document) {
     return (

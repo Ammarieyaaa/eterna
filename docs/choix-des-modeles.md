@@ -13,7 +13,7 @@ sont ceux du code (`worker/pipelines/`, `backend/app/services/embeddings.py`,
   (anglais, français, arabe standard…). Ils servent à comparer des modèles entre eux, pas à
   prédire le résultat sur nos archives (derja, wolof, enregistrements anciens).
 - **Nos chiffres** : seulement ceux de [`mesures.md`](mesures.md), sortis d'un script du
-  dépôt. **Aucun chiffre n'est écrit à la main.** Aujourd'hui, M-01 à M-03 sont « à mesurer ».
+  dépôt. **Aucun chiffre n'est écrit à la main.** M-01 à M-03 sont mesurées depuis le 22 novembre 2026.
 - **WER** (taux d'erreur sur les mots) : plus bas = mieux. **MRR@10** et **nDCG@10** (qualité
   d'un classement de recherche) : plus haut = mieux, sur 100.
 
@@ -94,9 +94,13 @@ small, Intel Core i7-12700K, 8 fils d'exécution, recherche en faisceau de 5 :
 
 ### Nos mesures
 
-- **WER sur la derja (M-01)** : à mesurer. On comparera Whisper small au modèle **LinTO**
-  adapté au tunisien, qui se branche avec `WHISPER_MODELE_DERJA` sans changer le code.
-- **Temps pour une heure d'audio (M-03)** : à mesurer.
+- **WER sur la derja (M-01)** : **82,8 % pour Whisper small**, contre
+  **27,1 % pour LinTO** tunisien (Apache-2.0, licence vérifiée le 22 novembre 2026 : usage
+  commercial permis), sur 10 minutes de TunSwitch. LinTO y est avantagé par son
+  entraînement. C'est un modèle Kaldi lu avec Vosk, intégré pour la derja seulement
+  derrière `LINTO_DERJA` ([`derja-linto.md`](derja-linto.md)).
+- **Temps pour une heure d'audio (M-03)** : préparation complète en 17 à 44 minutes,
+  transcription comprise (extrapolé de deux archives).
 
 ---
 
@@ -253,8 +257,8 @@ l'archiveur garde sans les modifier en C6.
 
 ### Nos mesures
 
-**Bonne séquence dans le top 3, sur 20 requêtes (M-02)** : à mesurer. Le script
-`scripts/mesure_recherche.py` est prêt.
+**Bonne séquence dans le top 3, sur 20 requêtes (M-02)** : 12 sur 20, sur un corpus étroit
+et avec des requêtes écrites par une IA (voir [`mesures.md`](mesures.md)).
 
 ---
 
@@ -280,9 +284,10 @@ moins de coupes. C'est pour ça que le découpage utilise aussi les pauses et le
 - **« Vos modèles sont-ils les meilleurs ? »** Non : ce sont les meilleurs **utilisables
   légalement dans un produit payant, sur processeur**. Les meilleurs ont été écartés pour
   leur licence (NLLB-200, Qwen2.5-3B) ou pour leur poids (Whisper large, e5-large).
-- **« Quelle est la précision sur la derja ? »** Elle n'est pas encore mesurée (M-01). Les
-  chiffres publiés portent sur l'arabe standard ; pour la derja, on compare Whisper et
-  LinTO sur notre propre référence.
+- **« Quelle est la précision sur la derja ? »** Whisper small y fait 82,8 %
+  d'erreur par mot (M-01, jeu public annoté). Nous l'avons remplacé, pour la derja, par
+  LinTO, adapté au tunisien : 27,1 % sur le même test, qui lui est favorable. La relecture
+  reste obligatoire.
 
 ## Sources
 

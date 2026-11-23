@@ -46,7 +46,7 @@
       },
       {
         "titre": "اختار رخصتك",
-        "texte": "على حساب الاستعمال متاعك: وثائقي، قراية، وإلا ريزو سوسيو. بلاش للتعليم مع ما يثبت."
+        "texte": "على حساب الاستعمال متاعك: وثائقي، قراية، وإلا ريزو سوسيو. بلاش للتعليم كان صاحب الأرشيف يقبل، مع ما يثبت."
       },
       {
         "titre": "هبّط المقطع",
@@ -66,7 +66,7 @@
       },
       {
         "nom": "تعليم",
-        "detail": "بلاش، مع ما يثبت"
+        "detail": "بلاش كان صاحب الأرشيف يقبل، مع ما يثبت"
       }
     ],
     "fragment_fichiers": [
@@ -236,6 +236,8 @@
   "inscription": {
     "titre": "حلّ حساب",
     "sous_titre": "ادخل مع Eterna باش توصل للأرشيف وإلا تثمّن اللي عندك.",
+    "titre_google": "كمّل التسجيل متاعك",
+    "sous_titre_google": "العنوان متاعك تثبّت منو Google. اختار البروفيل متاعك ووافق على الشروط باش تكمّل.",
     "votre_profil": "بروفيلك",
     "cherche_archives": "نلوّج على أرشيفات",
     "cherche_archives_desc": "صانع محتوى، مونتير، مخرج",
@@ -243,6 +245,7 @@
     "depose_archives_desc": "صناديق، إعلام، سينماتك",
     "nom": "الاسم الكامل",
     "email": "الإيميل",
+    "verifiee_google": "تثبّت منها Google",
     "mot_de_passe": "كلمة السر",
     "organisation": "المؤسسة وإلا صندوق الأرشيف",
     "telephone": "نمرة التليفون",
@@ -257,11 +260,14 @@
     "se_connecter": "ادخل",
     "reessayer": "عاود جرّب",
     "erreur_email": "إيميل موش صحيح. مثال: nom@exemple.com",
-    "erreur_email_existant": "الإيميل هذا مستعمل."
+    "erreur_email_existant": "الإيميل هذا مستعمل.",
+    "ou": "وإلا"
   },
   "pied_de_page": {
     "conditions": "شروط الاستعمال",
     "confidentialite": "الخصوصية",
+    "verifier_document": "ثبّت في وثيقة",
+    "credits": "الكريدي",
     "nous_ecrire": "اكتبلنا",
     "droits_reserves": "© 2026 Eterna"
   },

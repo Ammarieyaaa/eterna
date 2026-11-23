@@ -10,6 +10,7 @@ import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { Onglets } from "@/components/Onglets";
 import { Resultat } from "@/components/Resultat";
+import { ContexteCulturel } from "./ContexteCulturel";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import {
@@ -168,6 +169,11 @@ function Fiche({ fiche, connecte, favori }: { fiche: FicheSequence; connecte: bo
                   <ListeDroits titre={t("ne_peut_pas_faire")} elements={fiche.droits.ne_peut_pas} />
                 </div>
               ),
+            },
+            {
+              id: "contexte",
+              libelle: "Contexte",
+              contenu: <ContexteCulturel sequenceId={fiche.id} connecte={connecte} allerA={allerA} />,
             },
             {
               id: "similaires",

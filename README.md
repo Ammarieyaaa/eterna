@@ -4,7 +4,7 @@
 
 **Restaurer, comprendre et retrouver les archives audiovisuelles, de manière éthique.**
 
-Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (derja comprise) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
+Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (la derja, encore imparfaitement) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
 
 > Projet présenté au hackathon **IA Éthique 360** (5ᵉ édition), organisé par la Junior Entreprise INSAT et l'Organisation internationale de la Francophonie.
 > Sous-thématique : l'intégration de l'intelligence artificielle dans l'industrie audiovisuelle à vocation culturelle.
@@ -70,7 +70,7 @@ Télévisions, radios, cinémathèques, associations, documentaristes avec leurs
 
 1. **Dépôt** de ses archives sur la plateforme.
 2. **Restauration par IA** de l'image et du son. L'IA nettoie, elle n'invente rien ; l'original est conservé.
-3. **Sous-titres** en français, en arabe et en derja.
+3. **Sous-titres** en français, en arabe standard ou dans une autre langue du modèle de traduction (anglais, espagnol…), à relire. Pas de sous-titres en derja : elle est traitée comme de l'arabe. L'amazigh n'est pas pris en charge.
 4. **Découpage automatique** des longues archives en séquences.
 5. **Conditions d'accès** choisies par l'archiveur : gratuit, payant ou non partagé.
 
@@ -80,11 +80,11 @@ Réalisateurs, documentaristes, monteurs, journalistes, vidéastes.
 
 1. **Recherche sémantique** : il décrit ce qu'il cherche et reçoit les séquences correspondantes, sans visionner des heures de bandes.
 2. **Obtention de la séquence**, payante ou gratuite selon le choix de l'archiveur.
-3. **Fiche culturelle à la demande** *(en perspective, pas encore développée)* : elle expliquera ce qui se passe dans la vidéo, sources à l'appui.
+3. **Fiche culturelle à la demande** *(prototype)* : le créateur la demande depuis la fiche séquence (onglet « Contexte »). Elle repère les lieux, personnes et pratiques cités dans la transcription, grâce à un glossaire local de 90 sujets, reconnus aussi en écriture arabe, et affiche pour chacun une phrase de Wikipédia recopiée, avec sa source et le moment où le sujet est cité. Aucun texte n'est généré. Le glossaire a été construit et complété à partir de nos archives de démo : ailleurs, la fiche sera souvent vide. Elle est marquée « non relue par l'archiveur », qui peut la retirer. Le créateur la télécharge en PDF : chaque fichier porte un code, inscrit avec son empreinte SHA-256 au journal immuable, et la page publique « Vérifier un document » (lien en bas du site) dit si le document vient bien d'Eterna et s'il est intact. Sa validation avant affichage reste en perspective ([PX-05](https://github.com/Ammarieyaaa/eterna/issues/196)).
 
-### Usage personnel
+### Usage personnel *(en perspective, pas encore développé)*
 
-Un espace privé, sans partage : l'utilisateur dépose ses propres vidéos, les nettoie et obtient leur découpage. Rien n'est publié ni visible dans la recherche.
+Un espace privé, sans partage : l'utilisateur déposerait ses propres vidéos, les nettoierait et obtiendrait leur découpage. Rien ne serait publié ni visible dans la recherche ([PX-06](https://github.com/Ammarieyaaa/eterna/issues/197)).
 
 ## La place de l'IA
 
@@ -93,10 +93,10 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | Brique                                  | Rôle                                                                                               | Verrou    |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
 | **Restauration**                        | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité   |
-| **Transcription**                       | Écrit ce qui est dit en derja, en arabe ou en français, puis le traduit en sous-titres.            | Langue    |
+| **Transcription**                       | Propose une transcription, puis des sous-titres traduits, tous à relire. La derja reste imparfaite (M-01). | Langue    |
 | **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
-| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle : en perspective. | Accès     |
+| **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : repères de Wikipédia recopiés et sourcés, sans texte généré, non relue. | Accès     |
 
 L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de l'accès.
 
@@ -104,21 +104,21 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 
 ### Nos règles
 
-1. **On ne clone jamais la voix d'un témoin.** Sous-titres par défaut.
+1. **On ne clone jamais la voix d'un témoin.** Sous-titres seulement : pas de doublage par IA (décision arrêtée).
 2. **L'original n'est jamais modifié.** Restauration et sous-titres sont des couches séparées, toujours signalées « IA ».
 3. **Droits inconnus, séquence bloquée.** C'est le réglage par défaut.
-4. **Le contexte est toujours sourcé, jamais inventé.** Sans source, la fiche culturelle (en perspective) ne dira rien. Aujourd'hui, une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
+4. **Le contexte est toujours sourcé, jamais inventé.** La fiche culturelle ne génère aucun texte : chaque phrase est recopiée de sa source, avec le passage où le sujet est cité ; sans sujet reconnu, elle ne dit rien. Une séquence sans parole reçoit un titre tiré des informations de l'archive, jamais inventé.
 5. **Traitement en local.** Les archives ne partent chez aucun fournisseur d'IA tiers et ne servent jamais à entraîner un modèle sans accord.
 
 ### Les six angles
 
 | Angle                   | Notre réponse                                                               | Risque et atténuation                                                              |
 | ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : sous-titres par défaut.               |
+| **Créateurs**           | L'IA fournit la matière ; les choix artistiques restent humains.            | Doublage par IA au détriment des doubleurs : pas de doublage par IA, sous-titres seulement. |
 | **Droits**              | L'archiveur fixe les conditions ; chaque obtention est tracée.              | Archiveur sans tous les droits : séquence non partagée tant que le doute subsiste. |
-| **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : espace personnel isolé, jamais indexé.                   |
-| **Cultures et langues** | La derja, l'arabe et l'amazigh deviennent cherchables et sous-titrés.       | Erreurs de transcription : correction humaine, mention « non relu ».               |
-| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée (en perspective) : sources citées, sinon rien.           |
+| **Données**             | Les archives appartiennent à l'archiveur ; aucun entraînement sans accord.  | Fuite de vidéos privées : rien de non publié n'est cherchable.                       |
+| **Cultures et langues** | Le français et l'arabe deviennent cherchables et sous-titrables ; derja imparfaite, amazigh non pris en charge. | Erreurs de transcription : correction humaine, mention « non relu ».               |
+| **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : phrases recopiées de leur source, sinon rien.           |
 | **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
 
 Le détail est dans [docs/ethique.md](docs/ethique.md).
@@ -136,7 +136,7 @@ flowchart LR
     Q --> W[Worker IA]
     W --> R[Restauration<br/>FFmpeg]
     W --> T[Transcription<br/>Whisper]
-    W --> D[Découpage<br/>scènes + locuteurs]
+    W --> D[Découpage<br/>sujets, pauses, plans]
     W --> E[Embeddings<br/>multilingues]
     W --> F[Fiches<br/>modèle local]
     W --> DB
@@ -169,17 +169,19 @@ Le choix vise un développement rapide, des outils ouverts et un traitement enti
 | Base de données | **PostgreSQL** + **pgvector**                                        | Une seule base pour les données et la recherche vectorielle.                       |
 | Stockage        | **MinIO** (compatible S3)                                            | Auto-hébergé, liens signés à durée limitée.                                        |
 | Tâches longues  | **Redis** + **RQ**                                                   | File simple pour les traitements vidéo.                                            |
-| Restauration    | **FFmpeg** (débruitage, désentrelacement, stabilisation, couleurs)   | Traitements classiques, qui n'inventent pas de détails.                            |
-| Transcription   | **faster-whisper**, avec un modèle adapté au tunisien                | Exécution locale ; la derja demande un modèle affiné.                              |
-| Découpage       | **PySceneDetect** + segmentation par locuteur                        | Coupes visuelles et changements de voix.                                           |
-| Recherche       | **Embeddings multilingues** (famille E5 ou BGE-M3)                   | Une requête en français retrouve un passage en arabe.                              |
-| Fiches          | **Modèle de langue local** (via Ollama), avec citations obligatoires | Aucune donnée ne sort de la machine.                                               |
+| Restauration    | **FFmpeg** (débruitage, désentrelacement, couleurs, volume du son)   | Traitements classiques, qui n'inventent pas de détails.                            |
+| Transcription   | **faster-whisper** small ; **LinTO** tunisien (Vosk) pour la derja, si `LINTO_DERJA=true` | Exécution locale ; sur la derja, 27,1 % d'erreur par mot au lieu de 82,8 % (M-01). |
+| Découpage       | **PySceneDetect** + pauses + changements de sujet (embeddings)       | On coupe au sens, aux silences et aux plans, jamais au milieu d'une phrase.        |
+| Recherche       | **Embeddings multilingues** (`multilingual-e5-base`)                 | Une requête en arabe a retrouvé un passage en français ; la derja échoue (M-02).   |
+| Fiches          | **Qwen2.5 1,5B** (llama.cpp) pour titres et descriptions             | Local ; se trompe souvent (M-05), donc seulement proposé. La fiche culturelle ne l'utilise pas. |
 | Déploiement     | **Docker Compose**                                                   | Une commande pour lancer toute la pile.                                            |
 
 ## Sécurité
 
+Deux audits (19 et 22 novembre), avec les attaques rejouées en tests : [docs/securite.md](docs/securite.md). Crédits et licences : page `/credits`.
+
 - **Comptes et rôles.** Trois rôles (archiveur, créateur, administrateur). Mots de passe hachés avec Argon2, session par cookie `HttpOnly`, `Secure`, `SameSite`.
-- **Contrôle d'accès.** Chaque requête vérifie le rôle et la propriété de la ressource. L'espace personnel est isolé et exclu de l'index de recherche.
+- **Contrôle d'accès.** Chaque requête vérifie le rôle et la propriété de la ressource. Une archive non publiée n'apparaît jamais dans la recherche.
 - **Fichiers.** Type et taille vérifiés à l'envoi, analyse par `ffprobe` avant tout traitement, noms de fichiers générés côté serveur.
 - **Originaux immuables.** Espace de stockage en écriture unique, empreinte SHA-256 enregistrée et revérifiée.
 - **Liens signés.** Les vidéos ne sont jamais publiques ; chaque accès passe par un lien à durée courte.
@@ -240,6 +242,8 @@ Dans `.env` :
 
 - `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `SECRET_KEY` : des valeurs longues et aléatoires (par exemple `openssl rand -hex 32`). Le mot de passe de PostgreSQL se répète dans `DATABASE_URL`.
 - `MODE_DEMO=true` : le code de signature s'affiche à l'écran au lieu d'un SMS, et le paiement est simulé. Les écrans l'annoncent toujours.
+- `SMTP_*`, `GOOGLE_CLIENT_*` (facultatifs) : codes envoyés par e-mail ([guide](docs/courriel.md)) et connexion avec Google ([guide](docs/connexion-google.md)).
+- `LINTO_DERJA=true` (facultatif) : transcription de la derja par LinTO ([guide](docs/derja-linto.md)).
 - `DEMO_MOT_DE_PASSE=…` : mot de passe des comptes de démonstration (étape 5).
 - `DEMO_MOT_DE_PASSE_EQUIPE=…` : mot de passe du compte de l'équipe (admin), **différent** du précédent. Laissé vide, il est tiré au hasard et affiché une seule fois par le seed.
 
@@ -253,10 +257,11 @@ La première construction prend quelques minutes. L'API applique elle-même les 
 
 ### 4. Télécharger les modèles d'IA (une seule fois par machine)
 
-Tout le traitement est local (règle 5) : les modèles sont téléchargés une fois dans le volume `modeles`, puis lus sans réseau.
+Tout le traitement est local (règle 5) : les modèles sont téléchargés une fois dans le volume `modeles`, puis lus sans réseau. La fiche culturelle aussi : ses phrases de Wikipédia (CC BY-SA 4.0) sont figées dans `worker/pipelines/glossaire_culturel.json`, reconstruit à la main par `scripts/construire_glossaire_culturel.py`.
 
 ```bash
 docker compose run --rm worker python -m pipelines.transcription --telecharger   # transcription (Whisper)
+docker compose run --rm worker python -m pipelines.transcription_linto --telecharger   # derja (LinTO, 542 Mo, facultatif : docs/derja-linto.md)
 docker compose run --rm api python -m app.services.embeddings --telecharger      # recherche par le sens (E5)
 docker compose run --rm worker python -m pipelines.sous_titres --telecharger     # sous-titres traduits (M2M-100, 491 Mo)
 ```
@@ -310,15 +315,17 @@ La VM de démonstration en ligne (HTTPS, pare-feu, déploiement) est décrite da
 
 ## Mesures
 
-Trois mesures, faites sur nos propres données, en local. Méthode, machine et procédure :
+Cinq mesures, faites en local, sur nos archives de démo ou, pour la derja et la traduction, sur des jeux publics annotés. Méthode, machine et procédure :
 [docs/mesures.md](docs/mesures.md). Aucun chiffre n'est écrit à la main : chaque résultat
 est la sortie d'un script du dépôt.
 
 | Mesure | Résultat | Script |
 |---|---|---|
-| WER sur 5 min de derja : Whisper / LinTO tunisien | à mesurer | `notebooks/mesure_wer.py` |
-| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance | à mesurer | `scripts/mesure_recherche.py` |
-| Temps et kWh (CodeCarbon) pour 1 h d'audio | à mesurer | `scripts/mesure_cout.py` |
+| WER sur 10 min de derja annotée (TunSwitch) : Whisper / LinTO (intégré derrière un réglage, avantagé par le test) | **82,8 % / 27,1 %** | `notebooks/mesure_wer.py` |
+| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance (par une IA, corpus de 92 séquences) | **12 / 20 (60 %)** | `scripts/mesure_recherche.py` |
+| Temps et kWh (CodeCarbon) pour 1 h d'audio, sur un portable sans GPU | **17 à 44 min**, 0,008 à 0,025 kWh estimés (deux archives, extrapolé) | `scripts/mesure_cout.py` |
+| Qualité des sous-titres français (chrF sur 100, jeu public FLORES-200) | derja **44,6**, arabe 53,3, anglais 63,6 | `scripts/mesure_sous_titres.py` |
+| Titres et descriptions de l'IA : gardés par un relecteur, puis contrôlés (par une IA) | **20 / 20 gardés, dont 12 avec une erreur claire** | `scripts/mesure_titres.py` |
 
 ## Feuille de route
 
@@ -337,16 +344,20 @@ est la sortie d'un script du dépôt.
 - [x] Licence et paiement simulés, part de 70 % pour l'archiveur
 - [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
 - [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
-- [ ] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
+- [x] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
 - [x] Parcours de démo testé de bout en bout (Playwright, en CI)
-- [ ] Les 3 mesures : scripts prêts, résultats à mesurer (voir [Mesures](#mesures))
-- [ ] Titres et descriptions proposés par un modèle local
-- [ ] Restauration de l'image et du son
-- [ ] Fiche culturelle sourcée *(en perspective)*
+- [x] Les 5 mesures : derja, recherche, coût, sous-titres, titres (voir [Mesures](#mesures))
+- [x] Titres et descriptions proposés par un modèle local, à corriger (12 erreurs sur 20 à la mesure)
+- [x] Restauration de l'image et du son
+- [x] Derja : modèle tunisien LinTO, derrière un réglage
+- [x] Connexion avec Google et codes de sécurité par e-mail
+- [x] Fiche culturelle sourcée, prototype à la demande du créateur
+- [ ] Fiche culturelle validée par l'archiveur *(en perspective, PX-05)*
 
 ## Limites
 
-- **La transcription de la derja reste imparfaite.** Les sous-titres non relus sont signalés comme tels.
+- **La derja reste imparfaite** : 27,1 % d'erreur par mot avec LinTO sur un test qui lui est favorable (82,8 % avec Whisper, sans `LINTO_DERJA`), et sa traduction est faible (M-04). Tout est à relire. Les sous-titres non relus sont signalés comme tels.
+- **Les titres et descriptions de l'IA peuvent être faux tout en paraissant justes** (M-05) : la signature ne suffit pas à l'empêcher.
 - **Restaurer sans inventer est une contrainte.** Nous nous en tenons aux traitements classiques ; les outils qui fabriquent des détails sont écartés.
 - **Une licence automatique ne couvre pas tout.** Le droit à l'image et à la voix des personnes filmées peut exiger un accord distinct.
 - **L'accès à de vraies archives** dépend d'accords avec leurs détenteurs.

@@ -46,7 +46,7 @@
       },
       {
         "titre": "Chwazi lisans ou",
-        "texte": "Selon itilizasyon w: dokimantè, kou oswa rezo sosyal. Gratis pou edikasyon, sou prèv."
+        "texte": "Selon itilizasyon w: dokimantè, kou oswa rezo sosyal. Gratis pou edikasyon si achivis la dakò, sou prèv."
       },
       {
         "titre": "Telechaje sekans lan",
@@ -66,7 +66,7 @@
       },
       {
         "nom": "Edikasyon",
-        "detail": "Gratis, sou prèv"
+        "detail": "Gratis si achivis la dakò, sou prèv"
       }
     ],
     "fragment_fichiers": [
@@ -236,6 +236,8 @@
   "inscription": {
     "titre": "Kreye yon kont",
     "sous_titre": "Antre nan Eterna pou w jwenn achiv odyovizyèl yo oswa mete pa w yo an valè.",
+    "titre_google": "Fini enskripsyon w",
+    "sous_titre_google": "Google verifye adrès ou. Chwazi pwofil ou epi aksepte kondisyon yo pou fini.",
     "votre_profil": "Pwofil ou",
     "cherche_archives": "M ap chèche achiv",
     "cherche_archives_desc": "Kreyatè, montè, reyalizatè",
@@ -243,6 +245,7 @@
     "depose_archives_desc": "koleksyon, medya, sinematèk",
     "nom": "Non konplè",
     "email": "Imel",
+    "verifiee_google": "Google verifye l",
     "mot_de_passe": "Modpas",
     "organisation": "Òganizasyon oswa fon achiv",
     "telephone": "Nimewo telefòn",
@@ -257,11 +260,14 @@
     "se_connecter": "Konekte",
     "reessayer": "Re-eseye",
     "erreur_email": "Adrès imel pa valid. Egzanp: non@egzanp.com",
-    "erreur_email_existant": "Adrès imel sa a deja itilize."
+    "erreur_email_existant": "Adrès imel sa a deja itilize.",
+    "ou": "oswa"
   },
   "pied_de_page": {
     "conditions": "Kondisyon itilizasyon",
     "confidentialite": "Konfidansyalite",
+    "verifier_document": "Verifye yon dokiman",
+    "credits": "Kredi",
     "nous_ecrire": "Ekri nou",
     "droits_reserves": "© 2026 Eterna"
   },

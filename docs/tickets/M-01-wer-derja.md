@@ -1,16 +1,14 @@
 ---
 id: M-01
-ordre: 31
 titre: Mesure 1 : taux d'erreur de la transcription en derja (WER)
 type: mesure
 domaine: Mesures
 labels: prototype, langues, ia
 priorite: P0
+milestone: Finale – 25 nov
 branche: mesure/M-01-wer-derja
-depend_de: P-02
-taille: M
-maquette: 
-figma: 
+depend_de: P-02 (fait)
+taille: M (½ à 1 jour)
 issue: 66
 ---
 
@@ -18,78 +16,34 @@ issue: 66
 
 | Priorité | Milestone | Domaine | Taille | Branche |
 |---|---|---|---|---|
-| **P0** | Demi-finale – 21 nov | Mesures | M (½ à 1 jour) | `mesure/M-01-wer-derja` |
+| **P0** | Finale – 25 nov | Mesures | M (½ à 1 jour) | `mesure/M-01-wer-derja` |
 
-**Dépend de** : P-02 (Pipeline · Transcription avec timecodes (faster-whisper))  
-**Débloque** : —
+**Dépend de** : P-02 (fait)
 
 ## Pourquoi
 
-Des chiffres mesurés, avec leur méthode, montrent un vrai travail. On compare Whisper à un modèle adapté au tunisien sur 5 minutes transcrites à la main.
+C'est la question que le jury posera : « Quelle est la précision sur la derja ? ». Aujourd'hui, la réponse est « à mesurer », et la transcription de la derja n'est pas à la hauteur des attentes. Une mesure honnête, sur notre propre référence, compte plus qu'un chiffre publié sur de l'arabe standard. Elle décide aussi si l'on active LinTO pour la derja (PX-08, #199).
 
-## Ce qu'il faut faire
+## Ce qui est déjà prêt
 
-1. Choisir 5 minutes de derja dans les enregistrements faits avec accord ; les transcrire à la main (référence), relues par deux personnes.
-2. `notebooks/mesure_wer.py` : WER avec jiwer, normalisation (minuscules, ponctuation, chiffres), pour `WHISPER_MODELE` et pour le modèle LinTO adapté au tunisien cité dans `docs/sources.md` (arXiv 2504.02604). Vérifier le nom exact du modèle sur Hugging Face avant de l'utiliser.
-3. Les audios et la référence restent hors du dépôt ; seuls le script et les chiffres sont commités.
-4. `docs/mesures.md` : tableau (modèle, WER, durée de traitement, machine), date, méthode, limites. Section « Mesures » dans le README.
+- Le script `notebooks/mesure_wer.py` : WER et CER, Whisper (réglages du pipeline) contre LinTO (`linagora/linto-asr-ar-tn-0.1`), normalisation décrite dans `docs/mesures.md`.
+- Le branchement de LinTO dans le pipeline : `WHISPER_MODELE_DERJA`, sans changer le code.
 
-## Fichiers
+## Ce qui reste à faire
 
-- `notebooks/mesure_wer.py` : calcul du WER
-- `docs/mesures.md` : résultats et méthode
-- `README.md` : section Mesures
-
-## Règles éthiques concernées
-
-- **Règle 5.** Traitement local : aucune archive n'est envoyée à un fournisseur d'IA tiers.
+1. **Le corpus (équipe)** : environ 5 minutes de derja, en plusieurs extraits, **enregistrés avec l'accord** des personnes (par exemple pendant les entretiens). Varier : une à trois voix, un peu de français mêlé, un enregistrement ancien si possible.
+2. **La référence (équipe, deux personnes)** : transcrire chaque extrait à la main, avec les conventions de `notebooks/mesure_wer.py` (derja en écriture arabe, mots français en lettres latines, nombres en chiffres, `[inaudible]` entre crochets). La seconde personne relit.
+3. **LinTO** : le télécharger dans le volume `modeles`, et **vérifier sa licence** (usage commercial ?) avant toute activation dans le produit.
+4. **Lancer la mesure** dans le conteneur du worker (commande dans `docs/mesures.md`, Mesure 1). Corpus et sorties **hors du dépôt**.
+5. **Publier** dans `docs/mesures.md` et le README : WER, CER, détail des erreurs, durée de traitement, machine, date, limites (5 minutes, deux voix : un ordre de grandeur, pas un classement).
 
 ## Critères d'acceptation
 
-- [ ] Le WER des deux modèles est mesuré sur la même référence
-- [ ] La méthode et la machine sont décrites
-- [ ] Aucun audio ni transcription de référence dans le dépôt
-- [ ] Aucun chiffre inventé : ce qui n'est pas mesuré est écrit « à mesurer »
+- [ ] Même référence pour les deux modèles, relue par deux personnes
+- [ ] Tableau recopié tel que le script l'imprime, avec la date et la machine
+- [ ] Aucun audio ni aucune transcription de référence dans le dépôt
+- [ ] Licence de LinTO vérifiée et écrite dans `docs/choix-des-modeles.md`
 
-## Tests et vérifications
+## Règles
 
-- Test unitaire de la normalisation du texte
-
-```bash
-python3 notebooks/mesure_wer.py --help
-```
-
-## Prompt pour Claude Code
-
-Raccourci : dans Claude Code, tape `/ticket M-01`. Prompt complet, si tu préfères le coller :
-
-```text
-Tu travailles sur le ticket M-01 d'Eterna : « Mesure 1 : taux d'erreur de la transcription en derja (WER) » (issue #66).
-
-1. Lis CLAUDE.md, puis docs/tickets/M-01-wer-derja.md en entier.
-2. Vérifie que ces tickets sont fermés : P-02. Si l'un d'eux est encore ouvert, arrête-toi et dis-moi lequel bloque.
-3. Prépare la branche et la carte :
-   git switch main && git pull --ff-only && git switch -c mesure/M-01-wer-derja
-   python3 scripts/kanban.py statut M-01 "En cours"
-4. Fais exactement ceci :
-   1) Choisir 5 minutes de derja dans les enregistrements faits avec accord ; les transcrire à la main (référence), relues par deux personnes.
-   2) `notebooks/mesure_wer.py` : WER avec jiwer, normalisation (minuscules, ponctuation, chiffres), pour `WHISPER_MODELE` et pour le modèle LinTO adapté au tunisien cité dans `docs/sources.md` (arXiv 2504.02604). Vérifier le nom exact du modèle sur Hugging Face avant de l'utiliser.
-   3) Les audios et la référence restent hors du dépôt ; seuls le script et les chiffres sont commités.
-   4) `docs/mesures.md` : tableau (modèle, WER, durée de traitement, machine), date, méthode, limites. Section « Mesures » dans le README.
-5. Contraintes : règles éthiques 5 de CLAUDE.md (elles passent avant tout) ; code, noms de fichiers et commentaires en français, comme le reste du dépôt ; aucun secret, aucune vidéo, aucun audio dans le dépôt ; reste dans le périmètre du ticket ; si un autre fichier doit changer, explique pourquoi dans la PR.
-6. Vérifie, et corrige jusqu'à ce que tout passe :
-   python3 notebooks/mesure_wer.py --help
-   Coche dans le fichier du ticket les critères d'acceptation remplis.
-7. Livre :
-   - commits « mesure(M-01): <résumé> (#66) »
-   - git push -u origin mesure/M-01-wer-derja
-   - gh pr create --base main --title "mesure(M-01): Mesure 1 : taux d'erreur de la transcription en derja (WER)" avec le modèle de PR rempli et « Fixes #66 »
-   - python3 scripts/kanban.py statut M-01 "En revue"
-   - ne fusionne pas toi-même : donne-moi le lien de la PR pour la relecture
-```
-
-## Pour finir le ticket
-
-1. `git push -u origin mesure/M-01-wer-derja`
-2. `gh pr create --base main --title "mesure(M-01): Mesure 1 : taux d'erreur de la transcription en derja (WER)"`, avec « Fixes #66 » dans la description
-3. Un autre membre relit et fusionne. La carte passe « En revue » à l'ouverture de la PR, puis « Fait » à la fusion (ticket CI-04).
+5 (tout en local), 6 (rien n'est publié sans relecture).

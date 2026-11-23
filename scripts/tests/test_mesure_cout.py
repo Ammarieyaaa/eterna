@@ -89,3 +89,33 @@ def test_machine_et_kwh_lus_dans_le_rapport_codecarbon(tmp_path: Path):
     texte = m.rapport(m.traitements(LOGS)[0], 600, emissions, "2026-11-19")
     assert "Intel i5-1235U (12 cœurs), RAM 9,5 Go" in texte
     assert "| Énergie (kWh) | 0,003000 | 0,018000 |" in texte
+
+
+def test_etapes_relues_depuis_la_base_et_bonne_ligne_d_energie(tmp_path, capsys):
+    etapes = tmp_path / "etapes.csv"
+    etapes.write_text(
+        "archive_id,etape,cree_le,modifie_le\n"
+        "abc,transcription,2026-11-20 10:00:00+00,2026-11-20 10:01:30+00\n"
+        "abc,verification,2026-11-20 10:00:00+00,2026-11-20 10:00:10+00\n",
+        encoding="utf-8",
+    )
+    traitement, fin = m.lire_etapes(etapes)
+    assert traitement.etapes == [("verification", 10.0), ("transcription", 80.0)]
+    assert traitement.duree_s == 90.0
+
+    emissions = tmp_path / "emissions.csv"
+    emissions.write_text(
+        "timestamp,project_name,duration,energy_consumed,emissions,ram_energy,ram_power\n"
+        "2026-11-20T10:01:30,eterna,89,0.002,0.001,0.001,20\n"
+        "2026-11-21T09:00:00,eterna,500,0.9,0.5,0.4,20\n",
+        encoding="utf-8",
+    )
+    # La ligne de ce traitement, pas la dernière du fichier.
+    assert m.emissions_a(emissions, fin)["duration"] == "89"
+    arguments = ["--etapes", str(etapes), "--emissions", str(emissions)]
+    assert m.main([*arguments, "--duree-audio", "600"]) == 0
+    sortie = capsys.readouterr().out
+    assert "1 min 29 s" in sortie and "0,002000" in sortie and "50 %" in sortie
+
+    with pytest.raises(SystemExit):
+        m.emissions_a(emissions, fin.replace(hour=15))

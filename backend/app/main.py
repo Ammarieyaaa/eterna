@@ -13,6 +13,8 @@ from app.api.compte_parametres import router as compte_parametres_router
 from app.api.comptes import router as comptes_router
 from app.api.contact import router as contact_router
 from app.api.favoris import router as favoris_router
+from app.api.fiches_culturelles import router as fiches_culturelles_router
+from app.api.fiches_culturelles import routeur_verification
 from app.api.licences import router as licences_router
 from app.api.licences import routeur_factures, routeur_paiements
 from app.api.recherche import router as recherche_router
@@ -22,7 +24,14 @@ from app.api.telechargement import router as telechargement_router
 from app.core.config import settings
 from app.core.limiter import limiter
 
-app = FastAPI(title="Eterna", version="0.1.0")
+# En ligne, la carte de toutes les routes (admin compris) n'est pas publiée.
+app = FastAPI(
+    title="Eterna",
+    version="0.1.0",
+    docs_url=None if settings.cookie_secure else "/docs",
+    redoc_url=None if settings.cookie_secure else "/redoc",
+    openapi_url=None if settings.cookie_secure else "/openapi.json",
+)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -46,6 +55,8 @@ def health() -> dict[str, str]:
 app.include_router(comptes_router)
 app.include_router(archives_router)
 app.include_router(sequences_router)
+app.include_router(fiches_culturelles_router)
+app.include_router(routeur_verification)
 app.include_router(signalements_router)
 app.include_router(admin_router)
 app.include_router(recherche_router)
@@ -63,6 +74,8 @@ app.include_router(admin_gestion_router)
 app.include_router(comptes_router, prefix="/api")
 app.include_router(archives_router, prefix="/api")
 app.include_router(sequences_router, prefix="/api")
+app.include_router(fiches_culturelles_router, prefix="/api")
+app.include_router(routeur_verification, prefix="/api")
 app.include_router(signalements_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(recherche_router, prefix="/api")

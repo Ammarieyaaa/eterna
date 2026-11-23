@@ -279,8 +279,10 @@ def _conditions(filtres: Filtres) -> tuple[list[str], dict[str, Any]]:
         valeurs["archive"] = filtres.archive
     if filtres.usage in ("documentaire", "reseaux"):
         # Provisoire : un usage payant n'est ouvert que si l'archiveur a fixé un prix.
-        # L'éducation est toujours gratuite, sur justificatif.
         conditions.append("v.prix_documentaire_millimes IS NOT NULL")
+    elif filtres.usage == "education":
+        # Gratuite sur justificatif, si l'archiveur l'a autorisée au dépôt.
+        conditions.append("a.education_gratuite")
     if filtres.region:
         if filtres.region not in REGIONS:
             raise ValueError(f"Région inconnue : {filtres.region}")
@@ -321,6 +323,7 @@ SELECT v.id,
        round((v.fin_s - v.debut_s)::numeric, 1)::float AS duree_s,
        m.texte AS phrase,
        v.prix_documentaire_millimes AS prix_des,
+       a.education_gratuite AS gratuit_education,
        v.cle_vignette,
        (SELECT count(*) FROM accord_personne AS p WHERE p.sequence_id = v.id)
          AS personnes_filmees,
@@ -347,7 +350,7 @@ def _carte(ligne: Any, requete: str | None) -> dict[str, Any]:
         "mots_communs": mots_communs(requete, ligne.phrase or "") if requete else [],
         # Montant en millimes (40 DT = 40000), None si aucun usage payant n'est ouvert.
         "prix_des": ligne.prix_des,
-        "gratuit_education": True,
+        "gratuit_education": ligne.gratuit_education,
         # La vue écarte toute séquence où une personne filmée n'a pas donné son accord.
         "accord_personnes": True,
         "personnes_filmees": ligne.personnes_filmees,
@@ -403,6 +406,7 @@ SELECT v.id,
        round((v.fin_s - v.debut_s)::numeric, 1)::float AS duree_s,
        premier.texte AS phrase,
        v.prix_documentaire_millimes AS prix_des,
+       a.education_gratuite AS gratuit_education,
        v.cle_vignette,
        (SELECT count(*) FROM accord_personne AS p WHERE p.sequence_id = v.id)
          AS personnes_filmees
@@ -492,7 +496,7 @@ def fiche(db: Session, sequence_id: uuid.UUID) -> dict[str, Any] | None:
         "accord_personnes": True,
         "personnes_filmees": personnes,
         "prix_des": sequence.prix_documentaire_millimes,
-        "gratuit_education": True,
+        "gratuit_education": archive.education_gratuite,
         "part_archiveur_pourcent": 70,
         "transcription": {
             # Règle 6 : « non relue » tant que l'archiveur n'a pas validé.

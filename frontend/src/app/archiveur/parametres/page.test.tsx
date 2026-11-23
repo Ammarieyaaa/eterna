@@ -65,9 +65,13 @@ describe("C13 · Paramètres de l'archiveur", () => {
     const virements = await screen.findByRole("region", { name: "Virements" });
     await u.click(within(virements).getAllByRole("button", { name: "Modifier" })[0]!);
     await u.type(screen.getByLabelText("Compte bancaire"), "08006012345678901234");
+    await u.type(screen.getByLabelText("Votre mot de passe, pour confirmer ce changement"), "secret");
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByText("RIB se terminant par 1234")).toBeInTheDocument();
-    expect(appels.find((a) => a.methode === "PATCH")?.corps).toEqual({ rib: "08006012345678901234" });
+    expect(appels.find((a) => a.methode === "PATCH")?.corps).toEqual({
+      rib: "08006012345678901234",
+      mot_de_passe: "secret",
+    });
   });
 
   it("retire toutes les archives après confirmation par mot de passe", async () => {

@@ -9,10 +9,47 @@ Les cinq règles et les six angles sont résumés dans le [README](../README.md#
 | Jamais de clonage de voix | Aucune brique de synthèse vocale dans la chaîne de traitement. |
 | Original jamais modifié | Stockage en écriture unique, empreinte SHA-256, couches dérivées séparées. |
 | Droits inconnus, séquence bloquée | La recherche ne retourne que les séquences dont la fiche de droits est validée. |
-| Contexte sourcé | Titres et descriptions tirés de la transcription ou des informations de l'archive, jamais inventés. En perspective : une fiche culturelle qui exigera une citation par affirmation, sinon elle restera vide. |
-| Traitement en local | Tous les modèles tournent sur notre infrastructure ; aucun appel à un service d'IA externe. |
+| Contexte sourcé | Titres et descriptions proposés à partir de la transcription ou des informations de l'archive, marqués IA et à valider par l'archiveur. Le modèle peut se tromper ou inventer (12 propositions sur 20 avec une erreur claire au contrôle de la mesure M-05) : c'est un point encore ouvert. Fiche culturelle (P-15) : aucun texte généré. Phrases de Wikipédia recopiées, pour les seuls sujets d'un glossaire cités dans la transcription, avec le passage ; sinon la fiche reste vide. |
+| Traitement en local | Tous les modèles tournent sur notre infrastructure ; aucun appel à un service d'IA externe. La fiche culturelle utilise un glossaire local : aucune requête ne part. |
 
-## Questions ouvertes
+## Fiche culturelle : demandée par le créateur, contrôlée par l'archiveur
 
-- Doublage par IA : non proposé pour l'instant. La position reste à arrêter en équipe.
-- Droit à l'image et à la voix des personnes filmées : procédure de retrait à définir.
+La fiche culturelle (P-15) est préparée à la demande du créateur, après la signature :
+l'archiveur ne la relit pas avant qu'elle soit montrée. Pour rester dans l'esprit des
+règles 6 et 9, elle n'est **jamais publique** :
+
+- elle n'est montrée qu'au créateur qui l'a demandée, à l'archiveur de la séquence et à
+  l'équipe, marquée « automatique, non relue par l'archiveur » ;
+- l'archiveur voit toutes les fiches de ses séquences et peut les retirer ; ensuite, plus
+  aucune fiche n'est préparée pour cette séquence ;
+- demande, préparation et retrait sont inscrits au journal (règle 12) ;
+- la séquence elle-même n'est jamais modifiée (règle 2).
+
+Le créateur peut la télécharger en PDF. La protection du fichier contre la modification se
+contourne : la preuve est au journal, qui garde le code et l'empreinte SHA-256 de chaque
+fichier émis. La page publique `/verifier` ne dit jamais qui a demandé le document, et ne
+montre plus son contenu si la fiche est retirée ou si la séquence n'est plus visible
+(règle 10). Seul le détenteur du code, qui ne se devine pas, peut lire ce contenu : « jamais
+publique » veut dire jamais listée ni cherchable, mais le créateur peut transmettre son PDF.
+
+## Fiche culturelle : pourquoi l'IA n'y écrit rien
+
+La première version faisait rédiger le modèle local, avec une citation vérifiée mot à mot.
+Le 22 novembre, 15 passages réels l'ont invalidée : 7 fiches vides, aucune utile, et des
+contresens qui passaient la vérification (« La Tunisie est la capitale économique et
+commerciale de la Tunisie »). Vérifier les mots ne vérifie pas le sens. La fiche ne fait
+donc plus que repérer et recopier.
+
+Sur les 96 séquences de démo : 49 ont au moins un repère, 83 en tout, relus par un assistant
+d'IA sans contresens relevé (pas encore par un humain). Le glossaire a été construit sur ces
+archives, puis complété après avoir vu qu'une vidéo en derja n'y trouvait rien (formes en
+écriture arabe, sujets du quotidien tunisien) : ce score est donc optimiste et ne dit rien
+d'autres archives. Même complété, il laisse 2 des 4 séquences de cette vidéo sans repère.
+Les mots arabes qui ont un autre sens courant (زيتونة, الافريقي, المولد, بريكة) ne valent
+pas seuls, quitte à manquer un sujet. Le repérage dépend de la transcription et
+peut se tromper de sujet, d'où le passage affiché et le retrait par l'archiveur.
+
+## Décisions arrêtées
+
+- **Pas de doublage par IA.** Eterna propose des sous-titres, jamais de doublage : aucune voix de témoin n'est clonée, imitée ni remplacée par une voix de synthèse. Décision de l'équipe pour la finale (novembre 2026), cohérente avec la règle « jamais de clonage de voix » et avec l'angle « Créateurs » (le travail des doubleurs n'est pas remplacé).
+- **Droit à l'image et à la voix des personnes filmées.** L'archiveur déclare les accords séquence par séquence ; un accord manquant bloque la séquence. Toute personne peut demander un retrait : la séquence est bloquée immédiatement, l'équipe décide ensuite, et chaque décision est inscrite au journal (règle 10).

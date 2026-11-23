@@ -34,7 +34,7 @@ function devis(usage: string, prix: number) {
 
 type Envoi = { url: string; corps: unknown };
 
-function fausseApi(options: { sansPrix?: boolean; statutLicence?: number } = {}) {
+function fausseApi(options: { sansPrix?: boolean; statutLicence?: number; sansEducation?: boolean } = {}) {
   const envois: Envoi[] = [];
   const fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
     const u = String(url);
@@ -43,6 +43,9 @@ function fausseApi(options: { sansPrix?: boolean; statutLicence?: number } = {})
       envois.push({ url: u, corps });
       if (u.endsWith("/licences/devis")) {
         const { usage } = corps as { usage: string };
+        if (options.sansEducation && usage === "education") {
+          return Promise.resolve(Response.json({ detail: "Non proposée" }, { status: 409 }));
+        }
         if (options.sansPrix && usage !== "education") {
           return Promise.resolve(Response.json({ detail: "Pas de prix" }, { status: 422 }));
         }
@@ -55,7 +58,7 @@ function fausseApi(options: { sansPrix?: boolean; statutLicence?: number } = {})
       if (u.endsWith("/paiement")) return Promise.resolve(Response.json({ licence: {}, facture: {} }));
       if (u.endsWith("/licences/education")) return Promise.resolve(Response.json({ id: "dem-1" }, { status: 201 }));
     }
-    return Promise.resolve(Response.json(FICHE));
+    return Promise.resolve(Response.json({ ...FICHE, gratuit_education: !options.sansEducation }));
   });
   vi.stubGlobal("fetch", fetch);
   return envois;
@@ -154,6 +157,17 @@ describe("B4 · choisir une licence", () => {
     render(<PageLicenceClient sequenceId="s1" connecte />);
     expect(await screen.findByRole("radio", { name: /Éducation et recherche/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Documentaire/ })).toBeDisabled();
+  });
+
+  it("l'archiveur a refusé l'éducation gratuite : option désactivée, avec la raison", async () => {
+    fausseApi({ sansEducation: true });
+    render(<PageLicenceClient sequenceId="s1" connecte />);
+    expect(await screen.findByRole("radio", { name: /Documentaire/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Éducation et recherche/ })).toBeDisabled();
+    expect(screen.getByText("Non proposée")).toBeInTheDocument();
+    expect(
+      screen.getByText("L'archiveur ne propose pas de licence éducation gratuite pour cette séquence."),
+    ).toBeInTheDocument();
   });
 
   it("erreur de chargement : message et « Réessayer »", async () => {
