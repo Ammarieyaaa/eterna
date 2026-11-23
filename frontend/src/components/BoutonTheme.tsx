@@ -1,12 +1,14 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { cx } from "@/lib/classes";
 import { CLE_THEME } from "@/lib/theme";
 
 /** Bouton clair / sombre des en-têtes. Le choix est retenu dans le navigateur. */
 export function BoutonTheme({ className }: { className?: string }) {
+  const t = useTranslations("commun.theme");
   const [sombre, setSombre] = useState(false);
 
   // Au montage : lire l'état déjà posé par SCRIPT_THEME (le serveur ne le connaît pas).
@@ -31,8 +33,8 @@ export function BoutonTheme({ className }: { className?: string }) {
       type="button"
       onClick={basculer}
       aria-pressed={sombre}
-      aria-label="Mode sombre"
-      title={sombre ? "Passer en mode clair" : "Passer en mode sombre"}
+      aria-label={t("mode_sombre")}
+      title={sombre ? t("passer_clair") : t("passer_sombre")}
       className={cx(
         "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-secondaire transition-colors hover:bg-sureleve hover:text-encre",
         className,

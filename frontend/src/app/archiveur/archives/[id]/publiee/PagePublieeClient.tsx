@@ -78,7 +78,7 @@ export function PagePublieeClient({ archiveId }: { archiveId: string }) {
   const aucune = a.sequences_publiees === 0;
 
   return (
-    <div className="mx-auto max-w-[640px] pt-6 lg:mx-0 lg:ml-1 lg:pt-14">
+    <div className="mx-auto max-w-[640px] pt-6 lg:mx-0 lg:ms-1 lg:pt-14">
       <span
         aria-hidden="true"
         className="flex size-14 items-center justify-center rounded-full bg-surface text-succes"
@@ -139,7 +139,7 @@ export function PagePublieeClient({ archiveId }: { archiveId: string }) {
               Ajouter l&apos;accord
             </Link>
           </div>
-          <ul className="mt-2 flex flex-col gap-1 pl-7 text-petit text-secondaire">
+          <ul className="mt-2 flex flex-col gap-1 ps-7 text-petit text-secondaire">
             {bloquees.map((b) => (
               <li key={b.id}>{detailBloquee(b)}</li>
             ))}
@@ -161,14 +161,14 @@ function Ligne({ terme, valeur }: { terme: string; valeur: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-3">
       <dt className="text-corps text-secondaire">{terme}</dt>
-      <dd className="text-right text-corps font-medium text-encre">{valeur}</dd>
+      <dd className="text-end text-corps font-medium text-encre">{valeur}</dd>
     </div>
   );
 }
 
 function Squelette() {
   return (
-    <div role="status" aria-label="Chargement de l'archive publiée" className="mx-auto max-w-[640px] pt-6 lg:mx-0 lg:ml-1 lg:pt-14">
+    <div role="status" aria-label="Chargement de l'archive publiée" className="mx-auto max-w-[640px] pt-6 lg:mx-0 lg:ms-1 lg:pt-14">
       <div className="size-14 rounded-full bg-surface" />
       <div className="mt-8 h-10 w-2/3 rounded bg-surface" />
       <div className="mt-4 h-6 w-3/4 rounded bg-surface" />

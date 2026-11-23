@@ -174,7 +174,7 @@ function Liste({ credits }: { credits: Credit[] }) {
               {credit.auteur} · {credit.usage}
             </span>
           </p>
-          <p className="shrink-0 font-narrow text-meta text-secondaire sm:max-w-[16rem] sm:text-right">{credit.licence}</p>
+          <p className="shrink-0 font-narrow text-meta text-secondaire sm:max-w-[16rem] sm:text-end">{credit.licence}</p>
         </li>
       ))}
     </ul>

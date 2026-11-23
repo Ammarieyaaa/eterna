@@ -52,7 +52,7 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
         )}
         {/* Rubriques de présentation, pour les visiteurs seulement. « Explorer » ferait doublon avec la recherche. */}
         {!utilisateur && (
-          <nav aria-label="Rubriques" className={cx("hidden items-center gap-6", recherche ? "xl:flex" : "lg:flex")}>
+          <nav aria-label={t("rubriques")} className={cx("hidden items-center gap-6", recherche ? "xl:flex" : "lg:flex")}>
             {RUBRIQUES.filter((r) => !recherche || r.href !== "/recherche").map((r) => (
               <Link
                 key={r.href}
@@ -134,17 +134,17 @@ function EnTeteAccueil({ utilisateur }: { utilisateur: Utilisateur | null }) {
           de l'écran, assez loin du logo et du bouton de compte pour ne jamais les toucher. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-4 left-4 hidden size-8 border-t-[1.5px] border-l-[1.5px] border-encre/50 sm:block"
+        className="pointer-events-none absolute top-4 start-4 hidden size-8 border-t-[1.5px] border-s-[1.5px] border-encre/50 sm:block"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-4 right-4 hidden size-8 border-t-[1.5px] border-r-[1.5px] border-encre/50 sm:block"
+        className="pointer-events-none absolute top-4 end-4 hidden size-8 border-t-[1.5px] border-e-[1.5px] border-encre/50 sm:block"
       />
 
       <div className="mx-auto flex h-[88px] max-w-[1440px] items-center gap-3 px-4 sm:gap-6 sm:px-12 lg:px-16">
         <Logo href="/" symboleSeul />
 
-        <nav aria-label="Rubriques" className="hidden flex-1 items-center justify-evenly lg:flex">
+        <nav aria-label={t("rubriques")} className="hidden flex-1 items-center justify-evenly lg:flex">
           {RUBRIQUES.map((r) => (
             <Link key={r.href} href={r.href} className={LIEN_SALLE}>
               {r.libelle}

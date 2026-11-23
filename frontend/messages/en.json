@@ -1,28 +1,21 @@
 {
   "meta": {
-    "titre_site": "Eterna",
-    "titre_modele": "%s · Eterna",
-    "description_site": "Find the exact scene in filmed archives from the French-speaking world."
+    "description_site": "Find the exact scene in filmed archives from across the French-speaking world.",
+    "aller_au_contenu": "Skip to content"
   },
   "navigation": {
-    "aller_contenu": "Skip to content",
     "explorer": "Explore",
     "comment_ca_marche": "How it works",
-    "pour_les_archiveurs": "For archivists",
+    "pour_les_archiveurs": "For archive holders",
     "se_connecter": "Sign in",
-    "creer_compte": "Create account",
     "rechercher": "Search",
-    "rechercher_archives": "Search archives",
-    "rechercher_placeholder": "Search for a scene, place, or language"
+    "rechercher_archives": "Search the archives",
+    "rechercher_placeholder": "Search for a scene, a place, a language",
+    "rubriques": "Sections"
   },
   "selecteur_langue": {
-    "choisir": "Language",
-    "fr": "Français",
-    "ar": "العربية",
-    "en": "English",
-    "derja": "تونسي (دِرجة)",
-    "ht": "Kreyòl ayisyen",
-    "wo": "Wolof"
+    "choisir": "Choose a language",
+    "libelle": "Interface language: {langue}"
   },
   "accueil": {
     "titre": "Find the exact scene.",
@@ -214,54 +207,67 @@
   },
   "connexion": {
     "titre": "Sign in",
-    "sous_titre": "To search, buy or submit archives.",
-    "continuer_google": "Continue with Google",
-    "continuer_microsoft": "Continue with Microsoft",
+    "sous_titre": "To search, buy or deposit archives.",
     "ou": "or",
     "email": "Email",
     "mot_de_passe": "Password",
-    "rester_connecte": "Keep me signed in",
+    "exemple_email": "name@example.com",
+    "rester_connecte": "Stay signed in",
     "se_connecter": "Sign in",
     "connexion_en_cours": "Signing in…",
-    "mot_de_passe_oublie": "Forgot password?",
-    "pas_de_compte": "Don't have an account?",
-    "creer_compte": "Create account",
+    "mot_de_passe_oublie": "Forgot your password?",
+    "pas_de_compte": "No account yet?",
+    "creer_compte": "Create an account",
     "acces_equipe": "Eterna team access",
-    "aide_equipe": "Sign in with your team account address: a security code will be requested next.",
-    "reessayer": "Retry",
+    "aide_equipe": "Sign in with your team account's email address: you will then be asked for a security code.",
+    "reessayer": "Try again",
     "erreur_identifiants": "Incorrect email or password.",
     "erreur_trop_essais": "Too many attempts. Try again in a minute.",
-    "erreur_connexion": "Unable to reach Eterna. Check your connection."
+    "erreur_connexion": "Can't reach Eterna. Check your connection.",
+    "erreur_generique": "Something went wrong while signing in."
   },
   "inscription": {
     "titre": "Create an account",
-    "sous_titre": "Join Eterna to access audiovisual archives or showcase your own.",
     "titre_google": "Complete your sign-up",
+    "sous_titre": "Join Eterna to access audiovisual archives or make the most of your own.",
     "sous_titre_google": "Your address is verified by Google. Choose your profile and accept the terms to finish.",
+    "ou": "or",
     "votre_profil": "Your profile",
-    "cherche_archives": "I am looking for archives",
+    "choix_profil": "Profile choice",
+    "cherche_archives": "I'm looking for archives",
     "cherche_archives_desc": "Creator, editor, filmmaker",
-    "depose_archives": "I submit archives",
-    "depose_archives_desc": "Archives, media, cinematheques",
+    "depose_archives": "I deposit archives",
+    "depose_archives_desc": "Collections, media, film archives",
     "nom": "Full name",
+    "exemple_nom": "e.g. Nadia Benali",
     "email": "Email",
+    "exemple_email": "name@example.com",
     "verifiee_google": "Verified by Google",
     "mot_de_passe": "Password",
+    "mot_de_passe_aide": "At least 8 characters",
     "organisation": "Organisation or archive collection",
+    "exemple_organisation": "e.g. Mémoire du Sud collection",
     "telephone": "Phone number",
+    "telephone_aide": "So the Eterna team can reach you about your archives",
     "accords_conditions": "Agreements and terms",
-    "conditions_createurs": "terms of use for creators",
-    "conditions_archiveurs": "terms of use for archivists",
-    "confidentialite": "privacy policy",
-    "garantit_droits": "I guarantee I hold the rights to any archives I will submit",
+    "accepte_conditions_createurs": "I accept the <lien>terms of use for creators</lien>",
+    "accepte_conditions_archiveurs": "I accept the <lien>terms of use for archive holders</lien>",
+    "accepte_confidentialite": "I accept the <lien>privacy policy</lien>",
+    "garantit_droits": "I guarantee that I hold the rights to the archives I will deposit",
+    "garantit_droits_aide": "Ethical rule: no archive can be published without a guarantee that the rights are held",
     "creer_mon_compte": "Create my account",
-    "creation_en_cours": "Creating account…",
+    "creation_en_cours": "Creating your account…",
     "deja_compte": "Already have an account?",
     "se_connecter": "Sign in",
-    "reessayer": "Retry",
+    "reessayer": "Try again",
     "erreur_email": "Invalid email address. Example: name@example.com",
     "erreur_email_existant": "This email address is already in use.",
-    "ou": "or"
+    "erreur_verifier": "Check the information you entered and make sure you have accepted the required terms.",
+    "erreur_generique": "Something went wrong while creating your account.",
+    "erreur_connexion": "Can't reach Eterna. Check your connection.",
+    "chargement": "Loading…",
+    "lien_google_expire": "This link has expired. Start again with “Continue with Google”.",
+    "revenir_inscription": "Back to sign-up"
   },
   "pied_de_page": {
     "conditions": "Terms of use",
@@ -269,33 +275,35 @@
     "verifier_document": "Verify a document",
     "credits": "Credits",
     "nous_ecrire": "Contact us",
-    "droits_reserves": "© 2026 Eterna"
+    "droits_reserves": "© 2026 Eterna",
+    "informations": "Information"
   },
   "menu_compte": {
+    "aria": "My account",
     "mon_espace": "My space",
     "mes_licences": "My licences",
     "mes_demandes": "My requests",
     "mes_factures": "My invoices",
     "mes_favoris": "My favourites",
     "parametres_compte": "Account settings",
-    "espace_archiveur": "Archivist space",
+    "espace_archiveur": "Archive holder space",
     "mes_archives": "My archives",
-    "revenus": "Revenue",
+    "revenus": "Earnings",
     "parametres": "Settings",
     "espace_equipe": "Eterna team space",
     "journal": "Log",
     "se_deconnecter": "Sign out",
-    "voir_site": "View site",
-    "retour_site": "Back to site",
-    "creer_compte": "Create account"
+    "se_connecter": "Sign in",
+    "retour_site": "Back to the site",
+    "creer_compte": "Create an account"
   },
   "navigation_archiveur": {
     "tableau_de_bord": "Dashboard",
     "mes_archives": "My archives",
     "a_verifier": "To review",
-    "revenus": "Revenue",
+    "revenus": "Earnings",
     "parametres": "Settings",
-    "aria": "Archivist space",
+    "aria": "Archive holder space",
     "logo": "Eterna, dashboard"
   },
   "navigation_createur": {
@@ -309,15 +317,514 @@
     "logo": "Eterna, my space"
   },
   "en_tete": {
-    "voir_site": "View site",
+    "voir_site": "View the site",
     "rechercher_archives": "Search my archives",
-    "rechercher_sequences": "Search a sequence",
-    "se_deconnecter": "Sign out"
+    "rechercher_sequences": "Search for a clip",
+    "se_deconnecter": "Sign out",
+    "logo_equipe": "Eterna, team dashboard",
+    "logo_archiveur": "Eterna, dashboard",
+    "logo_createur": "Eterna, my space"
   },
   "erreurs": {
     "introuvable": "Page not found.",
     "non_autorise": "Access denied.",
     "erreur_serveur": "Server error. Please try again shortly.",
     "erreur_reseau": "Network error. Check your connection."
+  },
+  "commun": {
+    "chargement": "Loading…",
+    "erreur_survenue": "Something went wrong.",
+    "reessayer": "Try again",
+    "rien_a_afficher": "Nothing to show yet.",
+    "apercu_en_preparation": "Preview being prepared",
+    "logo_accueil": "Eterna, home",
+    "en_attente": "pending",
+    "badge": {
+      "valide": "Approved",
+      "non-relu": "Not reviewed",
+      "bloque": "Blocked",
+      "en-traitement": "Processing"
+    },
+    "theme": {
+      "mode_sombre": "Dark mode",
+      "passer_clair": "Switch to light mode",
+      "passer_sombre": "Switch to dark mode"
+    }
+  },
+  "formats": {
+    "separateur": ", ",
+    "prix": "{montant} TND",
+    "duree_secondes": "{secondes} sec",
+    "duree_minutes": "{minutes} min {secondes} sec",
+    "en_langue": "in {langue}",
+    "langues": {
+      "derja": "Tunisian Arabic (Derja)",
+      "fr": "French",
+      "ar": "Arabic",
+      "wo": "Wolof",
+      "ht": "Haitian Creole",
+      "ber": "Amazigh",
+      "kab": "Kabyle",
+      "ln": "Lingala",
+      "apc": "Lebanese Arabic",
+      "en": "English",
+      "es": "Spanish"
+    },
+    "duree_heures": "{heures} hr {minutes} min"
+  },
+  "listes": {
+    "usages": {
+      "documentaire": "Documentary",
+      "education": "Education and research",
+      "reseaux": "Social media"
+    },
+    "regions": {
+      "afrique_ouest": "West Africa",
+      "maghreb": "North Africa (Maghreb)",
+      "amerique_nord": "North America",
+      "caraibes": "Caribbean",
+      "proche_orient": "Near East",
+      "afrique_centrale": "Central Africa"
+    },
+    "themes": {
+      "fetes": "Celebrations and weddings",
+      "musique": "Music",
+      "marches": "Markets and trades",
+      "radio_television": "Radio and television",
+      "vie_quotidienne": "Daily life"
+    },
+    "exemples": {
+      "dakar": "a market in Dakar in 1974",
+      "montreal": "snow in Montreal",
+      "haiti": "a carnival in Haiti",
+      "kabyle": "Kabyle songs"
+    }
+  },
+  "google": {
+    "continuer": "Continue with Google",
+    "erreurs": {
+      "google": "Signing in with Google didn't work. Try again, or sign in with your email.",
+      "google_indisponible": "Signing in with Google isn't enabled on this site yet. Sign in with your email.",
+      "google_equipe": "Eterna team accounts sign in with their email, password and security code."
+    }
+  },
+  "recherche_champ": {
+    "libelle": "Search the archives",
+    "exemple": "a market in Dakar in 1974",
+    "chercher": "Search"
+  },
+  "favori": {
+    "retirer": "Remove “{titre}” from favourites",
+    "ajouter": "Add “{titre}” to favourites",
+    "dans_vos_favoris": "In your favourites",
+    "ajouter_court": "Add to favourites"
+  },
+  "resultat": {
+    "sans_titre": "Untitled clip",
+    "accord_personnes": "Consent from the people filmed",
+    "des": "from {prix}",
+    "gratuit_education": "Free for education"
+  },
+  "navigation_admin": {
+    "tableau_de_bord": "Dashboard",
+    "education": "Education",
+    "archiveurs": "Archive holders",
+    "signalements": "Reports",
+    "finances": "Finances",
+    "journal": "Log",
+    "aria": "Administration",
+    "logo": "Eterna, dashboard"
+  },
+  "documents_legaux": {
+    "titres": {
+      "conditions": "Terms of use",
+      "confidentialite": "Privacy"
+    },
+    "mise_a_jour": "Updated on {date}",
+    "version_fait_foi": "The French version of this document is the authoritative one.",
+    "sections_conditions": "Sections of the terms of use",
+    "fermer": "Close",
+    "j_ai_lu": "I've read it",
+    "onglets": {
+      "createurs": {
+        "libelle": "For creators",
+        "articles": [
+          {
+            "titre": "1. Purpose and scope",
+            "corps": "These terms govern access to the Eterna platform by creators (filmmakers, documentary makers, teachers and any individual or organisation seeking a licence to use footage). By signing up, you accept these terms in full."
+          },
+          {
+            "titre": "2. Creating an account",
+            "corps": "You must create a personal account with a valid email address. You are responsible for keeping your login details confidential. Any activity carried out from your account is presumed to be yours. Eterna reserves the right to suspend an account in the event of fraudulent use."
+          },
+          {
+            "titre": "3. Types of licence available",
+            "corps": "Three types of licence are offered: (a) Documentary – for any audiovisual work of a documentary or informative nature; (b) Social media – for distribution on digital platforms within the time limits set at purchase; (c) Education – free with proof of affiliation with a recognised educational institution, for strictly educational, non-commercial use."
+          },
+          {
+            "titre": "4. Education licence – specific conditions",
+            "corps": "The education licence is granted free of charge to teachers and schools on presentation of valid proof (professional card, certificate from the institution). It is limited to non-commercial educational use in the classroom or online as part of a course. Any public or commercial distribution is prohibited under this licence."
+          },
+          {
+            "titre": "5. Rights granted by the licence",
+            "corps": "Each licence grants a non-exclusive, non-transferable right of use, limited to the purchased clip and to the stated purpose. Clips may not be resold, sub-licensed or redistributed without the prior written consent of Eterna and of the archive holder who owns the rights."
+          },
+          {
+            "titre": "6. Creator's obligations",
+            "corps": "The creator undertakes to: respect the moral rights of the people filmed; credit the source (Eterna and the archive holder) in the final works as specified in the licence; not use the clips for unlawful or discriminatory purposes, or for purposes contrary to the platform's ethical values."
+          },
+          {
+            "titre": "7. Liability and disputes",
+            "corps": "Eterna acts as a technical intermediary and is not responsible for the content of the archives. In the event of a dispute about a clip, the creator must contact Eterna in writing. These terms are governed by French law. Any dispute will be brought before the competent court in Paris."
+          }
+        ]
+      },
+      "archiveurs": {
+        "libelle": "For archive holders",
+        "articles": [
+          {
+            "titre": "1. The archive holder's role and responsibilities",
+            "corps": "The archive holder is the individual or organisation (family, documentary collection, radio, television) that deposits audiovisual archives on Eterna. They alone are responsible for the lawfulness of the content deposited, the related rights and the accuracy of the information provided."
+          },
+          {
+            "titre": "2. Deposit and approval process",
+            "corps": "Each archive deposited is processed by Eterna's AI (restoration, transcription, splitting into clips). No clip is published without the archive holder's explicit approval. The archive holder must review, correct if necessary, and sign each clip before publication. The signature is a dated attestation recorded in Eterna's tamper-proof log."
+          },
+          {
+            "titre": "3. Commission and payouts – ethical rule 11",
+            "corps": "Eterna's commission is set at 30% of the sale price of each licence. The archive holder receives 70% of the amount excluding tax. This split is shown clearly to the archive holder when setting prices and on every account statement. Payouts are made monthly by bank transfer once the balance exceeds 10 TND."
+          },
+          {
+            "titre": "4. Pricing and freedom to set prices",
+            "corps": "The archive holder freely sets the price of each licence (documentary, social media). The education licence is always free for the buyer; Eterna takes no commission on these licences. The archive holder may change their prices at any time; licences already sold are not affected."
+          },
+          {
+            "titre": "5. Right of withdrawal and moderation",
+            "corps": "The archive holder may request the withdrawal of a clip at any time. The request immediately blocks access to the clip. The Eterna team reviews the request and makes a final decision within 48 working hours. Every decision is recorded in the tamper-proof log. Licences in force at the time of withdrawal are honoured according to their terms."
+          },
+          {
+            "titre": "6. Keeping the original intact",
+            "corps": "The original deposited by the archive holder is kept intact, with its SHA-256 fingerprint. No change is made to the original. The layers added by the AI (transcription, subtitles, restoration) are separate and marked “produced by AI”. The archive holder can download their original at any time."
+          }
+        ]
+      }
+    },
+    "confidentialite": [
+      {
+        "titre": "1. Data collected",
+        "corps": "Eterna collects the data needed to run the platform: email address, display name, payment information (handled by a PCI-DSS certified provider), and the archives deposited by archive holders. No data is collected for advertising purposes."
+      },
+      {
+        "titre": "2. Use of data",
+        "corps": "Personal data is used solely for: managing your account, processing transactions, improving the platform and legal compliance. Under the GDPR, you have the right to access, correct, delete and port your data. To exercise these rights, contact privacy@eterna.tn."
+      },
+      {
+        "titre": "3. Archives and artificial intelligence",
+        "corps": "Deposited archives are processed locally by Eterna's AI tools. No archive is sent to a third-party AI provider. Archives are not used to train AI models without the archive holder's explicit, separate consent. AI-generated transcriptions are marked “not reviewed” until the archive holder approves them."
+      },
+      {
+        "titre": "4. Cookies and security",
+        "corps": "Eterna uses a secure session cookie (HttpOnly, Secure, SameSite=Lax) to keep you signed in. No third-party advertising or tracking cookies are used. Passwords are hashed with the Argon2 algorithm. Sign-in attempts are rate-limited to prevent brute-force attacks."
+      }
+    ]
+  },
+  "fil_verification": {
+    "signature": "Signature",
+    "verification_de": "Reviewing “{titre}”",
+    "enregistrer_quitter": "Save and exit",
+    "etapes": "Review steps",
+    "validee": "(approved)",
+    "actuelle": "(current step)"
+  },
+  "parcours": {
+    "separateur": ", ",
+    "etapes_aria": "Licence steps",
+    "faite": ": done",
+    "etapes": {
+      "licence": "Licence",
+      "paiement": "Payment",
+      "obtenue": "Licence granted",
+      "telechargement": "Download"
+    }
+  },
+  "choix_langues": {
+    "choisir": "Choose…",
+    "autre": "Other",
+    "autre_aria": "{libelle}: other language",
+    "autre_exemple": "Other language, for example: Fula"
+  },
+  "graphiques": {
+    "infobulle": "{jour}: <fort>{valeur}</fort>",
+    "jour": "Day",
+    "valeur": "Value"
+  },
+  "verification_cadre": {
+    "chargement_echoue": "Loading failed.",
+    "etape_precedente": "Previous step",
+    "chargement": "Loading the review",
+    "deja_publiee": "This archive is already signed and published: it can no longer be changed.",
+    "pas_prete": "This archive isn't ready to review yet: the AI must finish preparing it first.",
+    "retour_archives": "Back to my archives"
+  },
+  "parametres": {
+    "enregistrement_echoue": "Saving failed. Try again.",
+    "non_renseigne": "Not provided",
+    "modifier": "Edit",
+    "mot_de_passe_confirmer_changement": "Your password, to confirm this change",
+    "enregistrement": "Saving…",
+    "enregistrer": "Save",
+    "annuler": "Cancel",
+    "mdp_trop_court": "The new password must be at least 8 characters long.",
+    "mdp_differents": "The two passwords don't match.",
+    "mdp_change": "Password changed. Your other devices have been signed out.",
+    "changement_echoue": "The change failed. Try again.",
+    "mot_de_passe": "Password",
+    "mdp_actuel": "Current password",
+    "mdp_nouveau": "New password",
+    "mdp_aide": "At least 8 characters.",
+    "mdp_confirmation": "Confirm the new password",
+    "changer_mdp": "Change password",
+    "sessions": "Open sessions",
+    "ce_navigateur": "This browser",
+    "ce_navigateur_et_autres": "{autres, plural, =0 {This browser only} one {This browser and # other device} other {This browser and # other devices}}",
+    "deconnecter_autres": "Sign out other devices",
+    "choix_non_enregistre": "Your choice wasn't saved. Try again.",
+    "suppression_echouee": "Deletion failed. Try again.",
+    "mes_donnees": "My data",
+    "mes_donnees_detail": "A copy of everything we keep about you",
+    "telecharger": "Download",
+    "mon_compte": "My account",
+    "supprimer_compte": "Delete my account",
+    "confirmer_suppression": "Confirm deletion",
+    "suppression_avertissement": "Your name, email and preferences will be erased. This can't be undone.",
+    "mot_de_passe_confirmer": "Your password, to confirm",
+    "suppression": "Deleting…",
+    "supprimer_definitivement": "Delete permanently",
+    "sections": "Settings sections",
+    "se_deconnecter": "Sign out"
+  },
+  "mentions": {
+    "sousTitres": "Subtitles are generated by AI: it can make mistakes.",
+    "transcription": "The transcription is done by AI: it can make mistakes.",
+    "restauration": "Automatic restoration, without generative AI: the image and sound are only cleaned up, nothing is generated or added. The original stays intact.",
+    "recherche": "Results found by AI from the meaning of your sentence: some may be off the mark.",
+    "similaires": "Clips matched by AI based on what is said in them: the link may be approximate.",
+    "titres": "Titles and descriptions suggested by AI: it can be wrong or lack context. Correct them freely.",
+    "decoupage": "Automatic splitting based on pauses, shot changes and, when people speak, topic changes detected by AI: a cut may fall in the wrong place.",
+    "ficheCulturelle": "Sheet prepared automatically, without generative AI, with sources cited, then reviewed and approved by the archive holder: the sentences are copied from Wikipedia. Topics are spotted in the AI transcription, which can be wrong: check the quoted passage.",
+    "ficheCulturelleDemande": "Sheet prepared automatically, without generative AI, with sources cited. The archive holder reviews and approves it before it is shown to you.",
+    "ficheCulturelleARelire": "Sheet prepared automatically, without generative AI, with sources cited. Topics are spotted in the AI transcription, which can be wrong: check each quoted passage before approving.",
+    "prix": "Price suggested by a formula (length, period, similar clips), not by AI: you decide.",
+    "traitementLocal": "Everything is processed on Eterna's servers: your archive is never sent to an outside AI service, and is never used to train any model."
+  },
+  "licences": {
+    "usages": {
+      "documentaire": {
+        "libelle": "Documentary",
+        "court": "Documentary",
+        "aide": "In cinemas, on television or online",
+        "avantages": [
+          "Screening in cinemas, on television and online"
+        ],
+        "phrase": "in a documentary"
+      },
+      "education": {
+        "libelle": "Education and research",
+        "court": "Education",
+        "aide": "In class, at a conference or for research",
+        "avantages": [
+          "Use in class, at a conference or for research",
+          "With proof, checked by the team"
+        ],
+        "phrase": "in class or for research"
+      },
+      "reseaux": {
+        "libelle": "Social media",
+        "court": "Social media",
+        "aide": "One post on your social media",
+        "avantages": [
+          "One post on your social media"
+        ],
+        "phrase": "on your social media"
+      }
+    },
+    "avantages_communs": [
+      "The high-quality video and its subtitles",
+      "A certificate to show broadcasters"
+    ],
+    "duree_ans": "{ans, plural, one {# year} other {# years}}",
+    "duree_mois": "{mois, plural, one {# month} other {# months}}",
+    "le_a": "On {date} at {heures}:{minutes}"
+  },
+  "admin": {
+    "sujets": {
+      "question": "Question",
+      "archives": "Archives to deposit",
+      "droits": "Rights or withdrawal",
+      "presse": "Press, partnership",
+      "autre": "Other"
+    },
+    "categories": {
+      "tout": "All",
+      "signatures": "Signatures",
+      "licences": "Licences",
+      "decisions": "Team decisions",
+      "connexions": "Sign-ins"
+    },
+    "date_heure": "{jour}, {heures}:{minutes}",
+    "actions": {
+      "archive_depot": "Archive deposited",
+      "archive_preparee": "Archive prepared by AI, ready to review",
+      "archive_relance": "Preparation restarted",
+      "archive_signature": "Archive signed and published",
+      "archive_retiree_par_archiveur": "Archive withdrawn by its holder",
+      "transcription": "Transcription done by AI",
+      "decoupage": "Split into clips by AI",
+      "sous_titres": "Subtitles translated by AI",
+      "indexation": "Clips indexed for search",
+      "prix_propose": "Prices suggested by the formula",
+      "licence_creee": "Licence requested",
+      "licence_payee": "Licence paid",
+      "licence_telechargement": "Video downloaded with a licence",
+      "licence_education_demandee": "Education licence request sent",
+      "education_acceptee": "Education request accepted",
+      "education_refusee": "Education request refused",
+      "retrait_demande": "Withdrawal request: clip blocked immediately",
+      "retrait_retiree": "Clip withdrawn after a withdrawal request",
+      "retrait_retablie": "Clip restored: an agreement was reached",
+      "retrait_motif": "Reason for the withdrawal decision",
+      "signalement_cree": "Report received",
+      "signalement_traite": "Report handled",
+      "signalement_rejete": "Report rejected",
+      "archiveur_verifie": "Archive holder account verified",
+      "archiveur_refuse": "Archive holder account refused",
+      "archiveur_document_envoye": "Verification document sent",
+      "archiveur_virements_modifies": "Bank account or payout frequency changed",
+      "virements_lances": "Payouts started (simulated)",
+      "contact_traite": "“Contact us” message handled",
+      "connexion_equipe": "Team sign-in (password)",
+      "connexion_equipe_code_valide": "Security code accepted: team session opened",
+      "connexion_equipe_code_bloque": "Security code blocked after too many attempts",
+      "titres_proposes": "Titles and descriptions suggested by AI (local model)",
+      "compte_inscription": "Account created",
+      "compte_deconnexion": "Signed out",
+      "compte_export": "Own data exported",
+      "compte_supprime": "Account deleted",
+      "compte_mot_de_passe_change": "Password changed",
+      "compte_mot_de_passe_reinitialise": "Password reset",
+      "compte_reinitialisation_demandee": "“Forgot password” link requested",
+      "compte_sessions_fermees": "Other devices signed out"
+    }
+  },
+  "revenus_releve": {
+    "gratuit": "Free",
+    "usages": {
+      "documentaire": "Documentary",
+      "reseaux": "Social media",
+      "education": "Education"
+    },
+    "csv": {
+      "date": "Date",
+      "sequence": "Clip",
+      "usage": "Use",
+      "prix": "Price",
+      "votre_part": "Your share",
+      "part_eterna": "Eterna's share"
+    }
+  },
+  "attestation": {
+    "date_signature": "{jour} at {heures}:{minutes}",
+    "sequences_publiees": "{nombre, plural, =0 {No clips published} one {# clip published} other {# clips published}}",
+    "bloquees": "{nombre, plural, one {# clip is blocked.} other {# clips are blocked.}}",
+    "bloquees_accord_de": "{nombre, plural, one {# clip remains blocked} other {# clips remain blocked}} until “{personne}” gives their consent.",
+    "bloquees_accords": "{nombre, plural, one {# clip remains blocked} other {# clips remain blocked}} until the people filmed give their consent.",
+    "sequence": "Clip {numero}",
+    "sequence_titre": "Clip {numero} · {titre}",
+    "personne_non_nommee": "unnamed person",
+    "detail": "{nom}: {motif}",
+    "detail_avec_personnes": "{nom}: {motif} ({personnes})",
+    "motifs": {
+      "accord_manquant": "missing consent",
+      "bloquee": "blocked"
+    }
+  },
+  "mot_de_passe_oublie": {
+    "titre": "Forgot your password",
+    "email_invalide": "Enter a valid email address.",
+    "trop_de_demandes": "Too many requests in a short time. Try again in an hour.",
+    "echec_envoi": "The request couldn't be sent. Try again in a moment.",
+    "envoye": "If an account exists for this address, a link to choose a new password has just been prepared. It is valid for 30 minutes and can only be used once.",
+    "envoye_courriel": "If an account exists for this address, an email has just been sent with a link to choose a new password. It is valid for 30 minutes and can only be used once.",
+    "mode_demo": "Demo mode: no email is sent. The link is written in the server log, which the Eterna team can pass on to you.",
+    "retour_connexion": "Back to sign-in",
+    "intro": "Enter your account's email address: we will prepare a link to choose a new password.",
+    "email": "Email",
+    "exemple_email": "name@example.com",
+    "envoi": "Sending…",
+    "recevoir_lien": "Get a link"
+  },
+  "nouveau_mot_de_passe": {
+    "titre": "New password",
+    "trop_court": "The password must be at least 8 characters long.",
+    "differents": "The two passwords don't match.",
+    "echec": "The password couldn't be changed. Try again.",
+    "lien_incomplet": "This link is incomplete. Ask for a new one.",
+    "mot_de_passe_oublie": "Forgot your password",
+    "change": "Your password has been changed. For security, all your devices have been signed out.",
+    "se_connecter": "Sign in",
+    "nouveau": "New password",
+    "aide": "At least 8 characters.",
+    "confirmation": "Confirm the password",
+    "demander_lien": "Ask for a new link",
+    "enregistrement": "Saving…",
+    "enregistrer": "Save the password"
+  },
+  "code_equipe": {
+    "titre": "Security code",
+    "envoi_echoue": "The code couldn't be sent.",
+    "six_chiffres": "Enter the 6 digits of the code.",
+    "verification_echouee": "The code couldn't be checked.",
+    "intro": "This account belongs to the Eterna team. Enter the code sent by email.",
+    "intro_adresse": "This account belongs to the Eterna team. Enter the code sent by email to {adresse}.",
+    "envoi_code": "Sending the code…",
+    "mode_demo": "Demo mode: simulated code, no email sent.",
+    "legende": "6-digit security code",
+    "chiffre": "Digit {numero} of {total}",
+    "verification": "Checking…",
+    "valider": "Confirm",
+    "envoi": "Sending…",
+    "renvoyer": "Resend the code",
+    "nouveau_code": "A new code has been sent.",
+    "reserve": "Access restricted to the Eterna team. Every sign-in is recorded in the log."
+  },
+  "pages": {
+    "conditions": {
+      "titre": "Terms of use"
+    },
+    "confidentialite": {
+      "titre": "Privacy"
+    },
+    "connexion": {
+      "titre": "Sign in",
+      "description": "Sign in to Eterna to search, buy or deposit archives."
+    },
+    "inscription": {
+      "titre": "Sign up",
+      "description": "Create a creator or archive holder account on Eterna."
+    },
+    "inscription_google": {
+      "titre": "Complete your sign-up",
+      "description": "Finish signing up to Eterna after “Continue with Google”."
+    },
+    "mot_de_passe_oublie": {
+      "titre": "Forgot your password"
+    },
+    "nouveau_mot_de_passe": {
+      "titre": "New password"
+    },
+    "code_equipe": {
+      "titre": "Security code",
+      "description": "Second factor for Eterna team accounts."
+    }
   }
 }

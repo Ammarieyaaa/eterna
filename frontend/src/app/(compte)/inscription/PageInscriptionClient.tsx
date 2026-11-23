@@ -60,7 +60,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
     e.preventDefault();
     if (!conditionsRemplies) return;
     if (!google && !courrielValide(email)) {
-      setErreurEmail("Adresse e-mail invalide. Exemple : nom@exemple.com");
+      setErreurEmail(t("erreur_email"));
       document.getElementById("inscription-email")?.focus();
       return;
     }
@@ -95,20 +95,16 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
     } catch (err) {
       if (err instanceof ErreurApi) {
         if (err.statut === 409) {
-          setErreur("Cette adresse e-mail est déjà utilisée.");
+          setErreur(t("erreur_email_existant"));
         } else if (err.statut === 422 && JSON.stringify(err.details ?? "").includes("email")) {
-          setErreurEmail("Adresse e-mail invalide. Exemple : nom@exemple.com");
+          setErreurEmail(t("erreur_email"));
         } else if (err.statut === 422) {
-          setErreur(
-            "Vérifiez les informations saisies et assurez-vous d'avoir accepté les conditions requises.",
-          );
+          setErreur(t("erreur_verifier"));
         } else {
-          setErreur(
-            err.message ?? "Une erreur est survenue lors de l'inscription.",
-          );
+          setErreur(err.message || t("erreur_generique"));
         }
       } else {
-        setErreur("Impossible de joindre Eterna. Vérifiez votre connexion.");
+        setErreur(t("erreur_connexion"));
       }
     } finally {
       setChargement(false);
@@ -145,7 +141,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
         <label className="text-petit font-medium text-encre">{t("votre_profil")}</label>
         <div
           role="radiogroup"
-          aria-label="Choix du profil"
+          aria-label={t("choix_profil")}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
           <button
@@ -154,7 +150,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
             aria-checked={profil === "createur"}
             onClick={() => setProfil("createur")}
             className={cx(
-              "flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors",
+              "flex flex-col items-start gap-1 rounded-xl border p-4 text-start transition-colors",
               profil === "createur"
                 ? "border-encre bg-fond ring-1 ring-encre"
                 : "border-bordure bg-surface hover:border-bordure-forte",
@@ -174,7 +170,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
             aria-checked={profil === "archiveur"}
             onClick={() => setProfil("archiveur")}
             className={cx(
-              "flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors",
+              "flex flex-col items-start gap-1 rounded-xl border p-4 text-start transition-colors",
               profil === "archiveur"
                 ? "border-encre bg-fond ring-1 ring-encre"
                 : "border-bordure bg-surface hover:border-bordure-forte",
@@ -200,7 +196,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
           required
           value={nom}
           onChange={(e) => setNom(e.target.value)}
-          placeholder="Ex. Nadia Benali"
+          placeholder={t("exemple_nom")}
         />
 
         <Champ
@@ -217,9 +213,9 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
             setEmail(e.target.value);
             setErreurEmail(null);
           }}
-          onBlur={() => setErreurEmail(email.trim() && !courrielValide(email) ? "Adresse e-mail invalide. Exemple : nom@exemple.com" : null)}
+          onBlur={() => setErreurEmail(email.trim() && !courrielValide(email) ? t("erreur_email") : null)}
           erreur={erreurEmail ?? undefined}
-          placeholder="nom@exemple.com"
+          placeholder={t("exemple_email")}
         />
 
         {!google && (
@@ -231,7 +227,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
             autoComplete="new-password"
             required
             minLength={8}
-            aide="8 caractères minimum"
+            aide={t("mot_de_passe_aide")}
             value={motDePasse}
             onChange={(e) => setMotDePasse(e.target.value)}
           />
@@ -247,7 +243,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
               required
               value={organisation}
               onChange={(e) => setOrganisation(e.target.value)}
-              placeholder="Ex. Fonds Mémoire du Sud"
+              placeholder={t("exemple_organisation")}
             />
 
             <Champ
@@ -257,7 +253,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
               name="telephone"
               autoComplete="tel"
               required
-              aide="Pour recevoir les codes de confirmation et de signature"
+              aide={t("telephone_aide")}
               value={telephone}
               onChange={(e) => setTelephone(e.target.value)}
               placeholder="+216 71 000 000"
@@ -277,10 +273,13 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
                 onChange={(e) => setConditionsCreateurs(e.target.checked)}
                 libelle={
                   <span>
-                    J&apos;accepte les{" "}
-                    <LienDocument document="conditions" onglet="createurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      {t("conditions_createurs")}
-                    </LienDocument>
+                    {t.rich("accepte_conditions_createurs", {
+                      lien: (texte) => (
+                        <LienDocument document="conditions" onglet="createurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
+                          {texte}
+                        </LienDocument>
+                      ),
+                    })}
                   </span>
                 }
               />
@@ -291,10 +290,13 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
                 onChange={(e) => setConfidentialite(e.target.checked)}
                 libelle={
                   <span>
-                    J&apos;accepte la{" "}
-                    <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      {t("confidentialite")}
-                    </LienDocument>
+                    {t.rich("accepte_confidentialite", {
+                      lien: (texte) => (
+                        <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
+                          {texte}
+                        </LienDocument>
+                      ),
+                    })}
                   </span>
                 }
               />
@@ -307,10 +309,13 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
                 onChange={(e) => setConditionsArchiveurs(e.target.checked)}
                 libelle={
                   <span>
-                    J&apos;accepte les{" "}
-                    <LienDocument document="conditions" onglet="archiveurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      {t("conditions_archiveurs")}
-                    </LienDocument>
+                    {t.rich("accepte_conditions_archiveurs", {
+                      lien: (texte) => (
+                        <LienDocument document="conditions" onglet="archiveurs" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
+                          {texte}
+                        </LienDocument>
+                      ),
+                    })}
                   </span>
                 }
               />
@@ -321,10 +326,13 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
                 onChange={(e) => setConfidentialite(e.target.checked)}
                 libelle={
                   <span>
-                    J&apos;accepte la{" "}
-                    <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
-                      {t("confidentialite")}
-                    </LienDocument>
+                    {t.rich("accepte_confidentialite", {
+                      lien: (texte) => (
+                        <LienDocument document="confidentialite" className="font-medium underline hover:text-encre/80 focus-visible:rounded">
+                          {texte}
+                        </LienDocument>
+                      ),
+                    })}
                   </span>
                 }
               />
@@ -334,7 +342,7 @@ export function PageInscriptionClient({ google }: { google?: InscriptionGoogle }
                 checked={garantitDroits}
                 onChange={(e) => setGarantitDroits(e.target.checked)}
                 libelle={t("garantit_droits")}
-                aide="Règle éthique : aucune archive ne peut être publiée sans garantie de détention des droits"
+                aide={t("garantit_droits_aide")}
               />
             </>
           )}

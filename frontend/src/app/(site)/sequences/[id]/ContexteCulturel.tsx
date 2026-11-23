@@ -348,7 +348,7 @@ function Relecture({
             <button
               type="button"
               onClick={() => allerA(a.debut_s)}
-              className="mt-1 ml-8 text-left text-petit text-secondaire hover:text-encre"
+              className="mt-1 ms-8 text-start text-petit text-secondaire hover:text-encre"
             >
               <span className="underline underline-offset-2">Cité à {formaterTimecode(a.debut_s)}</span>{" "}
               <span className="font-parole" dir="auto">« {a.citation} »</span>
@@ -407,7 +407,7 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
             <button
               type="button"
               onClick={() => allerA(a.debut_s)}
-              className="mt-1 text-left text-petit text-secondaire hover:text-encre"
+              className="mt-1 text-start text-petit text-secondaire hover:text-encre"
             >
               <span className="underline underline-offset-2">Cité à {formaterTimecode(a.debut_s)}</span>
               {" "}

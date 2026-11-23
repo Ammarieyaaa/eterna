@@ -579,7 +579,7 @@ function LigneRecap({ terme, valeur }: { terme: string; valeur: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
       <dt className="text-corps text-secondaire">{terme}</dt>
-      <dd className="text-right text-corps text-encre">{valeur}</dd>
+      <dd className="text-end text-corps text-encre">{valeur}</dd>
     </div>
   );
 }

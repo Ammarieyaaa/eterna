@@ -1,5 +1,6 @@
 /**
- * Recherche et fiche séquence (B2, B3) : types renvoyés par l'API et formats français.
+ * Recherche et fiche séquence (B2, B3) : types renvoyés par l'API et listes des filtres.
+ * Prix, durées, noms de langue et lignes de description : `lib/formats.ts` (selon la langue).
  * Les montants arrivent en millimes (40 DT = 40000) ; les durées en secondes.
  */
 
@@ -61,114 +62,42 @@ export type FicheSequence = {
   similaires: ResultatRecherche[];
 };
 
-/** Filtres de B2 : une valeur par groupe, comme l'API. */
-export const USAGES = [
-  { valeur: "documentaire", libelle: "Documentaire" },
-  { valeur: "education", libelle: "Éducation et recherche" },
-  { valeur: "reseaux", libelle: "Réseaux sociaux" },
-] as const;
+/**
+ * Filtres de B2 et « Explorer les archives » de B1. Les valeurs sont celles de l'API ;
+ * les libellés sont traduits (espace « listes » des traductions, sous la même clé).
+ */
+export const USAGES = ["documentaire", "education", "reseaux"] as const;
 
+/** Région : la valeur envoyée à l'API (en français) et la clé de son libellé. */
 export const REGIONS = [
-  "Afrique de l'Ouest",
-  "Maghreb",
-  "Amérique du Nord",
-  "Caraïbes",
-  "Proche-Orient",
-  "Afrique centrale",
+  { valeur: "Afrique de l'Ouest", cle: "afrique_ouest" },
+  { valeur: "Maghreb", cle: "maghreb" },
+  { valeur: "Amérique du Nord", cle: "amerique_nord" },
+  { valeur: "Caraïbes", cle: "caraibes" },
+  { valeur: "Proche-Orient", cle: "proche_orient" },
+  { valeur: "Afrique centrale", cle: "afrique_centrale" },
 ] as const;
-
-/** Codes de langue en base → nom affiché. Un code inconnu est affiché tel quel. */
-export const LANGUES: Record<string, string> = {
-  derja: "derja",
-  aeb: "derja",
-  fr: "français",
-  ar: "arabe",
-  wo: "wolof",
-  ht: "créole haïtien",
-  ber: "amazigh",
-  kab: "kabyle",
-  ln: "lingala",
-  apc: "arabe libanais",
-  en: "anglais",
-  es: "espagnol",
-};
+export type CleRegion = (typeof REGIONS)[number]["cle"];
 
 export const LANGUES_FILTRE = ["derja", "wo", "ht", "ber", "ln", "apc"] as const;
 
-export const EXEMPLES_RECHERCHE = [
-  "un marché à Dakar en 1974",
-  "la neige à Montréal",
-  "des chants kabyles",
-] as const;
+/** Exemples de recherche (B2), traduits : la recherche par le sens comprend chaque langue. */
+export const EXEMPLES_RECHERCHE = ["dakar", "montreal", "kabyle"] as const;
 
 /** Phrases d'exemple de la barre de l'accueil (B1), dans l'ordre de la maquette. */
-export const EXEMPLES_ACCUEIL = [
-  "un marché à Dakar en 1974",
-  "la neige à Montréal",
-  "un carnaval en Haïti",
-  "des chants kabyles",
-] as const;
+export const EXEMPLES_ACCUEIL = ["dakar", "montreal", "haiti", "kabyle"] as const;
 
-/** « Explorer les archives » de l'accueil (B1), par langue : code envoyé à l'API et nom affiché. */
-export const LANGUES_EXPLORER = [
-  { code: "wo", libelle: "wolof" },
-  { code: "derja", libelle: "derja" },
-  { code: "ht", libelle: "créole haïtien" },
-  { code: "ber", libelle: "amazigh" },
-  { code: "ln", libelle: "lingala" },
-  { code: "apc", libelle: "arabe libanais" },
-  { code: "fr", libelle: "français" },
-] as const;
+/** « Explorer les archives » de l'accueil (B1), par langue : code envoyé à l'API. */
+export const LANGUES_EXPLORER = ["wo", "derja", "ht", "ber", "ln", "apc", "fr"] as const;
 
-/** « Explorer les archives » de l'accueil (B1), par thème : envoyé comme recherche par le sens. */
-export const THEMES = [
-  "Fêtes et mariages",
-  "Musique",
-  "Marchés et métiers",
-  "Radio et télévision",
-  "Vie quotidienne",
-] as const;
-
-export function nomLangue(code: string | null | undefined): string | null {
-  if (!code) return null;
-  return LANGUES[code.toLowerCase()] ?? code;
-}
-
-/** 222 s → « 3 min 42 » ; 38 s → « 38 s ». */
-export function formaterDuree(secondes: number): string {
-  const total = Math.max(0, Math.round(secondes));
-  const minutes = Math.floor(total / 60);
-  const reste = total % 60;
-  if (minutes === 0) return `${reste} s`;
-  return `${minutes} min ${String(reste).padStart(2, "0")}`;
-}
+/** « Explorer les archives » de l'accueil (B1), par thème : recherche par le sens. */
+export const THEMES = ["fetes", "musique", "marches", "radio_television", "vie_quotidienne"] as const;
+export type CleTheme = (typeof THEMES)[number];
 
 /** 34 s → « 0:34 » (lecteur, transcription). */
 export function formaterTimecode(secondes: number): string {
   const total = Math.max(0, Math.floor(secondes));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-/** 40000 millimes → « 40 DT » ; 42500 → « 42,500 DT ». */
-export function formaterPrix(millimes: number): string {
-  const dinars = millimes / 1000;
-  const texte = Number.isInteger(dinars)
-    ? String(dinars)
-    : dinars.toFixed(3).replace(".", ",");
-  return `${texte} DT`;
-}
-
-/** « Jacmel, Haïti, 1985, en créole, 3 min 42 » (les parties absentes sont omises). */
-export function ligneMeta(r: {
-  lieu: string | null;
-  annee: number | null;
-  langue?: string | null;
-  duree_s: number;
-}): string {
-  const langue = nomLangue(r.langue);
-  return [r.lieu, r.annee, langue ? `en ${langue}` : null, formaterDuree(r.duree_s)]
-    .filter((x) => x !== null && x !== undefined && x !== "")
-    .join(", ");
 }
 
 /** Découpe une phrase en morceaux, en marquant ceux à mettre en gras. */

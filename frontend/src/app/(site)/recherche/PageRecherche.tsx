@@ -318,7 +318,7 @@ function Pagination({
     <nav aria-label="Pages de résultats" className="mt-6 flex items-center gap-4">
       {page > 1 && (
         <button type="button" onClick={() => aller(page - 1)} className="inline-flex items-center gap-1 text-petit text-encre">
-          <ChevronLeft aria-hidden="true" className="size-4" /> Page précédente
+          <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" /> Page précédente
         </button>
       )}
       <p className="text-petit text-secondaire">
@@ -326,7 +326,7 @@ function Pagination({
       </p>
       {page < pages && (
         <button type="button" onClick={() => aller(page + 1)} className="inline-flex items-center gap-1 text-petit text-encre">
-          Page suivante <ChevronRight aria-hidden="true" className="size-4" />
+          Page suivante <ChevronRight aria-hidden="true" className="rtl:-scale-x-100 size-4" />
         </button>
       )}
     </nav>

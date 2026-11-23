@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/lib/classes";
@@ -25,6 +26,7 @@ type Props = EntreeNavigation & {
 };
 
 export function ElementNavigation({ libelle, href, icone, compteur, styleCompteur, styleActif, exact, actif: impose }: Props) {
+  const t = useTranslations("commun");
   const chemin = usePathname();
   const actif = impose ?? (exact ? chemin === href : chemin === href || chemin.startsWith(`${href}/`));
   const aCompteur = compteur !== undefined && compteur > 0;
@@ -34,9 +36,9 @@ export function ElementNavigation({ libelle, href, icone, compteur, styleCompteu
         href={href}
         aria-current={actif ? "page" : undefined}
         className={cx(
-          "relative flex items-center gap-2.5 rounded-lg border py-2.5 pr-2 pl-3 text-corps transition-colors",
+          "relative flex items-center gap-2.5 rounded-lg border py-2.5 pe-2 ps-3 text-corps transition-colors",
           // Rubrique active : un trait sang-de-bœuf (accent).
-          actif && "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent",
+          actif && "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-accent",
           actif
             ? styleActif === "sureleve"
               ? "border-transparent bg-sureleve font-medium text-encre"
@@ -56,7 +58,7 @@ export function ElementNavigation({ libelle, href, icone, compteur, styleCompteu
         {aCompteur && styleCompteur === "pastille" && (
           <span className="rounded-full bg-encre px-2 py-0.5 text-petit font-medium text-inverse">
             {compteur}
-            <span className="sr-only"> en attente</span>
+            <span className="sr-only"> {t("en_attente")}</span>
           </span>
         )}
       </Link>

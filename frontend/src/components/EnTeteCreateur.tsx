@@ -17,7 +17,7 @@ export function EnTeteCreateur({ utilisateur, className }: { utilisateur: Utilis
   return (
     <header className={cx("border-b border-bordure bg-fond lg:col-start-2 lg:row-start-1", className)}>
       <div className="flex h-[72px] items-center gap-4 px-6 lg:gap-6 lg:px-12">
-        <Logo href="/mon-espace" libelle="Eterna, mon espace" className="lg:hidden" />
+        <Logo href="/mon-espace" libelle={t("logo_createur")} className="lg:hidden" />
         <ChampRecherche
           taille="compact"
           action="/recherche"

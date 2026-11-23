@@ -96,23 +96,23 @@ export function PageFinancesClient() {
             {f.virements.length === 0 ? (
               <p className="mt-4 text-corps text-secondaire">Aucune licence payante ce mois-ci : rien à verser.</p>
             ) : (
-              <table className="mt-4 w-full text-left">
+              <table className="mt-4 w-full text-start">
                 <thead>
                   <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                    <th scope="col" className="py-2 pr-4 font-normal">Archiveur</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Licences</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Montant</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Compte</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Archiveur</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Licences</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Montant</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Compte</th>
                     <th scope="col" className="py-2 font-normal">Statut</th>
                   </tr>
                 </thead>
                 <tbody>
                   {f.virements.map((v) => (
                     <tr key={v.archiveur_id} className="border-b border-bordure">
-                      <td className="py-3 pr-4 text-corps">{v.archiveur}</td>
-                      <td className="py-3 pr-4 text-corps">{v.licences}</td>
-                      <td className="py-3 pr-4 text-corps">{formaterPrix(v.montant_millimes)}</td>
-                      <td className="py-3 pr-4 text-corps">{v.rib_fin ? `RIB se terminant par ${v.rib_fin}` : "Aucun compte enregistré"}</td>
+                      <td className="py-3 pe-4 text-corps">{v.archiveur}</td>
+                      <td className="py-3 pe-4 text-corps">{v.licences}</td>
+                      <td className="py-3 pe-4 text-corps">{formaterPrix(v.montant_millimes)}</td>
+                      <td className="py-3 pe-4 text-corps">{v.rib_fin ? `RIB se terminant par ${v.rib_fin}` : "Aucun compte enregistré"}</td>
                       <td className="py-3">
                         {v.statut === "verse" ? (
                           <Badge etat="valide">Versé</Badge>
@@ -139,21 +139,21 @@ export function PageFinancesClient() {
             {f.remboursements_lignes.length === 0 ? (
               <p className="mt-4 text-corps text-secondaire">Aucun remboursement ce mois-ci.</p>
             ) : (
-              <table className="mt-4 w-full text-left">
+              <table className="mt-4 w-full text-start">
                 <thead>
                   <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                    <th scope="col" className="py-2 pr-4 font-normal">Acheteur</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Montant</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Acheteur</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">Montant</th>
                     <th scope="col" className="py-2 font-normal">Raison</th>
                   </tr>
                 </thead>
                 <tbody>
                   {f.remboursements_lignes.map((r) => (
                     <tr key={r.licence} className="border-b border-bordure">
-                      <td className="py-3 pr-4 text-corps">{r.acheteur}</td>
-                      <td className="py-3 pr-4 text-corps">{r.sequence ?? "Séquence"}</td>
-                      <td className="py-3 pr-4 text-corps">{formaterPrix(r.montant_millimes)}</td>
+                      <td className="py-3 pe-4 text-corps">{r.acheteur}</td>
+                      <td className="py-3 pe-4 text-corps">{r.sequence ?? "Séquence"}</td>
+                      <td className="py-3 pe-4 text-corps">{formaterPrix(r.montant_millimes)}</td>
                       <td className="py-3 text-petit text-secondaire">{r.raison}</td>
                     </tr>
                   ))}

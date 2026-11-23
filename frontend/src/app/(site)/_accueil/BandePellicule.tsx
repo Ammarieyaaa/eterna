@@ -225,6 +225,7 @@ function Bande({
         glisse.current = null;
       }}
     >
+      {/* rtl-ok : pivot central du carrousel 3D, le même dans les deux sens. */}
       <div
         className="absolute top-1/2 left-1/2"
         style={{ transformStyle: "preserve-3d" }}

@@ -168,26 +168,26 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
             }
           />
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Usage</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Valable jusqu&apos;au</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Usage</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Valable jusqu&apos;au</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Documents</span></th>
               </tr>
             </thead>
             <tbody>
               {licences.map((l) => (
                 <tr key={l.id} className="border-b border-bordure">
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4">
                     <Link href={`/sequences/${l.sequence_id}`} className="text-corps font-medium hover:underline">
                       {l.sequence_titre ?? "Séquence"}
                     </Link>
                     {l.archiveur && <p className="font-narrow text-meta text-secondaire">{l.archiveur}</p>}
                   </td>
-                  <td className="py-3 pr-4 text-corps">{LIBELLES_USAGE[l.usage] ?? l.usage}</td>
-                  <td className="py-3 pr-4 text-corps">
+                  <td className="py-3 pe-4 text-corps">{LIBELLES_USAGE[l.usage] ?? l.usage}</td>
+                  <td className="py-3 pe-4 text-corps">
                     {l.statut === "expiree" ? (
                       <span className="flex flex-col items-start gap-1">
                         <Badge etat="bloque">Expirée</Badge>
@@ -204,7 +204,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                       "Sans limite"
                     )}
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 text-end">
                     {l.renouvelable && (
                       <Link
                         href={`/sequences/${l.sequence_id}/licence?usage=education`}
@@ -247,21 +247,21 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
         {demandes.length === 0 ? (
           <p className="text-corps text-secondaire">Aucune demande pour l&apos;instant.</p>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Envoyée le</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Statut</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Envoyée le</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Statut</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Suite</span></th>
               </tr>
             </thead>
             <tbody>
               {demandes.map((d) => (
                 <tr key={d.id} className="border-b border-bordure">
-                  <td className="py-3 pr-4 text-corps">{d.sequence_titre ?? "Séquence"}</td>
-                  <td className="py-3 pr-4 text-corps">{dateCourte(d.cree_le)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4 text-corps">{d.sequence_titre ?? "Séquence"}</td>
+                  <td className="py-3 pe-4 text-corps">{dateCourte(d.cree_le)}</td>
+                  <td className="py-3 pe-4">
                     {d.decision === "acceptee" ? (
                       <Badge etat="valide">Acceptée</Badge>
                     ) : d.decision === "refusee" ? (
@@ -286,7 +286,7 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                         Télécharger la vidéo
                       </Link>
                     ) : null}
-                    <Link href={`/demandes/${d.id}`} className="ml-3 text-encre underline">
+                    <Link href={`/demandes/${d.id}`} className="ms-3 text-encre underline">
                       Voir ma demande
                     </Link>
                   </td>
@@ -303,24 +303,24 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
         {factures.length === 0 ? (
           <p className="text-corps text-secondaire">Aucune facture pour l&apos;instant.</p>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pr-4 font-normal">Numéro</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Date</th>
-                <th scope="col" className="py-2 pr-4 font-normal">Montant</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Numéro</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Date</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Montant</th>
                 <th scope="col" className="py-2 font-normal"><span className="sr-only">Document</span></th>
               </tr>
             </thead>
             <tbody>
               {factures.map((f) => (
                 <tr key={f.numero} className="border-b border-bordure">
-                  <td className="py-3 pr-4 text-corps">{f.numero}</td>
-                  <td className="py-3 pr-4 text-corps">{f.sequence_titre ?? "Séquence"}</td>
-                  <td className="py-3 pr-4 text-corps">{dateCourte(f.emise_le)}</td>
-                  <td className="py-3 pr-4 text-corps">{formaterPrix(f.montant_millimes)}</td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pe-4 text-corps">{f.numero}</td>
+                  <td className="py-3 pe-4 text-corps">{f.sequence_titre ?? "Séquence"}</td>
+                  <td className="py-3 pe-4 text-corps">{dateCourte(f.emise_le)}</td>
+                  <td className="py-3 pe-4 text-corps">{formaterPrix(f.montant_millimes)}</td>
+                  <td className="py-3 text-end">
                     <a href={`${BASE_API}/licences/${f.licence_id}/facture.pdf`} download className="text-petit text-encre underline">
                       PDF<span className="sr-only"> : facture {f.numero}</span>
                     </a>

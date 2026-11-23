@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { lireSession, urlConnexion } from "@/lib/session";
 import { PageCodeEquipeClient } from "./PageCodeEquipeClient";
 import { suiteAdmin } from "./suite";
 
-export const metadata: Metadata = {
-  title: "Code de sécurité",
-  description: "Second facteur des comptes de l'équipe Eterna.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("code_equipe.titre"), description: t("code_equipe.description") };
+}
 
 /** A4 · Code de sécurité : second facteur de l'équipe Eterna avant l'espace admin. */
 export default async function CodeEquipe({

@@ -307,7 +307,7 @@ function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p:
             accept="application/pdf,image/jpeg,image/png"
             disabled={occupe}
             onChange={(e) => envoyer(e.target.files?.[0])}
-            className="text-petit file:mr-4 file:h-10 file:rounded-full file:border file:border-bordure-forte file:bg-fond file:px-4 file:text-petit file:font-medium file:text-encre"
+            className="text-petit file:me-4 file:h-10 file:rounded-full file:border file:border-bordure-forte file:bg-fond file:px-4 file:text-petit file:font-medium file:text-encre"
           />
           {p.document_envoye && !occupe && <p className="text-petit text-succes">Document reçu : l&apos;équipe l&apos;examine.</p>}
           {occupe && <p className="text-petit text-secondaire">Envoi…</p>}

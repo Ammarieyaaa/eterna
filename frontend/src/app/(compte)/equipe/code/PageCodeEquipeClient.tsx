@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { Bouton } from "@/components/Bouton";
@@ -22,6 +23,7 @@ function vide(): string[] {
 
 /** A4 · Six cases, « Valider », « Renvoyer le code ». Le code part dès l'ouverture de la page. */
 export function PageCodeEquipeClient({ suite }: { suite: string }) {
+  const t = useTranslations("code_equipe");
   const router = useRouter();
   const cases = useRef<(HTMLInputElement | null)[]>([]);
   const [chiffres, setChiffres] = useState<string[]>(vide);
@@ -49,11 +51,11 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
         router.replace(`/connexion?suite=${encodeURIComponent(`/equipe/code?suite=${suite}`)}`);
         return;
       }
-      setErreurEnvoi(e instanceof Error ? e.message : "Le code n'a pas pu être envoyé.");
+      setErreurEnvoi(e instanceof Error ? e.message : t("envoi_echoue"));
     } finally {
       setEnvoiEnCours(false);
     }
-  }, [router, suite]);
+  }, [router, suite, t]);
 
   // Un seul envoi à l'ouverture, même si la page est rendue de nouveau.
   const envoiInitial = useRef(false);
@@ -113,7 +115,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
   async function valider(e: FormEvent) {
     e.preventDefault();
     if (!complet || bloque) {
-      if (!bloque) setErreur("Entrez les 6 chiffres du code.");
+      if (!bloque) setErreur(t("six_chiffres"));
       return;
     }
     setValidation(true);
@@ -124,7 +126,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
       router.refresh();
     } catch (e) {
       if (e instanceof ErreurApi && e.statut === 429) setBloque(true);
-      setErreur(e instanceof Error ? e.message : "Le code n'a pas pu être vérifié.");
+      setErreur(e instanceof Error ? e.message : t("verification_echouee"));
       setChiffres(vide());
       cases.current[0]?.focus();
       setValidation(false);
@@ -133,15 +135,14 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
 
   return (
     <div className="mx-auto w-full max-w-[468px] px-6 pb-16 pt-12 sm:pt-[112px]">
-      <h1 className="text-h1 font-semibold text-encre">Code de sécurité</h1>
+      <h1 className="text-h1 font-semibold text-encre">{t("titre")}</h1>
       <p className="mt-5 text-corps text-secondaire">
-        Ce compte fait partie de l’équipe Eterna. Entrez le code envoyé par e-mail
-        {envoi?.envoye_a ? ` à ${envoi.envoye_a}` : ""}.
+        {envoi?.envoye_a ? t("intro_adresse", { adresse: envoi.envoye_a }) : t("intro")}
       </p>
 
       {envoiEnCours && !envoi ? (
         <div role="status" aria-live="polite" className="mt-6">
-          <span className="sr-only">Envoi du code…</span>
+          <span className="sr-only">{t("envoi_code")}</span>
           <div className="flex gap-2.5" aria-hidden="true">
             {vide().map((_, i) => (
               <div key={i} className="h-16 w-14 animate-pulse rounded-lg bg-surface" />
@@ -155,12 +156,13 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
         <form onSubmit={valider} noValidate className="mt-6">
           {envoi?.mode_demo && (
             <p className="mb-4 rounded-lg bg-surface px-4 py-3 text-petit text-secondaire">
-              Mode démo : code simulé, aucun e-mail envoyé.
+              {t("mode_demo")}
             </p>
           )}
           <fieldset>
-            <legend className="sr-only">Code de sécurité à 6 chiffres</legend>
-            <div className="flex gap-2.5">
+            <legend className="sr-only">{t("legende")}</legend>
+            {/* Un code se tape de gauche à droite, même en arabe. */}
+            <div className="flex gap-2.5" dir="ltr">
               {chiffres.map((chiffre, i) => (
                 <input
                   key={i}
@@ -171,7 +173,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
                   inputMode="numeric"
                   pattern="[0-9]*"
                   autoComplete={i === 0 ? "one-time-code" : "off"}
-                  aria-label={`Chiffre ${i + 1} sur ${LONGUEUR}`}
+                  aria-label={t("chiffre", { numero: i + 1, total: LONGUEUR })}
                   aria-invalid={erreur ? true : undefined}
                   aria-describedby={erreur ? "code-erreur" : undefined}
                   maxLength={i === 0 ? LONGUEUR : 1}
@@ -194,7 +196,7 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
           )}
 
           <Bouton type="submit" className="mt-[18px] w-full" disabled={validation || bloque}>
-            {validation ? "Vérification…" : "Valider"}
+            {validation ? t("verification") : t("valider")}
           </Bouton>
 
           <div className="mt-7 flex flex-col gap-1">
@@ -204,17 +206,17 @@ export function PageCodeEquipeClient({ suite }: { suite: string }) {
               disabled={envoiEnCours}
               className="self-start rounded text-petit font-medium text-secondaire underline underline-offset-2 hover:text-encre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre disabled:cursor-wait"
             >
-              {envoiEnCours ? "Envoi…" : "Renvoyer le code"}
+              {envoiEnCours ? t("envoi") : t("renvoyer")}
             </button>
             <p aria-live="polite" className="text-petit text-secondaire">
-              {renvoye && !envoiEnCours ? "Un nouveau code a été envoyé." : erreurEnvoi ?? ""}
+              {renvoye && !envoiEnCours ? t("nouveau_code") : erreurEnvoi ?? ""}
             </p>
           </div>
         </form>
       )}
 
       <p className="mt-4 text-petit text-secondaire">
-        Accès réservé à l’équipe Eterna. Chaque connexion est inscrite au journal.
+        {t("reserve")}
       </p>
     </div>
   );

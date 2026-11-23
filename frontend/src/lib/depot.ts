@@ -4,7 +4,6 @@
  */
 
 import { BASE_API, codePourStatut, ErreurApi } from "./api";
-import { LANGUES } from "./recherche";
 
 /** Limite affichée et vérifiée avant l'envoi (le serveur vérifie aussi : TAILLE_MAX_ENVOI_MO). */
 export const TAILLE_MAX_OCTETS = 4 * 1024 * 1024 * 1024;
@@ -47,13 +46,27 @@ export type Depot = {
 
 export type ArchiveDeposee = { id: string; titre: string; statut: string };
 
-/** Nom affiché → code de langue (« Derja, arabe » → ["derja", "ar"]). Un nom inconnu est gardé en minuscules. */
+/**
+ * Langues proposées au dépôt (C3) : la valeur est le nom français (ce que l'archiveur choisit
+ * dans la liste), le libellé affiché est traduit (« formats.langues.<code> »).
+ */
+export const LANGUES_DEPOT: ReadonlyArray<{ nom: string; code: string }> = [
+  { nom: "derja", code: "derja" },
+  { nom: "arabe", code: "ar" },
+  { nom: "français", code: "fr" },
+  { nom: "anglais", code: "en" },
+  { nom: "espagnol", code: "es" },
+  { nom: "wolof", code: "wo" },
+  { nom: "créole haïtien", code: "ht" },
+  { nom: "amazigh", code: "ber" },
+  { nom: "kabyle", code: "kab" },
+  { nom: "lingala", code: "ln" },
+  { nom: "arabe libanais", code: "apc" },
+];
+
+/** Nom français → code de langue (« Derja, arabe » → ["derja", "ar"]). Un nom inconnu est gardé en minuscules. */
 export function codesLangues(texte: string): string[] {
-  const parNom = new Map<string, string>();
-  for (const [code, nom] of Object.entries(LANGUES)) {
-    if (!parNom.has(nom)) parNom.set(nom, code);
-  }
-  parNom.set("anglais", "en");
+  const parNom = new Map(LANGUES_DEPOT.map((l) => [l.nom, l.code]));
   const codes = texte
     .split(/[,;]/)
     .map((v) => v.trim().toLocaleLowerCase("fr"))
@@ -62,16 +75,6 @@ export function codesLangues(texte: string): string[] {
   return [...new Set(codes)];
 }
 
-/** 4 320 s → « 1 h 12 min » ; 95 s → « 1 min 35 ». */
-export function dureeLisible(secondes: number): string {
-  const total = Math.max(0, Math.round(secondes));
-  const h = Math.floor(total / 3600);
-  const min = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return `${h} h ${String(min).padStart(2, "0")} min`;
-  if (min > 0) return `${min} min ${String(s).padStart(2, "0")}`;
-  return `${s} s`;
-}
 
 export function formulaireDepot(d: Depot): FormData {
   const corps = new FormData();

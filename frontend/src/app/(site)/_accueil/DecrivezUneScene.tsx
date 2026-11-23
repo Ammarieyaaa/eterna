@@ -76,7 +76,7 @@ export function DecrivezUneScene() {
               {/* La barre de recherche telle qu'on la tape, posée sur l'image. */}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-3 flex items-center gap-2.5 rounded-[24px] bg-[#fafafa] py-1.5 pr-1.5 pl-4 text-[#1f1415] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:-translate-y-0.5 sm:inset-x-4 sm:bottom-4"
+                className="absolute inset-x-3 bottom-3 flex items-center gap-2.5 rounded-[24px] bg-[#fafafa] py-1.5 pe-1.5 ps-4 text-[#1f1415] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:-translate-y-0.5 sm:inset-x-4 sm:bottom-4"
               >
                 <Search
                   className="size-4 shrink-0 text-[#4f4546]"

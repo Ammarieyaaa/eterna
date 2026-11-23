@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import { classesBouton, type VarianteBouton } from "./Bouton";
 
@@ -19,13 +20,14 @@ type Props = {
 /** Barre de recherche en langage naturel. Fonctionne sans JavaScript (formulaire GET). */
 export function ChampRecherche({
   action = "/recherche",
-  libelle = "Rechercher dans les archives",
-  placeholder = "un marché à Dakar en 1974",
+  libelle,
+  placeholder,
   valeur,
   taille = "grand",
   bouton = "primaire",
   className,
 }: Props) {
+  const t = useTranslations("recherche_champ");
   const grand = taille === "grand";
   return (
     <form
@@ -34,20 +36,20 @@ export function ChampRecherche({
       method="get"
       className={cx(
         "flex items-center gap-3 rounded-full bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-encre",
-        grand ? "h-14 pr-1.5 pl-5" : "h-10 pr-1 pl-4",
+        grand ? "h-14 pe-1.5 ps-5" : "h-10 pe-1 ps-4",
         className,
       )}
     >
       <Search aria-hidden="true" className="size-5 shrink-0 text-secondaire" strokeWidth={1.75} />
       <label className="sr-only" htmlFor={`recherche-${taille}`}>
-        {libelle}
+        {libelle ?? t("libelle")}
       </label>
       <input
         id={`recherche-${taille}`}
         type="search"
         name="q"
         defaultValue={valeur}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("exemple")}
         className={cx(
           "min-w-0 flex-1 bg-transparent text-encre placeholder:text-secondaire focus:outline-none",
           grand ? "text-corps" : "text-petit",
@@ -55,7 +57,7 @@ export function ChampRecherche({
       />
       {grand && (
         <button type="submit" className={classesBouton(bouton, "petit")}>
-          Chercher
+          {t("chercher")}
         </button>
       )}
     </form>

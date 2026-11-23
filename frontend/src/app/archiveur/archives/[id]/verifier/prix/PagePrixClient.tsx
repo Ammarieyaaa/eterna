@@ -124,15 +124,15 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       {sequences.length === 0 ? (
         <EtatEcran etat="vide" message="Aucune séquence à mettre en vente pour l'instant." className="mt-6" />
       ) : (
-        <table className="mt-6 w-full text-left">
+        <table className="mt-6 w-full text-start">
           <thead>
             <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-              <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
+              <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
               {avecProposition && (
-                <th scope="col" className="py-2 pr-4 font-normal">Proposé par l&apos;IA</th>
+                <th scope="col" className="py-2 pe-4 font-normal">Proposé par l&apos;IA</th>
               )}
-              <th scope="col" className="py-2 pr-4 font-normal">Votre prix</th>
-              <th scope="col" className="py-2 pr-4 font-normal">Votre part</th>
+              <th scope="col" className="py-2 pe-4 font-normal">Votre prix</th>
+              <th scope="col" className="py-2 pe-4 font-normal">Votre part</th>
               <th scope="col" className="py-2 font-normal">Validé</th>
             </tr>
           </thead>
@@ -144,7 +144,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
               const nom = `${s.numero}. ${s.titre ?? "Séquence sans titre"}`;
               return (
                 <tr key={s.id} className={cx("border-b border-bordure", bloque && "text-secondaire")}>
-                  <td className="py-3 pr-4 text-corps">{nom}</td>
+                  <td className="py-3 pe-4 text-corps">{nom}</td>
                   {bloque ? (
                     <td colSpan={colonnes} className="py-3 text-petit">
                       <span className="inline-flex items-center gap-2">
@@ -155,7 +155,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                   ) : (
                     <>
                       {avecProposition && (
-                        <td className="py-3 pr-4">
+                        <td className="py-3 pe-4">
                           {s.prix_propose ? (
                             <>
                               <span className="block text-corps text-encre">
@@ -172,7 +172,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                           )}
                         </td>
                       )}
-                      <td className="py-3 pr-4">
+                      <td className="py-3 pe-4">
                         <input
                           aria-label={`Votre prix, séquence ${s.numero}`}
                           inputMode="decimal"
@@ -184,9 +184,9 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                           aria-invalid={l.prix !== "" && prix === null}
                           className="h-10 w-28 rounded-lg border border-bordure-forte px-3 text-corps aria-invalid:border-erreur"
                         />
-                        <span className="ml-2 text-petit text-secondaire">DT</span>
+                        <span className="ms-2 text-petit text-secondaire">DT</span>
                       </td>
-                      <td className="py-3 pr-4 text-corps">{prix ? formaterPrix(partArchiveur(prix)) : "Prix à fixer"}</td>
+                      <td className="py-3 pe-4 text-corps">{prix ? formaterPrix(partArchiveur(prix)) : "Prix à fixer"}</td>
                       <td className="py-3">
                         <input
                           type="checkbox"
