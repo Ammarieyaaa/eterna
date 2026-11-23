@@ -109,7 +109,7 @@ small, Intel Core i7-12700K, 8 fils d'exécution, recherche en faisceau de 5 :
 **Rôle.** Traduire la transcription dans les langues de sous-titres choisies au dépôt.
 
 **Réglages dans le code.** `ctranslate2.Translator(…, device="cpu", compute_type="int8")`,
-`beam_size=2`, révision du modèle figée (`TRADUCTION_REVISION`).
+`beam_size=4`, `no_repeat_ngram_size=3`, `max_decoding_length=200`, révision du modèle figée (`TRADUCTION_REVISION`).
 
 ### Faits publiés
 
@@ -141,9 +141,21 @@ small, Intel Core i7-12700K, 8 fils d'exécution, recherche en faisceau de 5 :
 
 ### Nos mesures
 
-**Qualité de traduction** : non mesurée. On pourrait la mesurer comme pour M-01 : quelques
-phrases traduites à la main par l'équipe, puis un score chrF entre cette référence et la
-traduction du modèle.
+**Qualité de traduction (M-04)**, chrF vers le français sur FLORES-200 : derja **45,4**,
+arabe standard 53,5, anglais 63,6 ([détail](mesures/sous-titres-et-titres.md)). La derja
+reste le point faible : ses sous-titres sont à relire avant publication.
+
+**Essayés le 23 novembre, puis écartés, sur la derja de FLORES :**
+
+| Option | chrF derja | Pourquoi écartée |
+|---|---|---|
+| M2M-100 **1.2B** (MIT, 1,26 Go) | 44,0 | Moins bon que le 418M ici, et environ 3 fois plus lent |
+| Qwen2.5-1.5B, déjà installé, comme traducteur (100 phrases) | 32,4 (contre 45,0 pour M2M-100 sur les mêmes) | Invente des détails, 3 s par phrase |
+| NLLB-200 | non mesuré | Licence non commerciale |
+
+**Gardé :** M2M-100 418M, avec un décodage revu (faisceau de 4, jamais trois mots répétés,
+sortie bornée) : derja 44,6 → 45,4, et plus aucune phrase qui boucle. La derja est traduite
+vers le français, puis le français vers les autres langues.
 
 ---
 

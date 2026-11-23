@@ -188,6 +188,87 @@ def test_derja_traduite_comme_de_l_arabe(db):
     assert [st.texte for st in _lignes(db, sequence, "ar")] == ["الثلج طاح ثلاث أيام"]
 
 
+def test_derja_passe_par_le_francais_pour_les_autres_langues(db):
+    archive, sequence = _archive(
+        db,
+        options={"sous_titres": True, "langues_sous_titres": ["en", "fr"]},
+        langues=("derja",),
+    )
+    _segment(db, archive, sequence, 100, "الثلج طاح ثلاث أيام", langue="derja")
+    traducteur = TraducteurSimule()
+
+    generer_sous_titres(db, archive.id, traducteur)
+
+    # Une seule traduction depuis la derja, réutilisée : derja → fr, puis fr → en.
+    assert traducteur.appels == [
+        (["الثلج طاح ثلاث أيام"], "ar", "fr"),
+        (["[fr] الثلج طاح ثلاث أيام"], "fr", "en"),
+    ]
+    assert [st.texte for st in _lignes(db, sequence, "en")] == [
+        "[en] [fr] الثلج طاح ثلاث أيام"
+    ]
+    ligne = db.scalars(
+        select(Journal).where(
+            Journal.objet_id == str(archive.id), Journal.action == "sous_titres"
+        )
+    ).one()
+    assert ligne.details["par_le_francais"] is True
+
+
+def test_mots_latins_gardes_tels_quels():
+    traducteur = TraducteurSimule()
+    traduits = sous_titres.traduire_en_gardant_le_latin(
+        traducteur,
+        ["يعطيك الصحة c'est pas grave خويا", "c'est la vie", "قال METI اليوم"],
+        "ar",
+    )
+    # Une phrase française (3 mots ou plus) est gardée ; un sigle isolé reste dans la phrase.
+    assert traducteur.appels == [
+        (["يعطيك الصحة", "خويا", "قال METI اليوم"], "ar", "fr")
+    ]
+    assert traduits == [
+        "[fr] يعطيك الصحة c'est pas grave [fr] خويا",
+        "c'est la vie",
+        "[fr] قال METI اليوم",
+    ]
+
+
+def test_passages_sans_ponctuation_traduits_ensemble(db):
+    archive, sequence = _archive(
+        db,
+        options={"sous_titres": True, "langues_sous_titres": ["fr"]},
+        langues=("derja",),
+    )
+    _segment(db, archive, sequence, 100, "كنت صغير", langue="derja")
+    _segment(db, archive, sequence, 104.5, "نمشي للمدرسة", langue="derja")
+    _segment(db, archive, sequence, 112, "بعيد برشا", langue="derja")  # 3,5 s plus tard
+    traducteur = TraducteurSimule()
+
+    generer_sous_titres(db, archive.id, traducteur)
+
+    assert traducteur.appels == [(["كنت صغير نمشي للمدرسة", "بعيد برشا"], "ar", "fr")]
+    lignes = _lignes(db, sequence, "fr")
+    assert lignes[0].debut_s == 100 and lignes[-1].fin_s == 116
+
+
+def test_phrase_ponctuee_non_reunie():
+    g = [
+        Segment(
+            sequence_id=uuid.uuid4(), debut_s=0, fin_s=2, texte="Bonjour.", langue="fr"
+        ),
+    ]
+    g.append(
+        Segment(
+            sequence_id=g[0].sequence_id,
+            debut_s=2.2,
+            fin_s=4,
+            texte="Ça va",
+            langue="fr",
+        )
+    )
+    assert len(sous_titres.grouper_en_phrases(g, "fr")) == 2
+
+
 def test_langue_absente_du_modele_ignoree_sans_rien_inventer(db):
     archive, sequence = _archive(
         db, options={"sous_titres": True, "langues_sous_titres": ["ber", "en"]}
