@@ -18,7 +18,7 @@ from typing import Any
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.models import Utilisateur
+from app.models import Archive, Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence, Paiement
 from app.models.sequences import Sequence
 from app.services import journal, retraits
@@ -148,6 +148,25 @@ class SequenceIndisponible(Exception):
     """La séquence n'est plus visible (retrait, blocage) : 409."""
 
 
+EDUCATION_FERMEE = (
+    "L'archiveur ne propose pas de licence éducation gratuite pour cette séquence."
+)
+
+
+class EducationFermee(ValueError):
+    """L'archiveur a refusé la licence éducation gratuite au dépôt."""
+
+
+def education_ouverte(db: Session, sequence: Sequence) -> bool:
+    archive = db.get(Archive, sequence.archive_id)
+    return archive is not None and archive.education_gratuite
+
+
+def verifier_usage_ouvert(db: Session, sequence: Sequence, usage: str) -> None:
+    if usage == "education" and not education_ouverte(db, sequence):
+        raise EducationFermee(EDUCATION_FERMEE)
+
+
 # Verrous de transaction PostgreSQL : deux achats simultanés ne peuvent pas compter
 # les numéros existants en même temps, donc jamais de numéro en double.
 _VERROU_NUMERO_LICENCE = 0x4C494345  # « LICE »
@@ -206,6 +225,7 @@ def etablir_devis(db: Session, sequence_id: uuid.UUID, usage: str) -> dict[str, 
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, usage)
 
     prix = prix_pour_usage(sequence, usage)
     part_archiveur, part_eterna = calculer_partage(prix)
@@ -253,6 +273,7 @@ def creer_licence(
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, usage)
 
     prix = prix_pour_usage(sequence, usage)
     part_archiveur, part_eterna = calculer_partage(prix)
@@ -521,6 +542,7 @@ def creer_demande_education(
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, "education")
 
     demande = DemandeEducation(
         createur_id=createur.id,

@@ -806,3 +806,38 @@ def test_texte_du_code_sans_lien_ni_archive():
     texte = texte_code("123456", "signer « Médina »", 10)
     assert "123456" in texte and "10 minutes" in texte
     assert "http" not in texte  # aucun lien : on ne clique pas sur un code
+
+
+def test_education_refusee_au_depot(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    archive.education_gratuite = False
+    db.flush()
+    client = connecte(archiveur)
+    _tout_valider(client, archive)
+
+    reponse = _signer(client, archive, _code(client, archive))
+
+    assert reponse.status_code == 201, reponse.text
+    attestation = db.scalars(
+        select(Attestation).where(Attestation.archive_id == archive.id)
+    ).one()
+    assert attestation.recapitulatif["usages"] == ["documentaire", "reseaux"]
+
+
+def test_ni_prix_ni_education_signature_refusee(db, connecte):
+    archiveur = _utilisateur(db)
+    archive = archive_a_verifier(db, archiveur)
+    archive.education_gratuite = False
+    for sequence in _sequences(db, archive):
+        sequence.prix_documentaire_millimes = None
+    db.flush()
+    client = connecte(archiveur)
+    _tout_valider(client, archive)
+
+    reponse = _signer(client, archive, _code(client, archive))
+
+    assert reponse.status_code in (409, 422), reponse.text
+    assert "fixez un prix" in reponse.text
+    db.refresh(archive)
+    assert archive.statut == "a_verifier"
