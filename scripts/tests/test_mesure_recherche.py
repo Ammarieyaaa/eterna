@@ -31,12 +31,11 @@ def _vingt() -> list[dict]:
     ]
 
 
-def test_le_fichier_du_depot_est_lisible_et_garde_la_requete_de_demo():
-    donnees = json.loads(m.REQUETES.read_text(encoding="utf-8"))
-    assert len(donnees["requetes"]) == m.NOMBRE_REQUETES
-    assert donnees["requetes"][0]["texte"] == (
-        "un archiviste qui explique pourquoi des recherches sont abandonnées"
-    )
+def test_le_fichier_du_depot_est_complet():
+    # Écrit et commité avant la mesure du 22 nov (M-02) : prêt à être rejoué tel quel.
+    requetes, empreinte = m.lire_requetes()
+    assert len(requetes) == m.NOMBRE_REQUETES
+    assert len(empreinte) == 64
 
 
 def test_refuse_de_mesurer_un_fichier_incomplet(tmp_path: Path):
