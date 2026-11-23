@@ -14,18 +14,23 @@ Les cinq règles et les six angles sont résumés dans le [README](../README.md#
 
 ## Fiche culturelle : demandée par le créateur, contrôlée par l'archiveur
 
-La fiche culturelle (P-15) est préparée à la demande du créateur, après la signature :
-l'archiveur ne la relit pas avant qu'elle soit montrée. Pour rester dans l'esprit des
-règles 6 et 9, elle n'est **jamais publique** :
+La fiche culturelle (P-15) est préparée à la demande du créateur, après la signature.
+Depuis PX-05, **rien n'en est montré au créateur avant la validation de l'archiveur**
+(règles 6 et 9), et elle n'est **jamais publique** :
 
-- elle n'est montrée qu'au créateur qui l'a demandée, à l'archiveur de la séquence et à
-  l'équipe, marquée « automatique, non relue par l'archiveur » ;
-- l'archiveur voit toutes les fiches de ses séquences et peut les retirer ; ensuite, plus
-  aucune fiche n'est préparée pour cette séquence ;
-- demande, préparation et retrait sont inscrits au journal (règle 12) ;
+- une fiche prête attend l'archiveur de la séquence (ou l'équipe) ; le créateur sait
+  seulement qu'elle est en relecture, sans en voir aucun repère ni pouvoir la télécharger ;
+- l'archiveur relit chaque repère, avec le passage où le sujet est cité, et écarte ceux qui
+  ne conviennent pas ; un repère écarté n'est jamais montré. S'il les écarte tous, la fiche
+  reste vide et n'est pas refaite ;
+- une fois validée, elle n'est montrée qu'au créateur qui l'a demandée, marquée
+  « préparée automatiquement, sources citées, relue et validée par l'archiveur » ;
+- l'archiveur peut aussi retirer toutes les fiches de ses séquences ; ensuite, plus aucune
+  fiche n'est préparée pour cette séquence ;
+- demande, préparation, validation et retrait sont inscrits au journal (règle 12) ;
 - la séquence elle-même n'est jamais modifiée (règle 2).
 
-Le créateur peut la télécharger en PDF. La protection du fichier contre la modification se
+Une fois la fiche validée, le créateur peut la télécharger en PDF. La protection du fichier contre la modification se
 contourne : la preuve est au journal, qui garde le code et l'empreinte SHA-256 de chaque
 fichier émis. La page publique `/verifier` ne dit jamais qui a demandé le document, et ne
 montre plus son contenu si la fiche est retirée ou si la séquence n'est plus visible
