@@ -18,11 +18,17 @@ from sqlalchemy import select
 from app.api.archives import magasin_codes
 from app.core.db import get_db
 from app.core.limiter import limiter
-from app.core.security import NOM_COOKIE_SESSION, hacher_mot_de_passe
+from app.core.security import (
+    NOM_COOKIE_SESSION,
+    creer_session,
+    hacher_mot_de_passe,
+    verifier_mot_de_passe,
+)
 from app.main import app
 from app.models import Journal, Utilisateur
+from app.models import Session as SessionModel
 from app.seed import adresse_demo, adresses_par_role
-from app.services import google
+from app.services import google, journal
 from app.services.signature import MagasinMemoire
 
 CLIENT = "client-de-test.apps.googleusercontent.com"
@@ -279,3 +285,65 @@ def test_adresses_par_role_de_la_demo():
         "createur": "a@x.org",
         "admin": "c@z.org",
     }
+
+
+# --- PX-12 : attaques rejouées --------------------------------------------------------
+
+
+def test_lien_de_retour_envoye_a_une_victime_refuse(db, env):
+    attaquant, magasin, reponses = env
+    u = _compte(db)
+    state, nonce = _debut(attaquant)
+    reponses["jeton"] = _identite(nonce, email=u.email)
+    victime = TestClient(app, follow_redirects=False)  # autre navigateur, sans cookie
+    r = victime.get("/comptes/google/retour", params={"code": "c", "state": state})
+    assert r.headers["location"] == "/connexion?erreur=google"
+    assert NOM_COOKIE_SESSION not in r.cookies
+    assert magasin.lire(f"eterna:google:etat:{state}") is not None  # rien de consommé
+
+
+def test_lien_d_inscription_google_lie_au_navigateur(db, env):
+    client, _, reponses = env
+    state, nonce = _debut(client)
+    reponses["jeton"] = _identite(nonce)
+    r = client.get("/comptes/google/retour", params={"code": "c", "state": state})
+    jeton = r.headers["location"].split("jeton=")[1]
+    autre = TestClient(app, follow_redirects=False)
+    assert autre.get(f"/comptes/google/inscription/{jeton}").status_code == 404
+
+
+def test_compte_cree_par_un_autre_avant_google_ne_lui_reste_pas(db, env):
+    """Préemption de compte : l'attaquant s'inscrit avec l'adresse de la victime."""
+    client, _, reponses = env
+    u = _compte(db, "archiveur")
+    u.rib = "0" * 20
+    journal.ecrire(db, str(u.id), "compte.inscription", u, {"role": u.role})
+    session, _ = creer_session(db, u.id)
+    id_session = session.id
+
+    state, nonce = _debut(client)
+    reponses["jeton"] = _identite(nonce, email=u.email)
+    r = client.get("/comptes/google/retour", params={"code": "c", "state": state})
+
+    assert NOM_COOKIE_SESSION in r.cookies  # la vraie personne entre
+    assert not verifier_mot_de_passe(u.mot_de_passe_hash, "mot-de-passe-test")
+    assert u.rib is None
+    requete = select(SessionModel.id).where(SessionModel.utilisateur_id == u.id)
+    assert id_session not in db.scalars(requete).all()
+
+
+@pytest.mark.parametrize(
+    "cas", ["cree_par_l_equipe", "cree_par_google", "deja_rattache"]
+)
+def test_rattachement_ne_touche_pas_les_comptes_surs(db, env, cas):
+    client, _, reponses = env
+    u = _compte(db)
+    if cas == "cree_par_google":
+        journal.ecrire(db, str(u.id), "compte.inscription", u, {"via": "google"})
+    if cas == "deja_rattache":
+        journal.ecrire(db, str(u.id), "compte.inscription", u, {"role": u.role})
+        journal.ecrire(db, str(u.id), "connexion.google", u)
+    state, nonce = _debut(client)
+    reponses["jeton"] = _identite(nonce, email=u.email)
+    client.get("/comptes/google/retour", params={"code": "c", "state": state})
+    assert verifier_mot_de_passe(u.mot_de_passe_hash, "mot-de-passe-test")

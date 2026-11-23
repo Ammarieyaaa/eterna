@@ -103,6 +103,7 @@ def deposer(
     options: Annotated[str | None, Form(description="Options de l'IA, en JSON")] = None,
     droits_detenus: Annotated[bool, Form()] = False,
     accord_personnes: Annotated[bool, Form()] = False,
+    education_gratuite: Annotated[bool, Form()] = True,
     formulaires_accord: Annotated[list[UploadFile] | None, File()] = None,
 ) -> Archive:
     """Dépose une archive : original intact, empreinte, options, puis préparation."""
@@ -146,6 +147,7 @@ def deposer(
         options_ia=options_ia.model_dump(),
         droits_detenus=droits_detenus,
         accord_personnes=accord_personnes,
+        education_gratuite=education_gratuite,
     )
     db.add(archive)
     db.flush()
@@ -164,6 +166,7 @@ def deposer(
             "formulaires_accord": cles_formulaires,
             "droits_detenus": droits_detenus,
             "accord_personnes": accord_personnes,
+            "education_gratuite": education_gratuite,
         },
     )
     db.commit()
@@ -435,7 +438,8 @@ def fusionner_sequences(
 
 
 @router.post("/{archive_id}/signature/code", status_code=status.HTTP_201_CREATED)
-@limiter.limit("5/minute")
+# Par heure aussi : chaque code redonne 5 essais, et chaque envoi est un e-mail.
+@limiter.limit("5/minute;20/hour")
 def demander_code(
     request: Request,
     archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
@@ -458,7 +462,9 @@ def demander_code(
 
 
 @router.post("/{archive_id}/signature", status_code=status.HTTP_201_CREATED)
+@limiter.limit("30/minute")
 def signer_et_publier(
+    request: Request,
     demande: DemandeSignature,
     archive: Annotated[Archive, Depends(archive_de_l_archiveur)],
     utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)],

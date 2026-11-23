@@ -1,4 +1,6 @@
 # Pile de développement. Les ports ne sont ouverts que sur la machine locale.
+# Réseaux cloisonnés (PX-12) : l'interface ne joint que l'API ; le modèle de langue,
+# seulement le worker ; la base et Redis, seulement l'API et le worker.
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -8,6 +10,7 @@ services:
       - ./infra/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     ports:
       - "127.0.0.1:5432:5432"
+    networks: [donnees]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
@@ -16,8 +19,14 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Un mot de passe dès que REDIS_PASSWORD est réglé (obligatoire en ligne) : qui écrit
+    # dans la file RQ fait exécuter du code au worker.
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    command: ["sh", "-c", 'exec redis-server $${REDIS_PASSWORD:+--requirepass "$$REDIS_PASSWORD"}']
     ports:
       - "127.0.0.1:6379:6379"
+    networks: [donnees]
 
   minio:
     # minio/minio n'est plus publiée sur Docker Hub (ni sur quay.io sans compte) :
@@ -30,6 +39,19 @@ services:
     ports:
       - "127.0.0.1:9000:9000"
       - "127.0.0.1:9001:9001"
+    networks: [donnees, fichiers]
+
+  minio-comptes:
+    # Crée, une fois et sans risque à relancer, le compte qui signe les liens : il ne
+    # peut que lire les objets (PX-12). Sans MINIO_LECTURE_*, ne fait rien.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    env_file: .env
+    depends_on: [minio]
+    restart: "no"
+    volumes:
+      - ./infra/minio:/comptes:ro
+    entrypoint: ["sh", "/comptes/comptes.sh"]
+    networks: [donnees]
 
   api:
     build: ./backend
@@ -48,6 +70,7 @@ services:
         condition: service_started
     ports:
       - "127.0.0.1:8000:8000"
+    networks: [donnees, facade]
 
   worker:
     # Contexte à la racine : l'image copie backend/app pour partager les modèles.
@@ -67,12 +90,13 @@ services:
       - modeles:/srv/modeles
       # M-03 : rapport CodeCarbon (emissions.csv), hors du dépôt.
       - mesures:/srv/mesures
+    networks: [donnees, modele]
 
   llm:
     # Titres et descriptions proposés (P-12) : llama.cpp, CPU seul (~310 Mo ; l'image
     # Ollama, avec CUDA, en pèse 3,4 Go). Qwen2.5 1,5B Instruct (Apache 2.0), lu depuis
     # le volume « modeles » (python -m pipelines.fiches --telecharger, une fois).
-    # Règle 5 : joignable seulement par le worker et depuis la machine (127.0.0.1).
+    # Règle 5 : joignable seulement par le worker, sur un réseau sans accès à internet.
     image: ghcr.io/ggml-org/llama.cpp:server-b12063
     command:
       - -m
@@ -87,8 +111,7 @@ services:
       - "2"
     volumes:
       - modeles:/srv/modeles:ro
-    ports:
-      - "127.0.0.1:8080:8080"
+    networks: [modele]
 
   web:
     # Interface Next.js (CI-03). Le navigateur appelle /api/… sur la même origine.
@@ -102,6 +125,14 @@ services:
       - api
     ports:
       - "127.0.0.1:3000:3000"
+    networks: [facade]
+
+networks:
+  donnees:
+  facade:
+  fichiers:
+  modele:
+    internal: true
 
 volumes:
   db_data:

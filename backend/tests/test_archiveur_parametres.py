@@ -78,7 +78,11 @@ def test_le_rib_ne_sort_jamais_en_entier(client, db):
     _en_tant_que(u)
     reponse = http.patch(
         "/archiveur/parametres",
-        json={"rib": "08 006 0123456789012 34", "frequence_virement": "trimestriel"},
+        json={
+            "rib": "08 006 0123456789012 34",
+            "frequence_virement": "trimestriel",
+            "mot_de_passe": MDP,
+        },
     )
     assert reponse.status_code == 200
     corps = reponse.json()
@@ -95,6 +99,16 @@ def test_rib_invalide_refuse(client, db, rib):
     http, _ = client
     _en_tant_que(_utilisateur(db))
     assert http.patch("/archiveur/parametres", json={"rib": rib}).status_code == 422
+
+
+@pytest.mark.parametrize("mot_de_passe", [None, "pas-le-bon"])
+def test_rib_exige_le_mot_de_passe(client, db, mot_de_passe):
+    http, _ = client
+    u = _utilisateur(db)
+    _en_tant_que(u)
+    corps = {"rib": "08006012345678901234", "mot_de_passe": mot_de_passe}
+    assert http.patch("/archiveur/parametres", json=corps).status_code == 400
+    assert u.rib is None
 
 
 def test_un_createur_n_a_pas_de_parametres_d_archiveur(client, db):

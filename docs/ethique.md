@@ -40,9 +40,13 @@ contresens qui passaient la vérification (« La Tunisie est la capitale économ
 commerciale de la Tunisie »). Vérifier les mots ne vérifie pas le sens. La fiche ne fait
 donc plus que repérer et recopier.
 
-Sur les 92 séquences de démo : 46 ont une fiche, 79 repères en tout, relus par un assistant
+Sur les 96 séquences de démo : 49 ont au moins un repère, 83 en tout, relus par un assistant
 d'IA sans contresens relevé (pas encore par un humain). Le glossaire a été construit sur ces
-archives : ce score ne dit rien d'autres archives. Le repérage dépend de la transcription et
+archives, puis complété après avoir vu qu'une vidéo en derja n'y trouvait rien (formes en
+écriture arabe, sujets du quotidien tunisien) : ce score est donc optimiste et ne dit rien
+d'autres archives. Même complété, il laisse 2 des 4 séquences de cette vidéo sans repère.
+Les mots arabes qui ont un autre sens courant (زيتونة, الافريقي, المولد, بريكة) ne valent
+pas seuls, quitte à manquer un sujet. Le repérage dépend de la transcription et
 peut se tromper de sujet, d'où le passage affiché et le retrait par l'archiveur.
 
 ## Décisions arrêtées

@@ -18,10 +18,10 @@ from typing import Any
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.models import Utilisateur
+from app.models import Archive, Utilisateur
 from app.models.licences import DemandeEducation, Facture, Licence, Paiement
 from app.models.sequences import Sequence
-from app.services import journal
+from app.services import journal, retraits
 from app.services.recherche import est_visible
 
 # Répartition (en centièmes d'entiers, donc 70 et 30 exactement).
@@ -148,6 +148,25 @@ class SequenceIndisponible(Exception):
     """La séquence n'est plus visible (retrait, blocage) : 409."""
 
 
+EDUCATION_FERMEE = (
+    "L'archiveur ne propose pas de licence éducation gratuite pour cette séquence."
+)
+
+
+class EducationFermee(ValueError):
+    """L'archiveur a refusé la licence éducation gratuite au dépôt."""
+
+
+def education_ouverte(db: Session, sequence: Sequence) -> bool:
+    archive = db.get(Archive, sequence.archive_id)
+    return archive is not None and archive.education_gratuite
+
+
+def verifier_usage_ouvert(db: Session, sequence: Sequence, usage: str) -> None:
+    if usage == "education" and not education_ouverte(db, sequence):
+        raise EducationFermee(EDUCATION_FERMEE)
+
+
 # Verrous de transaction PostgreSQL : deux achats simultanés ne peuvent pas compter
 # les numéros existants en même temps, donc jamais de numéro en double.
 _VERROU_NUMERO_LICENCE = 0x4C494345  # « LICE »
@@ -206,6 +225,7 @@ def etablir_devis(db: Session, sequence_id: uuid.UUID, usage: str) -> dict[str, 
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, usage)
 
     prix = prix_pour_usage(sequence, usage)
     part_archiveur, part_eterna = calculer_partage(prix)
@@ -238,6 +258,8 @@ def creer_licence(
     sequence_id: uuid.UUID,
     usage: str,
     conditions_acceptees: bool,
+    *,
+    valider: bool = True,
 ) -> Licence:
     """Crée une licence en base.
 
@@ -247,9 +269,11 @@ def creer_licence(
     if not conditions_acceptees:
         raise ValueError("Les conditions d'utilisation doivent être acceptées.")
 
+    retraits.verrouiller_sequence(db, sequence_id)
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, usage)
 
     prix = prix_pour_usage(sequence, usage)
     part_archiveur, part_eterna = calculer_partage(prix)
@@ -286,7 +310,8 @@ def creer_licence(
         objet=licence,
         details={"usage": usage, "statut": statut, "prix_millimes": prix},
     )
-    db.commit()
+    if valider:
+        db.commit()
     return licence
 
 
@@ -294,9 +319,16 @@ def _licence_a_payer(
     db: Session, createur: Utilisateur, licence_id: uuid.UUID
 ) -> Licence:
     """Licence du créateur, en attente de paiement, verrouillée, séquence encore visible."""
-    # Verrou sur la ligne : deux paiements simultanés de la même licence sont impossibles.
+    # La séquence d'abord (un retrait en cours attend, ou fait attendre), la ligne de la
+    # licence ensuite : deux paiements simultanés de la même licence sont impossibles.
+    sequence_id = db.scalar(select(Licence.sequence_id).where(Licence.id == licence_id))
+    if sequence_id is not None:
+        retraits.verrouiller_sequence(db, sequence_id)
     licence = db.scalar(
-        select(Licence).where(Licence.id == licence_id).with_for_update()
+        select(Licence)
+        .where(Licence.id == licence_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if licence is None:
         raise LookupError("Licence introuvable.")
@@ -324,6 +356,7 @@ def _encaisser(
     *,
     simule: bool,
     acteur: str,
+    statut: str = "active",
     details: dict[str, Any] | None = None,
 ) -> Facture:
     """Paiement, facture, licence active et journal, dans la même transaction."""
@@ -345,7 +378,7 @@ def _encaisser(
     )
     db.add(facture)
 
-    licence.statut = "active"
+    licence.statut = statut
     db.flush()
 
     journal.ecrire(
@@ -457,12 +490,19 @@ def confirmer_paiement_flouci(
     if licence_id is not None and reference != licence_id:
         raise PaiementRefuse("Ce paiement Flouci concerne une autre licence.")
 
+    sequence_id = db.scalar(select(Licence.sequence_id).where(Licence.id == reference))
+    if sequence_id is None:
+        raise LookupError("Licence introuvable.")
+    retraits.verrouiller_sequence(db, sequence_id)
     licence = db.scalar(
-        select(Licence).where(Licence.id == reference).with_for_update()
+        select(Licence)
+        .where(Licence.id == reference)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if licence is None:
         raise LookupError("Licence introuvable.")
-    if licence.statut == "active":
+    if licence.statut in ("active", "suspendue"):
         facture = db.scalar(
             select(Facture)
             .where(Facture.licence_id == licence.id)
@@ -474,13 +514,17 @@ def confirmer_paiement_flouci(
         raise ValueError(f"La licence est déjà dans l'état « {licence.statut} ».")
     if etat.montant_millimes != licence.prix_millimes:
         raise PaiementRefuse("Le montant payé ne correspond pas au prix de la licence.")
+    # Règle 10 : l'argent est déjà parti chez Flouci. Si la séquence a été bloquée
+    # entre-temps, la licence naît suspendue, et l'équipe rétablit ou rembourse.
+    visible = sequence_visible(db, sequence_id) is not None
     facture = _encaisser(
         db,
         licence,
         "flouci",
         simule=False,
         acteur=acteur,
-        details={"payment_id": payment_id},
+        statut="active" if visible else "suspendue",
+        details={"payment_id": payment_id, "sequence_visible": visible},
     )
     return licence, facture
 
@@ -498,6 +542,7 @@ def creer_demande_education(
     sequence = sequence_visible(db, sequence_id)
     if sequence is None:
         raise LookupError("Séquence introuvable ou non publiée.")
+    verifier_usage_ouvert(db, sequence, "education")
 
     demande = DemandeEducation(
         createur_id=createur.id,
