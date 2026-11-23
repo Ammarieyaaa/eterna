@@ -1,7 +1,7 @@
 # Mesures — Eterna
 
-Trois mesures, faites sur une machine de l'équipe (la première sur un jeu public de derja
-annotée, les deux autres sur nos archives de démo) :
+Cinq mesures, faites sur une machine de l'équipe (la derja et la traduction sur des jeux
+publics annotés, les autres sur nos archives de démo) :
 
 1. **Transcription de la derja** : taux d'erreur (WER) de Whisper et du modèle LinTO adapté au tunisien.
 2. **Recherche** : part des 20 requêtes de test où la bonne séquence est dans le top 3.
@@ -18,10 +18,12 @@ dépôt (sur Drive ou dans un dossier local), et tout tourne en local (règle 5)
 
 | Mesure | Résultat | Date | Détail |
 |---|---|---|---|
-| WER sur la derja, Whisper (le modèle du produit) | **82,8 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
-| WER sur la derja, LinTO (pas dans le produit, avantagé par le jeu de test) | **27,1 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
+| WER sur la derja, Whisper (sans `LINTO_DERJA`) | **82,8 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
+| WER sur la derja, LinTO (dans le produit avec `LINTO_DERJA=true`, avantagé par le jeu de test) | **27,1 %** | 22 nov. 2026 | [Mesure 1](#mesure-1--transcription-de-la-derja-wer) |
 | Bonne séquence dans le top 3 | **12 / 20 (60 %)**, en premier : 6 / 20 (30 %) | 22 nov. 2026 | [Mesure 2](#mesure-2--qualité-de-la-recherche-top-3) |
 | Temps et kWh pour 1 h d'audio | **17 à 44 min** ; 0,008 à 0,025 kWh estimés (extrapolations) | 20 et 21 nov. 2026 | [Mesure 3](#mesure-3--coût-dune-heure-daudio-temps-et-kwh) |
+| Sous-titres français, chrF (FLORES-200) | derja **44,6**, arabe 53,3, anglais 63,6 | 22 nov. 2026 | [Mesure 4](mesures/sous-titres-et-titres.md) |
+| Titres et descriptions de l'IA | **20 / 20 gardés, dont 12 avec une erreur claire** (contrôle par IA) | 22 nov. 2026 | [Mesure 5](mesures/sous-titres-et-titres.md) |
 
 Les commandes ci-dessous marchent dans PowerShell comme dans Git Bash, depuis la racine
 du dépôt, avec la pile lancée (`docker compose up -d`). Le dossier de travail
@@ -94,14 +96,15 @@ Machine : 13th Gen Intel(R) Core(TM) i7-13620H (16 cœurs logiques), RAM 31,0 Go
 Modèle LinTO : révision `8ad50ec266ecfba2aec33579b4434384c97eb49a`, `vosk-model.zip` de
 SHA-256 `64e999b1bc27237e714ff6650fc7bd86d5ce10eb8d410c3495f46496da5d577d`, Apache-2.0.
 
-**Ce que ça veut dire.** Le modèle du produit n'est pas utilisable sur la derja sans tout
+**Ce que ça veut dire.** Whisper small n'est pas utilisable sur la derja sans tout
 relire (règle 6) : il la réécrit souvent en arabe standard et met les mots français en
 lettres arabes (99 mots en lettres latines produits, pour 427 dans la référence). Sur ce
 jeu, un modèle adapté au tunisien fait trois fois moins d'erreurs, six fois plus vite, et
 garde le français en lettres latines (387 sur 427).
 
-**LinTO n'est pas dans le produit** (perspective PX-08) : c'est un modèle Kaldi lu avec
-Vosk, `WHISPER_MODELE_DERJA` ne suffit pas à le brancher.
+**LinTO est dans le produit depuis PX-08**, pour la derja seulement et si
+`LINTO_DERJA=true`. Remesuré sur le vrai pipeline le 22 novembre : 27,1 % aussi, en 73 s
+(voir [`derja-linto.md`](derja-linto.md)).
 
 ### Limites
 
