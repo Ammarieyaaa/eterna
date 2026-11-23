@@ -39,6 +39,8 @@ export type Depot = {
   options: OptionsIA;
   droitsDetenus: boolean;
   accordPersonnes: boolean;
+  /** Licence éducation gratuite, sur justificatif : cochée par défaut. */
+  educationGratuite: boolean;
   formulaires: File[];
   conditionsAcceptees: boolean;
 };
@@ -83,6 +85,7 @@ export function formulaireDepot(d: Depot): FormData {
   corps.append("options", JSON.stringify(d.options));
   corps.append("droits_detenus", String(d.droitsDetenus));
   corps.append("accord_personnes", String(d.accordPersonnes));
+  corps.append("education_gratuite", String(d.educationGratuite));
   corps.append("conditions_acceptees", String(d.conditionsAcceptees));
   for (const f of d.formulaires) corps.append("formulaires_accord", f);
   return corps;

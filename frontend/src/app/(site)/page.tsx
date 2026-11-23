@@ -20,7 +20,7 @@ const ETAPES = [
   {
     titre: "Choisissez votre licence",
     texte:
-      "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation, sur justificatif.",
+      "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation si l'archiveur l'autorise, sur justificatif.",
     fragment: <FragmentLicence />,
   },
   {
@@ -190,7 +190,7 @@ function FragmentLicence() {
   const options = [
     { nom: "Documentaire", detail: "Diffusion, festivals" },
     { nom: "Réseaux sociaux", detail: "Une publication" },
-    { nom: "Éducation", detail: "Gratuit, sur justificatif" },
+    { nom: "Éducation", detail: "Gratuit si l'archiveur l'autorise, sur justificatif" },
   ];
   return (
     <ul className="fragment-licence w-full rounded-lg bg-surface p-1.5">
