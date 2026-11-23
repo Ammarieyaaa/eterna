@@ -30,7 +30,28 @@ des exemples de bonnes et de mauvaises traductions.
 
 ### Résultats sur FLORES-200
 
-Mesure du 2026-11-22, 3036 phrases, cible français, chrF sacrebleu.
+**Mesure du 2026-11-23, après les réglages de décodage** (faisceau de 4, jamais trois mots
+répétés, sortie bornée ; voir `worker/pipelines/sous_titres.py`), 3036 phrases :
+
+| Langue source | Phrases | chrF | Phrases sous 30 |
+|---|---|---|---|
+| ar | 1012 | 53,5 | 21 |
+| derja | 1012 | **45,4** | **115** |
+| en | 1012 | 63,6 | 9 |
+| **Total** | **3036** | **54,2** | |
+
+Aucune phrase de derja ne part plus en boucle (6 avant). Aucune langue ne recule. Le
+décodage prend environ 1,5 fois plus de temps qu'avant.
+
+Ne se voient pas sur FLORES, mais servent sur une vraie transcription LinTO :
+
+- **la derja passe par le français** : derja → français, puis français → autres langues ;
+- **un passage français d'au moins 3 mots** dans la derja est gardé tel quel (en dessous,
+  un sigle ou un nom reste dans la phrase : le découper coûtait 3 points sur FLORES) ;
+- **les passages sans ponctuation sont traduits ensemble** (jusqu'à 30 mots, 1 s d'écart
+  au plus), au lieu de bout par bout.
+
+Mesure précédente, du 2026-11-22 (faisceau de 2), 3036 phrases, cible français, chrF sacrebleu.
 
 | Langue source | Phrases | chrF |
 |---|---|---|

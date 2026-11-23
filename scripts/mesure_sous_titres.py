@@ -77,8 +77,15 @@ def lire_reference(chemin: Path) -> list[Phrase]:
 
 
 def traduire_pipeline(textes: list[str], langue: str) -> list[str]:
-    from pipelines.sous_titres import charger_traducteur, code_m2m
+    from pipelines.sous_titres import (
+        SOURCES_PAR_LE_FRANCAIS,
+        charger_traducteur,
+        code_m2m,
+        traduire_en_gardant_le_latin,
+    )
 
+    if langue in SOURCES_PAR_LE_FRANCAIS:  # comme le pipeline : mots latins gardés
+        return traduire_en_gardant_le_latin(None, textes, code_m2m(langue))
     return charger_traducteur().traduire(textes, code_m2m(langue), CIBLE)
 
 
