@@ -11,6 +11,22 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 
 **État du dépôt : prototype fonctionnel.** Le parcours de démo (déposer, préparer par l'IA, vérifier, signer, retrouver par une recherche, obtenir une licence) marche de bout en bout et il est testé en CI. Ce qui reste est dans la [feuille de route](#feuille-de-route) ; les mesures sont dans [Mesures](#mesures).
 
+### En bref : ce qui marche
+
+| | Fonctionnalité |
+|---|---|
+| **Marche** | Dépôt d'une vidéo, original conservé tel quel avec son empreinte SHA-256 |
+| **Marche** | Préparation par l'IA, en local : restauration (FFmpeg), transcription avec timecodes, découpage en séquences, sous-titres traduits, titres proposés |
+| **Marche** | Vérification par l'archiveur : texte, sous-titres, droits, prix, puis signature (attestation datée, journal) |
+| **Marche** | Recherche en langage naturel, filtrée par les droits, avec « pourquoi ce résultat » (phrase surlignée et score) |
+| **Marche** | Licences documentaire, réseaux sociaux et éducation ; partage 70 / 30 affiché des deux côtés |
+| **Marche** | Demandes de retrait (séquence bloquée tout de suite), espace de l'équipe, journal en ajout seul |
+| **Marche** | Connexion avec Google, codes de sécurité par e-mail, interface en 6 langues |
+| **En partie** | Derja : bien meilleure avec LinTO (réglage `LINTO_DERJA`), mais encore 27 % d'erreur par mot ; sa traduction reste faible |
+| **En partie** | Paiement : Flouci réel en environnement de test ; carte, e-DINAR et PayPal simulés |
+| **En partie** | Fiche culturelle : prototype sourcé, sans texte généré, pas encore validée par l'archiveur |
+| **Pas encore** | Amazigh, paiement réel en production, usage personnel, offre institutions |
+
 ---
 
 ## Sommaire
@@ -171,6 +187,7 @@ Le choix vise un développement rapide, des outils ouverts et un traitement enti
 | Tâches longues  | **Redis** + **RQ**                                                   | File simple pour les traitements vidéo.                                            |
 | Restauration    | **FFmpeg** (débruitage, désentrelacement, couleurs, volume du son)   | Traitements classiques, qui n'inventent pas de détails.                            |
 | Transcription   | **faster-whisper** small ; **LinTO** tunisien (Vosk) pour la derja, si `LINTO_DERJA=true` | Exécution locale ; sur la derja, 27,1 % d'erreur par mot au lieu de 82,8 % (M-01). |
+| Sous-titres     | **M2M-100 418M** (CTranslate2), traduction locale                    | Licence MIT, utilisable commercialement ; chrF derja 45,4 (M-04).                  |
 | Découpage       | **PySceneDetect** + pauses + changements de sujet (embeddings)       | On coupe au sens, aux silences et aux plans, jamais au milieu d'une phrase.        |
 | Recherche       | **Embeddings multilingues** (`multilingual-e5-base`)                 | Une requête en arabe a retrouvé un passage en français ; la derja échoue (M-02).   |
 | Fiches          | **Qwen2.5 1,5B** (llama.cpp) pour titres et descriptions             | Local ; se trompe souvent (M-05), donc seulement proposé. La fiche culturelle ne l'utilise pas. |
@@ -213,8 +230,9 @@ eterna/
 │       ├── components/   Composants
 │       └── styles/       Palette et jetons de couleur
 ├── infra/                Docker et scripts de base de données
-├── notebooks/            Essais sur les modèles
-├── docs/                 Architecture, éthique, sécurité, sources
+├── notebooks/            Essais sur les modèles, mesure M-01 (WER derja)
+├── scripts/              Mesures M-02 à M-05, archives de démo, glossaire culturel
+├── docs/                 Architecture, éthique, sécurité, mesures, choix des modèles, sources
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -241,7 +259,8 @@ cp .env.example .env
 Dans `.env` :
 
 - `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `SECRET_KEY` : des valeurs longues et aléatoires (par exemple `openssl rand -hex 32`). Le mot de passe de PostgreSQL se répète dans `DATABASE_URL`.
-- `MODE_DEMO=true` : le code de signature s'affiche à l'écran au lieu d'un SMS, et le paiement est simulé. Les écrans l'annoncent toujours.
+- `MODE_DEMO=true` : sans e-mail configuré, le code de signature s'affiche à l'écran. Les écrans l'annoncent toujours.
+- `FLOUCI_*` (facultatif) : paiement Flouci réel en environnement de test ([guide](docs/paiement-flouci.md)). Sans clés, le paiement est simulé, et c'est écrit à l'écran.
 - `SMTP_*`, `GOOGLE_CLIENT_*` (facultatifs) : codes envoyés par e-mail ([guide](docs/courriel.md)) et connexion avec Google ([guide](docs/connexion-google.md)).
 - `LINTO_DERJA=true` (facultatif) : transcription de la derja par LinTO ([guide](docs/derja-linto.md)).
 - `DEMO_MOT_DE_PASSE=…` : mot de passe des comptes de démonstration (étape 5).
@@ -319,13 +338,26 @@ Cinq mesures, faites en local, sur nos archives de démo ou, pour la derja et la
 [docs/mesures.md](docs/mesures.md). Aucun chiffre n'est écrit à la main : chaque résultat
 est la sortie d'un script du dépôt.
 
-| Mesure | Résultat | Script |
-|---|---|---|
-| WER sur 10 min de derja annotée (TunSwitch) : Whisper / LinTO (intégré derrière un réglage, avantagé par le test) | **82,8 % / 27,1 %** | `notebooks/mesure_wer.py` |
-| Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance (par une IA, corpus de 92 séquences) | **12 / 20 (60 %)** | `scripts/mesure_recherche.py` |
-| Temps et kWh (CodeCarbon) pour 1 h d'audio, sur un portable sans GPU | **17 à 44 min**, 0,008 à 0,025 kWh estimés (deux archives, extrapolé) | `scripts/mesure_cout.py` |
-| Qualité des sous-titres français (chrF sur 100, jeu public FLORES-200) | derja **44,6**, arabe 53,3, anglais 63,6 | `scripts/mesure_sous_titres.py` |
-| Titres et descriptions de l'IA : gardés par un relecteur, puis contrôlés (par une IA) | **20 / 20 gardés, dont 12 avec une erreur claire** | `scripts/mesure_titres.py` |
+| N° | Mesure | Résultat | Script |
+|---|---|---|---|
+| M-01 | WER sur 10 min de derja annotée (TunSwitch) : Whisper / LinTO (intégré derrière un réglage, avantagé par le test) | **82,8 % / 27,1 %** | `notebooks/mesure_wer.py` |
+| M-02 | Bonne séquence dans le top 3, sur 20 requêtes écrites à l'avance (par une IA, corpus de 92 séquences) | **12 / 20 (60 %)**, en premier : 6 / 20 | `scripts/mesure_recherche.py` |
+| M-03 | Temps et kWh (CodeCarbon) pour 1 h d'audio, sur un portable sans GPU | **17 à 44 min**, 0,008 à 0,025 kWh estimés (deux archives, extrapolé) | `scripts/mesure_cout.py` |
+| M-04 | Qualité des sous-titres français (chrF sur 100, jeu public FLORES-200) | derja **45,4**, arabe 53,5, anglais 63,6 (44,6, 53,3 et 63,6 avant les réglages du 23 nov.) | `scripts/mesure_sous_titres.py` |
+| M-05 | Titres et descriptions de l'IA : gardés par un relecteur, puis contrôlés (par une IA) | **20 / 20 gardés, dont 12 avec une erreur claire** | `scripts/mesure_titres.py` |
+
+### Les modèles et ce qu'ils valent
+
+Tous tournent en local (règle 5), sous licence ouverte et utilisable commercialement. Justification, modèles écartés et performances publiées : [docs/choix-des-modeles.md](docs/choix-des-modeles.md).
+
+| Rôle | Modèle | Notre résultat | Ce que nous en faisons |
+|---|---|---|---|
+| Transcription | Whisper small (faster-whisper, int8) | 82,8 % d'erreur par mot sur la derja (M-01) | Chiffres publiés (non mesurés par nous) : 15,0 % d'erreur en français, 30,6 % en arabe (FLEURS) ; pour la derja, LinTO |
+| Transcription de la derja | LinTO `linto-asr-ar-tn-0.1` (Vosk) | 27,1 % d'erreur par mot (M-01), sur un test qui lui est favorable | Activé par `LINTO_DERJA=true` ; transcription toujours « non relue » |
+| Sous-titres | M2M-100 418M (CTranslate2) | chrF derja 45,4, arabe 53,5, anglais 63,6 (M-04) | Proposés, marqués « à vérifier », corrigés par l'archiveur |
+| Recherche par le sens | multilingual-e5-base | Bonne séquence dans le top 3 : 12 / 20 (M-02) | Résultat expliqué (« pourquoi ce résultat ») ; la derja en écriture arabe est encore mal retrouvée |
+| Titres et descriptions | Qwen2.5-1.5B-Instruct (llama.cpp) | 12 sur 20 contiennent une erreur claire (M-05) | Seulement proposés, jamais publiés sans l'archiveur |
+| Changements de plan | PySceneDetect (pas un modèle d'IA) | non mesuré seul : il entre dans le découpage | Coupe aux plans, aux pauses et aux changements de sujet |
 
 ## Feuille de route
 
@@ -341,7 +373,9 @@ est la sortie d'un script du dépôt.
 - [x] Prix proposés par une formule transparente, validés par l'archiveur
 - [x] Vérification et signature de l'archiveur (attestation datée, journal)
 - [x] Recherche par le sens, avec « pourquoi ce résultat », filtrée par les droits
-- [x] Licence et paiement simulés, part de 70 % pour l'archiveur
+- [x] Licences documentaire, réseaux sociaux et éducation (gratuite, valable un an, renouvelable), part de 70 % pour l'archiveur
+- [x] Paiement Flouci en environnement de test ; carte, e-DINAR et PayPal simulés
+- [x] Interface en 6 langues : français, arabe, anglais, derja, créole haïtien, wolof
 - [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
 - [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
 - [x] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
@@ -353,11 +387,31 @@ est la sortie d'un script du dépôt.
 - [x] Connexion avec Google et codes de sécurité par e-mail
 - [x] Fiche culturelle sourcée, prototype à la demande du créateur
 - [ ] Fiche culturelle validée par l'archiveur *(en perspective, PX-05)*
+- [ ] Paiement réel par carte et par e-DINAR *(PX-03, PX-04)*
+- [ ] Amazigh, avec ses locuteurs crédités et payés *(en perspective, PX-07)*
+
+## Modèle économique
+
+Eterna se rémunère par une commission sur chaque licence. Tout est déjà dans le prototype, sauf le paiement réel en production.
+
+| Licence | Prix | Durée |
+|---|---|---|
+| Documentaire | fixé par l'archiveur | 2 ans |
+| Réseaux sociaux | 45 % du prix documentaire, proposé | 1 an |
+| Éducation | gratuite sur justificatif, si l'archiveur l'autorise au dépôt | 1 an, renouvelable |
+
+- **Partage 70 / 30.** L'archiveur reçoit 70 % de chaque licence, Eterna garde 30 %. Le partage est affiché au créateur avant le paiement et à l'archiveur dans ses revenus (règle 11).
+- **Un prix proposé, jamais imposé.** Une formule transparente propose un prix selon la durée, l'époque et le nombre de séquences proches (de 15 à 47 DT pour une séquence documentaire) ; l'archiveur l'accepte ou le change, puis le valide.
+- **Paiement.** Flouci par défaut (page de paiement hébergée par Flouci : aucun numéro de carte ne passe par Eterna), en environnement de test pour l'instant. Les virements aux archiveurs sont simulés en démo.
+- **À tester** *(en perspective)* : un abonnement pour les archiveurs et une offre pour les institutions ([PX-09](https://github.com/Ammarieyaaa/eterna/issues/200)), des étudiants rémunérés pour relire les transcriptions et les sous-titres, là où l'IA se trompe le plus ([PX-10](https://github.com/Ammarieyaaa/eterna/issues/201)).
 
 ## Limites
 
 - **La derja reste imparfaite** : 27,1 % d'erreur par mot avec LinTO sur un test qui lui est favorable (82,8 % avec Whisper, sans `LINTO_DERJA`), et sa traduction est faible (M-04). Tout est à relire. Les sous-titres non relus sont signalés comme tels.
 - **Les titres et descriptions de l'IA peuvent être faux tout en paraissant justes** (M-05) : la signature ne suffit pas à l'empêcher.
+- **La recherche trouve la bonne séquence dans le top 3 trois fois sur cinq** (12 / 20, M-02), sur des requêtes écrites par une IA et un petit corpus. Une requête en derja en écriture arabe est encore mal retrouvée.
+- **Les mesures sont petites** : 20 requêtes, 10 minutes de derja, deux archives pour le coût. Elles donnent un ordre de grandeur, pas une garantie ; une référence de derja tirée de nos propres témoignages reste à faire.
+- **La sécurité a été auditée par un assistant d'IA** (deux audits, attaques rejouées en tests), pas encore par un test d'intrusion indépendant.
 - **Restaurer sans inventer est une contrainte.** Nous nous en tenons aux traitements classiques ; les outils qui fabriquent des détails sont écartés.
 - **Une licence automatique ne couvre pas tout.** Le droit à l'image et à la voix des personnes filmées peut exiger un accord distinct.
 - **L'accès à de vraies archives** dépend d'accords avec leurs détenteurs.
