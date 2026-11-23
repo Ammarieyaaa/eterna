@@ -45,7 +45,11 @@ d'IA sans contresens relevé (pas encore par un humain). Le glossaire a été co
 archives, puis complété après avoir vu qu'une vidéo en derja n'y trouvait rien (formes en
 écriture arabe, sujets du quotidien tunisien) : ce score est donc optimiste et ne dit rien
 d'autres archives. Même complété, il laisse 2 des 4 séquences de cette vidéo sans repère.
-Les mots arabes qui ont un autre sens courant (زيتونة, الافريقي, المولد, بريكة) ne valent
+Le 23 novembre, le glossaire est passé de 90 à 147 sujets (villes et sites, plats,
+artisanat, fêtes, figures de l'histoire, de la musique et du sport). Rejoué sur 220
+transcriptions de derja de TunSwitch et 2 024 phrases de FLORES (français et derja) : un
+seul nouveau repère, juste (la chicha dans un souk), aucun faux déclenchement. Les phrases
+ajoutées restent à relire par l'équipe. Les mots arabes qui ont un autre sens courant (زيتونة, الافريقي, المولد, بريكة) ne valent
 pas seuls, quitte à manquer un sujet. Le repérage dépend de la transcription et
 peut se tromper de sujet, d'où le passage affiché et le retrait par l'archiveur.
 
