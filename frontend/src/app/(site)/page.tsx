@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, FileText, Search } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { cx } from "@/lib/classes";
 import { BarreRechercheAccueil } from "./_accueil/BarreRechercheAccueil";
 import { BandePellicule } from "./_accueil/BandePellicule";
@@ -10,29 +11,48 @@ import { Timecode } from "./_accueil/Timecode";
 /** Bloc de section : mêmes bords que l'en-tête et le haut de page, grand espace vertical. */
 const BLOC = "mx-auto max-w-[1440px] px-6 py-24 sm:py-32 lg:px-16";
 
-const ETAPES = [
-  {
-    titre: "Cherchez une scène",
-    texte:
-      "Décrivez-la avec vos mots. La recherche comprend les vidéos dans leur langue.",
-    fragment: <FragmentRecherche />,
-  },
-  {
-    titre: "Choisissez votre licence",
-    texte:
-      "Selon votre usage : documentaire, cours ou réseaux sociaux. Gratuit pour l'éducation si l'archiveur l'autorise, sur justificatif.",
-    fragment: <FragmentLicence />,
-  },
-  {
-    titre: "Téléchargez la séquence",
-    texte:
-      "La vidéo en haute qualité, ses sous-titres et votre attestation de licence.",
-    fragment: <FragmentFichiers />,
-  },
-];
+type EtapeData = { titre: string; texte: string };
+type LicenceData = { nom: string; detail: string };
+type FichierData = { nom: string; type: string };
 
 /** B1 · Accueil (maquette docs/maquettes/B1.jpg). */
-export default function Accueil() {
+export default async function Accueil() {
+  const t = await getTranslations("accueil");
+
+  const etapes: Array<EtapeData & { fragment: React.ReactNode }> = [
+    {
+      titre: t("etapes.0.titre"),
+      texte: t("etapes.0.texte"),
+      fragment: <FragmentRecherche exemple={t("fragment_recherche_exemple")} chercher={t("fragment_chercher")} />,
+    },
+    {
+      titre: t("etapes.1.titre"),
+      texte: t("etapes.1.texte"),
+      fragment: (
+        <FragmentLicence
+          options={[
+            { nom: t("fragment_licence.0.nom"), detail: t("fragment_licence.0.detail") },
+            { nom: t("fragment_licence.1.nom"), detail: t("fragment_licence.1.detail") },
+            { nom: t("fragment_licence.2.nom"), detail: t("fragment_licence.2.detail") },
+          ]}
+        />
+      ),
+    },
+    {
+      titre: t("etapes.2.titre"),
+      texte: t("etapes.2.texte"),
+      fragment: (
+        <FragmentFichiers
+          fichiers={[
+            { nom: t("fragment_fichiers.0.nom"), type: t("fragment_fichiers.0.type") },
+            { nom: t("fragment_fichiers.1.nom"), type: t("fragment_fichiers.1.type") },
+            { nom: t("fragment_fichiers.2.nom"), type: t("fragment_fichiers.2.type") },
+          ]}
+        />
+      ),
+    },
+  ];
+
   return (
     <>
       {/* Salle de cinéma : grain, rayures, coins de viseur et timecode ; l'en-tête est posé dessus. */}
@@ -66,11 +86,10 @@ export default function Accueil() {
             id="titre-accueil"
             className="text-[44px] leading-[1] font-bold tracking-[-0.045em] sm:text-[72px] lg:text-[104px] [text-shadow:0_0_40px_rgb(236_232_225/0.12)]"
           >
-            Retrouvez la scène exacte.
+            {t("titre")}
           </h1>
           <p className="mx-auto mt-5 max-w-[640px] text-corps-large text-secondaire">
-            Des archives filmées de toute la francophonie. Décrivez ce que vous
-            cherchez avec vos mots, regardez, puis obtenez la licence.
+            {t("sous_titre")}
           </p>
           <BarreRechercheAccueil className="mx-auto mt-8 max-w-[680px]" />
         </div>
@@ -90,10 +109,10 @@ export default function Accueil() {
               id="titre-etapes"
               className="max-w-[720px] text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]"
             >
-              Une séquence sous licence en trois étapes
+              {t("titre_etapes")}
             </h2>
             <ol className="mt-12 grid gap-6 lg:grid-cols-3">
-              {ETAPES.map((etape, i) => (
+              {etapes.map((etape, i) => (
                 <li
                   key={etape.titre}
                   className="carte-salle flex min-w-0 flex-col overflow-hidden rounded-xl bg-fond p-6 sm:p-8"
@@ -105,7 +124,7 @@ export default function Accueil() {
                     {etape.fragment}
                   </div>
                   <p className="mt-8 font-narrow text-petit text-secondaire">
-                    Étape {i + 1}
+                    {t("etape_numero", { n: i + 1 })}
                   </p>
                   <h3 className="mt-1 text-h3 font-semibold">{etape.titre}</h3>
                   <p className="mt-2 text-corps text-secondaire">
@@ -123,7 +142,7 @@ export default function Accueil() {
               id="titre-explorer"
               className="text-[32px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[48px]"
             >
-              Explorer les archives
+              {t("titre_explorer")}
             </h2>
             <ExplorerArchives />
           </div>
@@ -144,17 +163,16 @@ export default function Accueil() {
               id="titre-archiveurs"
               className="max-w-[1000px] text-[30px] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[48px]"
             >
-              Déposez vos films et vos enregistrements.{" "}
+              {t("titre_archiveurs")}{" "}
               <span className="text-[#fff]/70">
-                Vous vérifiez tout, vous fixez le prix et vous recevez 70 % de
-                chaque licence.
+                {t("sous_titre_archiveurs")}
               </span>
             </h2>
             <Link
               href="/inscription?profil=archiveur"
               className="bouton-salle inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-[#fff] px-7 text-corps font-medium text-[#1f1415] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff]"
             >
-              Déposer des archives
+              {t("cta_archiveurs")}
             </Link>
           </div>
         </section>
@@ -165,7 +183,7 @@ export default function Accueil() {
 
 /* Fragments de l'interface réelle, décoratifs (aria-hidden) : le texte de l'étape dit la même chose. */
 
-function FragmentRecherche() {
+function FragmentRecherche({ exemple, chercher }: { exemple: string; chercher: string }) {
   return (
     <div className="w-full">
       <div className="flex h-12 items-center gap-3 rounded-full bg-surface pr-1.5 pl-4">
@@ -175,23 +193,18 @@ function FragmentRecherche() {
         />
         <span className="min-w-0 flex-1">
           <span className="fragment-frappe text-petit text-encre">
-            un marché à Dakar en 1974
+            {exemple}
           </span>
         </span>
         <span className="rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-medium text-sur-accent">
-          Chercher
+          {chercher}
         </span>
       </div>
     </div>
   );
 }
 
-function FragmentLicence() {
-  const options = [
-    { nom: "Documentaire", detail: "Diffusion, festivals" },
-    { nom: "Réseaux sociaux", detail: "Une publication" },
-    { nom: "Éducation", detail: "Gratuit si l'archiveur l'autorise, sur justificatif" },
-  ];
+function FragmentLicence({ options }: { options: LicenceData[] }) {
   return (
     <ul className="fragment-licence w-full rounded-lg bg-surface p-1.5">
       {options.map((o) => (
@@ -212,12 +225,7 @@ function FragmentLicence() {
   );
 }
 
-function FragmentFichiers() {
-  const fichiers = [
-    { nom: "Séquence en haute qualité", type: "MP4" },
-    { nom: "Sous-titres en français", type: "SRT" },
-    { nom: "Attestation de licence", type: "PDF" },
-  ];
+function FragmentFichiers({ fichiers }: { fichiers: FichierData[] }) {
   return (
     <ul className="fragment-fichiers w-full rounded-lg bg-surface p-1.5">
       {fichiers.map((f) => (

@@ -4,6 +4,7 @@ import { CircleCheck, Film, Upload } from "lucide-react";
 import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChoixLangues } from "@/components/ChoixLangues";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
@@ -53,6 +54,7 @@ const LANGUES_PARLEES = [
 const LANGUES_SOUS_TITRES = ["français", "arabe", "anglais", "espagnol", "wolof", "créole haïtien", "lingala"] as const;
 
 export function PageDeposerClient() {
+  const t = useTranslations("deposer");
   const router = useRouter();
   const idFichier = useId();
   const champFichier = useRef<HTMLInputElement>(null);
@@ -138,9 +140,9 @@ export function PageDeposerClient() {
 
   return (
     <form onSubmit={deposer} noValidate className="mx-auto max-w-[1100px]">
-      <h1 className="text-h1 font-semibold">Déposer une archive</h1>
+      <h1 className="text-h1 font-semibold">{t("titre")}</h1>
       <p className="mt-2 text-corps-large text-secondaire">
-        L&apos;IA prépare, vous vérifiez et vous signez. Rien n&apos;est publié sans votre accord.
+        {t("sous_titre")}
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[1fr_420px]">
@@ -170,11 +172,11 @@ export function PageDeposerClient() {
             ) : (
               <>
                 <Upload aria-hidden="true" className="size-6 text-encre" strokeWidth={1.75} />
-                <p className="text-corps font-medium text-encre">Glissez votre vidéo ou votre audio ici</p>
+                <p className="text-corps font-medium text-encre">{t("glisser_deposer")}</p>
               </>
             )}
             <p id={`${idFichier}-aide`} className="text-petit text-secondaire">
-              {fichier ? "Glissez un autre fichier pour le remplacer" : "Vidéo ou audio, jusqu'à 4 Go"}
+              {fichier ? t("aide_remplacer") : t("aide_fichier")}
             </p>
             <input
               ref={champFichier}
@@ -192,7 +194,7 @@ export function PageDeposerClient() {
               disabled={enCours}
               aria-controls={idFichier}
             >
-              {fichier ? "Changer de fichier" : "Choisir un fichier"}
+              {fichier ? t("changer_fichier") : t("bouton_choisir")}
             </Bouton>
           </div>
 
@@ -204,7 +206,7 @@ export function PageDeposerClient() {
                   {fichier.name}
                   {duree !== null && `, ${dureeLisible(duree)}`}
                 </p>
-                <p className="text-petit text-secondaire">Votre original est gardé tel quel.</p>
+                <p className="text-petit text-secondaire">{t("original_garde")}</p>
               </div>
               <CircleCheck aria-label="Fichier prêt" className="size-5 shrink-0 text-succes" strokeWidth={1.75} />
             </div>
@@ -215,45 +217,45 @@ export function PageDeposerClient() {
             </p>
           )}
 
-          <h2 className="mt-4 text-h3 font-semibold">Informations</h2>
+          <h2 className="mt-4 text-h3 font-semibold">{t("titre_informations")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Champ libelle="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} required />
+            <Champ libelle={t("champ_titre")} value={titre} onChange={(e) => setTitre(e.target.value)} required />
             <Champ
-              libelle="Année"
+              libelle={t("champ_annee")}
               inputMode="numeric"
               value={annee}
               onChange={(e) => setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4))}
             />
-            <Champ libelle="Lieu" value={lieu} onChange={(e) => setLieu(e.target.value)} />
-            <ChoixLangues libelle="Langues parlées" options={LANGUES_PARLEES} valeur={langues} changer={setLangues} autre />
+            <Champ libelle={t("champ_lieu")} value={lieu} onChange={(e) => setLieu(e.target.value)} />
+            <ChoixLangues libelle={t("champ_langues")} options={LANGUES_PARLEES} valeur={langues} changer={setLangues} autre />
           </div>
-          <ZoneTexte libelle="Description" valeur={description} changer={setDescription} />
+          <ZoneTexte libelle={t("champ_description")} valeur={description} changer={setDescription} />
         </div>
 
         {/* Colonne de droite : options de l'IA, droits, commission */}
         <div className="flex flex-col gap-5">
           <fieldset className="rounded-xl bg-surface p-6">
-            <legend className="sr-only">Ce que l&apos;IA doit préparer</legend>
+            <legend className="sr-only">{t("titre_options_ia")}</legend>
             <h2 aria-hidden="true" className="text-h3 font-semibold">
-              Ce que l&apos;IA doit préparer
+              {t("titre_options_ia")}
             </h2>
             <p className="mt-2 text-petit text-secondaire">
-              Cochez ce que vous voulez. Vous vérifierez tout avant la publication.
+              {t("aide_options_ia")}
             </p>
             <div className="mt-4 flex flex-col gap-3">
               <CaseACocher
-                libelle="Découper la vidéo en séquences"
+                libelle={t("option_sequences")}
                 checked={options.sequences}
                 onChange={(e) => option("sequences", e.target.checked)}
               />
               <CaseACocher
-                libelle="Créer les sous-titres"
+                libelle={t("option_sous_titres")}
                 checked={options.sous_titres}
                 onChange={(e) => option("sous_titres", e.target.checked)}
               />
               {options.sous_titres && (
                 <ChoixLangues
-                  libelle="Langues des sous-titres"
+                  libelle={t("champ_sous_titres")}
                   className="ml-8"
                   options={LANGUES_SOUS_TITRES}
                   valeur={languesSousTitres}
@@ -261,17 +263,17 @@ export function PageDeposerClient() {
                 />
               )}
               <CaseACocher
-                libelle="Proposer un titre et une description pour chaque séquence"
+                libelle={t("option_titres")}
                 checked={options.titres}
                 onChange={(e) => option("titres", e.target.checked)}
               />
               <CaseACocher
-                libelle="Proposer un prix pour chaque séquence"
+                libelle={t("option_prix")}
                 checked={options.prix}
                 onChange={(e) => option("prix", e.target.checked)}
               />
               <CaseACocher
-                libelle="Préparer une version restaurée (son et image)"
+                libelle={t("option_restauration")}
                 aide="Sans IA générative : rien n'est ajouté. Livrée à côté de l'original, jamais à sa place."
                 checked={options.restauration}
                 onChange={(e) => option("restauration", e.target.checked)}
@@ -281,18 +283,18 @@ export function PageDeposerClient() {
           </fieldset>
 
           <fieldset className="rounded-xl border border-bordure bg-surface p-6">
-            <legend className="sr-only">Droits et accords</legend>
+            <legend className="sr-only">{t("titre_droits")}</legend>
             <h2 aria-hidden="true" className="text-h3 font-semibold">
-              Droits et accords
+              {t("titre_droits")}
             </h2>
             <div className="mt-4 flex flex-col gap-3">
               <CaseACocher
-                libelle="Je détiens les droits de cette archive"
+                libelle={t("champ_droits")}
                 checked={droits}
                 onChange={(e) => setDroits(e.target.checked)}
               />
               <CaseACocher
-                libelle="Les personnes filmées ont donné leur accord"
+                libelle={t("champ_accord")}
                 checked={accord}
                 onChange={(e) => setAccord(e.target.checked)}
               />
@@ -315,7 +317,7 @@ export function PageDeposerClient() {
                 disabled={enCours}
               />
               <Bouton variante="secondaire" onClick={() => champFormulaires.current?.click()} disabled={enCours}>
-                Ajouter les formulaires d&apos;accord
+                {t("bouton_formulaires")}
               </Bouton>
               {formulaires.length > 0 && (
                 <span className="text-petit text-secondaire">
@@ -327,16 +329,15 @@ export function PageDeposerClient() {
           </fieldset>
 
           <p className="text-petit text-secondaire">
-            Eterna garde 30 % de chaque licence vendue pour l&apos;hébergement, la préparation par l&apos;IA et le
-            paiement sécurisé. Vous recevez les 70 % restants.
+            {t("commission_aide")}
           </p>
 
           <CaseACocher
             libelle={
               <>
-                J&apos;accepte les{" "}
+                {t("accepte_conditions")}{" "}
                 <LienDocument document="conditions" className="underline hover:no-underline">
-                  conditions de dépôt des archiveurs
+                  {t("conditions_depot")}
                 </LienDocument>
               </>
             }
@@ -371,7 +372,7 @@ export function PageDeposerClient() {
           )}
 
           <Bouton type="submit" disabled={!pret} className="w-full">
-            {enCours ? "Envoi en cours…" : "Déposer et lancer la préparation"}
+            {enCours ? t("envoi_en_cours", { pourcent: envoi.etat === "envoi" ? envoi.pourcent : 0 }) : t("bouton_envoyer")}
           </Bouton>
           {!pret && !enCours && (
             <p className="text-petit text-secondaire">

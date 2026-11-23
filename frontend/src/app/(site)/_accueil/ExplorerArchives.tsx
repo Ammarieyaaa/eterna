@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { LANGUES_EXPLORER, REGIONS, THEMES } from "@/lib/recherche";
 
 /**
@@ -43,9 +44,10 @@ const SALUT: Record<string, { mot: string; lang: string; dir?: "rtl"; dit?: stri
 const recherche = (params: Record<string, string>) => `/recherche?${new URLSearchParams(params)}`;
 
 export function ExplorerArchives() {
+  const t = useTranslations("accueil");
   return (
     <div className="mt-12 flex flex-col gap-14">
-      <Rangee titre="Par région">
+      <Rangee titre={t("par_region")}>
         {REGIONS.map((region) => (
           <CartePhoto
             key={region}
@@ -56,7 +58,7 @@ export function ExplorerArchives() {
         ))}
       </Rangee>
 
-      <Rangee titre="Par langue">
+      <Rangee titre={t("par_langue")}>
         {LANGUES_EXPLORER.map(({ code, libelle }) => {
           const salut = SALUT[code];
           return (
@@ -81,7 +83,7 @@ export function ExplorerArchives() {
         })}
       </Rangee>
 
-      <Rangee titre="Par thème">
+      <Rangee titre={t("par_theme")}>
         {THEMES.map((theme) => (
           <CartePhoto key={theme} href={recherche({ q: theme })} libelle={theme} photo={PHOTO_THEME[theme]} />
         ))}
