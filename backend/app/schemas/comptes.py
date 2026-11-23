@@ -68,6 +68,36 @@ class Inscription(BaseModel):
         return self
 
 
+class InscriptionGoogle(BaseModel):
+    """Fin d'inscription après Google : rôle, conditions et informations d'archiveur.
+
+    L'adresse vient de Google (vérifiée) ; les conditions sont acceptées par la personne
+    elle-même, jamais à sa place. Mêmes règles que l'inscription par mot de passe.
+    """
+
+    jeton: str = Field(min_length=20, max_length=100)
+    nom: str = Field(min_length=1, max_length=200)
+    role: str
+    conditions_acceptees: bool
+    organisation: str | None = Field(default=None, max_length=200)
+    telephone: str | None = Field(default=None, max_length=30)
+    garantit_droits: bool | None = False
+
+    @field_validator("conditions_acceptees")
+    @classmethod
+    def valider_conditions(cls, v: bool) -> bool:
+        return Inscription.valider_conditions(v)
+
+    @field_validator("role")
+    @classmethod
+    def valider_role(cls, v: str) -> str:
+        return Inscription.valider_role(v)
+
+    @model_validator(mode="after")
+    def valider_archiveur(self) -> Self:
+        return Inscription.valider_archiveur(self)
+
+
 class Connexion(BaseModel):
     """Demande de connexion avec email et mot de passe."""
 
