@@ -283,7 +283,8 @@ function Fiche({ fiche, allerA }: { fiche: FicheCulturelle; allerA: (s: number) 
               className="mt-1 text-left text-petit text-secondaire hover:text-encre"
             >
               <span className="underline underline-offset-2">Cité à {formaterTimecode(a.debut_s)}</span>
-              <span className="font-parole"> « {a.citation} »</span>
+              {" "}
+              <span className="font-parole" dir="auto">« {a.citation} »</span>
             </button>
           </li>
         ))}
