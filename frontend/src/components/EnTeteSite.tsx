@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import type { Utilisateur } from "@/lib/utilisateur";
-import { LienBouton } from "./Bouton";
 import { ChampRecherche } from "./ChampRecherche";
 import { Logo } from "./Logo";
 import { BoutonTheme } from "./BoutonTheme";
@@ -23,7 +22,8 @@ type Props = {
 /**
  * En-tête du site créateur (maquettes B1 à B11, composant « En-tête », nœud 56:2747) :
  * logo, barre de recherche (sauf sur l'accueil), puis :
- * - visiteur : rubriques de présentation, « Se connecter », « Créer un compte » ;
+ * - visiteur : rubriques de présentation et « Se connecter » (l'inscription se fait depuis la
+ *   page de connexion) ;
  * - connecté : un seul menu « Mon espace » (licences, demandes, factures, favoris, paramètres).
  * Sur l'accueil, il appartient à la salle de cinéma : voir EnTeteAccueil.
  */
@@ -33,11 +33,9 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
   const recherche = afficherRecherche ?? !accueil;
   const t = useTranslations("navigation");
 
-  const RUBRIQUES = [
-    { libelle: t("explorer"), href: "/recherche" },
-    { libelle: t("comment_ca_marche"), href: "/#titre-etapes" },
-    { libelle: t("pour_les_archiveurs"), href: "/#titre-archiveurs" },
-  ];
+  // Hors accueil, seulement « Explorer » : « Comment ça marche » et « Pour les archiveurs »
+  // renvoyaient vers l'accueil depuis la recherche ; ils restent dans l'en-tête de l'accueil.
+  const RUBRIQUES = [{ libelle: t("explorer"), href: "/recherche" }];
 
   if (accueil && !recherche) return <EnTeteAccueil utilisateur={utilisateur} />;
   return (
@@ -89,11 +87,6 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
               <span aria-hidden="true" className="point-rec" />
               {t("se_connecter")}
             </Link>
-            <span className="hidden sm:inline-flex">
-              <LienBouton href="/inscription" taille="petit">
-                {t("creer_compte")}
-              </LienBouton>
-            </span>
           </>
         )}
       </div>
@@ -157,11 +150,6 @@ function EnTeteAccueil({ utilisateur }: { utilisateur: Utilisateur | null }) {
               {r.libelle}
             </Link>
           ))}
-          {!utilisateur && (
-            <Link href="/inscription" className={LIEN_SALLE}>
-              {t("creer_compte")}
-            </Link>
-          )}
         </nav>
         <div className="flex-1 lg:hidden" />
 

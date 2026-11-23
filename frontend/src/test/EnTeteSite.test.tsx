@@ -41,14 +41,14 @@ describe("EnTeteSite (maquette B2)", () => {
     expect(screen.queryByRole("link", { name: "Rechercher" })).not.toBeInTheDocument();
   });
 
-  it("visiteur : les rubriques mènent seulement à des pages ou des sections qui existent", () => {
+  it("visiteur hors accueil : ni « Comment ça marche » ni « Pour les archiveurs »", () => {
     render(<EnTeteSite utilisateur={null} />);
     expect(screen.queryByRole("link", { name: "Collections" })).not.toBeInTheDocument();
     // Hors accueil, la barre de recherche remplace « Explorer » (même destination).
     expect(screen.queryByRole("link", { name: "Explorer" })).not.toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Rechercher dans les archives" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Comment ça marche" })).toHaveAttribute("href", "/#titre-etapes");
-    expect(screen.getByRole("link", { name: "Pour les archiveurs" })).toHaveAttribute("href", "/#titre-archiveurs");
+    expect(screen.queryByRole("link", { name: "Comment ça marche" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Pour les archiveurs" })).not.toBeInTheDocument();
   });
 
   it("mène le logo à l'accueil", () => {
@@ -69,10 +69,10 @@ describe("EnTeteSite (maquette B2)", () => {
     expect(screen.getByRole("button", { name: /mon espace/i })).toBeInTheDocument();
   });
 
-  it("sans compte : « Se connecter » et « Créer un compte »", () => {
+  it("sans compte : « Se connecter » seulement, l'inscription passe par la connexion", () => {
     render(<EnTeteSite utilisateur={null} />);
     expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion");
-    expect(screen.getByRole("link", { name: "Créer un compte" })).toHaveAttribute("href", "/inscription");
+    expect(screen.queryByRole("link", { name: "Créer un compte" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /mon espace/i })).not.toBeInTheDocument();
   });
 });
