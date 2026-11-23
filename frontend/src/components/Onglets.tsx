@@ -43,7 +43,7 @@ export function Onglets({ onglets, initial, libelle, onChangement, className }: 
 
   return (
     <div className={className}>
-      <div role="tablist" aria-label={libelle} className="flex gap-6 border-b border-bordure">
+      <div role="tablist" aria-label={libelle} className="flex gap-6 border-b border-bordure max-lg:overflow-x-auto max-lg:overflow-y-hidden">
         {onglets.map((onglet, index) => {
           const selectionne = onglet.id === actif;
           return (
@@ -61,7 +61,7 @@ export function Onglets({ onglets, initial, libelle, onChangement, className }: 
               onClick={() => changerOnglet(onglet.id)}
               onKeyDown={(evenement) => auClavier(evenement, index)}
               className={cx(
-                "-mb-px border-b-2 pt-1 pb-3 text-corps transition-colors",
+                "-mb-px shrink-0 border-b-2 pt-1 pb-3 text-corps whitespace-nowrap transition-colors",
                 selectionne
                   ? "border-encre font-medium text-encre"
                   : "border-transparent text-secondaire hover:text-encre",
