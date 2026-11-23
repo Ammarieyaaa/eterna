@@ -33,11 +33,9 @@ export function EnTeteSite({ utilisateur, afficherRecherche }: Props) {
   const recherche = afficherRecherche ?? !accueil;
   const t = useTranslations("navigation");
 
-  const RUBRIQUES = [
-    { libelle: t("explorer"), href: "/recherche" },
-    { libelle: t("comment_ca_marche"), href: "/#titre-etapes" },
-    { libelle: t("pour_les_archiveurs"), href: "/#titre-archiveurs" },
-  ];
+  // Hors accueil, seulement « Explorer » : « Comment ça marche » et « Pour les archiveurs »
+  // renvoyaient vers l'accueil depuis la recherche ; ils restent dans l'en-tête de l'accueil.
+  const RUBRIQUES = [{ libelle: t("explorer"), href: "/recherche" }];
 
   if (accueil && !recherche) return <EnTeteAccueil utilisateur={utilisateur} />;
   return (
