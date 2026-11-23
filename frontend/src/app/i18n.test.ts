@@ -1,5 +1,5 @@
 /**
- * PX-02 — Tests d'internationalisation.
+ * PX-02 : tests d'internationalisation.
  *
  * Vérifie que :
  * 1. Les fichiers de messages pour les 6 langues (fr, ar, en, derja, ht, wo) existent et ont les mêmes clés.

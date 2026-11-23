@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { NOM_COOKIE_LANGUE, normaliserLocale, type Locale } from "@/lib/i18n";
 
 /**
- * Server Action — change la langue de l'interface et recharge la page.
+ * Server Action : change la langue de l'interface et recharge la page.
  * Le cookie est en HttpOnly=false pour que le JS client puisse le lire
  * si besoin, mais n'est pas accessible pour des raisons de sécurité :
  * il ne contient que "fr", "ar" ou "en".

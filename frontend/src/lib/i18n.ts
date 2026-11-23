@@ -18,7 +18,7 @@ export type Locale = (typeof LOCALES)[number];
 
 export const LOCALE_DEFAUT: Locale = "fr";
 
-/** Sens de lecture droite-à-gauche — arabe et derja tunisienne. */
+/** Sens de lecture droite-à-gauche : arabe et derja tunisienne. */
 export const RTL_LOCALES: Set<Locale> = new Set(["ar", "derja"]);
 
 export const NOM_COOKIE_LANGUE = "eterna-langue";
