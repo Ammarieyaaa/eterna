@@ -120,6 +120,33 @@ def test_reponse_invalide_rejetee(reponse):
     assert lire_fiche(reponse, TRANSCRIPTION, 1979) is None
 
 
+@pytest.mark.parametrize(
+    "champs",
+    [
+        # Coupures réelles relevées en base : la limite du schéma ferme la chaîne.
+        {"titre": "Durant les années 20 à Tunis, le narrateur s'est livré à des"},
+        {"titre": ("mot " * 15)},  # 60 avec l'espace de fin, 59 une fois nettoyé
+        {"description": ("Il raconte la ville. " * 20)[:388] + " et il y avait"},
+        {"description": "y" * 398},
+    ],
+)
+def test_texte_coupe_a_la_limite_rejete(champs):
+    assert lire_fiche(_reponse(**champs), TRANSCRIPTION, 1979) is None
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [
+        {"titre": "Un poème sur la différence entre le fanatisme et la réalité"},  # 59
+        {"description": "y" * 398 + "."},
+        {"description": "y" * 397 + " !"},
+        {"description": "Un témoin évoque la ville"},  # courte, sans point : gardée
+    ],
+)
+def test_texte_long_mais_complet_garde(champs):
+    assert lire_fiche(_reponse(**champs), TRANSCRIPTION, 1979) is not None
+
+
 def test_annee_inventee_rejetee_regle_7():
     # 1962 n'est ni dite dans la transcription, ni donnée par l'archiviste.
     assert lire_fiche(_reponse(titre="Marseille en 1962"), TRANSCRIPTION, 1979) is None
