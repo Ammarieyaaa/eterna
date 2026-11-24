@@ -100,7 +100,7 @@ Dans les espaces archiveur et admin, le menu de gauche ne contient que les rubri
 
 ### B4 · Licence (P0) : node 44:1411
 - **Cas d'usage** : choisir sa licence.
-- **À afficher** : 3 usages (Documentaire 90 DT, 2 ans ; Éducation et recherche, gratuit ; Réseaux sociaux 40 DT, 1 an) ; ce que comprend la licence ; un récapitulatif (usage, durée, territoire, total, « dont 63 DT pour l'archiveur et 27 DT pour Eterna ») ; la case « J'accepte les conditions de la licence ».
+- **À afficher** : 3 usages (Documentaire 90 DT, 2 ans ; Éducation et recherche, gratuit ; Réseaux sociaux 40 DT, 1 an) ; ce que comprend la licence ; un récapitulatif (usage, durée, territoire, total, « dont 72 DT pour l'archiveur et 18 DT pour Eterna », la maquette affichant encore l'ancien partage 70 / 30) ; la case « J'accepte les conditions de la licence ».
 - **Éducation** : formulaire justificatif (établissement, statut, cours ou projet, fichier PDF ou photo), puis bouton « Envoyer ma demande » vers B9.
 - **Après** : paiement (B5) pour Documentaire et Réseaux sociaux.
 

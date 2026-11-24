@@ -1,5 +1,11 @@
 # Déploiement de la démo
 
+> **État au 24 novembre 2026 : mode d'emploi prêt, jamais exécuté.** Aucune VM n'a été
+> créée (Azure for Students n'était pas disponible pour nous, et nous n'avons pas loué de
+> serveur). Pour la finale, la pile tourne sur le portable de l'équipe, comme dans le
+> [Démarrage](../README.md#démarrage). Le workflow `cd.yml` ne déploie donc rien tant
+> qu'aucune VM n'est configurée.
+
 Mode d'emploi de la VM qui héberge le prototype pour le jury (ticket CD-01). Le workflow
 `.github/workflows/cd.yml` (ticket CD-02) met ensuite cette VM à jour à chaque fusion sur `main`.
 
