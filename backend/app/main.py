@@ -1,9 +1,11 @@
 """Point d'entrée de l'API Eterna."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.admin import router as admin_router
 from app.api.admin_gestion import router as admin_gestion_router
@@ -23,6 +25,7 @@ from app.api.signalements import router as signalements_router
 from app.api.telechargement import router as telechargement_router
 from app.core.config import settings
 from app.core.limiter import limiter
+from app.services.traductions import langue_de, traduire_detail
 
 # En ligne, la carte de toutes les routes (admin compris) n'est pas publiée.
 app = FastAPI(
@@ -35,6 +38,27 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def erreur_traduite(
+    request: Request, erreur: StarletteHTTPException
+) -> JSONResponse:
+    """Le message d'erreur dans la langue du site (cookie « eterna-langue »).
+
+    L'original, en français, reste dans `detail_fr` : l'interface s'en sert pour
+    reconnaître un cas précis quelle que soit la langue affichée.
+    """
+    detail = erreur.detail
+    corps: dict = {"detail": traduire_detail(detail, langue_de(request.cookies))}
+    if isinstance(detail, str):
+        corps["detail_fr"] = detail
+    elif isinstance(detail, dict) and isinstance(detail.get("message"), str):
+        corps["detail_fr"] = detail["message"]
+    return JSONResponse(
+        corps, status_code=erreur.status_code, headers=getattr(erreur, "headers", None)
+    )
+
 
 app.add_middleware(
     CORSMiddleware,
