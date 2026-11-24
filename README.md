@@ -67,7 +67,8 @@ Quelques repères publics (liens dans [Sources](#sources)) :
 
 - Une réalisatrice tunisienne rapporte qu'il lui a fallu deux ans pour reconstituer les archives de son documentaire, auprès de trois institutions, à un coût élevé.
 - Les Archives nationales de Tunisie indiquent qu'une grande partie des archives audiovisuelles des établissements publics est en mauvais état. Elles recensent 286 000 films, dont de nombreux dégradés.
-- La présidence du gouvernement détient plus de 231 000 enregistrements vidéo ; la Radio tunisienne, environ 200 000 enregistrements sonores.
+- La présidence du gouvernement détient plus de 231 000 enregistrements vidéo ; la Radio tunisienne, environ 200 000 enregistrements sonores. En 2023, 10 014 bobines ont été transférées vers la Bibliothèque nationale.
+- En 2011 déjà, 20 à 25 % des archives radio et télévision de l'ETT et de l'ERT étaient jugées irrécupérables (chiffre ancien, cité avec sa date).
 - Sans adaptation, les modèles de reconnaissance vocale généralistes font entre 50 % et plus de 100 % d'erreurs sur le dialecte tunisien.
 
 ## Comment nous l'avons détecté
@@ -405,6 +406,16 @@ Eterna se rémunère par une commission sur chaque licence. Tout est déjà dans
 - **Paiement.** Flouci par défaut (page de paiement hébergée par Flouci : aucun numéro de carte ne passe par Eterna), en environnement de test pour l'instant. Les virements aux archiveurs sont simulés en démo.
 - **À tester** *(en perspective)* : un abonnement pour les archiveurs et une offre pour les institutions ([PX-09](https://github.com/Ammarieyaaa/eterna/issues/200)), des étudiants rémunérés pour relire les transcriptions et les sous-titres, là où l'IA se trompe le plus ([PX-10](https://github.com/Ammarieyaaa/eterna/issues/201)).
 
+**Abonnement des archiveurs : hypothèse, pas encore dans le prototype.** Ce sont les paliers présentés au pitch ; ils restent à valider avec de vrais archiveurs ([PX-09](https://github.com/Ammarieyaaa/eterna/issues/200)).
+
+| Archiveur | Abonnement envisagé |
+|---|---|
+| Petit fonds, famille | 500 TND par an |
+| Radio, télévision régionale | 2 000 TND par an |
+| Institution | 3 000 à 8 000 TND par an |
+
+L'abonnement couvrirait la préparation par l'IA (dépôt, transcription, indexation) ; la commission sur les licences reste de 20 %, et l'éducation reste gratuite sur justificatif.
+
 ## Limites
 
 - **La derja reste imparfaite** : 27,1 % d'erreur par mot avec LinTO sur un test qui lui est favorable (82,8 % avec Whisper, sans `LINTO_DERJA`), et sa traduction est faible (M-04). Tout est à relire. Les sous-titres non relus sont signalés comme tels.
@@ -430,6 +441,8 @@ La liste complète, avec ce que dit chaque source, est dans [docs/sources.md](do
 
 - La Presse de Tunisie, entretien avec la réalisatrice Olfa Chakroun, 3 novembre 2026.
 - Webmanagercenter, colloque des Archives nationales sur le patrimoine audiovisuel, 30 octobre 2025.
+- Webmanagercenter, transfert des archives de Gammarth vers la Bibliothèque nationale, 6 janvier 2024.
+- Webmanagercenter, « Archives audiovisuelles : des trésors menacés », 23 août 2011.
 - Archives nationales de Tunisie, bilan de numérisation, avril 2026.
 - Journal of Information Sciences, étude sur l'IA et les archives de la télévision tunisienne, juillet 2025.
 - LinTO, jeux de données pour la reconnaissance vocale du dialecte tunisien, arXiv, 2025.
