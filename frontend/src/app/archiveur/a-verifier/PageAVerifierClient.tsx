@@ -1,13 +1,15 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { ROUTES_ETAPES, urlEtape, type EtapeVerification } from "@/lib/verification";
+import { useFormats } from "@/lib/formats";
+import { ROUTES_ETAPES, urlEtape, useNomEtape, type EtapeVerification } from "@/lib/verification";
 
 type Archive = { id: string; titre: string; annee: number | null; lieu: string | null; statut: string };
 type Verification = { etapes: EtapeVerification[]; signature_possible: boolean };
@@ -26,6 +28,9 @@ export function reprise(archiveId: string, etapes: EtapeVerification[]): string 
 
 /** « À vérifier » : chaque archive prête, son avancement et le bouton pour reprendre. */
 export function PageAVerifierClient() {
+  const t = useTranslations("a_verifier");
+  const f = useFormats();
+  const nomEtape = useNomEtape();
   const [lignes, setLignes] = useState<Ligne[] | null>(null);
   const [erreur, setErreur] = useState(false);
 
@@ -52,14 +57,12 @@ export function PageAVerifierClient() {
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6">
       <div>
-        <h1 className="text-h1 font-semibold">À vérifier</h1>
-        <p className="mt-2 text-corps text-secondaire">
-          L&apos;IA a préparé ces archives. Rien n&apos;est publié sans votre vérification et votre signature.
-        </p>
+        <h1 className="text-h1 font-semibold">{t("titre")}</h1>
+        <p className="mt-2 text-corps text-secondaire">{t("intro")}</p>
       </div>
-      {erreur && <EtatEcran etat="erreur" message="La liste n'a pas pu être chargée." reessayer={charger} />}
+      {erreur && <EtatEcran etat="erreur" message={t("erreur")} reessayer={charger} />}
       {!erreur && lignes === null && (
-        <div role="status" aria-label="Chargement des archives à vérifier" className="flex flex-col gap-4">
+        <div role="status" aria-label={t("chargement")} className="flex flex-col gap-4">
           {[0, 1].map((i) => (
             <div key={i} className="h-36 animate-pulse rounded-xl bg-surface" />
           ))}
@@ -68,10 +71,10 @@ export function PageAVerifierClient() {
       {lignes?.length === 0 && (
         <EtatEcran
           etat="vide"
-          message="Rien à vérifier pour l'instant. Une archive arrive ici dès que sa préparation est terminée."
+          message={t("vide")}
           action={
             <LienBouton href="/archiveur/deposer" taille="petit">
-              Déposer une archive
+              {t("deposer")}
             </LienBouton>
           }
         />
@@ -87,14 +90,14 @@ export function PageAVerifierClient() {
                   <div>
                     <h2 className="text-h3 font-semibold text-encre">{a.titre}</h2>
                     <p className="mt-1 font-narrow text-meta text-secondaire">
-                      {[a.lieu, a.annee, `${sequences} séquence${sequences > 1 ? "s" : ""}`].filter(Boolean).join(", ")}
+                      {f.liste([a.lieu, a.annee, t("sequences", { n: sequences })])}
                     </p>
                   </div>
                   <Badge etat="non-relu">
-                    {validees} étape{validees > 1 ? "s" : ""} sur {fil.length} validée{validees > 1 ? "s" : ""}
+                    {t("avancement", { validees, total: fil.length })}
                   </Badge>
                 </div>
-                <ol aria-label={`Vérification de ${a.titre}`} className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                <ol aria-label={t("verification_de", { titre: a.titre })} className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                   {fil.map((e) => (
                     <li
                       key={e.etape}
@@ -105,15 +108,15 @@ export function PageAVerifierClient() {
                       ) : (
                         <span aria-hidden="true" className="size-3.5 rounded-full border border-bordure-forte" />
                       )}
-                      {e.libelle}
-                      <span className="sr-only">{e.validee ? " : validée" : " : à faire"}</span>
+                      {nomEtape.verification(e)}
+                      <span className="sr-only">{e.validee ? t("validee_sr") : t("a_faire_sr")}</span>
                     </li>
                   ))}
                 </ol>
                 <div className="mt-5">
                   <LienBouton href={reprise(a.id, etapes)}>
-                    {validees === 0 ? "Commencer la vérification" : validees === fil.length ? "Signer et publier" : "Continuer la vérification"}
-                    <span className="sr-only"> : {a.titre}</span>
+                    {validees === 0 ? t("commencer") : validees === fil.length ? t("signer") : t("continuer")}
+                    <span className="sr-only">{t("pour_sr", { titre: a.titre })}</span>
                   </LienBouton>
                 </div>
               </li>

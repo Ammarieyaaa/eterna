@@ -1,17 +1,12 @@
 "use client";
 
 import { Download, Film } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
-import {
-  formaterDateCourte,
-  formaterMontantDT,
-  genererCsvRevenus,
-  LIBELLES_USAGE,
-  type LigneRevenu,
-  type RevenusArchiveur,
-} from "@/lib/revenus";
+import { useFormats } from "@/lib/formats";
+import { useTextesRevenus, type LigneRevenu, type RevenusArchiveur } from "@/lib/revenus";
 
 type Etat =
   | { statut: "chargement" }
@@ -20,6 +15,8 @@ type Etat =
 
 /** C12 · Page Revenus de l'archiveur (maquette docs/maquettes/C12.jpg). */
 export function PageRevenusClient() {
+  const t = useTranslations("revenus_page");
+  const tr = useTextesRevenus();
   const [etat, setEtat] = useState<Etat>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -35,16 +32,16 @@ export function PageRevenusClient() {
         if (annule) return;
         const message =
           e instanceof ErreurApi && (e.code === "interdit" || e.code === "introuvable")
-            ? "Accès interdit : cette page est réservée aux archiveurs."
+            ? t("acces_interdit")
             : e instanceof Error
               ? e.message
-              : "Le chargement des revenus a échoué.";
+              : t("erreur_chargement");
         setEtat({ statut: "erreur", message });
       });
     return () => {
       annule = true;
     };
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const annuler = charger();
@@ -54,12 +51,12 @@ export function PageRevenusClient() {
   }, [charger, essai]);
 
   function telechargerReleve(lignes: LigneRevenu[]) {
-    const csv = genererCsvRevenus(lignes);
+    const csv = tr.csv(lignes);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const lien = document.createElement("a");
     lien.href = url;
-    lien.download = `eterna-releve-revenus-${new Date().toISOString().slice(0, 10)}.csv`;
+    lien.download = `${t("nom_fichier")}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(lien);
     lien.click();
     document.body.removeChild(lien);
@@ -70,7 +67,7 @@ export function PageRevenusClient() {
     <div className="mx-auto max-w-[1200px]">
       {/* En-tête avec titre et bouton Télécharger le relevé */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-h1 font-bold text-encre">Revenus</h1>
+        <h1 className="text-h1 font-bold text-encre">{t("titre")}</h1>
         {etat.statut === "pret" && (
           <button
             type="button"
@@ -79,7 +76,7 @@ export function PageRevenusClient() {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-petit font-medium text-sur-accent transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Download className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            Télécharger le relevé
+            {t("telecharger")}
           </button>
         )}
       </div>
@@ -94,8 +91,9 @@ export function PageRevenusClient() {
 }
 
 export function SqueletteRevenus() {
+  const t = useTranslations("revenus_page");
   return (
-    <div role="status" aria-label="Chargement des revenus" className="mt-8 animate-pulse space-y-8">
+    <div role="status" aria-label={t("chargement")} className="mt-8 animate-pulse space-y-8">
       {/* 3 cartes du haut */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <div className="h-36 rounded-2xl bg-surface" />
@@ -118,7 +116,10 @@ export function SqueletteRevenus() {
 }
 
 function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
-  const { ce_mois_ci_millimes, licences_vendues_mois, prochain_virement_texte, lignes } = revenus;
+  const t = useTranslations("revenus_page");
+  const f = useFormats();
+  const tr = useTextesRevenus();
+  const { ce_mois_ci_millimes, licences_vendues_mois, prochain_virement_date, part_archiveur_pourcent, lignes } = revenus;
 
   return (
     <div className="mt-8">
@@ -126,62 +127,57 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {/* Carte 1 : Ce mois-ci */}
         <div className="flex flex-col justify-between rounded-2xl bg-surface p-6">
-          <span className="text-petit text-secondaire">Ce mois-ci</span>
-          <p className="mt-3 text-h1 font-bold text-encre">
-            {formaterMontantDT(ce_mois_ci_millimes, false)}
-          </p>
-          <p className="mt-2 text-petit text-secondaire">votre part de 70 %</p>
+          <span className="text-petit text-secondaire">{t("ce_mois")}</span>
+          <p className="mt-3 text-h1 font-bold text-encre">{tr.montant(ce_mois_ci_millimes, false)}</p>
+          <p className="mt-2 text-petit text-secondaire">{t("votre_part", { pourcent: part_archiveur_pourcent })}</p>
         </div>
 
         {/* Carte 2 : Licences vendues */}
         <div className="flex flex-col justify-between rounded-2xl bg-surface p-6">
-          <span className="text-petit text-secondaire">Licences vendues</span>
-          <p className="mt-3 text-h1 font-bold text-encre">{licences_vendues_mois}</p>
-          <p className="mt-2 text-petit text-secondaire">ce mois-ci</p>
+          <span className="text-petit text-secondaire">{t("licences_vendues")}</span>
+          <p className="mt-3 text-h1 font-bold text-encre">{f.nombre(licences_vendues_mois)}</p>
+          <p className="mt-2 text-petit text-secondaire">{t("ce_mois_minuscule")}</p>
         </div>
 
         {/* Carte 3 : Prochain virement */}
         <div className="flex flex-col justify-between rounded-2xl bg-surface p-6">
-          <span className="text-petit text-secondaire">Prochain virement</span>
-          <p className="mt-3 text-h1 font-bold text-encre">{prochain_virement_texte}</p>
-          <p className="mt-2 text-petit text-secondaire">Mode démo : aucun virement réel n&apos;est effectué.</p>
+          <span className="text-petit text-secondaire">{t("prochain_virement")}</span>
+          <p className="mt-3 text-h1 font-bold text-encre">{tr.prochainVirement(prochain_virement_date)}</p>
+          <p className="mt-2 text-petit text-secondaire">{t("mode_demo")}</p>
         </div>
       </div>
 
       {/* Section Dernières licences vendues */}
-      <h2 className="mt-12 text-h2 font-semibold text-encre">Dernières licences vendues</h2>
+      <h2 className="mt-12 text-h2 font-semibold text-encre">{t("dernieres")}</h2>
 
       {lignes.length === 0 ? (
         <div className="mt-6 rounded-2xl bg-surface p-8 text-center">
-          <p className="text-corps font-medium text-encre">Aucune licence vendue pour le moment.</p>
-          <p className="mt-2 text-petit text-secondaire">
-            Dès qu&apos;une séquence issue de vos archives est licenciée, elle apparaîtra ici avec le détail de
-            votre part (70 %) et de la commission Eterna (30 %).
-          </p>
+          <p className="text-corps font-medium text-encre">{t("vide")}</p>
+          <p className="mt-2 text-petit text-secondaire">{t("vide_aide")}</p>
         </div>
       ) : (
         <>
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left" aria-label="Dernières licences vendues">
+            <table className="w-full min-w-[700px] border-collapse text-start" aria-label={t("dernieres")}>
               <thead>
                 <tr className="border-b border-bordure text-petit font-medium text-secondaire">
                   <th scope="col" className="pb-3 w-28">
-                    Date
+                    {t("colonnes.date")}
                   </th>
                   <th scope="col" className="pb-3">
-                    Séquence
+                    {t("colonnes.sequence")}
                   </th>
                   <th scope="col" className="pb-3">
-                    Usage
+                    {t("colonnes.usage")}
                   </th>
                   <th scope="col" className="pb-3">
-                    Prix
+                    {t("colonnes.prix")}
                   </th>
                   <th scope="col" className="pb-3">
-                    Votre part
+                    {t("colonnes.votre_part")}
                   </th>
                   <th scope="col" className="pb-3">
-                    Part Eterna
+                    {t("colonnes.part_eterna")}
                   </th>
                 </tr>
               </thead>
@@ -189,7 +185,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
                 {lignes.map((ligne) => (
                   <tr key={ligne.id} className="text-corps">
                     <td className="py-4 text-secondaire align-middle">
-                      {formaterDateCourte(ligne.date)}
+                      {tr.dateCourte(ligne.date)}
                     </td>
                     <td className="py-4 align-middle">
                       <div className="flex items-center gap-3">
@@ -212,16 +208,16 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
                       </div>
                     </td>
                     <td className="py-4 text-encre align-middle">
-                      {LIBELLES_USAGE[ligne.usage] ?? ligne.usage}
+                      {tr.usage(ligne.usage)}
                     </td>
                     <td className="py-4 text-encre align-middle">
-                      {formaterMontantDT(ligne.prix_millimes)}
+                      {tr.montant(ligne.prix_millimes)}
                     </td>
                     <td className="py-4 font-medium text-encre align-middle">
-                      {formaterMontantDT(ligne.part_archiveur_millimes, false)}
+                      {tr.montant(ligne.part_archiveur_millimes, false)}
                     </td>
                     <td className="py-4 text-secondaire align-middle">
-                      {formaterMontantDT(ligne.part_eterna_millimes, false)}
+                      {tr.montant(ligne.part_eterna_millimes, false)}
                     </td>
                   </tr>
                 ))}
@@ -230,8 +226,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
           </div>
 
           <p className="mt-6 text-petit text-secondaire">
-            Les licences gratuites pour l&apos;éducation ne rapportent rien, mais elles font connaître vos
-            archives.
+            {t("education_aide")}
           </p>
         </>
       )}

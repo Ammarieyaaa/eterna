@@ -4,17 +4,15 @@ import { cookies } from "next/headers";
 import { NOM_COOKIE_LANGUE, normaliserLocale, type Locale } from "@/lib/i18n";
 
 /**
- * Server Action : change la langue de l'interface et recharge la page.
- * Le cookie est en HttpOnly=false pour que le JS client puisse le lire
- * si besoin, mais n'est pas accessible pour des raisons de sécurité :
- * il ne contient que "fr", "ar" ou "en".
+ * Server Action : enregistre la langue de l'interface dans un cookie d'un an.
+ * La valeur est toujours une langue connue (« fr », « ar » ou « en ») : rien d'autre
+ * n'est écrit, même si on lui envoie autre chose.
  */
 export async function changerLangue(locale: Locale): Promise<void> {
-  const valide = normaliserLocale(locale);
   const jar = await cookies();
-  jar.set(NOM_COOKIE_LANGUE, valide, {
+  jar.set(NOM_COOKIE_LANGUE, normaliserLocale(locale), {
     path: "/",
-    maxAge: 60 * 60 * 24 * 365, // 1 an
+    maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
     httpOnly: false,
   });

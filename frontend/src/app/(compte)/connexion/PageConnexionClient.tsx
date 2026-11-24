@@ -9,7 +9,7 @@ import { CaseACocher } from "@/components/CaseACocher";
 import { Champ } from "@/components/Champ";
 import { api, ErreurApi } from "@/lib/api";
 import { suiteInterne } from "@/lib/redirection";
-import { BoutonGoogle, ERREURS_GOOGLE } from "@/components/BoutonGoogle";
+import { BoutonGoogle, erreurGoogle } from "@/components/BoutonGoogle";
 import type { Role } from "@/lib/utilisateur";
 
 type ReponseConnexion = {
@@ -24,6 +24,7 @@ type ReponseConnexion = {
 
 export function PageConnexionClient() {
   const t = useTranslations("connexion");
+  const tGoogle = useTranslations("google");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -32,9 +33,10 @@ export function PageConnexionClient() {
   const [resterConnecte, setResterConnecte] = useState(false);
   const [chargement, setChargement] = useState(false);
   // Retour de Google en échec : `?erreur=google…` (messages sans détail technique).
-  const [erreur, setErreur] = useState<string | null>(
-    () => ERREURS_GOOGLE[searchParams.get("erreur") ?? ""] ?? null,
-  );
+  const [erreur, setErreur] = useState<string | null>(() => {
+    const code = erreurGoogle(searchParams.get("erreur"));
+    return code ? tGoogle(`erreurs.${code}`) : null;
+  });
   const [aideEquipe, setAideEquipe] = useState(false);
 
   async function gererSoumission(e: FormEvent) {
@@ -76,16 +78,14 @@ export function PageConnexionClient() {
     } catch (err) {
       if (err instanceof ErreurApi) {
         if (err.statut === 429) {
-          setErreur("Trop d'essais. Réessayez dans une minute.");
+          setErreur(t("erreur_trop_essais"));
         } else if (err.statut === 401) {
-          setErreur("E-mail ou mot de passe incorrect.");
+          setErreur(t("erreur_identifiants"));
         } else {
-          setErreur(
-            err.message ?? "Une erreur est survenue lors de la connexion.",
-          );
+          setErreur(err.message || t("erreur_generique"));
         }
       } else {
-        setErreur("Impossible de joindre Eterna. Vérifiez votre connexion.");
+        setErreur(t("erreur_connexion"));
       }
     } finally {
       setChargement(false);
@@ -133,7 +133,7 @@ export function PageConnexionClient() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="nom@exemple.com"
+          placeholder={t("exemple_email")}
         />
 
         <div className="flex flex-col gap-2">

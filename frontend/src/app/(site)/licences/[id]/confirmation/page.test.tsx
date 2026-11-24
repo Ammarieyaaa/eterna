@@ -51,7 +51,7 @@ describe("B6 · licence obtenue", () => {
     repondre(LICENCE);
     render(<PageConfirmationClient licenceId="lic-1" courriel="nadia.benali@exemple.org" />);
     expect(await screen.findByRole("link", { name: "Télécharger la vidéo" })).toHaveAttribute("href", "/licences/lic-1/telechargement");
-    expect(screen.getByText(/Mode démo : aucun e-mail n'est envoyé à nadia.benali@exemple.org/)).toBeInTheDocument();
+    expect(screen.getByText(/Eterna n'envoie pas encore cette attestation par e-mail à nadia.benali@exemple.org/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir mes licences" })).toHaveAttribute("href", "/mon-espace");
     expect(screen.getByRole("link", { name: "Retour à la recherche" })).toHaveAttribute("href", "/recherche");
   });

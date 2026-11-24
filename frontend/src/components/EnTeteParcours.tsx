@@ -1,14 +1,10 @@
 import { ArrowLeft, Check, Film } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cx } from "@/lib/classes";
 
-/** Les étapes d'une licence, de la séquence choisie au fichier téléchargé. */
-export const ETAPES_PARCOURS = [
-  "Licence",
-  "Paiement",
-  "Licence obtenue",
-  "Téléchargement",
-] as const;
+/** Les étapes d'une licence, de la séquence choisie au fichier téléchargé (clés de « parcours.etapes »). */
+export const ETAPES_PARCOURS = ["licence", "paiement", "obtenue", "telechargement"] as const;
 
 /**
  * En-tête des pages du parcours créateur (B4 licence, B5 paiement, B7 téléchargement) :
@@ -29,6 +25,7 @@ export function EnTeteParcours({
   etape: number;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("parcours");
   return (
     <div className="zone-sombre bg-ecran text-encre">
       <div className="mx-auto max-w-[1440px] px-6 pt-8 pb-10 lg:px-16">
@@ -36,7 +33,7 @@ export function EnTeteParcours({
           href={retour.href}
           className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <ArrowLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" strokeWidth={1.75} />
           {retour.libelle}
         </Link>
         <div className="mt-6 flex flex-col-reverse gap-8 md:flex-row md:items-end md:justify-between">
@@ -44,18 +41,18 @@ export function EnTeteParcours({
             <h1 className="text-h1 font-semibold">{titre}</h1>
             <p className="mt-3 text-corps text-secondaire">
               {sequence.titre}
-              {sequence.detail ? `, ${sequence.detail}` : ""}
+              {sequence.detail ? `${t("separateur")}${sequence.detail}` : ""}
             </p>
             {children}
             <ol
-              aria-label="Étapes de la licence"
+              aria-label={t("etapes_aria")}
               className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2"
             >
-              {ETAPES_PARCOURS.map((libelle, i) => (
-                <li key={libelle} className="flex items-center gap-2">
+              {ETAPES_PARCOURS.map((cle, i) => (
+                <li key={cle} className="flex items-center gap-2">
                   <span
                     className={cx(
-                      "inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-petit",
+                      "inline-flex items-center gap-2 rounded-full py-1 pe-3 ps-1 text-petit",
                       i === etape
                         ? "bg-accent font-medium text-sur-accent"
                         : i < etape
@@ -81,8 +78,8 @@ export function EnTeteParcours({
                         i + 1
                       )}
                     </span>
-                    {libelle}
-                    {i < etape && <span className="sr-only"> : faite</span>}
+                    {t(`etapes.${cle}`)}
+                    {i < etape && <span className="sr-only"> {t("faite")}</span>}
                   </span>
                   {i < ETAPES_PARCOURS.length - 1 && (
                     <span

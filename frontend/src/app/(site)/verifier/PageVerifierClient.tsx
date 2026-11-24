@@ -2,12 +2,14 @@
 
 import { CircleAlert, CircleCheck, CircleX, FileSearch, type LucideIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { Champ } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
+import { useFormats } from "@/lib/formats";
 import { formaterTimecode } from "@/lib/recherche";
 import type { FicheCulturelle } from "../sequences/[id]/ContexteCulturel";
 
@@ -43,6 +45,7 @@ async function empreinteSha256(fichier: File): Promise<string> {
 }
 
 export function PageVerifierClient() {
+  const t = useTranslations("verifier");
   const codeInitial = useSearchParams().get("code") ?? "";
   const [code, setCode] = useState(codeInitial);
   const [etat, setEtat] = useState<Etat>({ etat: "attente" });
@@ -65,11 +68,11 @@ export function PageVerifierClient() {
       else
         afficher({
           etat: "erreur",
-          message: e instanceof ErreurApi ? e.message : "La vérification n'a pas pu se faire.",
+          message: e instanceof ErreurApi ? e.message : t("echec"),
           relancer: () => void verifier(valeur),
         });
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (codeInitial) void verifier(codeInitial);
@@ -83,18 +86,15 @@ export function PageVerifierClient() {
 
   return (
     <div className="mx-auto w-full max-w-[760px] px-6 py-12 sm:py-16">
-      <h1 className="text-h1 font-semibold text-encre">Vérifier un document</h1>
-      <p className="mt-3 text-corps text-secondaire">
-        Une fiche culturelle vous a été transmise ? Contrôlez en quelques secondes qu&apos;elle vient bien
-        d&apos;Eterna et qu&apos;elle n&apos;a pas été modifiée. Aucun compte n&apos;est nécessaire.
-      </p>
+      <h1 className="text-h1 font-semibold text-encre">{t("titre")}</h1>
+      <p className="mt-3 text-corps text-secondaire">{t("intro")}</p>
 
       <div className="mt-8">
         {etat.etat === "attente" && (
           <div className="flex flex-col gap-6">
             <ZoneFichier choisir={(fichier) => void verifier(fichier)} />
             <p className="flex items-center gap-4 text-petit text-secondaire before:h-px before:flex-1 before:bg-bordure after:h-px after:flex-1 after:bg-bordure">
-              ou, avec un exemplaire imprimé
+              {t("ou_imprime")}
             </p>
             <form
               className="flex flex-col gap-4 rounded-xl border border-bordure bg-surface p-6"
@@ -105,9 +105,11 @@ export function PageVerifierClient() {
             >
               <Champ
                 id="verifier-code"
-                libelle="Code de vérification"
-                aide="Il est écrit en bas de chaque page du document."
+                libelle={t("code")}
+                aide={t("code_aide")}
                 placeholder="ETR-FC-XXXXX-XXXXX-XXXXX"
+                // Un code se lit de gauche à droite, même en arabe.
+                dir="ltr"
                 autoComplete="off"
                 spellCheck={false}
                 value={code}
@@ -115,30 +117,26 @@ export function PageVerifierClient() {
                 className="w-full"
               />
               <Bouton type="submit" variante="secondaire" disabled={!code.trim()} className="self-start">
-                Vérifier le code
+                {t("verifier_code")}
               </Bouton>
             </form>
           </div>
         )}
-        {etat.etat === "chargement" && <EtatEcran etat="chargement" message="Vérification…" />}
+        {etat.etat === "chargement" && <EtatEcran etat="chargement" message={t("verification")} />}
         {etat.etat === "erreur" && <EtatEcran etat="erreur" message={etat.message} reessayer={etat.relancer} />}
         {etat.etat === "inconnu" && (
           <Verdict
             icone={CircleX}
             couleur="text-erreur"
-            titre="Document non authentique"
-            detail={
-              etat.par === "fichier"
-                ? "Ce fichier a été modifié, ou n'a pas été émis par Eterna. Ne vous y fiez pas."
-                : "Eterna n'a émis aucun document avec ce code. Vérifiez la saisie, sinon ne vous y fiez pas."
-            }
+            titre={t("non_authentique")}
+            detail={etat.par === "fichier" ? t("non_authentique_fichier") : t("non_authentique_code")}
             controle={etat}
           />
         )}
         {etat.etat === "trouve" && <Resultat document={etat.document} controle={etat} />}
         {(etat.etat === "erreur" || etat.etat === "inconnu" || etat.etat === "trouve") && (
           <Bouton variante="secondaire" className="mt-6" onClick={recommencer}>
-            Vérifier un autre document
+            {t("autre_document")}
           </Bouton>
         )}
       </div>
@@ -147,6 +145,7 @@ export function PageVerifierClient() {
 }
 
 function ZoneFichier({ choisir }: { choisir: (fichier: File) => void }) {
+  const t = useTranslations("verifier");
   const champ = useRef<HTMLInputElement>(null);
   const [survol, setSurvol] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -154,7 +153,7 @@ function ZoneFichier({ choisir }: { choisir: (fichier: File) => void }) {
   function recevoir(fichier?: File) {
     if (!fichier) return;
     if (fichier.type !== "application/pdf" && !fichier.name.toLowerCase().endsWith(".pdf")) {
-      setRefus(`« ${fichier.name} » n'est pas un PDF. Choisissez le fichier PDF de la fiche.`);
+      setRefus(t("pas_un_pdf", { nom: fichier.name }));
       return;
     }
     setRefus(null);
@@ -182,12 +181,12 @@ function ZoneFichier({ choisir }: { choisir: (fichier: File) => void }) {
       <span className="grid size-14 place-items-center rounded-full bg-sureleve">
         <FileSearch aria-hidden="true" className="size-7 text-encre" strokeWidth={1.75} />
       </span>
-      <p className="text-h3 font-semibold text-encre">Glissez le PDF ici</p>
+      <p className="text-h3 font-semibold text-encre">{t("glissez")}</p>
       <input
         ref={champ}
         type="file"
         accept=".pdf,application/pdf"
-        aria-label="Fichier PDF à contrôler"
+        aria-label={t("fichier_aria")}
         tabIndex={-1}
         className="sr-only"
         onChange={(e) => {
@@ -195,10 +194,8 @@ function ZoneFichier({ choisir }: { choisir: (fichier: File) => void }) {
           e.target.value = "";
         }}
       />
-      <Bouton onClick={() => champ.current?.click()}>Choisir un fichier PDF</Bouton>
-      <p className="text-petit text-secondaire">
-        Le contrôle le plus sûr. Le fichier reste sur votre appareil : il n&apos;est pas envoyé.
-      </p>
+      <Bouton onClick={() => champ.current?.click()}>{t("choisir_pdf")}</Bouton>
+      <p className="text-petit text-secondaire">{t("plus_sur")}</p>
       {refus && (
         <p role="alert" className="text-petit text-erreur">
           {refus}
@@ -223,11 +220,12 @@ function Verdict({
   controle: Controle;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations("verifier");
   const titreRef = useRef<HTMLHeadingElement>(null);
   // Le formulaire disparaît : le focus va au verdict, qui est alors lu à voix haute.
   useEffect(() => titreRef.current?.focus(), []);
   return (
-    <section aria-label="Résultat de la vérification" className="rounded-xl border border-bordure bg-surface p-6 sm:p-8">
+    <section aria-label={t("resultat")} className="rounded-xl border border-bordure bg-surface p-6 sm:p-8">
       <div className="flex items-start gap-4">
         <Icone aria-hidden="true" className={cx("size-10 shrink-0", couleur)} strokeWidth={1.75} />
         <div className="min-w-0">
@@ -236,7 +234,7 @@ function Verdict({
           </h2>
           <p className="mt-2 text-corps text-encre">{detail}</p>
           <p className="mt-2 font-narrow text-meta break-all text-secondaire">
-            {controle.par === "fichier" ? "Fichier contrôlé" : "Code contrôlé"} : {controle.nom}
+            {controle.par === "fichier" ? t("fichier_controle", { nom: controle.nom }) : t("code_controle", { nom: controle.nom })}
           </p>
         </div>
       </div>
@@ -246,14 +244,16 @@ function Verdict({
 }
 
 function Resultat({ document, controle }: { document: Document; controle: Controle }) {
-  const date = new Date(document.emis_le).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  const t = useTranslations("verifier");
+  const f = useFormats();
+  const date = f.date(document.emis_le, { dateStyle: "long", timeStyle: "short" });
   if (!document.valable) {
     return (
       <Verdict
         icone={CircleAlert}
         couleur="text-encre"
-        titre="Document plus valable"
-        detail={`Eterna l'a émis le ${date}, mais la fiche a été retirée ou la séquence n'est plus disponible.`}
+        titre={t("plus_valable")}
+        detail={t("plus_valable_detail", { date })}
         controle={controle}
       />
     );
@@ -263,26 +263,22 @@ function Resultat({ document, controle }: { document: Document; controle: Contro
     <Verdict
       icone={parFichier ? CircleCheck : CircleAlert}
       couleur={parFichier ? "text-succes" : "text-encre"}
-      titre={parFichier ? "Fichier authentique et intact" : "Code émis par Eterna"}
-      detail={
-        parFichier
-          ? "C'est exactement le fichier émis par Eterna."
-          : "Le code seul ne suffit pas : comparez le contenu ci-dessous, mot à mot, à votre document."
-      }
+      titre={parFichier ? t("authentique") : t("code_emis")}
+      detail={parFichier ? t("authentique_detail") : t("code_emis_detail")}
       controle={controle}
     >
       <div className="mt-6 border-t border-bordure pt-5">
-        <h3 className="text-corps font-semibold text-encre">« {document.sequence} »</h3>
-        <p className="mt-1 font-narrow text-meta text-secondaire">
-          {document.code}, émis le {date}
-        </p>
+        <h3 className="text-corps font-semibold text-encre">{t("citation", { texte: document.sequence ?? "" })}</h3>
+        <p className="mt-1 font-narrow text-meta text-secondaire">{t("emis_le", { code: document.code, date })}</p>
         <ol className="mt-4 flex flex-col gap-4">
           {document.affirmations?.map((a) => (
             <li key={a.source}>
-              <p className="text-corps text-encre">{a.texte}</p>
+              {/* Phrase recopiée de Wikipédia en français (règle 7) : jamais traduite. */}
+              <p lang="fr" className="text-corps text-encre">{a.texte}</p>
               <p className="mt-1 text-petit text-secondaire">
-                {a.debut_s === undefined ? "Cité" : `Cité à ${formaterTimecode(a.debut_s)}`} : « <bdi>{a.citation}</bdi> ».
-                Wikipédia, « {document.sources?.find((s) => s.id === a.source)?.titre} ».
+                {a.debut_s === undefined ? t("cite") : t("cite_a", { temps: formaterTimecode(a.debut_s) })}{" "}
+                <bdi>{t("citation", { texte: a.citation })}</bdi>.{" "}
+                {t("wikipedia", { titre: document.sources?.find((s) => s.id === a.source)?.titre ?? "" })}.
               </p>
             </li>
           ))}

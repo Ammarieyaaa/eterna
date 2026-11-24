@@ -1,7 +1,10 @@
 /**
- * Licences (B4, B6) : types de l'API et formats d'affichage.
+ * Licences (B4, B6) : types de l'API et textes d'affichage (`useTextesLicence`).
  * Règle 11 : le partage 70 % / 30 % est calculé par l'API, jamais dans le navigateur.
  */
+
+import { useTranslations } from "next-intl";
+import { useFormats } from "./formats";
 
 export type Usage = "documentaire" | "education" | "reseaux";
 
@@ -48,72 +51,74 @@ export type Facture = {
   emise_le: string;
 };
 
-/** « 18 nov. 2026 ». */
-export function dateCourte(iso: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(iso),
-  );
+/** Les trois usages de la maquette B4, dans l'ordre. Leurs textes : `useTextesLicence()`. */
+export const USAGES_LICENCE: readonly Usage[] = ["documentaire", "education", "reseaux"];
+
+/** Un usage connu, sinon null (une valeur venue de l'adresse ou de l'API n'est jamais affichée telle quelle). */
+export function usageConnu(valeur: string | null | undefined): Usage | null {
+  return (USAGES_LICENCE as readonly string[]).includes(valeur ?? "") ? (valeur as Usage) : null;
 }
 
-export const LIBELLES_USAGE: Record<string, string> = {
-  documentaire: "Documentaire",
-  reseaux: "Réseaux sociaux",
-  education: "Éducation",
-};
-
-/** Les trois usages de la maquette B4, dans l'ordre. */
-export const USAGES_LICENCE: Array<{ usage: Usage; libelle: string; aide: string; avantages: string[] }> = [
-  {
-    usage: "documentaire",
-    libelle: "Documentaire",
-    aide: "En salle, à la télévision ou en ligne",
-    avantages: ["Diffusion en salle, à la télévision et en ligne"],
-  },
-  {
-    usage: "education",
-    libelle: "Éducation et recherche",
-    aide: "En classe, en conférence ou pour une recherche",
-    avantages: ["Utilisation en classe, en conférence ou pour une recherche", "Sur justificatif, vérifié par l'équipe"],
-  },
-  {
-    usage: "reseaux",
-    libelle: "Réseaux sociaux",
-    aide: "Une publication sur vos réseaux",
-    avantages: ["Une publication sur vos réseaux sociaux"],
-  },
-];
-
-/** Ce que comprend toute licence (B4), en plus de la ligne propre à l'usage et de la durée. */
-export const AVANTAGES_COMMUNS = ["La vidéo en haute qualité et ses sous-titres", "Une attestation à présenter aux diffuseurs"];
-
-/** Durée lisible entre deux dates ISO : « 2 ans », « 1 an » ; null si pas de fin. */
-export function dureeLicence(debut: string, fin: string | null): string | null {
+/** Durée entre deux dates ISO, en années (arrondies) ou, sous un an, en mois ; null si pas de fin. */
+export function dureeLicence(debut: string, fin: string | null): { ans: number } | { mois: number } | null {
   if (!fin) return null;
   const jours = (new Date(fin).getTime() - new Date(debut).getTime()) / 86_400_000;
   const ans = Math.round(jours / 365);
-  if (ans >= 1) return `${ans} an${ans > 1 ? "s" : ""}`;
-  const mois = Math.max(1, Math.round(jours / 30));
-  return `${mois} mois`;
-}
-
-/** « 18 novembre 2028 ». */
-export function dateLongue(iso: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(iso),
-  );
+  if (ans >= 1) return { ans };
+  return { mois: Math.max(1, Math.round(jours / 30)) };
 }
 
 /** « monde entier » → « Monde entier ». */
 export function majuscule(texte: string): string {
-  return texte ? texte[0]!.toLocaleUpperCase("fr") + texte.slice(1) : texte;
+  return texte ? texte[0]!.toLocaleUpperCase() + texte.slice(1) : texte;
 }
 
-/** Usage → complément de la phrase de B6 (« dans un documentaire »). */
-export const USAGE_PHRASE: Record<Usage, string> = {
-  documentaire: "dans un documentaire",
-  reseaux: "sur vos réseaux sociaux",
-  education: "en classe ou pour une recherche",
-};
+/**
+ * Textes des licences dans la langue active (espace « licences » des traductions) :
+ * libellé, aide et avantages de chaque usage (B4), durée, phrase de B6, date et heure.
+ */
+export function useTextesLicence() {
+  const t = useTranslations("licences");
+  const f = useFormats();
+  return {
+    libelle: (u: Usage) => t(`usages.${u}.libelle`),
+    /** Libellé court (« Éducation »), pour les listes et tableaux. */
+    libelleCourt: (u: Usage) => t(`usages.${u}.court`),
+    aide: (u: Usage) => t(`usages.${u}.aide`),
+    avantages: (u: Usage) => t.raw(`usages.${u}.avantages`) as string[],
+    avantagesCommuns: () => t.raw("avantages_communs") as string[],
+    /** Complément de la phrase de B6 (« dans un documentaire »). */
+    phrase: (u: Usage) => t(`usages.${u}.phrase`),
+    /** « 2 ans », « 6 mois » ; null si la licence n'a pas de fin. */
+    duree(debut: string, fin: string | null): string | null {
+      const d = dureeLicence(debut, fin);
+      if (!d) return null;
+      return "ans" in d ? t("duree_ans", { ans: d.ans }) : t("duree_mois", { mois: d.mois });
+    },
+    /** « Le 17 novembre 2026 à 23 h 05 » (heure UTC, comme l'attestation). */
+    dateHeure(iso: string): string {
+      const d = new Date(iso);
+      return t("le_a", {
+        date: f.dateLongue(iso),
+        heures: String(d.getUTCHours()).padStart(2, "0"),
+        minutes: String(d.getUTCMinutes()).padStart(2, "0"),
+      });
+    },
+  };
+}
+
+/**
+ * Statuts proposés dans la demande éducation (B4) : la valeur française est enregistrée telle
+ * quelle par l'API ; l'affichage passe par « licence.statuts.<clé> ».
+ */
+export const STATUTS_EDUCATION = [
+  { cle: "enseignant", valeur: "Enseignant ou enseignante" },
+  { cle: "etudiant", valeur: "Étudiant ou étudiante" },
+  { cle: "chercheur", valeur: "Chercheur ou chercheuse" },
+  { cle: "bibliothecaire", valeur: "Bibliothécaire ou documentaliste" },
+  { cle: "mediateur", valeur: "Médiateur ou médiatrice culturelle" },
+  { cle: "association", valeur: "Association éducative" },
+] as const;
 
 export type DecisionEducation = "en_attente" | "acceptee" | "refusee";
 
@@ -132,17 +137,5 @@ export type DemandeEducation = {
   licence_id?: string | null;
 };
 
-/** Formate une date ISO en « Le 17 novembre 2026 à 23 h 05 ». */
-export function formaterDateHeure(iso: string): string {
-  const d = new Date(iso);
-  const dateStr = new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(d);
-  const heures = String(d.getUTCHours()).padStart(2, "0");
-  const minutes = String(d.getUTCMinutes()).padStart(2, "0");
-  return `Le ${dateStr} à ${heures} h ${minutes}`;
-}
+
 

@@ -12,23 +12,12 @@ import { cx } from "@/lib/classes";
  * vendues (crédits : docs/credits-photos-accueil.md).
  */
 const EXEMPLES = [
-  {
-    photo: "hanoi-marche-riz",
-    phrase: "des paniers de riz sur un marché de Hanoï",
-    grande: true,
-  },
-  { photo: "alger-port", phrase: "des passagers qui débarquent à Alger" },
-  { photo: "tunis-bab-souika", phrase: "la place Bab Souika à Tunis" },
-  { photo: "montreal-prince-arthur", phrase: "une rue de Montréal vers 1910" },
-  {
-    photo: "annaba-marchands",
-    phrase: "des marchands de pain sur une place d'Annaba",
-  },
-  {
-    photo: "tunisie-caravane",
-    phrase: "une caravane de chameaux le long d'une avenue",
-    large: true,
-  },
+  { photo: "hanoi-marche-riz", cle: "hanoi", grande: true },
+  { photo: "alger-port", cle: "alger" },
+  { photo: "tunis-bab-souika", cle: "tunis" },
+  { photo: "montreal-prince-arthur", cle: "montreal" },
+  { photo: "annaba-marchands", cle: "annaba" },
+  { photo: "tunisie-caravane", cle: "caravane", large: true },
 ] as const;
 
 export function DecrivezUneScene() {
@@ -48,7 +37,9 @@ export function DecrivezUneScene() {
       </div>
 
       <ul className="mt-12 grid auto-rows-[240px] gap-4 sm:grid-cols-2 sm:auto-rows-[260px] lg:grid-cols-4">
-        {EXEMPLES.map((e) => (
+        {EXEMPLES.map((e) => {
+          const phrase = t(`scenes.${e.cle}`);
+          return (
           <li
             key={e.photo}
             className={cx(
@@ -58,8 +49,8 @@ export function DecrivezUneScene() {
             )}
           >
             <Link
-              href={`/recherche?${new URLSearchParams({ q: e.phrase })}`}
-              aria-label={`Chercher « ${e.phrase} »`}
+              href={`/recherche?${new URLSearchParams({ q: phrase })}`}
+              aria-label={t("chercher_phrase", { phrase })}
               className="carte-explorer group relative block size-full overflow-hidden rounded-xl bg-ecran"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe, déjà optimisée */}
@@ -76,14 +67,14 @@ export function DecrivezUneScene() {
               {/* La barre de recherche telle qu'on la tape, posée sur l'image. */}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-3 flex items-center gap-2.5 rounded-[24px] bg-[#fafafa] py-1.5 pr-1.5 pl-4 text-[#1f1415] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:-translate-y-0.5 sm:inset-x-4 sm:bottom-4"
+                className="absolute inset-x-3 bottom-3 flex items-center gap-2.5 rounded-[24px] bg-[#fafafa] py-1.5 pe-1.5 ps-4 text-[#1f1415] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:-translate-y-0.5 sm:inset-x-4 sm:bottom-4"
               >
                 <Search
                   className="size-4 shrink-0 text-[#4f4546]"
                   strokeWidth={1.75}
                 />
                 <span className="line-clamp-2 min-w-0 flex-1 text-petit leading-[18px]">
-                  {e.phrase}
+                  {phrase}
                 </span>
                 <span className="shrink-0 rounded-full bg-[#7d0c14] px-3 py-1.5 text-[13px] font-medium text-[#fff]">
                   {t("chercher")}
@@ -91,7 +82,8 @@ export function DecrivezUneScene() {
               </span>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

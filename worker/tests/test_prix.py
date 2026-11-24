@@ -164,6 +164,19 @@ class TestProposerPrix:
         assert prop.fourchette_haute_millimes % 1_000 == 0
         assert prop.prix_reseaux_millimes % 1_000 == 0
 
+    def test_elements_de_la_raison(self):
+        """Les éléments bruts accompagnent la phrase, pour l'écrire dans chaque langue."""
+        prop = proposer_prix(_sequence(duree_secondes=20, annee_tournage=1955), 7)
+        assert prop.elements == {
+            "duree_s": 20,
+            "taille": "courte",
+            "decennie": 1950,
+            "epoque": "tres_ancienne",
+            "proches": 7,
+            "concurrence": "forte",
+        }
+        assert proposer_prix(_sequence(duree_secondes=45, annee_tournage=None), 0).elements["epoque"] == "inconnue"
+
     def test_raison_non_vide(self):
         seq = _sequence()
         prop = proposer_prix(seq, 0)

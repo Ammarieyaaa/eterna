@@ -8,7 +8,7 @@ import type { Utilisateur } from "@/lib/utilisateur";
 import { CompteOval } from "./CompteOval";
 import { seDeconnecter } from "./deconnexion";
 
-type EntreeMenu = { libelleKey: string; href: string };
+type EntreeMenu = { libelleKey: "mes_licences" | "mes_demandes" | "mes_factures" | "mes_favoris" | "parametres_compte" | "espace_archiveur" | "mes_archives" | "revenus" | "parametres" | "espace_equipe" | "journal"; href: string };
 
 /** Créateur : chaque entrée ouvre l'onglet correspondant de « Mon espace ». */
 export const ENTREES_MENU_COMPTE_KEYS: EntreeMenu[] = [
@@ -34,30 +34,7 @@ export const ENTREES_PAR_ROLE_KEYS: Record<Utilisateur["role"], EntreeMenu[]> = 
   ],
 };
 
-// Compatibilité avec les tests existants qui référencent ENTREES_MENU_COMPTE
-export const ENTREES_MENU_COMPTE = [
-  { libelle: "Mes licences", href: "/mon-espace?onglet=licences" },
-  { libelle: "Mes demandes", href: "/mon-espace?onglet=demandes" },
-  { libelle: "Mes factures", href: "/mon-espace?onglet=factures" },
-  { libelle: "Mes favoris", href: "/mon-espace?onglet=favoris" },
-  { libelle: "Paramètres du compte", href: "/compte/parametres" },
-] as const;
-
-export const ENTREES_PAR_ROLE: Record<Utilisateur["role"], ReadonlyArray<{ libelle: string; href: string }>> = {
-  createur: ENTREES_MENU_COMPTE,
-  archiveur: [
-    { libelle: "Espace archiveur", href: "/archiveur" },
-    { libelle: "Mes archives", href: "/archiveur/archives" },
-    { libelle: "Revenus", href: "/archiveur/revenus" },
-    { libelle: "Paramètres", href: "/archiveur/parametres" },
-  ],
-  admin: [
-    { libelle: "Espace équipe Eterna", href: "/admin" },
-    { libelle: "Journal", href: "/admin/journal" },
-  ],
-};
-
-const classesEntree = "flex w-full rounded-lg px-3 py-2.5 text-left text-corps text-encre hover:bg-surface focus-visible:bg-surface";
+const classesEntree = "flex w-full rounded-lg px-3 py-2.5 text-start text-corps text-encre hover:bg-surface focus-visible:bg-surface";
 
 type Props = {
   utilisateur: Utilisateur;
@@ -127,7 +104,7 @@ export function MenuCompte({ utilisateur, libelle }: Props) {
         onClick={() => setOuvert((valeur) => !valeur)}
         // Contour permanent autour de l'icône et du nom : on voit tout de suite que c'est un bouton.
         className={cx(
-          "flex items-center gap-2.5 rounded-full border border-bordure-forte bg-surface p-1 text-corps font-medium text-encre transition-colors hover:bg-sureleve sm:pr-3.5",
+          "flex items-center gap-2.5 rounded-full border border-bordure-forte bg-surface p-1 text-corps font-medium text-encre transition-colors hover:bg-sureleve sm:pe-3.5",
           ouvert && "bg-sureleve",
         )}
       >
@@ -140,9 +117,9 @@ export function MenuCompte({ utilisateur, libelle }: Props) {
           ref={menu}
           id={idMenu}
           role="menu"
-          aria-label="Mon compte"
+          aria-label={t("aria")}
           onKeyDown={auClavier}
-          className="absolute top-[calc(100%+10px)] right-0 z-30 flex w-[280px] flex-col gap-0.5 rounded-xl border border-bordure bg-fond p-2 shadow-menu"
+          className="absolute top-[calc(100%+10px)] end-0 z-30 flex w-[280px] flex-col gap-0.5 rounded-xl border border-bordure bg-fond p-2 shadow-menu"
         >
           <div className="flex flex-col gap-0.5 px-3 py-2.5">
             <p className="text-corps font-medium text-encre">{utilisateur.nom}</p>
@@ -151,7 +128,7 @@ export function MenuCompte({ utilisateur, libelle }: Props) {
           <div role="separator" className="h-px bg-bordure" />
           {entrees.map((entree) => (
             <Link key={entree.href} href={entree.href} role="menuitem" tabIndex={-1} className={classesEntree} onClick={() => setOuvert(false)}>
-              {t(entree.libelleKey as keyof typeof t)}
+              {t(entree.libelleKey)}
             </Link>
           ))}
           <div role="separator" className="h-px bg-bordure" />

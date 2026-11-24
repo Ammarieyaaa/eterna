@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { lireSession } from "@/lib/session";
 import { PageLicenceClient } from "./PageLicenceClient";
 
-export const metadata: Metadata = { title: "Choisir votre licence" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("choisir_licence.titre") };
+}
 
 /** B4 · Choisir une licence (maquette docs/maquettes/B4.jpg). Ouvert à tous ; connexion demandée au moment de continuer. */
 export default async function Licence({

@@ -1,12 +1,10 @@
 /** C12 · Page Revenus de l'archiveur : indicateurs, tableau des licences, transparence 70/30, export CSV. */
 
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  formaterDateCourte,
-  formaterMontantDT,
-  genererCsvRevenus,
+  useTextesRevenus,
   type LigneRevenu,
   type RevenusArchiveur,
 } from "@/lib/revenus";
@@ -187,10 +185,13 @@ describe("C12 · Revenus de l'archiveur", () => {
   });
 
   it("valide les utilitaires de formatage et d'export CSV", () => {
+    const { montant: formaterMontantDT, dateCourte: formaterDateCourte, csv: genererCsvRevenus } = renderHook(() =>
+      useTextesRevenus(),
+    ).result.current;
     expect(formaterMontantDT(90000)).toBe("90 DT");
     expect(formaterMontantDT(0)).toBe("Gratuit");
     expect(formaterMontantDT(0, false)).toBe("0 DT");
-    expect(formaterMontantDT(63500)).toBe("63,5 DT");
+    expect(formaterMontantDT(63500)).toBe("63,500 DT");
 
     expect(formaterDateCourte("2026-11-18T10:00:00Z")).toBe("18 nov.");
     expect(formaterDateCourte("2026-01-05T10:00:00Z")).toBe("5 janv.");
@@ -209,7 +210,7 @@ describe("C12 · Revenus de l'archiveur", () => {
       },
     ];
     const csv = genererCsvRevenus(lignes);
-    expect(csv.startsWith("\uFEFFDate;Séquence;Usage;Prix (DT);Votre part (DT);Part Eterna (DT)")).toBe(true);
+    expect(csv.startsWith("\uFEFFDate;Séquence;Usage;Prix;Votre part;Part Eterna")).toBe(true);
     expect(csv).toContain('18 nov.;"Mariage ""traditionnel""";Documentaire;90 DT;63 DT;27 DT');
   });
 });

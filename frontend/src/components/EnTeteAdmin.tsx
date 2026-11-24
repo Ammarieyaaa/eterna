@@ -19,7 +19,7 @@ export function EnTeteAdmin({ utilisateur, className }: { utilisateur: Utilisate
   return (
     <header className={cx("border-b border-bordure bg-fond lg:col-start-2 lg:row-start-1", className)}>
       <div className="flex h-[72px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-12">
-        <Logo href="/admin" libelle="Eterna, tableau de bord de l'équipe" className="lg:hidden" />
+        <Logo href="/admin" libelle={t("logo_equipe")} className="lg:hidden" />
         <div className="flex-1" />
         <Link href="/" className="hidden whitespace-nowrap rounded-sm text-corps font-medium text-encre hover:underline sm:inline">
           {t("voir_site")}
@@ -30,7 +30,7 @@ export function EnTeteAdmin({ utilisateur, className }: { utilisateur: Utilisate
           {t("se_deconnecter")}
         </button>
         {/* Même contour permanent que le bouton de compte du site et de l'espace archiveur. */}
-        <span className="flex items-center gap-2.5 rounded-full border border-bordure-forte bg-surface p-1 sm:pr-3.5">
+        <span className="flex items-center gap-2.5 rounded-full border border-bordure-forte bg-surface p-1 sm:pe-3.5">
           <CompteOval />
           <span className="hidden text-corps font-medium text-encre sm:inline">{utilisateur.nom}</span>
         </span>

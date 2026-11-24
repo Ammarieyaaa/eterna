@@ -49,7 +49,7 @@ describe("B10 · Paramètres du compte", () => {
       expect(await screen.findByRole("heading", { name: titre })).toBeInTheDocument();
     }
     expect(screen.getByText("nadia@exemple.org")).toBeInTheDocument();
-    expect(screen.getByText(/Aucune : le paiement est simulé/)).toBeInTheDocument();
+    expect(screen.getByText(/Eterna ne garde aucune donnée bancaire/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir mes factures" })).toHaveAttribute("href", "/mon-espace?onglet=factures");
   });
 

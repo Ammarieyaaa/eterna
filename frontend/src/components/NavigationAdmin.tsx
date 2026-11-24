@@ -1,4 +1,5 @@
 import { Coins, FileCheck, Flag, LayoutGrid, NotebookText, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 import { Logo } from "./Logo";
 import { ElementNavigation } from "./ElementNavigation";
@@ -22,13 +23,14 @@ type Props = {
  * seulement les rubriques, avec ce qui attend une décision. Le compte est dans l'en-tête.
  */
 export function NavigationAdmin({ compteurs = {}, className }: Props) {
+  const t = useTranslations("navigation_admin");
   const entrees = [
-    { libelle: "Tableau de bord", href: "/admin", icone: <LayoutGrid {...ICONE} />, exact: true },
-    { libelle: "Éducation", href: "/admin/education", icone: <FileCheck {...ICONE} />, compteur: compteurs.education || undefined },
-    { libelle: "Archiveurs", href: "/admin/archiveurs", icone: <User {...ICONE} />, compteur: compteurs.archiveurs || undefined },
-    { libelle: "Signalements", href: "/admin/signalements", icone: <Flag {...ICONE} />, compteur: compteurs.signalements || undefined },
-    { libelle: "Finances", href: "/admin/finances", icone: <Coins {...ICONE} /> },
-    { libelle: "Journal", href: "/admin/journal", icone: <NotebookText {...ICONE} /> },
+    { libelle: t("tableau_de_bord"), href: "/admin", icone: <LayoutGrid {...ICONE} />, exact: true },
+    { libelle: t("education"), href: "/admin/education", icone: <FileCheck {...ICONE} />, compteur: compteurs.education || undefined },
+    { libelle: t("archiveurs"), href: "/admin/archiveurs", icone: <User {...ICONE} />, compteur: compteurs.archiveurs || undefined },
+    { libelle: t("signalements"), href: "/admin/signalements", icone: <Flag {...ICONE} />, compteur: compteurs.signalements || undefined },
+    { libelle: t("finances"), href: "/admin/finances", icone: <Coins {...ICONE} /> },
+    { libelle: t("journal"), href: "/admin/journal", icone: <NotebookText {...ICONE} /> },
   ];
   return (
     <aside
@@ -38,9 +40,9 @@ export function NavigationAdmin({ compteurs = {}, className }: Props) {
       )}
     >
       <div className="hidden h-[72px] shrink-0 items-center px-7 lg:flex">
-        <Logo href="/admin" libelle="Eterna, tableau de bord" />
+        <Logo href="/admin" libelle={t("logo")} />
       </div>
-      <nav aria-label="Administration" className="px-4 py-2 lg:py-3">
+      <nav aria-label={t("aria")} className="px-4 py-2 lg:py-3">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {entrees.map((entree) => (
             <ElementNavigation key={entree.href} {...entree} styleCompteur="pastille" styleActif="carte" />

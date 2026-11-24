@@ -1,35 +1,48 @@
 /**
- * Configuration de l'internationalisation (PX-02).
+ * Configuration de l'internationalisation (PX-02, PX-02b).
  *
- * Langues disponibles :
- * - français (fr, défaut)
- * - arabe (ar, RTL)
- * - anglais (en)
- * - derja tunisienne (derja, RTL)
- * - créole haïtien (ht)
- * - wolof (wo)
+ * Trois langues complètes : français (défaut, langue de travail du projet), arabe (de
+ * droite à gauche) et anglais. La derja, le créole haïtien et le wolof attendent la
+ * relecture de locuteurs : leurs fichiers sont dans `messages/a-relire/`, hors du site.
  *
- * La langue est stockée dans le cookie « eterna-langue » et lue
- * côté serveur par le layout et côté client via useLocale.
+ * La langue est gardée dans le cookie « eterna-langue », lue par le serveur
+ * (`locale.server.ts`) et transmise aux composants par next-intl (`useLocale`).
  */
 
-export const LOCALES = ["fr", "ar", "en", "derja", "ht", "wo"] as const;
+export const LOCALES = ["fr", "ar", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const LOCALE_DEFAUT: Locale = "fr";
 
-/** Sens de lecture droite-à-gauche : arabe et derja tunisienne. */
-export const RTL_LOCALES: Set<Locale> = new Set(["ar", "derja"]);
+/** Sens de lecture de droite à gauche : l'arabe. */
+export const RTL_LOCALES: ReadonlySet<Locale> = new Set<Locale>(["ar"]);
 
 export const NOM_COOKIE_LANGUE = "eterna-langue";
 
-/** Retourne true si la locale est RTL. */
+/** Le nom de chaque langue, écrit dans cette langue (sélecteur). */
+export const NOMS_LANGUES: Record<Locale, string> = {
+  fr: "Français",
+  ar: "العربية",
+  en: "English",
+};
+
+/**
+ * Locale des formats de date et de nombre. L'arabe de Tunisie écrit les chiffres en
+ * chiffres latins (0-9), comme les prix en dinars affichés partout ailleurs.
+ */
+export const LOCALE_INTL: Record<Locale, string> = {
+  fr: "fr-FR",
+  ar: "ar-TN",
+  en: "en-GB",
+};
+
+/** Vrai si la langue s'écrit de droite à gauche. */
 export function estRTL(locale: Locale): boolean {
   return RTL_LOCALES.has(locale);
 }
 
-/** Valide et retourne une locale ; retourne la locale par défaut si invalide. */
+/** Une langue connue, sinon le français (ancien cookie « derja », valeur inventée…). */
 export function normaliserLocale(valeur: string | null | undefined): Locale {
-  if (valeur && LOCALES.includes(valeur as Locale)) return valeur as Locale;
+  if (valeur && (LOCALES as readonly string[]).includes(valeur)) return valeur as Locale;
   return LOCALE_DEFAUT;
 }

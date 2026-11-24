@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { CorpsDocument, DateMiseAJour } from "@/components/DocumentLegal";
@@ -30,10 +31,11 @@ function BlocConditions() {
  * La confidentialité est un document séparé : /confidentialite.
  */
 export function PageConditionsClient() {
+  const t = useTranslations("documents_legaux");
   return (
     <div className="mx-auto max-w-[860px] px-6 py-16 lg:px-8">
       <header className="mb-10">
-        <h1 className="text-h1 font-semibold text-encre">Conditions d&apos;utilisation</h1>
+        <h1 className="text-h1 font-semibold text-encre">{t("titres.conditions")}</h1>
         <div className="mt-2">
           <DateMiseAJour />
         </div>

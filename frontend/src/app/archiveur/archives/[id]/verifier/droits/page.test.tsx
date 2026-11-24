@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/archiveur/archives/a1/verifier/droits",
 }));
 
+import fr from "../../../../../../../messages/fr.json";
 import { bloquee, PageDroitsClient, TOUJOURS_INTERDIT } from "./PageDroitsClient";
 
 const ETAPES = [
@@ -76,7 +77,7 @@ describe("C8 · droits et accords", () => {
     expect(screen.getByText("Amel Haddad")).toBeInTheDocument();
     expect(screen.getByText("La séquence 2 restera bloquée tant qu'un accord manque.")).toBeInTheDocument();
     expect(screen.queryByText(/La séquence 1 restera bloquée/)).not.toBeInTheDocument();
-    for (const t of TOUJOURS_INTERDIT) expect(screen.getByText(t)).toBeInTheDocument();
+    for (const cle of TOUJOURS_INTERDIT) expect(screen.getByText(fr.verifier_droits.interdit[cle])).toBeInTheDocument();
     expect(screen.getByText("1 séquence publiable, 1 bloquée")).toBeInTheDocument();
   });
 

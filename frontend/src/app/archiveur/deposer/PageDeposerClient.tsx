@@ -11,8 +11,9 @@ import { CaseACocher } from "@/components/CaseACocher";
 import { Champ, classesSaisie } from "@/components/Champ";
 import { ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
+import { useFormats } from "@/lib/formats";
 import {
-  dureeLisible,
+  codesLangues as codesDe,
   envoyerDepot,
   OPTIONS_PAR_DEFAUT,
   TAILLE_MAX_OCTETS,
@@ -20,7 +21,7 @@ import {
   type OptionsIA,
 } from "@/lib/depot";
 import { MentionIA } from "@/components/MentionIA";
-import { MENTIONS } from "@/lib/transparence";
+import { useMentions } from "@/lib/transparence";
 
 type Envoi =
   | { etat: "repos" }
@@ -55,6 +56,10 @@ const LANGUES_SOUS_TITRES = ["français", "arabe", "anglais", "espagnol", "wolof
 
 export function PageDeposerClient() {
   const t = useTranslations("deposer");
+  const f = useFormats();
+  const mentions = useMentions();
+  // Les options gardent leur nom français (valeur envoyée à l'API) ; l'affichage est traduit.
+  const nomLangue = (nom: string) => f.langue(codesDe(nom)[0] ?? nom) ?? nom;
   const router = useRouter();
   const idFichier = useId();
   const champFichier = useRef<HTMLInputElement>(null);
@@ -88,11 +93,11 @@ export function PageDeposerClient() {
   function choisir(f: File | undefined) {
     if (!f) return;
     if (!f.type.startsWith("video/") && !f.type.startsWith("audio/")) {
-      setEnvoi({ etat: "erreur", message: "Ce fichier n'est ni une vidéo ni un audio.", surFichier: true });
+      setEnvoi({ etat: "erreur", message: t("pas_video"), surFichier: true });
       return;
     }
     if (f.size > TAILLE_MAX_OCTETS) {
-      setEnvoi({ etat: "erreur", message: "Ce fichier dépasse 4 Go.", surFichier: true });
+      setEnvoi({ etat: "erreur", message: t("trop_gros"), surFichier: true });
       return;
     }
     setEnvoi({ etat: "repos" });
@@ -130,7 +135,7 @@ export function PageDeposerClient() {
       router.push(`/archiveur/archives/${archive.id}/preparation`);
     } catch (erreur) {
       const surFichier = erreur instanceof ErreurApi && erreur.code === "invalide";
-      const message = erreur instanceof Error ? erreur.message : "L'envoi a échoué.";
+      const message = erreur instanceof Error ? erreur.message : t("echec_envoi");
       setEnvoi({ etat: "erreur", message, surFichier });
     }
   }
@@ -166,9 +171,9 @@ export function PageDeposerClient() {
             )}
           >
             {apercuLocal && fichier?.type.startsWith("video/") ? (
-              <video src={apercuLocal} controls preload="metadata" aria-label={`Aperçu de ${fichier.name}`} className="aspect-video w-full rounded-lg bg-encre object-contain" />
+              <video src={apercuLocal} controls preload="metadata" aria-label={t("apercu_de", { nom: fichier.name })} className="aspect-video w-full rounded-lg bg-encre object-contain" />
             ) : apercuLocal && fichier?.type.startsWith("audio/") ? (
-              <audio src={apercuLocal} controls aria-label={`Écoute de ${fichier.name}`} className="w-full" />
+              <audio src={apercuLocal} controls aria-label={t("ecoute_de", { nom: fichier.name })} className="w-full" />
             ) : (
               <>
                 <Upload aria-hidden="true" className="size-6 text-encre" strokeWidth={1.75} />
@@ -203,12 +208,12 @@ export function PageDeposerClient() {
               <Film aria-hidden="true" className="size-5 shrink-0 text-secondaire" strokeWidth={1.75} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-corps font-medium text-encre">
-                  {fichier.name}
-                  {duree !== null && `, ${dureeLisible(duree)}`}
+                  <span dir="auto">{fichier.name}</span>
+                  {duree !== null && `${t("separateur")}${f.dureeLongue(duree)}`}
                 </p>
                 <p className="text-petit text-secondaire">{t("original_garde")}</p>
               </div>
-              <CircleCheck aria-label="Fichier prêt" className="size-5 shrink-0 text-succes" strokeWidth={1.75} />
+              <CircleCheck aria-label={t("fichier_pret")} className="size-5 shrink-0 text-succes" strokeWidth={1.75} />
             </div>
           )}
           {erreurFichier && (
@@ -219,15 +224,23 @@ export function PageDeposerClient() {
 
           <h2 className="mt-4 text-h3 font-semibold">{t("titre_informations")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Champ libelle={t("champ_titre")} value={titre} onChange={(e) => setTitre(e.target.value)} required />
+            <Champ libelle={t("champ_titre")} dir="auto" value={titre} onChange={(e) => setTitre(e.target.value)} required />
             <Champ
               libelle={t("champ_annee")}
               inputMode="numeric"
+              dir="ltr"
               value={annee}
               onChange={(e) => setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4))}
             />
-            <Champ libelle={t("champ_lieu")} value={lieu} onChange={(e) => setLieu(e.target.value)} />
-            <ChoixLangues libelle={t("champ_langues")} options={LANGUES_PARLEES} valeur={langues} changer={setLangues} autre />
+            <Champ libelle={t("champ_lieu")} dir="auto" value={lieu} onChange={(e) => setLieu(e.target.value)} />
+            <ChoixLangues
+              libelle={t("champ_langues")}
+              options={LANGUES_PARLEES}
+              valeur={langues}
+              changer={setLangues}
+              libelleOption={nomLangue}
+              autre
+            />
           </div>
           <ZoneTexte libelle={t("champ_description")} valeur={description} changer={setDescription} />
         </div>
@@ -256,10 +269,11 @@ export function PageDeposerClient() {
               {options.sous_titres && (
                 <ChoixLangues
                   libelle={t("champ_sous_titres")}
-                  className="ml-8"
+                  className="ms-8"
                   options={LANGUES_SOUS_TITRES}
                   valeur={languesSousTitres}
                   changer={setLanguesSousTitres}
+                  libelleOption={nomLangue}
                 />
               )}
               <CaseACocher
@@ -274,12 +288,12 @@ export function PageDeposerClient() {
               />
               <CaseACocher
                 libelle={t("option_restauration")}
-                aide="Sans IA générative : rien n'est ajouté. Livrée à côté de l'original, jamais à sa place."
+                aide={t("restauration_aide")}
                 checked={options.restauration}
                 onChange={(e) => option("restauration", e.target.checked)}
               />
             </div>
-            <MentionIA className="mt-4">{MENTIONS.traitementLocal}</MentionIA>
+            <MentionIA className="mt-4">{mentions.traitementLocal}</MentionIA>
           </fieldset>
 
           <fieldset className="rounded-xl border border-bordure bg-surface p-6">
@@ -299,8 +313,8 @@ export function PageDeposerClient() {
                 onChange={(e) => setAccord(e.target.checked)}
               />
               <CaseACocher
-                libelle="Autoriser la licence éducation gratuite"
-                aide="Enseignants et chercheurs l'obtiennent sans payer, sur justificatif vérifié par l'équipe Eterna. Décochée, vos séquences ne s'obtiennent qu'avec une licence payante."
+                libelle={t("education")}
+                aide={t("education_aide")}
                 checked={education}
                 onChange={(e) => setEducation(e.target.checked)}
               />
@@ -312,7 +326,7 @@ export function PageDeposerClient() {
                 multiple
                 accept=".pdf,image/*"
                 className="sr-only"
-                aria-label="Formulaires d'accord"
+                aria-label={t("formulaires_aria")}
                 onChange={(e) => setFormulaires(Array.from(e.target.files ?? []))}
                 disabled={enCours}
               />
@@ -321,8 +335,7 @@ export function PageDeposerClient() {
               </Bouton>
               {formulaires.length > 0 && (
                 <span className="text-petit text-secondaire">
-                  {formulaires.length} fichier{formulaires.length > 1 ? "s" : ""} ajouté
-                  {formulaires.length > 1 ? "s" : ""}
+                  {t("fichiers_ajoutes", { n: formulaires.length })}
                 </span>
               )}
             </div>
@@ -349,7 +362,7 @@ export function PageDeposerClient() {
             <div>
               <div
                 role="progressbar"
-                aria-label="Envoi de l'archive"
+                aria-label={t("envoi_aria")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={envoi.pourcent}
@@ -358,7 +371,7 @@ export function PageDeposerClient() {
                 <div className="h-full bg-encre transition-[width]" style={{ width: `${envoi.pourcent}%` }} />
               </div>
               <p className="mt-2 text-petit text-secondaire" aria-live="polite">
-                Envoi en cours : {envoi.pourcent} %
+                {t("envoi_en_cours", { pourcent: envoi.pourcent })}
               </p>
             </div>
           )}
@@ -366,7 +379,7 @@ export function PageDeposerClient() {
             <div role="alert" className="flex flex-col gap-3 rounded-xl bg-surface p-4">
               <p className="text-petit text-erreur">{erreurGenerale}</p>
               <Bouton type="submit" variante="secondaire" taille="petit" className="self-start">
-                Réessayer
+                {t("reessayer")}
               </Bouton>
             </div>
           )}
@@ -376,7 +389,7 @@ export function PageDeposerClient() {
           </Bouton>
           {!pret && !enCours && (
             <p className="text-petit text-secondaire">
-              Pour déposer : un fichier, un titre, les droits de l&apos;archive et les conditions acceptées.
+              {t("pour_deposer")}
             </p>
           )}
         </div>
@@ -396,6 +409,7 @@ function ZoneTexte({ libelle, valeur, changer }: { libelle: string; valeur: stri
         id={id}
         rows={3}
         maxLength={5000}
+        dir="auto"
         value={valeur}
         onChange={(e) => changer(e.target.value)}
         className={cx(classesSaisie, "h-auto py-3")}
