@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/Ammarieyaaa/eterna/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ammarieyaaa/eterna/actions/workflows/ci.yml) [![CD](https://github.com/Ammarieyaaa/eterna/actions/workflows/cd.yml/badge.svg)](https://github.com/Ammarieyaaa/eterna/actions/workflows/cd.yml)
 
-**Restaurer, comprendre et retrouver les archives audiovisuelles, de manière éthique.**
+**Notre histoire, préservée pour demain.** Retrouver · Restaurer · Transmettre.
+
+> « L'IA prépare, l'humain décide, les personnes filmées consentent. »
 
 Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, les sous-titre (la derja, encore imparfaitement) et les découpe en séquences que les créateurs retrouvent par une simple recherche. L'archiveur fixe les conditions d'accès et est rémunéré ; le créateur obtient la séquence exacte, comprise et utilisable en règle.
 
@@ -35,26 +37,32 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 
 1. [Le problème](#le-problème)
 2. [Comment nous l'avons détecté](#comment-nous-lavons-détecté)
-3. [La solution](#la-solution)
-4. [La place de l'IA](#la-place-de-lia)
-5. [Démarche éthique à 360°](#démarche-éthique-à-360)
-6. [Architecture](#architecture)
-7. [Stack technique](#stack-technique)
-8. [Sécurité](#sécurité)
-9. [Structure du dépôt](#structure-du-dépôt)
-10. [Démarrage](#démarrage)
-11. [Mesures](#mesures)
-12. [Feuille de route](#feuille-de-route)
-13. [Modèle économique](#modèle-économique)
-14. [Limites](#limites)
-15. [Équipe](#équipe)
-16. [Sources](#sources)
+3. [Ce qui existe ne suffit pas](#ce-qui-existe-ne-suffit-pas)
+4. [La solution](#la-solution)
+5. [La place de l'IA](#la-place-de-lia)
+6. [Démarche éthique à 360°](#démarche-éthique-à-360)
+7. [Architecture](#architecture)
+8. [Stack technique](#stack-technique)
+9. [Sécurité](#sécurité)
+10. [Structure du dépôt](#structure-du-dépôt)
+11. [Démarrage](#démarrage)
+12. [Mesures](#mesures)
+13. [Feuille de route](#feuille-de-route)
+14. [Modèle économique](#modèle-économique)
+15. [Impact et francophonie](#impact-et-francophonie)
+16. [Limites](#limites)
+17. [Équipe](#équipe)
+18. [Sources](#sources)
 
 ---
 
 ## Le problème
 
 > Un créateur qui a besoin d'une vidéo d'archive doit visionner des heures de bandes dégradées, non décrites et souvent dans un dialecte jamais transcrit, sans savoir à quelles conditions il peut l'utiliser ; il renonce, et ces archives restent invisibles et sans valeur pour ceux qui les détiennent.
+
+**L'histoire de Karim** *(personnage composite, construit à partir de nos entretiens)*. Karim termine un documentaire sur les musiques d'Afrique du Nord, pays par pays : griots en Mauritanie, gnawa au Maroc, raï en Algérie, musique traditionnelle en Libye, Oum Kalthoum en Égypte. Pour la Tunisie, aucun résultat : la séquence existe sans doute quelque part, mais personne ne sait la retrouver. « Si les archives n'existent pas, la Tunisie n'existe pas dans mon film. »
+
+Karim n'est pas un cas isolé. Dans nos entretiens, Khedher Hidri, documentaliste en chef à la Télévision tunisienne, explique qu'une recherche précise peut prendre une à deux journées et que des demandes de recherche sont abandonnées, faute de retrouver les séquences demandées. Iyed Mnouchi décrit 8 à 10 heures de visionnage sur place pour quelques secondes utilisables. Ces entretiens ont été enregistrés avec leur accord ; les enregistrements ne sont pas dans le dépôt.
 
 Quatre verrous bloquent l'usage des archives :
 
@@ -81,7 +89,29 @@ Nous suivons la méthode du cahier des charges : observer, écouter, vérifier, 
 - **Entretiens** avec des créateurs et des détenteurs d'archives.
 - **Recherche documentaire** : presse tunisienne, institutions, études scientifiques.
 
+## Ce qui existe ne suffit pas
+
+Notre lecture des offres publiques de chaque solution :
+
+| Solution | Recherche par le sens | Derja | Restauration et découpage | Licence à la séquence | Ouvert aux petits fonds |
+|---|---|---|---|---|---|
+| Moments Lab | Oui | Non ciblé | Partiel | Non ciblé | Non ciblé |
+| INA MediaClip | Partiel | Non ciblé | Non ciblé | Oui | Non |
+| Télévision tunisienne | Partiel | Non | Non ciblé | Non ciblé | Non ciblé |
+| Whisper, CapCut | Non ciblé | Partiel (Whisper : 82,8 % d'erreur par mot, M-01) | Partiel | Non ciblé | Oui |
+
+Les briques existent. Le parcours que nous voulons unifier, de l'archive brute à la séquence licenciée, reste notre terrain d'innovation.
+
 ## La solution
+
+De l'archive brute à la séquence exploitable. **L'IA prépare. L'humain décide.**
+
+| Qui | Parcours |
+|---|---|
+| **Archiveur** | Dépose → L'IA prépare → Vérifie → Fixe ses conditions → Signe → Publie |
+| **Créateur** | Cherche par le sens → Prévisualise → Voit droits et prix → Choisit sa licence → Obtient la séquence |
+
+De l'introuvable au retrouvable : là où une recherche par mots-clés ne donne « aucun résultat », le créateur décrit ce qu'il cherche avec ses mots et obtient la séquence, le passage correspondant surligné, avec ses droits validés par l'archiveur et une licence à la séquence.
 
 ### Pour l'archiveur
 
@@ -139,6 +169,17 @@ L'IA prépare la matière. Le créateur fait l'œuvre, et l'archiveur décide de
 | **Cultures et langues** | Le français et l'arabe deviennent cherchables et sous-titrables ; derja imparfaite, amazigh non pris en charge. | Erreurs de transcription : correction humaine, mention « non relu ».               |
 | **Transparence**        | Restauration et sous-titres signalés « IA » ; original toujours accessible. | Fiche culturelle inventée : phrases recopiées de leur source, sinon rien.           |
 | **Planète**             | Un seul traitement au dépôt, modèles légers, aucune génération vidéo.       | Restauration coûteuse en calcul : appliquée à la demande.                          |
+
+### En chiffres
+
+| Angle | Engagement vérifiable dans le prototype |
+|---|---|
+| **Créateurs** | 100 % des fiches validées par un humain : rien n'est publié sans la signature de l'archiveur. |
+| **Droits** | Droits inconnus = séquence bloquée (vue `sequences_visibles` de la base). |
+| **Transparence** | 100 % des contenus produits par l'IA étiquetés ; l'original est conservé intact, avec son empreinte. |
+| **Données** | Traitement local ; 0 archive utilisée pour entraîner l'IA sans accord séparé. |
+| **Planète** | 0,008 à 0,025 kWh par heure d'audio (estimé avec CodeCarbon, M-03) ; chaque archive n'est traitée qu'une seule fois. |
+| **Langues** | Français passerelle ; derja et arabe transcrites et sous-titrées par l'IA, à relire ; interface en français, arabe et anglais. |
 
 Le détail est dans [docs/ethique.md](docs/ethique.md).
 
@@ -406,7 +447,7 @@ Tous tournent en local (règle 5), sous licence ouverte et utilisable commercial
 
 ## Modèle économique
 
-Eterna se rémunère par une commission sur chaque licence. Tout est déjà dans le prototype, sauf le paiement réel en production.
+**Deux revenus, une même promesse** : un abonnement pour les archiveurs *(hypothèse, voir plus bas)* et une commission sur chaque licence. La commission est déjà dans le prototype, sauf le paiement réel en production.
 
 | Licence | Prix | Durée |
 |---|---|---|
@@ -429,7 +470,57 @@ Eterna se rémunère par une commission sur chaque licence. Tout est déjà dans
 
 L'abonnement couvrirait la préparation par l'IA (dépôt, transcription, indexation) ; la commission sur les licences reste de 20 %, et l'éducation reste gratuite sur justificatif.
 
+### Le modèle en un regard (Business Model Canvas)
+
+| Bloc | Contenu |
+|---|---|
+| **Partenaires clés** | OIF ; ISAMM ; fonds d'archives (INA, Télévision tunisienne) ; écoles et festivals |
+| **Activités clés** | Préparer les archives, tenir le catalogue, valider les droits |
+| **Ressources clés** | Briques d'IA open source, archives partenaires, correcteurs jeunes rémunérés *(à tester, PX-10)* |
+| **Proposition de valeur** | Créateur : des jours de visionnage remplacés par une recherche, des droits clairs. Archiveur : un fonds valorisé et rémunéré. Culture : la derja cherchable *(transcription à relire)*, l'amazigh en perspective avec ses locuteurs |
+| **Relation clients** | Accompagnement des premiers archiveurs ; catalogue en partie gratuit pour les étudiants |
+| **Canaux** | Plateforme web ; écoles et festivals de cinéma ; réseaux : « une archive par semaine » |
+| **Segments** | Archiveurs : familles, collectionneurs, radios et télés régionales, institutions. Créateurs : documentaristes, productions, médias, YouTube / Reels |
+| **Structure de coûts** | IA open source locale : chaque archive n'est traitée qu'une seule fois. Principal coût : le stockage |
+| **Revenus** | 80 % archiveur, 20 % Eterna sur chaque licence ; abonnements des archiveurs ; éducation gratuite sur justificatif |
+
+### Une croissance par étapes (prévisionnel)
+
+Projection de l'équipe, présentée au pitch : ce sont des hypothèses, pas des résultats.
+
+| | An 1 : validation | An 2 : réplication | An 3 : extension |
+|---|---|---|---|
+| Chiffre d'affaires | 5 850 TND | 24 160 TND | 53 100 TND |
+| Résultat net | −1 840 TND | +9 660 TND | +28 400 TND |
+| Partenariats visés | 1 institution pilote en Tunisie (ISAMM, Télévision tunisienne) | Maroc et Algérie, 6 institutions au Maghreb (INA France, SNRT Maroc) | Expansion dans la francophonie (OIF, FESPACO, INA) |
+
+## Impact et francophonie
+
+**Une mémoire qui réunit les peuples.** Le français n'est pas qu'une langue de travail : c'est le fil qui relie Dakar, Tunis, Montréal et Paris autour d'une même mémoire audiovisuelle.
+
+| Étape | Ambition |
+|---|---|
+| **Tunisie** | ETT, ERT : rendre la mémoire de la télévision tunisienne cherchable |
+| **Maghreb** | Six institutions au Maroc et en Algérie sur une même infrastructure |
+| **Francophonie** | OIF, FESPACO, INA : une séquence trouvée à Tunis enrichit un film à Montréal |
+
+En cohérence avec les objectifs de développement durable :
+
+- **ODD 4, éducation de qualité** : accès gratuit sur justificatif pour étudiants, chercheurs et enseignants, quand l'archiveur l'autorise.
+- **ODD 11, patrimoine culturel** : archives restaurées sans rien inventer, indexées et cherchables.
+- **ODD 16, droits et transparence** : droits inconnus = séquence bloquée ; aucune archive n'entraîne l'IA sans accord séparé.
+
 ## Limites
+
+Nos limites, nous les avons anticipées :
+
+| Risque | Notre garde-fou | Limite assumée |
+|---|---|---|
+| Transcription derja imparfaite | L'archiveur corrige avant publication | 27 % d'erreurs sur 110 extraits testés (M-01) |
+| Fiche mal interprétée | Sources citées obligatoires | Un contexte historique peut échapper au modèle local |
+| Personnes filmées jamais consultées | L'archiveur signe : sans signature, rien n'est publié | Le consentement rétroactif reste difficile |
+
+Dans le détail :
 
 - **La derja reste imparfaite** : 27,1 % d'erreur par mot avec LinTO sur un test qui lui est favorable (82,8 % avec Whisper, sans `LINTO_DERJA`), et sa traduction est faible (M-04). Tout est à relire. Les sous-titres non relus sont signalés comme tels.
 - **Les titres et descriptions de l'IA peuvent être faux tout en paraissant justes** (M-05) : la signature ne suffit pas à l'empêcher.
