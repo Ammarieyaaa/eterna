@@ -2177,5 +2177,300 @@
     "vide": "لم تودِع أي أرشيف بعد.",
     "deposer_premiere": "إيداع أول أرشيف",
     "legende": "قائمة أرشيفاتي المودَعة"
+  },
+  "admin_journal": {
+    "titre": "السجل",
+    "intro": "كل توقيع وكل ترخيص وكل قرار للفريق، مع التاريخ والساعة. لا يمكن تعديل هذا السجل.",
+    "exporter": "تصدير",
+    "filtrer": "تصفية السجل",
+    "chaine_intacte": "سلسلة البصمات سليمة: لم يُعدَّل أي سطر ولم يُحذف.",
+    "chaine_rompue": "تنبيه: سلسلة البصمات مقطوعة. عُدّل سطر من خارج التطبيق.",
+    "erreur": "تعذّر تحميل السجل.",
+    "vide": "لا أحداث في هذه الفئة.",
+    "colonnes": {
+      "date": "التاريخ والساعة",
+      "evenement": "الحدث",
+      "par": "بواسطة"
+    },
+    "plus_anciens": "عرض الأحداث الأقدم",
+    "acteurs": {
+      "ia": "الذكاء الاصطناعي",
+      "public": "العموم",
+      "systeme": "النظام"
+    },
+    "details": {
+      "motif": "السبب: {motif}",
+      "virements": "{n, plural, zero {لا تحويلات} one {تحويل واحد} two {تحويلان} few {# تحويلات} many {# تحويلًا} other {# تحويل}}",
+      "lignes": "{n, plural, zero {لا أسطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}"
+    }
+  },
+  "admin_finances": {
+    "titre": "المالية",
+    "exporter": "تصدير الكشف",
+    "erreur": "تعذّر تحميل البيانات المالية.",
+    "virements_enregistres": "{n, plural, zero {لم يُسجَّل أي تحويل} one {سُجّل تحويل واحد} two {سُجّل تحويلان} few {سُجّلت # تحويلات} many {سُجّل # تحويلًا} other {سُجّل # تحويل}} (محاكاة: لا تتحرك أي أموال في العرض التجريبي).",
+    "virements_echec": "تعذّر إطلاق التحويلات. حاول مجددًا.",
+    "licences_payantes": "التراخيص المدفوعة",
+    "licences": "{n, plural, zero {لا تراخيص} one {ترخيص واحد} two {ترخيصان} few {# تراخيص} many {# ترخيصًا} other {# ترخيص}}",
+    "part_archiveurs": "حصة أصحاب الأرشيف",
+    "part_archiveurs_aide": "80 %، تُدفع في اليوم الأول من الشهر",
+    "part_eterna": "حصة Eterna",
+    "part_eterna_aide": "20 %",
+    "remboursements": "المبالغ المستردة",
+    "remboursees": "{n, plural, zero {لم يُسترد أي ترخيص} one {استُرد ترخيص واحد} two {استُرد ترخيصان} few {استُردت # تراخيص} many {استُرد # ترخيصًا} other {استُرد # ترخيص}}",
+    "virements_du": "تحويلات {date}",
+    "lancement": "جارٍ الإطلاق…",
+    "lancer": "إطلاق التحويلات",
+    "mode_demo": "الوضع التجريبي: تُسجَّل التحويلات وتُدوَّن في السجل، دون أموال حقيقية.",
+    "rien_a_verser": "لا تراخيص مدفوعة هذا الشهر: لا شيء للدفع.",
+    "colonnes": {
+      "archiveur": "صاحب الأرشيف",
+      "licences": "التراخيص",
+      "montant": "المبلغ",
+      "compte": "الحساب",
+      "statut": "الحالة",
+      "acheteur": "المشتري",
+      "sequence": "المقطع",
+      "raison": "السبب"
+    },
+    "rib_fin": "RIB ينتهي بـ {fin}",
+    "aucun_compte": "لا حساب مسجَّل",
+    "statuts": {
+      "verse": "مدفوع",
+      "pret": "جاهز",
+      "compte_manquant": "الحساب ناقص"
+    },
+    "remboursements_aide": "المقطع المسحوب بعد طلب سحب تُسترد تراخيصه السارية (محاكاة في العرض التجريبي).",
+    "aucun_remboursement": "لا مبالغ مستردة هذا الشهر.",
+    "sans_titre": "مقطع",
+    "raison_retrait": "مقطع سُحب بعد طلب سحب"
+  },
+  "admin_archiveurs": {
+    "jamais": "أبدًا",
+    "titre": "أصحاب أرشيف جدد",
+    "intro": "لا يمكن لصاحب الأرشيف نشر أي شيء قبل التحقق من حسابه.",
+    "erreur": "تعذّر تحميل القائمة.",
+    "a_verifier": "للتحقق",
+    "aucun_a_verifier": "لا حسابات للتحقق.",
+    "verifies_recemment": "تم التحقق منها مؤخرًا",
+    "aucun_verifie": "لم يُتحقق من أي حساب بعد.",
+    "colonnes": {
+      "organisation": "المؤسسة",
+      "verifie_le": "تاريخ التحقق",
+      "par": "بواسطة",
+      "statut": "الحالة"
+    },
+    "archives": "{n, plural, zero {لا أرشيف} one {أرشيف واحد} two {أرشيفان} few {# أرشيفات} many {# أرشيفًا} other {# أرشيف}}",
+    "compte_existant": "حساب سابق لإجراء التحقق",
+    "verifie": "تم التحقق",
+    "refuse": "مرفوض",
+    "decision_echec": "لم يُحفظ القرار. حاول مجددًا.",
+    "inscrit_le": "سجّل يوم {date}",
+    "voir_document": "عرض الوثيقة",
+    "aucun_document": "لم تُرسل أي وثيقة",
+    "refuser": "رفض",
+    "valider": "اعتماد",
+    "pour_sr": ": {nom}",
+    "motif_refus": "سبب الرفض (سيراه صاحب الأرشيف)",
+    "confirmer_refus": "تأكيد الرفض",
+    "annuler": "إلغاء"
+  },
+  "admin_education": {
+    "heure": "{heures}:{minutes}",
+    "erreur_chargement": "تعذّر التحميل.",
+    "titre": "طلبات ترخيص التعليم",
+    "intro": "تحقّق من الإثبات، ثم اقبل أو ارفض. يرى صاحب الطلب الرد في مساحته (الوضع التجريبي: لا يُرسل أي بريد إلكتروني).",
+    "filtrer": "تصفية الطلبات",
+    "onglets": {
+      "en_attente": "للفحص",
+      "acceptee": "المقبولة",
+      "refusee": "المرفوضة"
+    },
+    "chargement": "جارٍ تحميل الطلبات",
+    "vide_attente": "لا طلبات للفحص. كل شيء محدَّث.",
+    "vide": "لا طلبات في هذه القائمة.",
+    "colonnes": {
+      "demandeur": "صاحب الطلب",
+      "sequence": "المقطع",
+      "envoyee": "أُرسل"
+    },
+    "demandeur": "صاحب الطلب",
+    "sans_titre": "مقطع",
+    "chargement_demande": "جارٍ تحميل الطلب",
+    "decision_echec": "تعذّر حفظ القرار.",
+    "badges": {
+      "acceptee": "مقبول",
+      "refusee": "مرفوض"
+    },
+    "examen": {
+      "sequence": "المقطع",
+      "sequence_retiree": "مقطع مسحوب",
+      "projet": "الدرس أو المشروع",
+      "envoyee": "أُرسل",
+      "compte": "الحساب",
+      "compte_supprime": "حساب محذوف"
+    },
+    "justificatif": "الإثبات",
+    "ouvrir": "فتح بالحجم الكامل",
+    "lien_court": "الرابط صالح لبضع دقائق.",
+    "aucun_justificatif": "لا إثبات مرفق بهذا الطلب.",
+    "avant_decider": "قبل القرار",
+    "verifications": {
+      "nom": "الاسم يطابق الحساب",
+      "date": "يعود تاريخ الوثيقة إلى أقل من سنة",
+      "etablissement": "المؤسسة تُدرّس أو تُجري بحوثًا"
+    },
+    "raison_refus": "السبب في حال الرفض",
+    "refuser": "رفض",
+    "accepter": "قبول",
+    "cochez": "ضع علامة على المراجعات الثلاث للقبول.",
+    "raison_du_refus": "سبب الرفض: {motif}"
+  },
+  "admin_signalements": {
+    "signalement": "بلاغ",
+    "types": {
+      "sous_titres": "خطأ في الترجمة المرئية",
+      "usage_non_autorise": "استخدام غير مرخّص",
+      "autre": "بلاغ آخر"
+    },
+    "qui": {
+      "personne": "طلب من الشخص الظاهر في التصوير",
+      "proche": "طلب من أحد أقارب الشخص الظاهر في التصوير",
+      "mandataire": "طلب من شخص يتصرف نيابةً عنه",
+      "inconnu": "طلب"
+    },
+    "erreur_chargement": "تعذّر التحميل.",
+    "titre": "البلاغات وطلبات السحب",
+    "intro": "يحجب طلب السحب المقطع فورًا. ثم يقرر الفريق، ويُدوَّن كل قرار في السجل.",
+    "filtrer": "تصفية",
+    "filtres": {
+      "a_traiter": "للمعالجة",
+      "retraits": "طلبات السحب",
+      "sous_titres": "الترجمة المرئية",
+      "usages": "الاستخدامات",
+      "traites": "المعالَجة"
+    },
+    "chargement": "جارٍ تحميل البلاغات",
+    "vide_a_traiter": "لا شيء للمعالجة. كل شيء محدَّث.",
+    "vide": "لا شيء في هذه القائمة.",
+    "colonnes": {
+      "signalement": "البلاغ",
+      "recu": "الاستلام",
+      "statut": "الحالة"
+    },
+    "demande_retrait": "طلب سحب",
+    "sans_titre": "مقطع",
+    "statuts": {
+      "urgent": "عاجل",
+      "retiree": "مسحوب",
+      "retablie": "مُستعاد",
+      "a_examiner": "للفحص",
+      "traite": "عولج",
+      "rejete": "مرفوض"
+    },
+    "confirmer_retrait": "سحب «{titre}» نهائيًا؟ {n, plural, =0 {لا تراخيص سارية.} one {سيُلغى ترخيص واحد سارٍ ويُسترد مبلغه (استرداد محاكى في العرض التجريبي).} two {سيُلغى ترخيصان ساريان ويُسترد مبلغهما (استرداد محاكى في العرض التجريبي).} few {ستُلغى # تراخيص سارية ويُسترد مبلغها (استرداد محاكى في العرض التجريبي).} many {سيُلغى # ترخيصًا ساريًا ويُسترد مبلغها (استرداد محاكى في العرض التجريبي).} other {سيُلغى # ترخيص سارٍ ويُسترد مبلغها (استرداد محاكى في العرض التجريبي).}}",
+    "cette_sequence": "هذا المقطع",
+    "decision_echec": "تعذّر حفظ القرار.",
+    "sequence_bloquee": "المقطع محجوب",
+    "demande_le": "{qui}، يوم {date}",
+    "moment": "اللحظة: {moment}",
+    "citation": "«{message}»",
+    "etapes": {
+      "bloquee": "المقطع محجوب",
+      "bloquee_detail": "تلقائيًا، فور الاستلام، يوم {date}",
+      "suspendues": "التراخيص السارية معلّقة",
+      "suspendues_detail": "{n, plural, zero {لا تراخيص} one {ترخيص واحد} two {ترخيصان} few {# تراخيص} many {# ترخيصًا} other {# ترخيص}}",
+      "informe": "أُبلغ صاحب الأرشيف",
+      "informe_detail": "مدوَّن في السجل (لا بريد إلكتروني في العرض التجريبي)",
+      "decision": "قرار الفريق",
+      "a_prendre": "بانتظار القرار",
+      "retiree": "سُحب نهائيًا",
+      "retablie": "استُعيد المقطع"
+    },
+    "identite": "تم التحقق من هوية الشخص",
+    "piece_jointe": "مرفقة بالطلب: تُحذف فور اتخاذ القرار.",
+    "aucune_piece": "لا مرفقات.",
+    "sans_accord": "لم يُعثر على أي موافقة موقّعة لدى صاحب الأرشيف",
+    "motif": "سبب القرار (يُدوَّن في السجل)",
+    "retablir": "استعادة المقطع",
+    "retirer": "سحب نهائي",
+    "ne_bloque_pas": "البلاغ لا يحجب المقطع.",
+    "rejeter": "رفض",
+    "marquer_traite": "وضع علامة «عولج»"
+  },
+  "admin_tableau": {
+    "bonjour": "مرحبًا",
+    "bonjour_nom": "مرحبًا، {nom}",
+    "erreur": "تعذّر تحميل لوحة التحكم.",
+    "chargement": "جارٍ تحميل لوحة التحكم",
+    "urgent": "عاجل",
+    "a_traiter": {
+      "titre": "للمعالجة",
+      "vide": "لا شيء ينتظر قرارًا. كل شيء محدَّث.",
+      "signalements": "البلاغات وطلبات السحب",
+      "retraits_detail": "{n, plural, zero {لا طلبات سحب} one {طلب سحب واحد} two {طلبا سحب} few {# طلبات سحب} many {# طلبًا للسحب} other {# طلب سحب}}: المقطع محجوب مسبقًا",
+      "signalements_detail": "{n, plural, zero {لا بلاغات} one {بلاغ واحد} two {بلاغان} few {# بلاغات} many {# بلاغًا} other {# بلاغ}} بانتظار القرار",
+      "traiter": "معالجة",
+      "education": "طلبات ترخيص التعليم",
+      "education_detail": "{n, plural, zero {لا إثباتات} one {إثبات واحد} two {إثباتان} few {# إثباتات} many {# إثباتًا} other {# إثبات}} للتحقق",
+      "examiner": "فحص",
+      "archiveurs": "أصحاب أرشيف جدد",
+      "archiveurs_detail": "{n, plural, zero {لا حسابات} one {حساب واحد} two {حسابان} few {# حسابات} many {# حسابًا} other {# حساب}} للتحقق قبل أول نشر",
+      "verifier": "تحقق",
+      "virements": "تحويلات {date}",
+      "virements_detail": "{n, plural, zero {لا أحد من أصحاب الأرشيف} one {صاحب أرشيف واحد} two {صاحبا أرشيف} few {# من أصحاب الأرشيف} many {# من أصحاب الأرشيف} other {# من أصحاب الأرشيف}}، {montant} للدفع",
+      "preparer": "تحضير"
+    },
+    "indicateurs": {
+      "licences": "تراخيص هذا الشهر",
+      "licences_detail": "منها {n} مجانًا للتعليم",
+      "part_eterna": "حصة Eterna هذا الشهر",
+      "part_eterna_detail": "20 % من التراخيص المدفوعة",
+      "archiveurs": "أصحاب الأرشيف النشطون",
+      "archiveurs_detail": "{n} جدد هذا الشهر",
+      "sequences": "المقاطع المنشورة",
+      "sequences_detail": "ظاهرة في البحث"
+    },
+    "messages": {
+      "titre": "رسائل «راسلنا»",
+      "nouveaux": "{n} جديدة",
+      "vide": "لم تصل أي رسالة.",
+      "repondre": "الرد على <adresse>{email}</adresse>",
+      "marquer_traite": "وضع علامة «عولج»",
+      "traite": "عولج"
+    },
+    "activite": {
+      "titre": "آخر الأنشطة",
+      "tout": "عرض السجل كاملًا"
+    },
+    "graphiques": {
+      "trente_jours": "تراخيص آخر 30 يومًا",
+      "encaisses": "<fort>{n, plural, zero {لا تراخيص} one {ترخيص واحد} two {ترخيصان} few {# تراخيص} many {# ترخيصًا} other {# ترخيص}}</fort>، و<fort>{montant}</fort> محصَّلة",
+      "histogramme": "التراخيص السارية المنشأة يوميًا خلال آخر 30 يومًا",
+      "licences": "{n, plural, zero {لا تراخيص} one {ترخيص واحد} two {ترخيصان} few {# تراخيص} many {# ترخيصًا} other {# ترخيص}}",
+      "usages": "استخدامات التراخيص",
+      "usages_aria": "التراخيص السارية حسب الاستخدام",
+      "usages_libelles": {
+        "documentaire": "الأفلام الوثائقية",
+        "reseaux": "مواقع التواصل الاجتماعي",
+        "education": "التعليم (مجانًا)"
+      },
+      "partage_titre": "توزيع {montant} المبيعة هذا الشهر",
+      "partage_aria": "توزيع مبيعات الشهر: {archiveurs} لأصحاب الأرشيف، و{eterna} لـ Eterna",
+      "part_archiveurs": "80 % لأصحاب الأرشيف",
+      "part_eterna": "20 % لـ Eterna",
+      "catalogue": "الفهرس",
+      "heures_deposees": "<fort>{duree}</fort> من الأرشيف المودَع",
+      "sequences": "المقاطع",
+      "sequences_aria": "المقاطع حسب الحالة",
+      "sequences_statuts": {
+        "publiee": "منشورة، ظاهرة في البحث",
+        "brouillon": "قيد مراجعة صاحب الأرشيف",
+        "bloquee": "محجوبة (الحقوق أو الموافقة ناقصة)"
+      },
+      "langues": "اللغات المنطوقة في الأرشيف",
+      "langues_aria": "الأرشيفات حسب اللغة المنطوقة",
+      "archives": "{n, plural, zero {لا أرشيف} one {أرشيف واحد} two {أرشيفان} few {# أرشيفات} many {# أرشيفًا} other {# أرشيف}}"
+    }
   }
 }

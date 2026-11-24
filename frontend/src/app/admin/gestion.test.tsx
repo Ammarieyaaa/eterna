@@ -53,7 +53,7 @@ describe("D1 · tableau de bord", () => {
     });
     const u = userEvent.setup();
     render(<PageTableauAdminClient />);
-    expect(await screen.findByText("2970 DT")).toBeInTheDocument();
+    expect(await screen.findByText("2 970 DT")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Bonjour, Ines Trabelsi" })).toBeInTheDocument();
     expect(screen.getByText("146")).toBeInTheDocument();
     expect(screen.getByText("Urgent")).toBeInTheDocument();

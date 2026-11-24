@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { Bouton } from "@/components/Bouton";
@@ -9,6 +10,7 @@ import { classesSaisie } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
+import { useFormats } from "@/lib/formats";
 
 export type Retrait = {
   id: string;
@@ -36,16 +38,23 @@ export type SignalementAdmin = {
 type Element = { genre: "retrait"; r: Retrait } | { genre: "signalement"; s: SignalementAdmin };
 type Filtre = "a_traiter" | "retraits" | "sous_titres" | "usages" | "traites";
 
-const FILTRES: Array<{ id: Filtre; libelle: string }> = [
-  { id: "a_traiter", libelle: "À traiter" },
-  { id: "retraits", libelle: "Retraits" },
-  { id: "sous_titres", libelle: "Sous-titres" },
-  { id: "usages", libelle: "Usages" },
-  { id: "traites", libelle: "Traités" },
-];
+const FILTRES: readonly Filtre[] = ["a_traiter", "retraits", "sous_titres", "usages", "traites"];
 
-const QUI: Record<string, string> = { personne: "personne filmée", proche: "proche de la personne filmée", mandataire: "personne qui agit pour elle" };
-const TYPES: Record<string, string> = { sous_titres: "Erreur de sous-titres", usage_non_autorise: "Usage non autorisé", autre: "Autre signalement" };
+/** Qui demande le retrait, et le type d'un signalement : clés des traductions. */
+const QUI = ["personne", "proche", "mandataire"] as const;
+const TYPES = ["sous_titres", "usage_non_autorise", "autre"] as const;
+
+/** Textes partagés : type de signalement, auteur de la demande, date. */
+function useTextes() {
+  const t = useTranslations("admin_signalements");
+  const f = useFormats();
+  return {
+    t,
+    type: (type: string) => ((TYPES as readonly string[]).includes(type) ? t(`types.${type as (typeof TYPES)[number]}`) : t("signalement")),
+    demande: (qui: string) => ((QUI as readonly string[]).includes(qui) ? t(`qui.${qui as (typeof QUI)[number]}`) : t("qui.inconnu")),
+    quand: (iso: string) => f.date(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+  };
+}
 
 /** Filtre appliqué à la liste complète (`tout=true`). Les retraits d'abord : ils sont urgents. */
 export function filtrer(elements: Element[], filtre: Filtre): Element[] {
@@ -60,14 +69,11 @@ export function filtrer(elements: Element[], filtre: Filtre): Element[] {
   return garde.sort((a, b) => Number(b.genre === "retrait") - Number(a.genre === "retrait"));
 }
 
-function quand(iso: string): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-}
-
 type Etat = { etat: "chargement" } | { etat: "pret"; elements: Element[] } | { etat: "erreur"; message: string };
 
 /** D4 · Les demandes de retrait (urgentes, déjà bloquées) et les signalements ; chaque décision va au journal. */
 export function PageSignalementsClient() {
+  const { t, type, quand } = useTextes();
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [filtre, setFiltre] = useState<Filtre>("a_traiter");
   const [choisi, setChoisi] = useState<string | null>(null);
@@ -87,11 +93,12 @@ export function PageSignalementsClient() {
         setEtat({ etat: "pret", elements });
       })
       .catch((e: unknown) => {
-        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : t("erreur_chargement") });
       });
     return () => {
       annule = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [essai]);
 
   const visibles = etat.etat === "pret" ? filtrer(etat.elements, filtre) : [];
@@ -101,57 +108,54 @@ export function PageSignalementsClient() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <h1 className="text-h1 font-semibold">Signalements et demandes de retrait</h1>
-      <p className="mt-2 text-corps-large text-secondaire">
-        Une demande de retrait bloque la séquence tout de suite. L&apos;équipe décide ensuite, et chaque décision est
-        inscrite au journal.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer">
+      <h1 className="text-h1 font-semibold">{t("titre")}</h1>
+      <p className="mt-2 text-corps-large text-secondaire">{t("intro")}</p>
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={t("filtrer")}>
         {FILTRES.map((f) => (
           <button
-            key={f.id}
+            key={f}
             type="button"
-            aria-pressed={filtre === f.id}
-            onClick={() => setFiltre(f.id)}
+            aria-pressed={filtre === f}
+            onClick={() => setFiltre(f)}
             className={cx(
               "h-10 rounded-full px-4 text-petit font-medium",
-              filtre === f.id ? "bg-encre text-inverse" : "bg-surface text-encre hover:bg-sureleve",
+              filtre === f ? "bg-encre text-inverse" : "bg-surface text-encre hover:bg-sureleve",
             )}
           >
-            {f.libelle}
-            {f.id === "a_traiter" && etat.etat === "pret" ? ` (${aTraiter})` : ""}
+            {t(`filtres.${f}`)}
+            {f === "a_traiter" && etat.etat === "pret" ? ` (${aTraiter})` : ""}
           </button>
         ))}
       </div>
 
-      {etat.etat === "chargement" && <div role="status" aria-label="Chargement des signalements" className="mt-6 h-64 rounded-xl bg-surface" />}
+      {etat.etat === "chargement" && <div role="status" aria-label={t("chargement")} className="mt-6 h-64 rounded-xl bg-surface" />}
       {etat.etat === "erreur" && <EtatEcran etat="erreur" message={etat.message} reessayer={recharger} className="mt-6" />}
       {etat.etat === "pret" &&
         (visibles.length === 0 ? (
-          <EtatEcran etat="vide" className="mt-6" message={filtre === "a_traiter" ? "Rien à traiter. Tout est à jour." : "Rien dans cette liste."} />
+          <EtatEcran etat="vide" className="mt-6" message={filtre === "a_traiter" ? t("vide_a_traiter") : t("vide")} />
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_460px]">
-            <table className="w-full self-start text-left">
+            <table className="w-full self-start text-start">
               <thead>
                 <tr className="font-narrow text-meta text-secondaire">
-                  <th scope="col" className="px-2 py-2 font-normal">Signalement</th>
-                  <th scope="col" className="px-2 py-2 font-normal">Reçu</th>
-                  <th scope="col" className="px-2 py-2 font-normal">Statut</th>
+                  <th scope="col" className="px-2 py-2 font-normal">{t("colonnes.signalement")}</th>
+                  <th scope="col" className="px-2 py-2 font-normal">{t("colonnes.recu")}</th>
+                  <th scope="col" className="px-2 py-2 font-normal">{t("colonnes.statut")}</th>
                 </tr>
               </thead>
               <tbody>
                 {visibles.map((e) => {
                   const id = idDe(e);
-                  const titre = e.genre === "retrait" ? "Demande de retrait" : (TYPES[e.s.type] ?? "Signalement");
+                  const titre = e.genre === "retrait" ? t("demande_retrait") : type(e.s.type);
                   const sequence = e.genre === "retrait" ? e.r.sequence_titre : e.s.sequence_titre;
                   const cree = e.genre === "retrait" ? e.r.cree_le : e.s.cree_le;
                   return (
                     <tr key={id} className={cx("border-t border-bordure", actif && idDe(actif) === id && "bg-surface")}>
                       <td className="px-2 py-3">
-                        <button type="button" onClick={() => setChoisi(id)} className="text-left text-corps font-medium hover:underline">
+                        <button type="button" onClick={() => setChoisi(id)} className="text-start text-corps font-medium hover:underline">
                           {titre}
                         </button>
-                        <p className="font-narrow text-meta text-secondaire">{sequence ?? "Séquence"}</p>
+                        <p className="font-narrow text-meta text-secondaire">{sequence ?? t("sans_titre")}</p>
                       </td>
                       <td className="px-2 py-3 text-corps">{quand(cree)}</td>
                       <td className="px-2 py-3">
@@ -175,16 +179,18 @@ export function PageSignalementsClient() {
 }
 
 function StatutElement({ element: e }: { element: Element }) {
+  const t = useTranslations("admin_signalements.statuts");
   if (e.genre === "retrait") {
-    if (e.r.statut === "a_decider") return <Badge etat="bloque">Urgent</Badge>;
-    return <Badge etat="neutre">{e.r.statut === "retiree" ? "Retirée" : "Rétablie"}</Badge>;
+    if (e.r.statut === "a_decider") return <Badge etat="bloque">{t("urgent")}</Badge>;
+    return <Badge etat="neutre">{e.r.statut === "retiree" ? t("retiree") : t("retablie")}</Badge>;
   }
-  if (e.s.statut === "ouvert") return <Badge etat="non-relu">À examiner</Badge>;
-  return <Badge etat="neutre">{e.s.statut === "traite" ? "Traité" : "Rejeté"}</Badge>;
+  if (e.s.statut === "ouvert") return <Badge etat="non-relu">{t("a_examiner")}</Badge>;
+  return <Badge etat="neutre">{e.s.statut === "traite" ? t("traite") : t("rejete")}</Badge>;
 }
 
 /** Examen d'une demande de retrait : la séquence est déjà bloquée ; l'équipe retire ou rétablit. */
 function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresDecision: () => void }) {
+  const { t, demande, quand } = useTextes();
   const [identite, setIdentite] = useState(false);
   const [sansAccord, setSansAccord] = useState(false);
   const [motif, setMotif] = useState("");
@@ -196,7 +202,7 @@ function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresD
     if (
       decision === "retirer" &&
       !window.confirm(
-        `Retirer définitivement « ${r.sequence_titre ?? "cette séquence"} » ? ${r.licences_suspendues} licence(s) en cours seront annulées et remboursées (remboursement simulé en démo).`,
+        t("confirmer_retrait", { titre: r.sequence_titre ?? t("cette_sequence"), n: r.licences_suspendues }),
       )
     )
       return;
@@ -206,7 +212,7 @@ function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresD
       await api.creer(`/admin/retraits/${r.id}/decision`, { decision, motif: motif.trim() });
       apresDecision();
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "La décision n'a pas pu être enregistrée.");
+      setErreur(e instanceof Error ? e.message : t("decision_echec"));
     } finally {
       setEnvoi(false);
     }
@@ -216,44 +222,51 @@ function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresD
     <section aria-labelledby="titre-retrait" className="self-start rounded-xl border border-bordure bg-surface p-6">
       <div className="flex items-start justify-between gap-3">
         <h2 id="titre-retrait" className="text-h3 font-semibold">
-          Demande de retrait
+          {t("demande_retrait")}
         </h2>
-        {aDecider && <Badge etat="bloque">Séquence bloquée</Badge>}
+        {aDecider && <Badge etat="bloque">{t("sequence_bloquee")}</Badge>}
       </div>
-      <p className="mt-3 text-corps font-medium">{r.sequence_titre ?? "Séquence"}</p>
+      <p className="mt-3 text-corps font-medium">{r.sequence_titre ?? t("sans_titre")}</p>
       <div className="mt-3 rounded-xl bg-surface p-4">
         <p className="text-petit text-secondaire">
-          {QUI[r.qui] ? `Demande d'une ${QUI[r.qui]}` : "Demande"}, le {quand(r.cree_le)}
-          {r.moment ? ` · moment : ${r.moment}` : ""}
+          {t("demande_le", { qui: demande(r.qui), date: quand(r.cree_le) })}
+          {r.moment ? ` · ${t("moment", { moment: r.moment })}` : ""}
         </p>
-        <p className="mt-2 whitespace-pre-line font-parole text-parole-petite text-encre">« {r.message} »</p>
+        <p dir="auto" className="mt-2 whitespace-pre-line font-parole text-parole-petite text-encre">
+          {t("citation", { message: r.message })}
+        </p>
       </div>
       <ol className="mt-4 flex flex-col gap-3">
-        <Etape faite titre="Séquence bloquée" detail={`Automatiquement, dès la réception, le ${quand(r.cree_le)}`} />
-        <Etape faite titre="Licences en cours suspendues" detail={`${r.licences_suspendues} licence(s)`} />
-        <Etape faite titre="Archiveur informé" detail="Inscrit au journal (pas d'e-mail en démo)" />
-        <Etape faite={!aDecider} titre="Décision de l'équipe" detail={aDecider ? "À prendre" : r.statut === "retiree" ? "Retirée définitivement" : "Séquence rétablie"} />
+        <Etape faite titre={t("etapes.bloquee")} detail={t("etapes.bloquee_detail", { date: quand(r.cree_le) })} />
+        <Etape faite titre={t("etapes.suspendues")} detail={t("etapes.suspendues_detail", { n: r.licences_suspendues })} />
+        <Etape faite titre={t("etapes.informe")} detail={t("etapes.informe_detail")} />
+        <Etape
+          faite={!aDecider}
+          titre={t("etapes.decision")}
+          detail={aDecider ? t("etapes.a_prendre") : r.statut === "retiree" ? t("etapes.retiree") : t("etapes.retablie")}
+        />
       </ol>
       {aDecider && (
         <>
           <div className="mt-4 flex flex-col gap-2">
             <CaseACocher
-              libelle="Identité de la personne vérifiée"
-              aide={r.a_piece_identite ? "Pièce jointe à la demande : supprimée dès la décision." : "Aucune pièce jointe."}
+              libelle={t("identite")}
+              aide={r.a_piece_identite ? t("piece_jointe") : t("aucune_piece")}
               checked={identite}
               onChange={(e) => setIdentite(e.target.checked)}
             />
             <CaseACocher
-              libelle="Aucun accord signé trouvé chez l'archiveur"
+              libelle={t("sans_accord")}
               checked={sansAccord}
               onChange={(e) => setSansAccord(e.target.checked)}
             />
           </div>
           <label htmlFor="motif-retrait" className="mt-4 block text-petit text-secondaire">
-            Motif de la décision (inscrit au journal)
+            {t("motif")}
           </label>
           <textarea
             id="motif-retrait"
+            dir="auto"
             rows={2}
             maxLength={2000}
             value={motif}
@@ -267,10 +280,10 @@ function ExamenRetrait({ retrait: r, apresDecision }: { retrait: Retrait; apresD
           )}
           <div className="mt-4 flex flex-wrap gap-3">
             <Bouton variante="secondaire" disabled={envoi || !motif.trim()} onClick={() => decider("retablir")}>
-              Rétablir la séquence
+              {t("retablir")}
             </Bouton>
             <Bouton className="flex-1" disabled={envoi || !motif.trim() || !identite || !sansAccord} onClick={() => decider("retirer")}>
-              Retirer définitivement
+              {t("retirer")}
             </Bouton>
           </div>
         </>
@@ -300,6 +313,7 @@ function Etape({ faite, titre, detail }: { faite: boolean; titre: string; detail
 }
 
 function ExamenSignalement({ signalement: s, apresDecision }: { signalement: SignalementAdmin; apresDecision: () => void }) {
+  const { t, type } = useTextes();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   async function decider(decision: "traite" | "rejete") {
@@ -309,7 +323,7 @@ function ExamenSignalement({ signalement: s, apresDecision }: { signalement: Sig
       await api.creer(`/admin/signalements/${s.id}/decision`, { decision });
       apresDecision();
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "La décision n'a pas pu être enregistrée.");
+      setErreur(e instanceof Error ? e.message : t("decision_echec"));
     } finally {
       setEnvoi(false);
     }
@@ -317,11 +331,13 @@ function ExamenSignalement({ signalement: s, apresDecision }: { signalement: Sig
   return (
     <section aria-labelledby="titre-signalement" className="self-start rounded-xl border border-bordure bg-surface p-6">
       <h2 id="titre-signalement" className="text-h3 font-semibold">
-        {TYPES[s.type] ?? "Signalement"}
+        {type(s.type)}
       </h2>
-      <p className="mt-2 text-corps font-medium">{s.sequence_titre ?? "Séquence"}</p>
-      <p className="mt-3 rounded-xl bg-surface p-4 text-corps text-encre">{s.message}</p>
-      <p className="mt-2 text-petit text-secondaire">Un signalement ne bloque pas la séquence.</p>
+      <p className="mt-2 text-corps font-medium">{s.sequence_titre ?? t("sans_titre")}</p>
+      <p dir="auto" className="mt-3 rounded-xl bg-surface p-4 text-corps text-encre">
+        {s.message}
+      </p>
+      <p className="mt-2 text-petit text-secondaire">{t("ne_bloque_pas")}</p>
       {erreur && (
         <p role="alert" className="mt-3 text-petit text-erreur">
           {erreur}
@@ -330,10 +346,10 @@ function ExamenSignalement({ signalement: s, apresDecision }: { signalement: Sig
       {s.statut === "ouvert" && (
         <div className="mt-4 flex gap-3">
           <Bouton variante="secondaire" disabled={envoi} onClick={() => decider("rejete")}>
-            Rejeter
+            {t("rejeter")}
           </Bouton>
           <Bouton className="flex-1" disabled={envoi} onClick={() => decider("traite")}>
-            Marquer comme traité
+            {t("marquer_traite")}
           </Bouton>
         </div>
       )}

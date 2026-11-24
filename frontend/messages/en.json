@@ -2177,5 +2177,300 @@
     "vide": "You haven't deposited an archive yet.",
     "deposer_premiere": "Deposit a first archive",
     "legende": "List of the archives I deposited"
+  },
+  "admin_journal": {
+    "titre": "Log",
+    "intro": "Every signature, every licence and every team decision, with the date and time. This log cannot be changed.",
+    "exporter": "Export",
+    "filtrer": "Filter the log",
+    "chaine_intacte": "Fingerprint chain checked: no line has been changed or deleted.",
+    "chaine_rompue": "Alert: the fingerprint chain is broken. A line was changed outside the application.",
+    "erreur": "The log could not be loaded.",
+    "vide": "No events in this category.",
+    "colonnes": {
+      "date": "Date and time",
+      "evenement": "Event",
+      "par": "By"
+    },
+    "plus_anciens": "Show older events",
+    "acteurs": {
+      "ia": "AI",
+      "public": "Public",
+      "systeme": "System"
+    },
+    "details": {
+      "motif": "Reason: {motif}",
+      "virements": "{n, plural, one {# transfer} other {# transfers}}",
+      "lignes": "{n, plural, one {# line} other {# lines}}"
+    }
+  },
+  "admin_finances": {
+    "titre": "Finances",
+    "exporter": "Export the statement",
+    "erreur": "Finances could not be loaded.",
+    "virements_enregistres": "{n, plural, one {# transfer recorded} other {# transfers recorded}} (simulated: no money moves in the demo).",
+    "virements_echec": "The transfers could not be started. Try again.",
+    "licences_payantes": "Paid licences",
+    "licences": "{n, plural, one {# licence} other {# licences}}",
+    "part_archiveurs": "Archive holders' share",
+    "part_archiveurs_aide": "80%, paid on the 1st of the month",
+    "part_eterna": "Eterna share",
+    "part_eterna_aide": "20%",
+    "remboursements": "Refunds",
+    "remboursees": "{n, plural, one {# licence refunded} other {# licences refunded}}",
+    "virements_du": "Transfers of {date}",
+    "lancement": "Starting…",
+    "lancer": "Start the transfers",
+    "mode_demo": "Demo mode: transfers are recorded and written to the log, with no real money.",
+    "rien_a_verser": "No paid licence this month: nothing to pay out.",
+    "colonnes": {
+      "archiveur": "Archive holder",
+      "licences": "Licences",
+      "montant": "Amount",
+      "compte": "Account",
+      "statut": "Status",
+      "acheteur": "Buyer",
+      "sequence": "Clip",
+      "raison": "Reason"
+    },
+    "rib_fin": "RIB ending in {fin}",
+    "aucun_compte": "No account recorded",
+    "statuts": {
+      "verse": "Paid",
+      "pret": "Ready",
+      "compte_manquant": "Account missing"
+    },
+    "remboursements_aide": "A clip removed after a removal request refunds its current licences (simulated in the demo).",
+    "aucun_remboursement": "No refunds this month.",
+    "sans_titre": "Clip",
+    "raison_retrait": "Clip removed after a removal request"
+  },
+  "admin_archiveurs": {
+    "jamais": "Never",
+    "titre": "New archive holders",
+    "intro": "An archive holder cannot publish anything until their account is verified.",
+    "erreur": "The list could not be loaded.",
+    "a_verifier": "To verify",
+    "aucun_a_verifier": "No account to verify.",
+    "verifies_recemment": "Recently verified",
+    "aucun_verifie": "No account verified yet.",
+    "colonnes": {
+      "organisation": "Organisation",
+      "verifie_le": "Verified on",
+      "par": "By",
+      "statut": "Status"
+    },
+    "archives": "{n, plural, one {# archive} other {# archives}}",
+    "compte_existant": "Account created before verification existed",
+    "verifie": "Verified",
+    "refuse": "Declined",
+    "decision_echec": "The decision was not saved. Try again.",
+    "inscrit_le": "signed up on {date}",
+    "voir_document": "See the document",
+    "aucun_document": "No document sent",
+    "refuser": "Decline",
+    "valider": "Approve",
+    "pour_sr": ": {nom}",
+    "motif_refus": "Reason for declining (the archive holder will see it)",
+    "confirmer_refus": "Confirm declining",
+    "annuler": "Cancel"
+  },
+  "admin_education": {
+    "heure": "{heures}:{minutes}",
+    "erreur_chargement": "Loading failed.",
+    "titre": "Education licence requests",
+    "intro": "Check the proof, then accept or decline. The requester sees the answer in their space (demo mode: no email is sent).",
+    "filtrer": "Filter the requests",
+    "onglets": {
+      "en_attente": "To review",
+      "acceptee": "Accepted",
+      "refusee": "Declined"
+    },
+    "chargement": "Loading requests",
+    "vide_attente": "No requests to review. Everything is up to date.",
+    "vide": "No requests in this list.",
+    "colonnes": {
+      "demandeur": "Requester",
+      "sequence": "Clip",
+      "envoyee": "Sent"
+    },
+    "demandeur": "Requester",
+    "sans_titre": "Clip",
+    "chargement_demande": "Loading the request",
+    "decision_echec": "The decision could not be saved.",
+    "badges": {
+      "acceptee": "Accepted",
+      "refusee": "Declined"
+    },
+    "examen": {
+      "sequence": "Clip",
+      "sequence_retiree": "Clip removed",
+      "projet": "Course or project",
+      "envoyee": "Sent",
+      "compte": "Account",
+      "compte_supprime": "Account deleted"
+    },
+    "justificatif": "Proof",
+    "ouvrir": "Open full size",
+    "lien_court": "Link valid for a few minutes.",
+    "aucun_justificatif": "No proof attached to this request.",
+    "avant_decider": "Before deciding",
+    "verifications": {
+      "nom": "The name matches the account",
+      "date": "The document is less than a year old",
+      "etablissement": "The institution teaches or does research"
+    },
+    "raison_refus": "Reason if declined",
+    "refuser": "Decline",
+    "accepter": "Accept",
+    "cochez": "Tick the three checks to accept.",
+    "raison_du_refus": "Reason for declining: {motif}"
+  },
+  "admin_signalements": {
+    "signalement": "Report",
+    "types": {
+      "sous_titres": "Subtitle error",
+      "usage_non_autorise": "Unauthorised use",
+      "autre": "Other report"
+    },
+    "qui": {
+      "personne": "Request from the person filmed",
+      "proche": "Request from a relative of the person filmed",
+      "mandataire": "Request from someone acting for them",
+      "inconnu": "Request"
+    },
+    "erreur_chargement": "Loading failed.",
+    "titre": "Reports and removal requests",
+    "intro": "A removal request blocks the clip immediately. The team then decides, and each decision is written to the log.",
+    "filtrer": "Filter",
+    "filtres": {
+      "a_traiter": "To handle",
+      "retraits": "Removals",
+      "sous_titres": "Subtitles",
+      "usages": "Uses",
+      "traites": "Handled"
+    },
+    "chargement": "Loading reports",
+    "vide_a_traiter": "Nothing to handle. Everything is up to date.",
+    "vide": "Nothing in this list.",
+    "colonnes": {
+      "signalement": "Report",
+      "recu": "Received",
+      "statut": "Status"
+    },
+    "demande_retrait": "Removal request",
+    "sans_titre": "Clip",
+    "statuts": {
+      "urgent": "Urgent",
+      "retiree": "Removed",
+      "retablie": "Restored",
+      "a_examiner": "To review",
+      "traite": "Handled",
+      "rejete": "Dismissed"
+    },
+    "confirmer_retrait": "Remove \"{titre}\" permanently? {n, plural, =0 {No current licence.} one {# current licence will be cancelled and refunded (refund simulated in the demo).} other {# current licences will be cancelled and refunded (refund simulated in the demo).}}",
+    "cette_sequence": "this clip",
+    "decision_echec": "The decision could not be saved.",
+    "sequence_bloquee": "Clip blocked",
+    "demande_le": "{qui}, on {date}",
+    "moment": "moment: {moment}",
+    "citation": "\"{message}\"",
+    "etapes": {
+      "bloquee": "Clip blocked",
+      "bloquee_detail": "Automatically, on receipt, on {date}",
+      "suspendues": "Current licences suspended",
+      "suspendues_detail": "{n, plural, =0 {No licence} one {# licence} other {# licences}}",
+      "informe": "Archive holder informed",
+      "informe_detail": "Written to the log (no email in the demo)",
+      "decision": "Team decision",
+      "a_prendre": "To take",
+      "retiree": "Permanently removed",
+      "retablie": "Clip restored"
+    },
+    "identite": "Identity of the person checked",
+    "piece_jointe": "Attached to the request: deleted as soon as the decision is made.",
+    "aucune_piece": "Nothing attached.",
+    "sans_accord": "No signed consent found with the archive holder",
+    "motif": "Reason for the decision (written to the log)",
+    "retablir": "Restore the clip",
+    "retirer": "Remove permanently",
+    "ne_bloque_pas": "A report does not block the clip.",
+    "rejeter": "Dismiss",
+    "marquer_traite": "Mark as handled"
+  },
+  "admin_tableau": {
+    "bonjour": "Hello",
+    "bonjour_nom": "Hello, {nom}",
+    "erreur": "The dashboard could not be loaded.",
+    "chargement": "Loading the dashboard",
+    "urgent": "Urgent",
+    "a_traiter": {
+      "titre": "To handle",
+      "vide": "Nothing is waiting for a decision. Everything is up to date.",
+      "signalements": "Reports and removal requests",
+      "retraits_detail": "{n, plural, one {# removal request} other {# removal requests}}: the clip is already blocked",
+      "signalements_detail": "{n, plural, one {# report} other {# reports}} to decide on",
+      "traiter": "Handle",
+      "education": "Education licence requests",
+      "education_detail": "{n, plural, one {# proof} other {# proofs}} to check",
+      "examiner": "Review",
+      "archiveurs": "New archive holders",
+      "archiveurs_detail": "{n, plural, one {# account} other {# accounts}} to verify before their first publication",
+      "verifier": "Verify",
+      "virements": "Transfers of {date}",
+      "virements_detail": "{n, plural, one {# archive holder} other {# archive holders}}, {montant} to pay out",
+      "preparer": "Prepare"
+    },
+    "indicateurs": {
+      "licences": "Licences this month",
+      "licences_detail": "including {n} free for education",
+      "part_eterna": "Eterna share this month",
+      "part_eterna_detail": "20% of paid licences",
+      "archiveurs": "Active archive holders",
+      "archiveurs_detail": "{n} new this month",
+      "sequences": "Published clips",
+      "sequences_detail": "visible in search"
+    },
+    "messages": {
+      "titre": "\"Contact us\" messages",
+      "nouveaux": "{n} new",
+      "vide": "No messages received.",
+      "repondre": "Reply to <adresse>{email}</adresse>",
+      "marquer_traite": "Mark as handled",
+      "traite": "Handled"
+    },
+    "activite": {
+      "titre": "Latest activity",
+      "tout": "See the whole log"
+    },
+    "graphiques": {
+      "trente_jours": "Licences over the last 30 days",
+      "encaisses": "<fort>{n, plural, one {# licence} other {# licences}}</fort>, <fort>{montant}</fort> collected",
+      "histogramme": "Active licences created per day, over the last 30 days",
+      "licences": "{n, plural, one {# licence} other {# licences}}",
+      "usages": "Licence uses",
+      "usages_aria": "Active licences by use",
+      "usages_libelles": {
+        "documentaire": "Documentary",
+        "reseaux": "Social media",
+        "education": "Education (free)"
+      },
+      "partage_titre": "Split of the {montant} sold this month",
+      "partage_aria": "Split of this month's sales: {archiveurs} for archive holders, {eterna} for Eterna",
+      "part_archiveurs": "80% archive holders",
+      "part_eterna": "20% Eterna",
+      "catalogue": "Catalogue",
+      "heures_deposees": "<fort>{duree}</fort> of archives deposited",
+      "sequences": "Clips",
+      "sequences_aria": "Clips by status",
+      "sequences_statuts": {
+        "publiee": "Published, visible in search",
+        "brouillon": "Being reviewed by their archive holder",
+        "bloquee": "Blocked (rights or consent missing)"
+      },
+      "langues": "Languages spoken in the archives",
+      "langues_aria": "Archives by spoken language",
+      "archives": "{n, plural, one {# archive} other {# archives}}"
+    }
   }
 }

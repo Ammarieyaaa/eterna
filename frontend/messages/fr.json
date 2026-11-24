@@ -2177,5 +2177,300 @@
     "vide": "Vous n'avez pas encore déposé d'archive.",
     "deposer_premiere": "Déposer une première archive",
     "legende": "Liste de mes archives déposées"
+  },
+  "admin_journal": {
+    "titre": "Journal",
+    "intro": "Chaque signature, chaque licence et chaque décision de l'équipe, avec la date et l'heure. Ce journal ne peut pas être modifié.",
+    "exporter": "Exporter",
+    "filtrer": "Filtrer le journal",
+    "chaine_intacte": "Chaîne d'empreintes vérifiée : aucune ligne n'a été modifiée ni supprimée.",
+    "chaine_rompue": "Alerte : la chaîne d'empreintes est rompue. Une ligne a été modifiée en dehors de l'application.",
+    "erreur": "Le journal n'a pas pu être chargé.",
+    "vide": "Aucun événement dans cette catégorie.",
+    "colonnes": {
+      "date": "Date et heure",
+      "evenement": "Événement",
+      "par": "Par"
+    },
+    "plus_anciens": "Afficher les événements plus anciens",
+    "acteurs": {
+      "ia": "IA",
+      "public": "Public",
+      "systeme": "Système"
+    },
+    "details": {
+      "motif": "Motif : {motif}",
+      "virements": "{n, plural, one {# virement} other {# virements}}",
+      "lignes": "{n, plural, one {# ligne} other {# lignes}}"
+    }
+  },
+  "admin_finances": {
+    "titre": "Finances",
+    "exporter": "Exporter le relevé",
+    "erreur": "Les finances n'ont pas pu être chargées.",
+    "virements_enregistres": "{n, plural, one {# virement enregistré} other {# virements enregistrés}} (simulés : aucun argent ne bouge en démo).",
+    "virements_echec": "Les virements n'ont pas pu être lancés. Réessayez.",
+    "licences_payantes": "Licences payantes",
+    "licences": "{n, plural, one {# licence} other {# licences}}",
+    "part_archiveurs": "Part des archiveurs",
+    "part_archiveurs_aide": "80 %, versée le 1er du mois",
+    "part_eterna": "Part Eterna",
+    "part_eterna_aide": "20 %",
+    "remboursements": "Remboursements",
+    "remboursees": "{n, plural, one {# licence remboursée} other {# licences remboursées}}",
+    "virements_du": "Virements du {date}",
+    "lancement": "Lancement…",
+    "lancer": "Lancer les virements",
+    "mode_demo": "Mode démo : les virements sont enregistrés et inscrits au journal, sans argent réel.",
+    "rien_a_verser": "Aucune licence payante ce mois-ci : rien à verser.",
+    "colonnes": {
+      "archiveur": "Archiveur",
+      "licences": "Licences",
+      "montant": "Montant",
+      "compte": "Compte",
+      "statut": "Statut",
+      "acheteur": "Acheteur",
+      "sequence": "Séquence",
+      "raison": "Raison"
+    },
+    "rib_fin": "RIB se terminant par {fin}",
+    "aucun_compte": "Aucun compte enregistré",
+    "statuts": {
+      "verse": "Versé",
+      "pret": "Prêt",
+      "compte_manquant": "Compte manquant"
+    },
+    "remboursements_aide": "Une séquence retirée après une demande de retrait rembourse ses licences en cours (simulé en démo).",
+    "aucun_remboursement": "Aucun remboursement ce mois-ci.",
+    "sans_titre": "Séquence",
+    "raison_retrait": "Séquence retirée après une demande de retrait"
+  },
+  "admin_archiveurs": {
+    "jamais": "Jamais",
+    "titre": "Nouveaux archiveurs",
+    "intro": "Un archiveur ne peut rien publier tant que son compte n'est pas vérifié.",
+    "erreur": "La liste n'a pas pu être chargée.",
+    "a_verifier": "À vérifier",
+    "aucun_a_verifier": "Aucun compte à vérifier.",
+    "verifies_recemment": "Vérifiés récemment",
+    "aucun_verifie": "Aucun compte vérifié pour l'instant.",
+    "colonnes": {
+      "organisation": "Organisation",
+      "verifie_le": "Vérifié le",
+      "par": "Par",
+      "statut": "Statut"
+    },
+    "archives": "{n, plural, one {# archive} other {# archives}}",
+    "compte_existant": "Compte existant avant la vérification",
+    "verifie": "Vérifié",
+    "refuse": "Refusé",
+    "decision_echec": "La décision n'a pas été enregistrée. Réessayez.",
+    "inscrit_le": "inscrit le {date}",
+    "voir_document": "Voir le document",
+    "aucun_document": "Aucun document envoyé",
+    "refuser": "Refuser",
+    "valider": "Valider",
+    "pour_sr": " : {nom}",
+    "motif_refus": "Motif du refus (l'archiveur le verra)",
+    "confirmer_refus": "Confirmer le refus",
+    "annuler": "Annuler"
+  },
+  "admin_education": {
+    "heure": "{heures} h {minutes}",
+    "erreur_chargement": "Le chargement a échoué.",
+    "titre": "Demandes de licence éducation",
+    "intro": "Vérifiez le justificatif, puis acceptez ou refusez. Le demandeur voit la réponse dans son espace (mode démo : aucun e-mail n'est envoyé).",
+    "filtrer": "Filtrer les demandes",
+    "onglets": {
+      "en_attente": "À examiner",
+      "acceptee": "Acceptées",
+      "refusee": "Refusées"
+    },
+    "chargement": "Chargement des demandes",
+    "vide_attente": "Aucune demande à examiner. Tout est à jour.",
+    "vide": "Aucune demande dans cette liste.",
+    "colonnes": {
+      "demandeur": "Demandeur",
+      "sequence": "Séquence",
+      "envoyee": "Envoyée"
+    },
+    "demandeur": "Demandeur",
+    "sans_titre": "Séquence",
+    "chargement_demande": "Chargement de la demande",
+    "decision_echec": "La décision n'a pas pu être enregistrée.",
+    "badges": {
+      "acceptee": "Acceptée",
+      "refusee": "Refusée"
+    },
+    "examen": {
+      "sequence": "Séquence",
+      "sequence_retiree": "Séquence retirée",
+      "projet": "Cours ou projet",
+      "envoyee": "Envoyée",
+      "compte": "Compte",
+      "compte_supprime": "Compte supprimé"
+    },
+    "justificatif": "Justificatif",
+    "ouvrir": "Ouvrir en grand",
+    "lien_court": "Lien valable quelques minutes.",
+    "aucun_justificatif": "Aucun justificatif joint à cette demande.",
+    "avant_decider": "Avant de décider",
+    "verifications": {
+      "nom": "Le nom correspond au compte",
+      "date": "Le document date de moins d'un an",
+      "etablissement": "L'établissement enseigne ou fait de la recherche"
+    },
+    "raison_refus": "Raison en cas de refus",
+    "refuser": "Refuser",
+    "accepter": "Accepter",
+    "cochez": "Cochez les trois vérifications pour accepter.",
+    "raison_du_refus": "Raison du refus : {motif}"
+  },
+  "admin_signalements": {
+    "signalement": "Signalement",
+    "types": {
+      "sous_titres": "Erreur de sous-titres",
+      "usage_non_autorise": "Usage non autorisé",
+      "autre": "Autre signalement"
+    },
+    "qui": {
+      "personne": "Demande de la personne filmée",
+      "proche": "Demande d'un proche de la personne filmée",
+      "mandataire": "Demande d'une personne qui agit pour elle",
+      "inconnu": "Demande"
+    },
+    "erreur_chargement": "Le chargement a échoué.",
+    "titre": "Signalements et demandes de retrait",
+    "intro": "Une demande de retrait bloque la séquence tout de suite. L'équipe décide ensuite, et chaque décision est inscrite au journal.",
+    "filtrer": "Filtrer",
+    "filtres": {
+      "a_traiter": "À traiter",
+      "retraits": "Retraits",
+      "sous_titres": "Sous-titres",
+      "usages": "Usages",
+      "traites": "Traités"
+    },
+    "chargement": "Chargement des signalements",
+    "vide_a_traiter": "Rien à traiter. Tout est à jour.",
+    "vide": "Rien dans cette liste.",
+    "colonnes": {
+      "signalement": "Signalement",
+      "recu": "Reçu",
+      "statut": "Statut"
+    },
+    "demande_retrait": "Demande de retrait",
+    "sans_titre": "Séquence",
+    "statuts": {
+      "urgent": "Urgent",
+      "retiree": "Retirée",
+      "retablie": "Rétablie",
+      "a_examiner": "À examiner",
+      "traite": "Traité",
+      "rejete": "Rejeté"
+    },
+    "confirmer_retrait": "Retirer définitivement « {titre} » ? {n, plural, =0 {Aucune licence en cours.} one {# licence en cours sera annulée et remboursée (remboursement simulé en démo).} other {# licences en cours seront annulées et remboursées (remboursement simulé en démo).}}",
+    "cette_sequence": "cette séquence",
+    "decision_echec": "La décision n'a pas pu être enregistrée.",
+    "sequence_bloquee": "Séquence bloquée",
+    "demande_le": "{qui}, le {date}",
+    "moment": "moment : {moment}",
+    "citation": "« {message} »",
+    "etapes": {
+      "bloquee": "Séquence bloquée",
+      "bloquee_detail": "Automatiquement, dès la réception, le {date}",
+      "suspendues": "Licences en cours suspendues",
+      "suspendues_detail": "{n, plural, =0 {Aucune licence} one {# licence} other {# licences}}",
+      "informe": "Archiveur informé",
+      "informe_detail": "Inscrit au journal (pas d'e-mail en démo)",
+      "decision": "Décision de l'équipe",
+      "a_prendre": "À prendre",
+      "retiree": "Retirée définitivement",
+      "retablie": "Séquence rétablie"
+    },
+    "identite": "Identité de la personne vérifiée",
+    "piece_jointe": "Pièce jointe à la demande : supprimée dès la décision.",
+    "aucune_piece": "Aucune pièce jointe.",
+    "sans_accord": "Aucun accord signé trouvé chez l'archiveur",
+    "motif": "Motif de la décision (inscrit au journal)",
+    "retablir": "Rétablir la séquence",
+    "retirer": "Retirer définitivement",
+    "ne_bloque_pas": "Un signalement ne bloque pas la séquence.",
+    "rejeter": "Rejeter",
+    "marquer_traite": "Marquer comme traité"
+  },
+  "admin_tableau": {
+    "bonjour": "Bonjour",
+    "bonjour_nom": "Bonjour, {nom}",
+    "erreur": "Le tableau de bord n'a pas pu être chargé.",
+    "chargement": "Chargement du tableau de bord",
+    "urgent": "Urgent",
+    "a_traiter": {
+      "titre": "À traiter",
+      "vide": "Rien n'attend de décision. Tout est à jour.",
+      "signalements": "Signalements et demandes de retrait",
+      "retraits_detail": "{n, plural, one {# demande de retrait} other {# demandes de retrait}} : la séquence est déjà bloquée",
+      "signalements_detail": "{n, plural, one {# signalement} other {# signalements}} à décider",
+      "traiter": "Traiter",
+      "education": "Demandes de licence éducation",
+      "education_detail": "{n, plural, one {# justificatif} other {# justificatifs}} à vérifier",
+      "examiner": "Examiner",
+      "archiveurs": "Nouveaux archiveurs",
+      "archiveurs_detail": "{n, plural, one {# compte} other {# comptes}} à vérifier avant leur première publication",
+      "verifier": "Vérifier",
+      "virements": "Virements du {date}",
+      "virements_detail": "{n, plural, one {# archiveur} other {# archiveurs}}, {montant} à verser",
+      "preparer": "Préparer"
+    },
+    "indicateurs": {
+      "licences": "Licences ce mois",
+      "licences_detail": "dont {n, plural, one {# gratuite} other {# gratuites}} pour l'éducation",
+      "part_eterna": "Part Eterna ce mois",
+      "part_eterna_detail": "20 % des licences payantes",
+      "archiveurs": "Archiveurs actifs",
+      "archiveurs_detail": "{n, plural, one {# nouveau} other {# nouveaux}} ce mois",
+      "sequences": "Séquences publiées",
+      "sequences_detail": "visibles dans la recherche"
+    },
+    "messages": {
+      "titre": "Messages « Nous écrire »",
+      "nouveaux": "{n, plural, one {# nouveau} other {# nouveaux}}",
+      "vide": "Aucun message reçu.",
+      "repondre": "Répondre à <adresse>{email}</adresse>",
+      "marquer_traite": "Marquer comme traité",
+      "traite": "Traité"
+    },
+    "activite": {
+      "titre": "Dernières activités",
+      "tout": "Voir tout le journal"
+    },
+    "graphiques": {
+      "trente_jours": "Licences des 30 derniers jours",
+      "encaisses": "<fort>{n, plural, one {# licence} other {# licences}}</fort>, <fort>{montant}</fort> encaissés",
+      "histogramme": "Licences actives créées par jour, sur les 30 derniers jours",
+      "licences": "{n, plural, one {# licence} other {# licences}}",
+      "usages": "Usages des licences",
+      "usages_aria": "Licences actives par usage",
+      "usages_libelles": {
+        "documentaire": "Documentaire",
+        "reseaux": "Réseaux sociaux",
+        "education": "Éducation (gratuite)"
+      },
+      "partage_titre": "Partage des {montant} vendus ce mois",
+      "partage_aria": "Partage des ventes du mois : {archiveurs} pour les archiveurs, {eterna} pour Eterna",
+      "part_archiveurs": "80 % archiveurs",
+      "part_eterna": "20 % Eterna",
+      "catalogue": "Catalogue",
+      "heures_deposees": "<fort>{duree}</fort> d'archives déposées",
+      "sequences": "Séquences",
+      "sequences_aria": "Séquences par statut",
+      "sequences_statuts": {
+        "publiee": "Publiées, visibles dans la recherche",
+        "brouillon": "En vérification par leur archiveur",
+        "bloquee": "Bloquées (droits ou accord manquant)"
+      },
+      "langues": "Langues parlées dans les archives",
+      "langues_aria": "Archives par langue parlée",
+      "archives": "{n, plural, one {# archive} other {# archives}}"
+    }
   }
 }

@@ -3,6 +3,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import fr from "../../../../messages/fr.json";
 import { PageEducationClient, VERIFICATIONS, type DemandeAdmin } from "./PageEducationClient";
 
 const DEMANDE: DemandeAdmin = {
@@ -58,7 +59,7 @@ describe("D2 · demandes éducation", () => {
     render(<PageEducationClient />);
     const accepter = await screen.findByRole("button", { name: "Accepter" });
     expect(accepter).toBeDisabled();
-    for (const v of VERIFICATIONS) await u.click(screen.getByLabelText(v));
+    for (const v of VERIFICATIONS) await u.click(screen.getByLabelText(fr.admin_education.verifications[v]));
     expect(accepter).toBeEnabled();
     await u.click(accepter);
     await waitFor(() => expect(envois).toEqual([{ url: "/api/admin/education/d1/decision", corps: { decision: "accepter" } }]));
