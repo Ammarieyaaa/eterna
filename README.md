@@ -11,6 +11,8 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 
 **État du dépôt : prototype fonctionnel.** Le parcours de démo (déposer, préparer par l'IA, vérifier, signer, retrouver par une recherche, obtenir une licence) marche de bout en bout et il est testé en CI. Ce qui reste est dans la [feuille de route](#feuille-de-route) ; les mesures sont dans [Mesures](#mesures).
 
+**Documentation complète :** [docs/README.md](docs/README.md), avec le [guide d'utilisation](docs/guide-utilisation.md) rôle par rôle, l'[architecture](docs/architecture.md), l'[éthique](docs/ethique.md), la [sécurité](docs/securite.md), les [mesures](docs/mesures.md) et le [choix des modèles](docs/choix-des-modeles.md). Les routes de l'API sont documentées par FastAPI sur `/docs`.
+
 ### En bref : ce qui marche
 
 | | Fonctionnalité |
@@ -21,7 +23,7 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 | **Marche** | Recherche en langage naturel, filtrée par les droits, avec « pourquoi ce résultat » (phrase surlignée et score) |
 | **Marche** | Licences documentaire, réseaux sociaux et éducation ; partage 80 / 20 affiché des deux côtés |
 | **Marche** | Demandes de retrait (séquence bloquée tout de suite), espace de l'équipe, journal en ajout seul |
-| **Marche** | Connexion avec Google, codes de sécurité par e-mail, interface en 6 langues |
+| **Marche** | Connexion avec Google, codes de sécurité par e-mail, interface en français, arabe (de droite à gauche) et anglais |
 | **Marche** | Fiche culturelle (prototype) : repères sourcés, sans texte généré, relus et validés par l'archiveur avant d'être montrés au créateur |
 | **En partie** | Derja : bien meilleure avec LinTO (réglage `LINTO_DERJA`), mais encore 27 % d'erreur par mot ; sa traduction reste faible |
 | **En partie** | Paiement : Flouci réel en environnement de test ; carte, e-DINAR et PayPal simulés |
@@ -230,11 +232,11 @@ eterna/
 │       ├── app/          Pages
 │       ├── components/   Composants
 │       └── styles/       Palette et jetons de couleur
-├── infra/                Docker et scripts de base de données
+├── infra/                Base (pgvector), MinIO, Caddy, préparation d'une VM
 ├── notebooks/            Essais sur les modèles, mesure M-01 (WER derja)
-├── scripts/              Mesures M-02 à M-05, archives de démo, glossaire culturel
-├── docs/                 Architecture, éthique, sécurité, mesures, choix des modèles, sources
-├── docker-compose.yml
+├── scripts/              Mesures M-02 à M-05, archives de démo, sauvegarde, glossaire culturel
+├── docs/                 Index : docs/README.md (guide d'utilisation, architecture, éthique, sécurité, mesures…)
+├── docker-compose.yml    Pile locale ; docker-compose.prod.yml ajoute Caddy pour la mise en ligne
 └── .env.example
 ```
 
@@ -284,7 +286,10 @@ docker compose run --rm worker python -m pipelines.transcription --telecharger  
 docker compose run --rm worker python -m pipelines.transcription_linto --telecharger   # derja (LinTO, 542 Mo, facultatif : docs/derja-linto.md)
 docker compose run --rm api python -m app.services.embeddings --telecharger      # recherche par le sens (E5)
 docker compose run --rm worker python -m pipelines.sous_titres --telecharger     # sous-titres traduits (M2M-100, 491 Mo)
+docker compose run --rm worker python -m pipelines.fiches --telecharger          # titres et descriptions (Qwen2.5-1.5B, 1,1 Go)
 ```
+
+Le modèle de langue (service `llm`) s'arrête s'il ne trouve pas son fichier : après ce téléchargement, relancez-le avec `docker compose up -d llm`.
 
 Sans le modèle de traduction, l'étape « sous-titres » échoue, et l'indexation pour la recherche, qui vient après, ne tourne pas.
 
@@ -315,23 +320,31 @@ Amel et Nadia utilisent `DEMO_MOT_DE_PASSE`. Ines (équipe) utilise `DEMO_MOT_DE
 | Voir les services | `docker compose ps` |
 | Suivre la préparation par l'IA | `docker compose logs -f worker` |
 | Arrêter | `docker compose down` |
+| Sauvegarder les données de démo (base et fichiers) | `scripts/sauvegarder_demo.sh` (dans `~/sauvegardes/`) |
+| Les restaurer | `scripts/restaurer_demo.sh ~/sauvegardes/demo-AAAA-MM-JJ-HHMM` |
 | Tout remettre à zéro (efface les données) | `docker compose down -v` |
 | Interface avec rechargement à chaud | `docker compose stop web`, puis `cd frontend && npm install && npm run dev` |
 
 ### Tests
 
 ```bash
-cd frontend && npm test && npm run lint   # interface
+cd frontend && npm run lint && npm run typecheck && npm test && npm run build   # interface
 ```
 
-Les tests de l'API et du worker ont besoin d'une base PostgreSQL de test (avec pgvector) : la CI les lance à chaque pull request, avec le parcours de démo complet dans un navigateur (voir `.github/workflows/ci.yml`).
+Les tests de l'API et du worker ont besoin d'une base PostgreSQL de test avec pgvector. Avec la pile lancée, on peut en créer une jetable :
+
+```bash
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" eterna_test && psql -U "$POSTGRES_USER" -d eterna_test -c "CREATE EXTENSION IF NOT EXISTS vector"'
+```
+
+puis lancer `python -m pytest -q` dans `backend/` (après `alembic upgrade head`), `python -m pytest -q worker/tests -m "not lent"` et `python -m pytest -q notebooks/tests scripts/tests`, avec `TEST_DATABASE_URL` pointant sur cette base. La CI fait la même chose à chaque pull request, plus le parcours de démo complet dans un navigateur (`.github/workflows/ci.yml`).
 
 ### Problèmes fréquents
 
 - **« Port already in use » sur 5432 ou 5433** : un PostgreSQL local occupe le port. Arrêtez-le, ou créez un `docker-compose.override.yml` (non commité) qui retire les ports publiés de `db` (`ports: !reset []`).
 - **Docker ne démarre pas** : la virtualisation est désactivée dans le BIOS.
 
-La VM de démonstration en ligne (HTTPS, pare-feu, déploiement) est décrite dans [docs/deploiement.md](docs/deploiement.md).
+Une mise en ligne sur une VM (HTTPS, pare-feu, déploiement continu) est décrite dans [docs/deploiement.md](docs/deploiement.md). Ce mode d'emploi n'a pas encore été exécuté : pour la finale, la pile tourne sur le portable de l'équipe.
 
 ## Mesures
 
@@ -376,7 +389,7 @@ Tous tournent en local (règle 5), sous licence ouverte et utilisable commercial
 - [x] Recherche par le sens, avec « pourquoi ce résultat », filtrée par les droits
 - [x] Licences documentaire, réseaux sociaux et éducation (gratuite, valable un an, renouvelable), part de 80 % pour l'archiveur
 - [x] Paiement Flouci en environnement de test ; carte, e-DINAR et PayPal simulés
-- [x] Interface en 6 langues : français, arabe, anglais, derja, créole haïtien, wolof
+- [x] Interface en français, arabe et anglais (derja, créole haïtien et wolof traduits, à faire relire par des locuteurs avant d'être activés : `frontend/messages/a-relire/`)
 - [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
 - [x] Espace créateur et espace archiveur ; espace admin pour les demandes éducation, les signalements et les retraits
 - [x] Espace admin : tableau de bord, nouveaux archiveurs, finances, journal
