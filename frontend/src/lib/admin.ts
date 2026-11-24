@@ -1,5 +1,8 @@
 /** Espace de l'équipe Eterna (D1 à D6) : types de l'API et libellés lisibles du journal. */
 
+import { useTranslations } from "next-intl";
+import { useFormats } from "./formats";
+
 export type LigneActivite = {
   horodatage: string;
   action: string;
@@ -97,89 +100,48 @@ export type LigneJournal = LigneActivite & {
   details: Record<string, unknown>;
 };
 
-export const SUJETS_CONTACT: Record<string, string> = {
-  question: "Question",
-  archives: "Archives à déposer",
-  droits: "Droits ou retrait",
-  presse: "Presse, partenariat",
-  autre: "Autre",
-};
+/** Sujets du formulaire « Nous écrire » (valeurs de l'API) ; libellés : « admin.sujets ». */
+export const SUJETS_CONTACT = ["question", "archives", "droits", "presse", "autre"] as const;
 
-/** Ce que veut dire chaque action du journal, en une phrase. */
-const ACTIONS: Record<string, string> = {
-  "archive.depot": "Archive déposée",
-  "archive.preparee": "Archive préparée par l'IA, prête à vérifier",
-  "archive.relance": "Préparation relancée",
-  "archive.signature": "Archive signée et publiée",
-  "archive.retiree_par_archiveur": "Archive retirée par son archiveur",
-  transcription: "Transcription faite par l'IA",
-  decoupage: "Découpage en séquences par l'IA",
-  sous_titres: "Sous-titres traduits par l'IA",
-  indexation: "Séquences indexées pour la recherche",
-  "prix.propose": "Prix proposés par l'IA",
-  "licence.creee": "Licence demandée",
-  "licence.payee": "Licence payée (paiement simulé)",
-  "licence.telechargement": "Vidéo téléchargée avec une licence",
-  "licence.education.demandee": "Demande de licence éducation envoyée",
-  "education.acceptee": "Demande éducation acceptée",
-  "education.refusee": "Demande éducation refusée",
-  "retrait.demande": "Demande de retrait : séquence bloquée tout de suite",
-  "retrait.retiree": "Séquence retirée après une demande de retrait",
-  "retrait.retablie": "Séquence rétablie : un accord a été trouvé",
-  "retrait.motif": "Motif de la décision de retrait",
-  "signalement.cree": "Signalement reçu",
-  "signalement.traite": "Signalement traité",
-  "signalement.rejete": "Signalement rejeté",
-  "archiveur.verifie": "Compte archiveur vérifié",
-  "archiveur.refuse": "Compte archiveur refusé",
-  "archiveur.document_envoye": "Document de vérification envoyé",
-  "archiveur.virements_modifies": "Compte bancaire ou fréquence modifiés",
-  "virements.lances": "Virements lancés (simulés)",
-  "contact.traite": "Message « Nous écrire » traité",
-  "connexion.equipe": "Connexion de l'équipe (mot de passe)",
-  "connexion.equipe.code_valide": "Code de sécurité validé : session de l'équipe ouverte",
-  "connexion.equipe.code_bloque": "Code de sécurité bloqué après trop d'essais",
-  titres_proposes: "Titres et descriptions proposés par l'IA (modèle local)",
-  "compte.inscription": "Compte créé",
-  "compte.deconnexion": "Déconnexion",
-  "compte.export": "Export de ses données",
-  "compte.supprime": "Compte supprimé",
-  "compte.mot_de_passe_change": "Mot de passe changé",
-  "compte.mot_de_passe_reinitialise": "Mot de passe réinitialisé",
-  "compte.reinitialisation_demandee": "Lien « mot de passe oublié » demandé",
-  "compte.sessions_fermees": "Autres appareils déconnectés",
-};
+/** Filtres du journal (valeurs de l'API) ; libellés : « admin.categories ». */
+export const CATEGORIES_JOURNAL = ["", "signatures", "licences", "decisions", "connexions"] as const;
 
-export function libelleAction(action: string): string {
-  return ACTIONS[action] ?? action;
+/** Action du journal (« licence.education.demandee ») → clé de traduction (« licence_education_demandee »). */
+function cleAction(action: string): string {
+  return `actions.${action.replaceAll(".", "_")}`;
 }
 
-export const CATEGORIES_JOURNAL = [
-  { valeur: "", libelle: "Tout" },
-  { valeur: "signatures", libelle: "Signatures" },
-  { valeur: "licences", libelle: "Licences" },
-  { valeur: "decisions", libelle: "Décisions de l'équipe" },
-  { valeur: "connexions", libelle: "Connexions" },
-] as const;
-
-/** « 18 nov., 14 h 32 ». */
-export function dateHeure(iso: string): string {
-  const d = new Date(iso);
-  const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(d);
-  const heure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(d).replace(":", " h ");
-  return `${jour}, ${heure}`;
-}
-
-/** « 2026-11 » → « novembre 2026 ». */
-export function moisLong(periode: string): string {
-  const [annee, mois] = periode.split("-").map(Number);
-  return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(annee!, mois! - 1, 1));
-}
-
-/** Mois suivant la période, pour « Virements du 1er décembre ». */
-export function premierDuMoisSuivant(periode: string): string {
-  const [annee, mois] = periode.split("-").map(Number);
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" })
-    .format(new Date(annee!, mois!, 1))
-    .replace(/^1 /, "1er ");
+/**
+ * Textes de l'espace de l'équipe dans la langue active (espace « admin » des traductions) :
+ * sujets, actions du journal, catégories, dates et mois.
+ */
+export function useTextesAdmin() {
+  const t = useTranslations("admin");
+  const f = useFormats();
+  return {
+    sujet: (valeur: string) => (t.has(`sujets.${valeur}` as never) ? t(`sujets.${valeur}` as never) : valeur),
+    /** Ce que veut dire chaque action du journal, en une phrase ; une action inconnue reste telle quelle. */
+    action: (action: string) => (t.has(cleAction(action) as never) ? t(cleAction(action) as never) : action),
+    categorie: (valeur: (typeof CATEGORIES_JOURNAL)[number]) => t(`categories.${valeur || "tout"}`),
+    /** « 18 nov., 14 h 32 » */
+    dateHeure(iso: string): string {
+      const d = new Date(iso);
+      return t("date_heure", {
+        jour: f.date(d, { day: "numeric", month: "short" }),
+        heures: String(d.getHours()).padStart(2, "0"),
+        minutes: String(d.getMinutes()).padStart(2, "0"),
+      });
+    },
+    /** « 2026-11 » → « novembre 2026 » */
+    moisLong(periode: string): string {
+      const [annee, mois] = periode.split("-").map(Number);
+      return f.date(new Date(annee!, mois! - 1, 1), { month: "long", year: "numeric" });
+    },
+    /** Mois suivant la période, pour « Virements du 1er décembre ». */
+    premierDuMoisSuivant(periode: string): string {
+      const [annee, mois] = periode.split("-").map(Number);
+      const jour = f.date(new Date(annee!, mois!, 1), { day: "numeric", month: "long" });
+      return f.locale === "fr" ? jour.replace(/^1 /, "1er ") : jour;
+    },
+  };
 }

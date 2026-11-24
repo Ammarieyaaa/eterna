@@ -1,15 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { Bouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
-import { moisLong, premierDuMoisSuivant, type Finances } from "@/lib/admin";
+import { useTextesAdmin, type Finances } from "@/lib/admin";
 import { api, BASE_API } from "@/lib/api";
-import { formaterPrix } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+
+/** Raison de remboursement écrite par l'API (api/admin_gestion.py). */
+const RAISON_RETRAIT = "Séquence retirée après une demande de retrait";
 
 /** D5 · Licences payantes du mois, parts 80/20, virements des archiveurs, remboursements. */
 export function PageFinancesClient() {
+  const t = useTranslations("admin_finances");
+  const ta = useTextesAdmin();
+  const fo = useFormats();
   const [f, setF] = useState<Finances | null>(null);
   const [erreur, setErreur] = useState(false);
   const [lancement, setLancement] = useState<{ occupe: boolean; message: string | null }>({ occupe: false, message: null });
@@ -28,13 +35,10 @@ export function PageFinancesClient() {
     setLancement({ occupe: true, message: null });
     try {
       const r = await api.creer<{ virements: number }>("/admin/virements", { periode: f.periode });
-      setLancement({
-        occupe: false,
-        message: `${r.virements} virement${r.virements > 1 ? "s" : ""} enregistré${r.virements > 1 ? "s" : ""} (simulés : aucun argent ne bouge en démo).`,
-      });
+      setLancement({ occupe: false, message: t("virements_enregistres", { n: r.virements }) });
       charger();
     } catch {
-      setLancement({ occupe: false, message: "Les virements n'ont pas pu être lancés. Réessayez." });
+      setLancement({ occupe: false, message: t("virements_echec") });
     }
   }
 
@@ -44,8 +48,8 @@ export function PageFinancesClient() {
     <div className="mx-auto flex max-w-[1100px] flex-col gap-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-h1 font-semibold">Finances</h1>
-          {f && <p className="mt-1 text-corps text-secondaire first-letter:uppercase">{moisLong(f.periode)}</p>}
+          <h1 className="text-h1 font-semibold">{t("titre")}</h1>
+          {f && <p className="mt-1 text-corps text-secondaire first-letter:uppercase">{ta.moisLong(f.periode)}</p>}
         </div>
         {f && (
           <a
@@ -53,40 +57,40 @@ export function PageFinancesClient() {
             download
             className="inline-flex h-12 items-center rounded-full border border-bordure-forte px-6 text-corps font-medium text-encre hover:bg-surface"
           >
-            Exporter le relevé
+            {t("exporter")}
           </a>
         )}
       </div>
-      {erreur && <EtatEcran etat="erreur" message="Les finances n'ont pas pu être chargées." reessayer={charger} />}
+      {erreur && <EtatEcran etat="erreur" message={t("erreur")} reessayer={charger} />}
       {!erreur && !f && <EtatEcran etat="chargement" />}
       {f && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Indicateur
-              libelle="Licences payantes"
-              valeur={formaterPrix(f.licences_payantes.montant_millimes)}
-              detail={`${f.licences_payantes.nombre} licence${f.licences_payantes.nombre > 1 ? "s" : ""}`}
+              libelle={t("licences_payantes")}
+              valeur={fo.prix(f.licences_payantes.montant_millimes)}
+              detail={t("licences", { n: f.licences_payantes.nombre })}
             />
-            <Indicateur libelle="Part des archiveurs" valeur={formaterPrix(f.part_archiveurs_millimes)} detail="80 %, versée le 1er du mois" />
-            <Indicateur libelle="Part Eterna" valeur={formaterPrix(f.part_eterna_millimes)} detail="20 %" />
+            <Indicateur libelle={t("part_archiveurs")} valeur={fo.prix(f.part_archiveurs_millimes)} detail={t("part_archiveurs_aide")} />
+            <Indicateur libelle={t("part_eterna")} valeur={fo.prix(f.part_eterna_millimes)} detail={t("part_eterna_aide")} />
             <Indicateur
-              libelle="Remboursements"
-              valeur={formaterPrix(f.remboursements.montant_millimes)}
-              detail={`${f.remboursements.nombre} licence${f.remboursements.nombre > 1 ? "s" : ""} remboursée${f.remboursements.nombre > 1 ? "s" : ""}`}
+              libelle={t("remboursements")}
+              valeur={fo.prix(f.remboursements.montant_millimes)}
+              detail={t("remboursees", { n: f.remboursements.nombre })}
             />
           </div>
 
           <section aria-labelledby="titre-virements">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 id="titre-virements" className="text-h2 font-semibold">
-                Virements du {premierDuMoisSuivant(f.periode)}
+                {t("virements_du", { date: ta.premierDuMoisSuivant(f.periode) })}
               </h2>
               <Bouton onClick={lancerVirements} disabled={lancement.occupe || prets === 0}>
-                {lancement.occupe ? "Lancement…" : "Lancer les virements"}
+                {lancement.occupe ? t("lancement") : t("lancer")}
               </Bouton>
             </div>
             {f.mode_demo && (
-              <p className="mt-2 text-petit text-secondaire">Mode démo : les virements sont enregistrés et inscrits au journal, sans argent réel.</p>
+              <p className="mt-2 text-petit text-secondaire">{t("mode_demo")}</p>
             )}
             {lancement.message && (
               <p role="status" className="mt-2 text-petit text-encre">
@@ -94,32 +98,32 @@ export function PageFinancesClient() {
               </p>
             )}
             {f.virements.length === 0 ? (
-              <p className="mt-4 text-corps text-secondaire">Aucune licence payante ce mois-ci : rien à verser.</p>
+              <p className="mt-4 text-corps text-secondaire">{t("rien_a_verser")}</p>
             ) : (
-              <table className="mt-4 w-full text-left">
+              <table className="mt-4 w-full text-start">
                 <thead>
                   <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                    <th scope="col" className="py-2 pr-4 font-normal">Archiveur</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Licences</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Montant</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Compte</th>
-                    <th scope="col" className="py-2 font-normal">Statut</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.archiveur")}</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.licences")}</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.montant")}</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.compte")}</th>
+                    <th scope="col" className="py-2 font-normal">{t("colonnes.statut")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {f.virements.map((v) => (
                     <tr key={v.archiveur_id} className="border-b border-bordure">
-                      <td className="py-3 pr-4 text-corps">{v.archiveur}</td>
-                      <td className="py-3 pr-4 text-corps">{v.licences}</td>
-                      <td className="py-3 pr-4 text-corps">{formaterPrix(v.montant_millimes)}</td>
-                      <td className="py-3 pr-4 text-corps">{v.rib_fin ? `RIB se terminant par ${v.rib_fin}` : "Aucun compte enregistré"}</td>
+                      <td className="py-3 pe-4 text-corps">{v.archiveur}</td>
+                      <td className="py-3 pe-4 text-corps">{fo.nombre(v.licences)}</td>
+                      <td className="py-3 pe-4 text-corps">{fo.prix(v.montant_millimes)}</td>
+                      <td className="py-3 pe-4 text-corps">{v.rib_fin ? t("rib_fin", { fin: v.rib_fin }) : t("aucun_compte")}</td>
                       <td className="py-3">
                         {v.statut === "verse" ? (
-                          <Badge etat="valide">Versé</Badge>
+                          <Badge etat="valide">{t("statuts.verse")}</Badge>
                         ) : v.statut === "pret" ? (
-                          <Badge etat="valide">Prêt</Badge>
+                          <Badge etat="valide">{t("statuts.pret")}</Badge>
                         ) : (
-                          <Badge etat="bloque">Compte manquant</Badge>
+                          <Badge etat="bloque">{t("statuts.compte_manquant")}</Badge>
                         )}
                       </td>
                     </tr>
@@ -131,30 +135,28 @@ export function PageFinancesClient() {
 
           <section aria-labelledby="titre-remboursements">
             <h2 id="titre-remboursements" className="text-h2 font-semibold">
-              Remboursements
+              {t("remboursements")}
             </h2>
-            <p className="mt-1 text-petit text-secondaire">
-              Une séquence retirée après une demande de retrait rembourse ses licences en cours (simulé en démo).
-            </p>
+            <p className="mt-1 text-petit text-secondaire">{t("remboursements_aide")}</p>
             {f.remboursements_lignes.length === 0 ? (
-              <p className="mt-4 text-corps text-secondaire">Aucun remboursement ce mois-ci.</p>
+              <p className="mt-4 text-corps text-secondaire">{t("aucun_remboursement")}</p>
             ) : (
-              <table className="mt-4 w-full text-left">
+              <table className="mt-4 w-full text-start">
                 <thead>
                   <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                    <th scope="col" className="py-2 pr-4 font-normal">Acheteur</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Séquence</th>
-                    <th scope="col" className="py-2 pr-4 font-normal">Montant</th>
-                    <th scope="col" className="py-2 font-normal">Raison</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.acheteur")}</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.sequence")}</th>
+                    <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.montant")}</th>
+                    <th scope="col" className="py-2 font-normal">{t("colonnes.raison")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {f.remboursements_lignes.map((r) => (
                     <tr key={r.licence} className="border-b border-bordure">
-                      <td className="py-3 pr-4 text-corps">{r.acheteur}</td>
-                      <td className="py-3 pr-4 text-corps">{r.sequence ?? "Séquence"}</td>
-                      <td className="py-3 pr-4 text-corps">{formaterPrix(r.montant_millimes)}</td>
-                      <td className="py-3 text-petit text-secondaire">{r.raison}</td>
+                      <td className="py-3 pe-4 text-corps">{r.acheteur}</td>
+                      <td className="py-3 pe-4 text-corps">{r.sequence ?? t("sans_titre")}</td>
+                      <td className="py-3 pe-4 text-corps">{fo.prix(r.montant_millimes)}</td>
+                      <td className="py-3 text-petit text-secondaire">{r.raison === RAISON_RETRAIT ? t("raison_retrait") : r.raison}</td>
                     </tr>
                   ))}
                 </tbody>

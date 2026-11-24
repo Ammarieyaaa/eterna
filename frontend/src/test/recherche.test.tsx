@@ -18,7 +18,6 @@ import { Resultat } from "@/components/Resultat";
 import { useFormats } from "@/lib/formats";
 import {
   decouperPhrase,
-  formaterPrix,
   formaterTimecode,
   type FicheSequence,
   type ResultatRecherche,
@@ -65,8 +64,6 @@ describe("formats", () => {
     expect(formaterTimecode(34.9)).toBe("0:34");
     expect(f.prix(40000)).toBe("40 DT");
     expect(f.prix(42500)).toBe("42,500 DT");
-    // Espace de l'équipe, encore en français : même écriture des montants.
-    expect(formaterPrix(42500)).toBe("42,500 DT");
     expect(ligneMeta({ lieu: "Jacmel, Haïti", annee: 1985, langue: "ht", duree_s: 222 })).toBe(
       "Jacmel, Haïti, 1985, en créole haïtien, 3 min 42",
     );
