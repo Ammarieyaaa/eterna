@@ -1,7 +1,7 @@
 """Espace de l'équipe Eterna, suite (D1, D3, D5, D6).
 
 - D3 : un archiveur ne publie rien tant que son compte n'est pas vérifié.
-- D5 : chiffres du mois, virements de la part des archiveurs (70 %), simulés en démo,
+- D5 : chiffres du mois, virements de la part des archiveurs (80 %), simulés en démo,
   remboursements, relevé CSV.
 - D6 : journal lisible (catégories, noms des personnes), export CSV. Lecture seule :
   le journal n'est jamais modifié (règle 12).
@@ -195,7 +195,7 @@ def _ventes(
 def finances(
     admin: Admin, db: Base, periode: Annotated[str | None, Query(max_length=7)] = None
 ) -> dict:
-    """Licences payantes du mois, parts 70/30, remboursements, virements à préparer."""
+    """Licences payantes du mois, parts 80/20, remboursements, virements à préparer."""
     cle, debut, fin = _periode(periode)
     ventes = _ventes(db, debut, fin)
     gardees = [(lic, a) for lic, a, _ in ventes if lic.statut != "annulee"]

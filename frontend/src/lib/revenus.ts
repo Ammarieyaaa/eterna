@@ -1,6 +1,6 @@
 /**
  * Types et utilitaires pour la page Revenus de l'archiveur (C12).
- * Règle 11 : commission transparente, 70 % pour l'archiveur et 30 % pour Eterna.
+ * Règle 11 : commission transparente, 80 % pour l'archiveur et 20 % pour Eterna.
  */
 
 import { useTranslations } from "next-intl";

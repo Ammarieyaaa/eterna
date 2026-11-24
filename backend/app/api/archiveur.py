@@ -2,7 +2,7 @@
 
 Tout est calculé pour l'archiveur connecté seulement (ses archives, ses séquences,
 ses licences vendues). Les montants sont en millimes ; la part de l'archiveur est
-celle enregistrée sur chaque licence par l'API (règle 11 : 70 %).
+celle enregistrée sur chaque licence par l'API (règle 11 : 80 %).
 """
 
 import io
@@ -32,6 +32,7 @@ from app.models import Archive, Licence, Sequence, Utilisateur
 from app.models.base import maintenant_utc
 from app.models.signatures import Attestation
 from app.services import courriel, journal, stockage
+from app.services.licences import PART_ARCHIVEUR
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/archiveur", tags=["archiveur"])
@@ -49,7 +50,7 @@ class Resume(BaseModel):
     # Archives prêtes à vérifier : compteur « À vérifier (1) » du menu de gauche.
     archives_a_verifier: int = 0
     revenus_mois_millimes: int
-    part_archiveur_pourcent: int = 70
+    part_archiveur_pourcent: int = PART_ARCHIVEUR
 
 
 def debut_du_mois(maintenant: datetime) -> datetime:
@@ -153,7 +154,7 @@ class RevenusArchiveur(BaseModel):
     licences_vendues_mois: int
     prochain_virement_date: datetime
     prochain_virement_texte: str
-    part_archiveur_pourcent: int = 70
+    part_archiveur_pourcent: int = PART_ARCHIVEUR
     lignes: list[LigneRevenu]
 
 
@@ -235,7 +236,7 @@ def revenus(utilisateur: Archiveur, db: Base) -> RevenusArchiveur:
         licences_vendues_mois=licences_mois,
         prochain_virement_date=date_virement,
         prochain_virement_texte=texte_virement,
-        part_archiveur_pourcent=70,
+        part_archiveur_pourcent=PART_ARCHIVEUR,
         lignes=lignes,
     )
 

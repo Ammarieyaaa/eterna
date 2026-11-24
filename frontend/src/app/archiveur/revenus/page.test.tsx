@@ -1,4 +1,4 @@
-/** C12 · Page Revenus de l'archiveur : indicateurs, tableau des licences, transparence 70/30, export CSV. */
+/** C12 · Page Revenus de l'archiveur : indicateurs, tableau des licences, transparence 80/20, export CSV. */
 
 import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -15,7 +15,7 @@ const REVENUS_EXEMPLE: RevenusArchiveur = {
   licences_vendues_mois: 18,
   prochain_virement_date: "2026-12-01T00:00:00+00:00",
   prochain_virement_texte: "1er décembre",
-  part_archiveur_pourcent: 70,
+  part_archiveur_pourcent: 80,
   lignes: [
     {
       id: "lic-1",
@@ -25,8 +25,8 @@ const REVENUS_EXEMPLE: RevenusArchiveur = {
       vignette_url: "https://exemple.org/vignette1.jpg",
       usage: "documentaire",
       prix_millimes: 90000,
-      part_archiveur_millimes: 63000,
-      part_eterna_millimes: 27000,
+      part_archiveur_millimes: 72000,
+      part_eterna_millimes: 18000,
     },
     {
       id: "lic-2",
@@ -82,7 +82,7 @@ describe("C12 · Revenus de l'archiveur", () => {
     // 3 cartes indicateurs
     expect(screen.getByText("Ce mois-ci")).toBeInTheDocument();
     expect(screen.getByText("1 260 DT")).toBeInTheDocument();
-    expect(screen.getByText("votre part de 70 %")).toBeInTheDocument();
+    expect(screen.getByText("votre part de 80 %")).toBeInTheDocument();
 
     expect(screen.getByText("Licences vendues")).toBeInTheDocument();
     expect(screen.getByText("18")).toBeInTheDocument();
@@ -110,10 +110,10 @@ describe("C12 · Revenus de l'archiveur", () => {
     expect(screen.getByText("Les musiciens arrivent")).toBeInTheDocument();
     expect(screen.getByText("Toute la rue suit la mariée")).toBeInTheDocument();
 
-    // Transparence 70 / 30
+    // Transparence 80 / 20
     expect(screen.getByText("90 DT")).toBeInTheDocument();
-    expect(screen.getByText("63 DT")).toBeInTheDocument();
-    expect(screen.getByText("27 DT")).toBeInTheDocument();
+    expect(screen.getByText("72 DT")).toBeInTheDocument();
+    expect(screen.getByText("18 DT")).toBeInTheDocument();
 
     expect(screen.getByText("120 DT")).toBeInTheDocument();
     expect(screen.getByText("84 DT")).toBeInTheDocument();
@@ -205,12 +205,12 @@ describe("C12 · Revenus de l'archiveur", () => {
         vignette_url: null,
         usage: "documentaire",
         prix_millimes: 90000,
-        part_archiveur_millimes: 63000,
-        part_eterna_millimes: 27000,
+        part_archiveur_millimes: 72000,
+        part_eterna_millimes: 18000,
       },
     ];
     const csv = genererCsvRevenus(lignes);
     expect(csv.startsWith("\uFEFFDate;Séquence;Usage;Prix;Votre part;Part Eterna")).toBe(true);
-    expect(csv).toContain('18 nov.;"Mariage ""traditionnel""";Documentaire;90 DT;63 DT;27 DT');
+    expect(csv).toContain('18 nov.;"Mariage ""traditionnel""";Documentaire;90 DT;72 DT;18 DT');
   });
 });

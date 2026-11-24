@@ -7,7 +7,7 @@
  * relus et validés par un juriste avant tout lancement en production. Ils ne constituent
  * pas un avis juridique.
  *
- * Règle éthique 11 : la commission de 30 % pour Eterna et 70 % pour l'archiveur est
+ * Règle éthique 11 : la commission de 20 % pour Eterna et 80 % pour l'archiveur est
  * mentionnée explicitement dans l'onglet « Pour les archiveurs ».
  */
 

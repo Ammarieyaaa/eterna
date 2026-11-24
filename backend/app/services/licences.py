@@ -1,6 +1,6 @@
-"""Service licences : calcul des tarifs, partage 70/30 et logique métier.
+"""Service licences : calcul des tarifs, partage 80/20 et logique métier.
 
-Règle 11 : commission transparente : 70 % pour l'archiveur, 30 % pour Eterna,
+Règle 11 : commission transparente : 80 % pour l'archiveur, 20 % pour Eterna,
 visible des deux côtés. Tous les montants sont en millimes (entiers).
 
 Tarifs :
@@ -24,8 +24,8 @@ from app.models.sequences import Sequence
 from app.services import journal, retraits
 from app.services.recherche import est_visible
 
-# Répartition (en centièmes d'entiers, donc 70 et 30 exactement).
-PART_ARCHIVEUR = 70  # %
+# Répartition (en centièmes d'entiers, donc 80 et 20 exactement).
+PART_ARCHIVEUR = 80  # % (70 avant le 24 novembre 2026)
 PART_ETERNA = 30  # %
 
 # Durées par usage.

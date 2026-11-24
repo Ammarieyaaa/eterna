@@ -145,7 +145,7 @@ class Facture(AvecId, Base):
 
 
 class Virement(AvecId, AvecCreation, Base):
-    """Virement de la part d'un archiveur (70 %) pour une période (D5). Simulé en démo."""
+    """Virement de la part d'un archiveur (80 %) pour une période (D5). Simulé en démo."""
 
     __tablename__ = "virement"
     __table_args__ = (

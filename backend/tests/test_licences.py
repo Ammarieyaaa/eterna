@@ -1,4 +1,4 @@
-"""Tests des licences, paiement simulé et partage 70/30 (P-09, issue #62).
+"""Tests des licences, paiement simulé et partage 80/20 (P-09, issue #62).
 
 Ces tests utilisent la fixture `db` du conftest.py (PostgreSQL requis).
 Sans base joignable, ils sont ignorés avec un message clair.
@@ -80,15 +80,15 @@ def _client(db: Session, utilisateur: Utilisateur | None = None) -> TestClient:
 
 
 # ---------------------------------------------------------------------------
-# Calcul 70/30
+# Calcul 80/20
 # ---------------------------------------------------------------------------
 
 
-def test_calcul_partage_70_30():
-    """90 DT → 63 DT pour l'archiveur, 27 DT pour Eterna (en millimes)."""
+def test_calcul_partage_80_20():
+    """90 DT → 72 DT pour l'archiveur, 18 DT pour Eterna (en millimes)."""
     part_archiveur, part_eterna = svc.calculer_partage(90_000)
-    assert part_archiveur == 63_000
-    assert part_eterna == 27_000
+    assert part_archiveur == 72_000
+    assert part_eterna == 18_000
     assert part_archiveur + part_eterna == 90_000
 
 
@@ -316,8 +316,8 @@ def test_devis_documentaire(db):
         assert r.status_code == 200
         d = r.json()
         assert d["prix_millimes"] == 90_000
-        assert d["part_archiveur_millimes"] == 63_000
-        assert d["part_eterna_millimes"] == 27_000
+        assert d["part_archiveur_millimes"] == 72_000
+        assert d["part_eterna_millimes"] == 18_000
         assert d["territoire"] == "monde entier"
     finally:
         app.dependency_overrides.clear()
@@ -473,8 +473,8 @@ def test_generer_attestation_pdf():
         debut=datetime.now(UTC),
         fin=None,
         prix_millimes=90_000,
-        part_archiveur_millimes=63_000,
-        part_eterna_millimes=27_000,
+        part_archiveur_millimes=72_000,
+        part_eterna_millimes=18_000,
         sequence_titre="Médina de Tunis",
         createur_nom="Nadia",
     )
@@ -493,8 +493,8 @@ def test_generer_facture_pdf():
         numero_licence="ETR-2026-00001",
         moyen="carte",
         montant_millimes=90_000,
-        part_archiveur_millimes=63_000,
-        part_eterna_millimes=27_000,
+        part_archiveur_millimes=72_000,
+        part_eterna_millimes=18_000,
         createur_nom="Nadia",
         emise_le=datetime.now(UTC),
     )

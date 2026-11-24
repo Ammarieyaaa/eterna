@@ -38,7 +38,7 @@ export function millimes(texte: string): number | null {
  * à l'entier inférieur). Le montant officiel de chaque licence est toujours calculé par l'API.
  */
 export function partArchiveur(prix: number): number {
-  return Math.floor((prix * 70) / 100);
+  return Math.floor((prix * 80) / 100);
 }
 
 /** C9 · L'archiveur fixe le prix documentaire de chaque séquence publiable et le valide. */

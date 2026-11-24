@@ -16,7 +16,7 @@ import { PageLicenceClient } from "./PageLicenceClient";
 const FICHE = { id: "s1", titre: "Premier hiver à Montréal", archiveur: "la famille Tremblay", duree_s: 100 };
 
 function devis(usage: string, prix: number) {
-  const archiveur = Math.floor((prix * 70) / 100);
+  const archiveur = Math.floor((prix * 80) / 100);
   return {
     sequence_id: "s1",
     usage,
@@ -24,7 +24,7 @@ function devis(usage: string, prix: number) {
     debut: "2026-11-18T00:00:00+00:00",
     fin: usage === "education" ? null : usage === "documentaire" ? "2028-11-17T00:00:00+00:00" : "2027-11-18T00:00:00+00:00",
     prix_millimes: prix,
-    // Valeurs volontairement différentes d'un calcul 70/30 du navigateur : l'écran doit afficher celles de l'API.
+    // Valeurs volontairement différentes d'un calcul 80/20 du navigateur : l'écran doit afficher celles de l'API.
     part_archiveur_millimes: usage === "documentaire" ? 63000 : archiveur,
     part_eterna_millimes: usage === "documentaire" ? 27000 : prix - archiveur,
     comprend: "",

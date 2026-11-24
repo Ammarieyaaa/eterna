@@ -23,7 +23,7 @@
     "titre_etapes": "Une séquence sous licence en trois étapes",
     "titre_explorer": "Explorer les archives",
     "titre_archiveurs": "Déposez vos films et vos enregistrements.",
-    "sous_titre_archiveurs": "Vous vérifiez tout, vous fixez le prix et vous recevez 70 % de chaque licence.",
+    "sous_titre_archiveurs": "Vous vérifiez tout, vous fixez le prix et vous recevez 80 % de chaque licence.",
     "cta_archiveurs": "Déposer des archives",
     "etape_numero": "Étape {n}",
     "titre_decrivez": "Décrivez une scène. La recherche la retrouve.",
@@ -180,7 +180,7 @@
     "taille_max": "Taille max : {taille}",
     "formats_acceptes": "Formats acceptés : vidéo ou audio",
     "bouton_formulaires": "Ajouter les formulaires d'accord",
-    "commission_aide": "Eterna garde 30 % de chaque licence vendue pour l'hébergement, la préparation par l'IA et le paiement sécurisé. Vous recevez les 70 % restants.",
+    "commission_aide": "Eterna garde 20 % de chaque licence vendue pour l'hébergement, la préparation par l'IA et le paiement sécurisé. Vous recevez les 80 % restants.",
     "conditions_depot": "conditions de dépôt des archiveurs",
     "accepte_conditions": "J'accepte les",
     "changer_fichier": "Changer de fichier",
@@ -537,7 +537,7 @@
           },
           {
             "titre": "3. Commission et reversements – règle éthique 11",
-            "corps": "La commission d'Eterna est fixée à 30 % du prix de vente de chaque licence. L'archiveur perçoit 70 % du montant hors taxes. Cette répartition est affichée clairement à l'archiveur lors de la fixation des prix et sur chaque relevé de compte. Les reversements sont effectués mensuellement par virement, dès que le solde dépasse 10 DT."
+            "corps": "La commission d'Eterna est fixée à 20 % du prix de vente de chaque licence. L'archiveur perçoit 80 % du montant hors taxes. Cette répartition est affichée clairement à l'archiveur lors de la fixation des prix et sur chaque relevé de compte. Les reversements sont effectués mensuellement par virement, dès que le solde dépasse 10 DT."
           },
           {
             "titre": "4. Tarification et liberté de prix",
@@ -954,7 +954,7 @@
     },
     "revenus": {
       "titre": "Revenus · Espace archiveur",
-      "description": "Suivi des revenus des licences vendues, commission transparente 70 % / 30 %."
+      "description": "Suivi des revenus des licences vendues, commission transparente 80 % / 20 %."
     },
     "admin_archiveurs": {
       "titre": "Nouveaux archiveurs · Équipe Eterna"
@@ -1588,9 +1588,9 @@
       "titre": "Où va votre argent",
       "texte": "Sur vos {total}, <fort>{archiveurs}</fort> sont allés aux archiveurs qui ont filmé et conservé ces images.",
       "barre": "Partage de vos achats : {archiveurs} aux archiveurs, {eterna} à Eterna",
-      "part_archiveurs": "70 % archiveurs",
-      "part_eterna": "30 % Eterna",
-      "regle": "Chaque licence payante est partagée : 70 % pour l'archiveur, 30 % pour Eterna."
+      "part_archiveurs": "80 % archiveurs",
+      "part_eterna": "20 % Eterna",
+      "regle": "Chaque licence payante est partagée : 80 % pour l'archiveur, 20 % pour Eterna."
     }
   },
   "mon_espace": {
@@ -1821,8 +1821,8 @@
   "verifier_prix": {
     "echec": "L'enregistrement a échoué.",
     "titre": "Validez les prix",
-    "intro_proposition": "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence.",
-    "intro": "Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %.",
+    "intro_proposition": "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 80 % de chaque licence.",
+    "intro": "Fixez un prix pour un usage documentaire. Vous recevez 80 % de chaque licence, Eterna garde 20 %.",
     "validees": "{validees, plural, one {# prix validé} other {# prix validés}} sur {total}",
     "enregistrement": "Enregistrement…",
     "passer_signature": "Passer à la signature",
@@ -2053,7 +2053,7 @@
     "mode_demo": "Mode démo : aucun virement réel n'est effectué.",
     "dernieres": "Dernières licences vendues",
     "vide": "Aucune licence vendue pour le moment.",
-    "vide_aide": "Dès qu'une séquence issue de vos archives est licenciée, elle apparaîtra ici avec le détail de votre part (70 %) et de la commission Eterna (30 %).",
+    "vide_aide": "Dès qu'une séquence issue de vos archives est licenciée, elle apparaîtra ici avec le détail de votre part (80 %) et de la commission Eterna (20 %).",
     "colonnes": {
       "date": "Date",
       "sequence": "Séquence",
@@ -2079,7 +2079,7 @@
     "signature_intro": "Avant chaque publication, vous signez avec un code à 6 chiffres envoyé par e-mail.",
     "code_envoye_a": "Code envoyé à",
     "virements": "Virements",
-    "virements_intro": "Vous recevez 70 % de chaque licence vendue. Mode démo : aucun virement réel n'est effectué.",
+    "virements_intro": "Vous recevez 80 % de chaque licence vendue. Mode démo : aucun virement réel n'est effectué.",
     "compte_bancaire": "Compte bancaire",
     "rib_fin": "RIB se terminant par {fin}",
     "compte_vide": "Aucun compte : vos revenus vous attendent",
