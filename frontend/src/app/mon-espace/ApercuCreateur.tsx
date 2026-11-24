@@ -146,15 +146,15 @@ export function ApercuCreateur({
                 <BarrePartage
                   libelle={`Partage de vos achats : ${formaterPrix(archiveurs)} aux archiveurs, ${formaterPrix(paye - archiveurs)} à Eterna`}
                   parts={[
-                    { libelle: "70 % archiveurs", valeur: archiveurs, texte: formaterPrix(archiveurs), principale: true },
-                    { libelle: "30 % Eterna", valeur: paye - archiveurs, texte: formaterPrix(paye - archiveurs) },
+                    { libelle: "80 % archiveurs", valeur: archiveurs, texte: formaterPrix(archiveurs), principale: true },
+                    { libelle: "20 % Eterna", valeur: paye - archiveurs, texte: formaterPrix(paye - archiveurs) },
                   ]}
                 />
               </div>
             </>
           ) : (
             <p className="mt-2 text-petit text-secondaire">
-              Chaque licence payante est partagée : 70 % pour l&apos;archiveur, 30 % pour Eterna.
+              Chaque licence payante est partagée : 80 % pour l&apos;archiveur, 20 % pour Eterna.
             </p>
           )}
         </section>

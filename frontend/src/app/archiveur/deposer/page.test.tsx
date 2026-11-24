@@ -66,8 +66,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("C3 · formulaire de dépôt", () => {
   it("affiche la commission en clair et la restauration décochée par défaut", () => {
     render(<PageDeposerClient />);
-    expect(screen.getByText(/Eterna garde 30 % de chaque licence vendue/)).toHaveTextContent(
-      "Vous recevez les 70 % restants.",
+    expect(screen.getByText(/Eterna garde 20 % de chaque licence vendue/)).toHaveTextContent(
+      "Vous recevez les 80 % restants.",
     );
     expect(screen.getByLabelText("Préparer une version restaurée (son et image)")).not.toBeChecked();
     expect(screen.getByLabelText("Découper la vidéo en séquences")).toBeChecked();

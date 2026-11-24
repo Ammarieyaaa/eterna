@@ -1,6 +1,6 @@
 """Routes licences : devis, création, paiement simulé, éducation, PDF.
 
-Règle 11 : commission transparente (70 % archiveur, 30 % Eterna), visible dans
+Règle 11 : commission transparente (80 % archiveur, 20 % Eterna), visible dans
 chaque réponse. Règle de sécurité : aucune donnée bancaire n'est acceptée ni conservée.
 """
 

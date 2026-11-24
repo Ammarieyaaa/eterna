@@ -31,7 +31,7 @@ corrigés par précaution.
 - La vue `sequences_visibles` est la seule source de la recherche, des fiches, des sous-titres et des
   licences (règles 1 et 10).
 - Rien ne publie en dehors de la signature ; un archiveur non vérifié ne peut pas signer.
-- Prix et partage 70/30 calculés par le serveur, en millimes ; paiement verrouillé (`FOR UPDATE`).
+- Prix et partage 80/20 calculés par le serveur, en millimes ; paiement verrouillé (`FOR UPDATE`).
 - Journal en ajout seul (déclencheur SQL), chaîne d'empreintes vérifiable.
 - Aucune injection : SQL paramétré, ffmpeg appelé sans shell, React échappe tous les textes, PDF
   échappés.

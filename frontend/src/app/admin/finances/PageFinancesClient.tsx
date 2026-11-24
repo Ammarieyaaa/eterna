@@ -8,7 +8,7 @@ import { moisLong, premierDuMoisSuivant, type Finances } from "@/lib/admin";
 import { api, BASE_API } from "@/lib/api";
 import { formaterPrix } from "@/lib/recherche";
 
-/** D5 · Licences payantes du mois, parts 70/30, virements des archiveurs, remboursements. */
+/** D5 · Licences payantes du mois, parts 80/20, virements des archiveurs, remboursements. */
 export function PageFinancesClient() {
   const [f, setF] = useState<Finances | null>(null);
   const [erreur, setErreur] = useState(false);
@@ -67,8 +67,8 @@ export function PageFinancesClient() {
               valeur={formaterPrix(f.licences_payantes.montant_millimes)}
               detail={`${f.licences_payantes.nombre} licence${f.licences_payantes.nombre > 1 ? "s" : ""}`}
             />
-            <Indicateur libelle="Part des archiveurs" valeur={formaterPrix(f.part_archiveurs_millimes)} detail="70 %, versée le 1er du mois" />
-            <Indicateur libelle="Part Eterna" valeur={formaterPrix(f.part_eterna_millimes)} detail="30 %" />
+            <Indicateur libelle="Part des archiveurs" valeur={formaterPrix(f.part_archiveurs_millimes)} detail="80 %, versée le 1er du mois" />
+            <Indicateur libelle="Part Eterna" valeur={formaterPrix(f.part_eterna_millimes)} detail="20 %" />
             <Indicateur
               libelle="Remboursements"
               valeur={formaterPrix(f.remboursements.montant_millimes)}

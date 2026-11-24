@@ -97,8 +97,8 @@ def _vente(db, sequence_id, createur, prix=40000, statut="active") -> Licence:
         usage="documentaire",
         statut=statut,
         prix_millimes=prix,
-        part_archiveur_millimes=prix * 70 // 100,
-        part_eterna_millimes=prix - prix * 70 // 100,
+        part_archiveur_millimes=prix * 80 // 100,
+        part_eterna_millimes=prix - prix * 80 // 100,
         debut=maintenant_utc(),
     )
     db.add(licence)
@@ -122,7 +122,7 @@ def test_finances_virements_et_releve(http, db):
     f = http.get("/admin/finances").json()
     assert f["licences_payantes"]["nombre"] >= 2
     ligne = next(v for v in f["virements"] if v["archiveur_id"] == str(proprietaire.id))
-    assert ligne["montant_millimes"] == 28000 + 63000
+    assert ligne["montant_millimes"] == 32000 + 72000
     assert ligne["rib_fin"] == "1234" and ligne["statut"] == "pret"
     assert f["remboursements"]["nombre"] >= 1
 
@@ -142,7 +142,7 @@ def test_finances_virements_et_releve(http, db):
 
     csv = http.get("/admin/finances.csv")
     assert csv.headers["content-type"].startswith("text/csv")
-    assert "Part archiveur (DT)" in csv.text and "63,000" in csv.text
+    assert "Part archiveur (DT)" in csv.text and "72,000" in csv.text
 
 
 def test_journal_lisible_par_categorie_et_export(http, db):

@@ -91,7 +91,7 @@ export function PageParametresArchiveurClient() {
             />
           </Carte>
 
-          <Carte id="virements" titre="Virements" intro="Vous recevez 70 % de chaque licence vendue. Mode démo : aucun virement réel n'est effectué.">
+          <Carte id="virements" titre="Virements" intro="Vous recevez 80 % de chaque licence vendue. Mode démo : aucun virement réel n'est effectué.">
             <LigneModifiable
               libelle="Compte bancaire"
               valeur={p.rib_fin ? `RIB se terminant par ${p.rib_fin}` : null}

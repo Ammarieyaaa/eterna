@@ -497,7 +497,7 @@ def fiche(db: Session, sequence_id: uuid.UUID) -> dict[str, Any] | None:
         "personnes_filmees": personnes,
         "prix_des": sequence.prix_documentaire_millimes,
         "gratuit_education": archive.education_gratuite,
-        "part_archiveur_pourcent": 70,
+        "part_archiveur_pourcent": 80,  # = licences.PART_ARCHIVEUR (règle 11)
         "transcription": {
             # Règle 6 : « non relue » tant que l'archiveur n'a pas validé.
             "relue": verifiee_par is not None,

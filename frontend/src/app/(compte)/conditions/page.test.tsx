@@ -102,7 +102,7 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
     );
   });
 
-  it("mentionne la commission de 30 % dans l'onglet archiveurs", async () => {
+  it("mentionne la commission de 20 % dans l'onglet archiveurs", async () => {
     const utilisateur = userEvent.setup();
     render(<PageConditionsClient />);
 
@@ -110,8 +110,8 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
       screen.getByRole("tab", { name: /Pour les archiveurs/i }),
     );
 
-    expect(screen.getByText(/30\s*%/)).toBeInTheDocument();
-    expect(screen.getByText(/70\s*%/)).toBeInTheDocument();
+    expect(screen.getByText(/20\s*%/)).toBeInTheDocument();
+    expect(screen.getByText(/80\s*%/)).toBeInTheDocument();
   });
 
   it("page Confidentialité : ses 4 articles, sans onglets", () => {
