@@ -1,6 +1,6 @@
 /** C3 · Déposer une archive : conditions du bouton, options envoyées, erreurs. */
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,7 +10,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/archiveur/deposer",
 }));
 
-import { codesLangues, dureeLisible, formulaireDepot, OPTIONS_PAR_DEFAUT } from "@/lib/depot";
+import { codesLangues, formulaireDepot, OPTIONS_PAR_DEFAUT } from "@/lib/depot";
+import { useFormats } from "@/lib/formats";
 import { PageDeposerClient } from "./PageDeposerClient";
 
 /** Faux XMLHttpRequest : garde le corps envoyé et répond ce qu'on lui demande. */
@@ -170,6 +171,7 @@ describe("C3 · outils", () => {
   });
 
   it("durée lisible", () => {
+    const dureeLisible = renderHook(() => useFormats()).result.current.dureeLongue;
     expect(dureeLisible(4320)).toBe("1 h 12 min");
     expect(dureeLisible(95)).toBe("1 min 35");
     expect(dureeLisible(40)).toBe("40 s");

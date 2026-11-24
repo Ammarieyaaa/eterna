@@ -37,7 +37,7 @@ describe("PageCodeEquipeClient – Code de sécurité (A4)", () => {
 
     expect(screen.getByRole("heading", { name: "Code de sécurité" })).toBeInTheDocument();
     expect(await screen.findByText(/Entrez le code envoyé par e-mail/)).toBeInTheDocument();
-    expect(screen.getByText(/Ce compte fait partie de l’équipe Eterna/)).toBeInTheDocument();
+    expect(screen.getByText(/Ce compte fait partie de l'équipe Eterna/)).toBeInTheDocument();
     expect(cases()).toHaveLength(6);
     expect(screen.getByRole("button", { name: "Valider" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Renvoyer le code" })).toBeInTheDocument();

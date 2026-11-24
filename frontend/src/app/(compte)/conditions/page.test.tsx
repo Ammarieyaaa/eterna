@@ -28,7 +28,11 @@ vi.mock("next/navigation", () => ({
 import { PageConditionsClient } from "@/app/(compte)/conditions/PageConditionsClient";
 import PageConfidentialite from "@/app/(compte)/confidentialite/page";
 import { LienDocument } from "@/components/LienDocument";
-import { ARTICLES_CONFIDENTIALITE, ONGLETS_CONDITIONS, DERNIERE_MISE_A_JOUR } from "@/contenu/conditions";
+import fr from "../../../../messages/fr.json";
+
+// Les textes des documents viennent des traductions françaises (la version qui fait foi).
+const ARTICLES_CONFIDENTIALITE = fr.documents_legaux.confidentialite;
+const ONGLETS_CONDITIONS = Object.entries(fr.documents_legaux.onglets).map(([id, o]) => ({ id, ...o }));
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -46,7 +50,7 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
       screen.getByRole("heading", { level: 1, name: /Conditions d'utilisation/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(new RegExp(DERNIERE_MISE_A_JOUR)),
+      screen.getByText("Mise à jour le 17 novembre 2026"),
     ).toBeInTheDocument();
   });
 
@@ -114,8 +118,8 @@ describe("PageConditionsClient – Conditions d'utilisation (A3)", () => {
     expect(screen.getByText(/80\s*%/)).toBeInTheDocument();
   });
 
-  it("page Confidentialité : ses 4 articles, sans onglets", () => {
-    render(<PageConfidentialite />);
+  it("page Confidentialité : ses 4 articles, sans onglets", async () => {
+    render(await PageConfidentialite());
     expect(screen.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeInTheDocument();
     expect(ARTICLES_CONFIDENTIALITE).toHaveLength(4);
     for (const article of ARTICLES_CONFIDENTIALITE) {

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { classesBouton, LienBouton } from "@/components/Bouton";
@@ -24,9 +25,9 @@ import {
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { separerMessage } from "@/lib/messages";
-import { formaterPrix, nomLangue } from "@/lib/recherche";
-import type { RevenusArchiveur } from "@/lib/revenus";
-import { urlEtape, type EtapeVerification } from "@/lib/verification";
+import { useFormats } from "@/lib/formats";
+import { useTextesRevenus, type RevenusArchiveur } from "@/lib/revenus";
+import { urlEtape, useNomEtape, type EtapeVerification } from "@/lib/verification";
 
 export type Resume = {
   secondes_archives: number;
@@ -94,42 +95,16 @@ type Etat =
   | { etat: "pret"; donnees: Donnees }
   | { etat: "erreur"; message: string };
 
-/** 3600 s → « 1 h » ; 5400 → « 1,5 h » ; 1800 → « 30 min ». */
-export function heures(secondes: number): string {
-  if (secondes < 3600) return `${Math.round(secondes / 60)} min`;
-  const h = Math.round((secondes / 3600) * 10) / 10;
-  return `${String(h).replace(".", ",")} h`;
-}
-
-/** 4320 s → « 1 h 12 min » ; 382 → « 6 min 22 s ». */
-function duree(secondes: number | null): string {
-  if (!secondes) return "";
-  const total = Math.round(secondes);
-  const h = Math.floor(total / 3600);
-  const min = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h) return `${h} h ${String(min).padStart(2, "0")} min`;
-  return min ? `${min} min ${String(s).padStart(2, "0")} s` : `${total} s`;
-}
-
+/** 82 s → « 01:22 » : chiffres seuls, lisibles dans toutes les langues. */
 function horodatage(s: number): string {
   const t = Math.max(0, Math.round(s));
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
 
-const USAGE: Record<string, string> = {
-  documentaire: "Documentaire",
-  reseaux: "Réseaux sociaux",
-  education: "Éducation",
-};
-const JOUR = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
 /** C1 · Le parcours (l'IA prépare, vous vérifiez, publiées), les archives à vérifier, les revenus. */
 export function TableauDeBordClient() {
+  const t = useTranslations("tableau_archiveur");
+  const f = useFormats();
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -161,8 +136,7 @@ export function TableauDeBordClient() {
               const echouee = etapes.find((e) => e.statut === "echouee");
               // Phrase lisible seulement ; le détail technique est sur la page de préparation.
               const echec = echouee
-                ? separerMessage(echouee.message ?? "Une étape a échoué.")
-                    .resume
+                ? separerMessage(echouee.message ?? t("etape_echouee")).resume
                 : null;
               return { archive, progression: p.progression, etapes, echec };
             }),
@@ -201,19 +175,16 @@ export function TableauDeBordClient() {
         if (!annule)
           setEtat({
             etat: "erreur",
-            message: e instanceof Error ? e.message : "Le chargement a échoué.",
+            message: e instanceof Error ? e.message : t("erreur_chargement"),
           });
       });
     return () => {
       annule = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [essai]);
 
-  const aujourdhui = new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
+  const aujourdhui = f.date(new Date(), { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6">
@@ -226,17 +197,16 @@ export function TableauDeBordClient() {
               : ""}
           </p>
           <h1 className="mt-1 text-h1 font-semibold">
-            Bonjour
-            {etat.etat === "pret" ? `, ${etat.donnees.nom}` : ""}
+            {etat.etat === "pret" ? t("bonjour_nom", { nom: etat.donnees.nom }) : t("bonjour")}
           </h1>
         </div>
-        <LienBouton href="/archiveur/deposer">Déposer une archive</LienBouton>
+        <LienBouton href="/archiveur/deposer">{t("deposer")}</LienBouton>
       </div>
 
       {etat.etat === "chargement" && (
         <div
           role="status"
-          aria-label="Chargement du tableau de bord"
+          aria-label={t("chargement")}
           className="flex flex-col gap-6"
         >
           <div className="h-44 rounded-xl bg-surface" />
@@ -259,6 +229,8 @@ export function TableauDeBordClient() {
 }
 
 function Contenu({ donnees }: { donnees: Donnees }) {
+  const t = useTranslations("tableau_archiveur");
+  const f = useFormats();
   const {
     resume: r,
     archives,
@@ -278,21 +250,15 @@ function Contenu({ donnees }: { donnees: Donnees }) {
           className="rounded-xl border border-bordure bg-surface p-5"
         >
           <p className="text-corps font-medium text-encre">
-            {verification === "refuse"
-              ? "La vérification de votre compte a été refusée."
-              : "Votre compte est en cours de vérification."}
+            {verification === "refuse" ? t("compte.refuse") : t("compte.en_cours")}
           </p>
           <p className="mt-1 text-petit text-secondaire">
-            Vous pouvez déposer et préparer vos archives dès maintenant ; la
-            publication sera possible une fois votre compte vérifié par
-            l&apos;équipe Eterna.{" "}
+            {t("compte.aide")}{" "}
             <Link
               href="/archiveur/parametres#verification"
               className="text-encre underline"
             >
-              {verification === "refuse"
-                ? "Voir le motif et renvoyer un document"
-                : "Envoyer un document"}
+              {verification === "refuse" ? t("compte.voir_motif") : t("compte.envoyer")}
             </Link>
           </p>
         </div>
@@ -300,31 +266,27 @@ function Contenu({ donnees }: { donnees: Donnees }) {
 
       {/* Le parcours d'une archive : qui agit à chaque étape (l'IA, vous, puis la publication). */}
       <section
-        aria-label="Où en sont vos archives"
+        aria-label={t("parcours.aria")}
         className="grid overflow-hidden rounded-xl bg-surface sm:grid-cols-2 lg:grid-cols-4"
       >
         <Etape
-          qui="Vos archives"
+          qui={t("parcours.archives.qui")}
           point="bg-attenue"
-          valeur={heures(r.secondes_archives)}
-          unite={`${archives.length} archive${archives.length > 1 ? "s" : ""}`}
+          valeur={f.heures(r.secondes_archives)}
+          unite={t("parcours.archives.unite", { n: archives.length })}
         >
           <p className="text-petit text-secondaire">
             {r.secondes_archives_semaine
-              ? `+${heures(r.secondes_archives_semaine)} cette semaine`
-              : "rien de nouveau cette semaine"}
+              ? t("parcours.archives.semaine", { duree: f.heures(r.secondes_archives_semaine) })
+              : t("parcours.archives.rien")}
           </p>
           <Pile images={vignettes} />
         </Etape>
         <Etape
-          qui="L'IA prépare"
+          qui={t("parcours.ia.qui")}
           point="bg-alerte"
-          valeur={String(enPreparation.length)}
-          unite={
-            enPreparation.length > 1
-              ? "archives en préparation"
-              : "archive en préparation"
-          }
+          valeur={f.nombre(enPreparation.length)}
+          unite={t("parcours.ia.unite", { n: enPreparation.length })}
           href="#en-preparation"
         >
           {enPreparation.length > 0 ? (
@@ -346,31 +308,30 @@ function Contenu({ donnees }: { donnees: Donnees }) {
             </div>
           ) : (
             <p className="text-petit text-secondaire">
-              Transcription, découpage et sous-titres
+              {t("parcours.ia.aide")}
             </p>
           )}
         </Etape>
         <Etape
-          qui="Vous vérifiez"
+          qui={t("parcours.vous.qui")}
           point="bg-accent"
-          valeur={String(r.sequences_a_verifier)}
-          unite="séquences à relire"
+          valeur={f.nombre(r.sequences_a_verifier)}
+          unite={t("parcours.vous.unite", { n: r.sequences_a_verifier })}
           href="#a-verifier"
         >
           <p className="text-petit text-secondaire">
-            {aVerifier.length} archive{aVerifier.length > 1 ? "s" : ""} en
-            attente de votre validation
+            {t("parcours.vous.aide", { n: aVerifier.length })}
           </p>
         </Etape>
         <Etape
-          qui="Publiées"
+          qui={t("parcours.publiees.qui")}
           point="bg-succes"
-          valeur={String(r.sequences_publiees)}
-          unite="séquences visibles"
+          valeur={f.nombre(r.sequences_publiees)}
+          unite={t("parcours.publiees.unite", { n: r.sequences_publiees })}
           fin
         >
           <p className="text-petit text-secondaire">
-            dont {r.sequences_publiees_semaine} cette semaine
+            {t("parcours.publiees.semaine", { n: r.sequences_publiees_semaine })}
           </p>
         </Etape>
       </section>
@@ -417,15 +378,15 @@ function Etape({
       {!fin && (
         <span
           aria-hidden="true"
-          className="absolute top-1/2 -right-3.5 z-10 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-bordure bg-surface text-secondaire lg:grid"
+          className="absolute top-1/2 -end-3.5 z-10 hidden size-7 -translate-y-1/2 place-items-center rounded-full border border-bordure bg-surface text-secondaire lg:grid"
         >
-          <ArrowRight className="size-3.5" strokeWidth={1.75} />
+          <ArrowRight className="rtl:-scale-x-100 size-3.5" strokeWidth={1.75} />
         </span>
       )}
     </>
   );
   const classes =
-    "relative flex min-h-40 flex-col gap-3 border-bordure p-6 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(n+3)]:border-t sm:max-lg:[&:nth-child(even)]:border-l lg:[&:not(:first-child)]:border-l";
+    "relative flex min-h-40 flex-col gap-3 border-bordure p-6 max-sm:[&:not(:first-child)]:border-t sm:max-lg:[&:nth-child(n+3)]:border-t sm:max-lg:[&:nth-child(even)]:border-s lg:[&:not(:first-child)]:border-s";
   return href ? (
     <Link
       href={href}
@@ -451,7 +412,7 @@ function Pile({ images }: { images: string[] }) {
           alt=""
           className={cx(
             "h-11 w-16 rounded-md border-2 border-surface object-cover shadow-sm",
-            i > 0 && "-ml-5",
+            i > 0 && "-ms-5",
           )}
         />
       ))}
@@ -460,6 +421,7 @@ function Pile({ images }: { images: string[] }) {
 }
 
 function AVerifierPanneau({ aVerifier }: { aVerifier: AVerifier[] }) {
+  const t = useTranslations("tableau_archiveur");
   return (
     <section
       id="a-verifier"
@@ -468,15 +430,13 @@ function AVerifierPanneau({ aVerifier }: { aVerifier: AVerifier[] }) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="titre-a-verifier" className="text-h3 font-semibold">
-          À vérifier
+          {t("a_verifier.titre")}
         </h2>
-        <p className="text-petit text-secondaire">
-          Rien n&apos;est publié sans votre validation.
-        </p>
+        <p className="text-petit text-secondaire">{t("a_verifier.aide")}</p>
       </div>
       {aVerifier.length === 0 ? (
         <p className="mt-3 text-corps text-secondaire">
-          Rien à vérifier pour l&apos;instant.
+          {t("a_verifier.vide")}
         </p>
       ) : (
         <div className="mt-4 flex flex-col gap-4">
@@ -491,6 +451,9 @@ function AVerifierPanneau({ aVerifier }: { aVerifier: AVerifier[] }) {
 
 /** Une archive à vérifier : son fil d'étapes, sa pellicule de séquences et la prochaine action. */
 function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
+  const t = useTranslations("tableau_archiveur");
+  const f = useFormats();
+  const nomEtape = useNomEtape();
   const requises = etapes.filter((e) => e.requise);
   const faites = requises.filter((e) => e.validee).length;
   const suivante = requises.find((e) => !e.validee);
@@ -499,9 +462,9 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
   const meta = [
     a.annee,
     a.lieu,
-    a.langues.map((l) => nomLangue(l) ?? l).join(", "),
-    duree(a.duree_s),
-    `${sequences.length} séquence${sequences.length > 1 ? "s" : ""}`,
+    f.liste(a.langues.map((l) => f.langue(l))),
+    a.duree_s ? f.dureeLongue(a.duree_s) : null,
+    t("carte.sequences", { n: sequences.length }),
   ].filter(Boolean);
   return (
     <article className="rounded-xl bg-fond p-4 sm:p-5">
@@ -515,12 +478,12 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
         {requises.length > 0 && (
           <span className="flex items-center gap-2.5">
             <span className="text-petit text-secondaire">
-              {faites} étape{faites > 1 ? "s" : ""} sur {requises.length}
+              {t("carte.etapes", { faites, total: requises.length })}
             </span>
             <Anneau
               fait={faites}
               total={requises.length}
-              libelle={`${faites} étapes validées sur ${requises.length}`}
+              libelle={t("carte.etapes_validees", { faites, total: requises.length })}
             />
           </span>
         )}
@@ -528,7 +491,7 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
 
       {requises.length > 0 && (
         <ol
-          aria-label="Étapes de la vérification"
+          aria-label={t("carte.etapes_aria")}
           className="mt-3 flex flex-wrap gap-1.5"
         >
           {requises.map((e) => (
@@ -550,13 +513,13 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
                   strokeWidth={2}
                 />
               )}
-              {e.libelle}
+              {nomEtape.verification(e)}
               <span className="sr-only">
                 {e.validee
-                  ? " : validée"
+                  ? t("carte.etape_validee")
                   : e === suivante
-                    ? " : prochaine étape"
-                    : " : à faire"}
+                    ? t("carte.etape_suivante")
+                    : t("carte.etape_a_faire")}
               </span>
             </li>
           ))}
@@ -565,7 +528,7 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
 
       {/* La pellicule : chaque séquence proposée par l'IA, avec son image et son timecode. */}
       <ul
-        aria-label={`Séquences de ${a.titre}`}
+        aria-label={t("carte.pellicule", { titre: a.titre })}
         className="mt-4 flex w-fit max-w-full gap-1.5 overflow-x-auto rounded-lg bg-ecran px-2.5 py-3"
       >
         {sequences.map((s) => (
@@ -586,18 +549,18 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
                   aria-hidden="true"
                   className="absolute inset-0 grid place-items-center font-narrow text-legende text-sur-ecran/70"
                 >
-                  Pas d&apos;aperçu
+                  {t("carte.pas_apercu")}
                 </span>
               ) : null}
               <span
                 aria-hidden="true"
-                className="absolute top-1 right-1 rounded-sm bg-[#000]/60 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
+                className="absolute top-1 end-1 rounded-sm bg-[#000]/60 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
               >
                 {s.numero}
               </span>
               <span
                 aria-hidden="true"
-                className="absolute bottom-1 left-1 rounded-sm bg-[#000]/70 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
+                className="absolute bottom-1 start-1 rounded-sm bg-[#000]/70 px-1 font-narrow text-[11px] leading-4 text-sur-ecran"
               >
                 {horodatage(s.debut_s)}
               </span>
@@ -606,13 +569,16 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
                   aria-hidden="true"
                   className="absolute inset-0 grid place-items-center bg-[#000]/60 font-narrow text-petit text-[#ffb4ab]"
                 >
-                  Bloquée
+                  {t("carte.bloquee")}
                 </span>
               )}
               <span className="sr-only">
-                {s.titre ?? `Séquence ${s.numero}`}, à {horodatage(s.debut_s)},{" "}
-                {Math.round(s.fin_s - s.debut_s)} s
-                {s.statut === "bloquee" ? ", bloquée" : ", non relue"}
+                {t("carte.sequence_sr", {
+                  titre: s.titre ?? t("carte.sequence_numero", { numero: s.numero }),
+                  debut: horodatage(s.debut_s),
+                  duree: f.duree(s.fin_s - s.debut_s),
+                  bloquee: s.statut === "bloquee" ? "oui" : "non",
+                })}
               </span>
             </Link>
           </li>
@@ -621,17 +587,14 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         {bloquees > 0 ? (
-          <Badge etat="bloque">
-            {bloquees} séquence{bloquees > 1 ? "s" : ""} bloquée
-            {bloquees > 1 ? "s" : ""} : accord manquant
-          </Badge>
+          <Badge etat="bloque">{t("carte.bloquees", { n: bloquees })}</Badge>
         ) : (
-          <Badge etat="non-relu">{tout ? "Prête à signer" : "Non relu"}</Badge>
+          <Badge etat="non-relu">{tout ? t("carte.prete") : t("carte.non_relu")}</Badge>
         )}
         {tout ? (
           <LienBouton href={urlEtape(a.id, "signature")} taille="petit">
             <PenLine aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            Signer et publier
+            {t("carte.signer")}
           </LienBouton>
         ) : (
           <LienBouton
@@ -639,11 +602,11 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
             taille="petit"
             variante={faites ? "primaire" : "secondaire"}
           >
-            {faites ? "Continuer la vérification" : "Vérifier"}
-            <span className="sr-only"> : {a.titre}</span>
+            {faites ? t("carte.continuer") : t("carte.verifier")}
+            <span className="sr-only">{t("carte.pour_sr", { titre: a.titre })}</span>
             <ArrowRight
               aria-hidden="true"
-              className="size-4"
+              className="rtl:-scale-x-100 size-4"
               strokeWidth={1.75}
             />
           </LienBouton>
@@ -661,6 +624,9 @@ function Revenus({
   resume: Resume;
   revenus: RevenusArchiveur | null;
 }) {
+  const t = useTranslations("tableau_archiveur");
+  const f = useFormats();
+  const tr = useTextesRevenus();
   const lignes = revenus?.lignes ?? [];
   const debutMois = new Date();
   debutMois.setUTCDate(1);
@@ -673,9 +639,7 @@ function Revenus({
     (l) => l.date,
     (l) => l.part_archiveur_millimes,
   );
-  const mois = new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(
-    new Date(),
-  );
+  const mois = f.date(new Date(), { month: "long" });
   return (
     <section
       aria-labelledby="titre-revenus"
@@ -683,36 +647,36 @@ function Revenus({
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="titre-revenus" className="text-h3 font-semibold">
-          Revenus de {mois}
+          {t("revenus.titre", { mois })}
         </h2>
         <Link
           href="/archiveur/revenus"
           className="text-petit font-medium text-encre underline underline-offset-4 hover:no-underline"
         >
-          Détail
+          {t("revenus.detail")}
         </Link>
       </div>
       <p className="mt-3 text-h1 font-semibold">
-        {formaterPrix(r.revenus_mois_millimes)}
+        {f.prix(r.revenus_mois_millimes)}
       </p>
       <p className="text-petit text-secondaire">
-        {r.part_archiveur_pourcent} % de chaque licence
+        {t("revenus.part", { pourcent: r.part_archiveur_pourcent })}
       </p>
       {vendu > 0 && (
         <div className="mt-5">
           <BarrePartage
-            libelle={`Partage des ${formaterPrix(vendu)} de licences du mois : ${r.part_archiveur_pourcent} % pour vous, le reste pour Eterna`}
+            libelle={t("revenus.barre", { total: f.prix(vendu), pourcent: r.part_archiveur_pourcent })}
             parts={[
               {
-                libelle: `${r.part_archiveur_pourcent} % pour vous`,
+                libelle: t("revenus.part_vous", { pourcent: r.part_archiveur_pourcent }),
                 valeur: vendu - partEterna,
-                texte: formaterPrix(vendu - partEterna),
+                texte: f.prix(vendu - partEterna),
                 principale: true,
               },
               {
-                libelle: `${100 - r.part_archiveur_pourcent} % Eterna`,
+                libelle: t("revenus.part_eterna", { pourcent: 100 - r.part_archiveur_pourcent }),
                 valeur: partEterna,
-                texte: formaterPrix(partEterna),
+                texte: f.prix(partEterna),
               },
             ]}
           />
@@ -721,12 +685,12 @@ function Revenus({
       {lignes.length > 0 && (
         <div className="mt-6">
           <p className="mb-3 text-petit font-medium text-encre">
-            Vos revenus des 30 derniers jours
+            {t("revenus.trente_jours")}
           </p>
           <HistogrammeJours
             jours={jours}
-            formater={formaterPrix}
-            libelle="Vos revenus par jour, sur les 30 derniers jours"
+            formater={f.prix}
+            libelle={t("revenus.histogramme")}
           />
         </div>
       )}
@@ -738,10 +702,10 @@ function Revenus({
             strokeWidth={1.75}
           />
           <span>
-            Prochain virement le{" "}
-            <span className="font-medium">
-              {revenus.prochain_virement_texte}
-            </span>
+            {t.rich("revenus.prochain_virement", {
+              date: tr.prochainVirement(revenus.prochain_virement_date),
+              fort: (texte) => <span className="font-medium">{texte}</span>,
+            })}
           </span>
         </p>
       )}
@@ -773,15 +737,15 @@ function Revenus({
                   {l.sequence_titre}
                 </span>
                 <span className="font-narrow text-legende text-secondaire">
-                  {JOUR.format(new Date(l.date))} · {USAGE[l.usage] ?? l.usage}
+                  {tr.dateCourte(l.date)} · {tr.usage(l.usage)}
                 </span>
               </span>
-              <span className="text-right text-petit font-medium text-encre">
-                {formaterPrix(l.part_archiveur_millimes)}
+              <span className="text-end text-petit font-medium text-encre">
+                {f.prix(l.part_archiveur_millimes)}
                 <span className="block font-narrow text-legende font-normal text-secondaire">
                   {l.prix_millimes
-                    ? `sur ${formaterPrix(l.prix_millimes)}`
-                    : "gratuit"}
+                    ? t("revenus.sur", { prix: f.prix(l.prix_millimes) })
+                    : t("revenus.gratuit")}
                 </span>
               </span>
             </li>
@@ -794,6 +758,9 @@ function Revenus({
 
 /** Ce que l'IA prépare : les étapes une à une ; celle en échec se relance d'ici. */
 function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
+  const t = useTranslations("tableau_archiveur");
+  const f = useFormats();
+  const nomEtape = useNomEtape();
   return (
     <section
       id="en-preparation"
@@ -801,11 +768,11 @@ function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
       className="scroll-mt-24 rounded-xl bg-surface p-6"
     >
       <h2 id="titre-preparation" className="text-h3 font-semibold">
-        En préparation
+        {t("preparation.titre")}
       </h2>
       {enPreparation.length === 0 ? (
         <p className="mt-3 text-corps text-secondaire">
-          Aucune archive en préparation. Déposez-en une pour commencer.
+          {t("preparation.vide")}
         </p>
       ) : (
         <ul className="mt-1 divide-y divide-bordure">
@@ -820,21 +787,21 @@ function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
                 </Link>
                 {!echec && (
                   <span className="text-petit text-alerte">
-                    En préparation, {progression} %
+                    {t("preparation.progression", { pourcent: progression })}
                   </span>
                 )}
               </div>
               <p className="font-narrow text-meta text-secondaire">
                 {[
-                  duree(a.duree_s),
-                  a.langues.map((l) => nomLangue(l) ?? l).join(", "),
+                  a.duree_s ? f.dureeLongue(a.duree_s) : null,
+                  f.liste(a.langues.map((l) => f.langue(l))),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
               <div
                 role="progressbar"
-                aria-label={`Préparation de ${a.titre}`}
+                aria-label={t("preparation.aria", { titre: a.titre })}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progression}
@@ -861,7 +828,7 @@ function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
                       )}
                     >
                       <Point statut={e.statut} />
-                      {e.statut === "echouee" ? echec : e.libelle}
+                      {e.statut === "echouee" ? echec : nomEtape.preparation(e)}
                     </li>
                   ))}
                 <li className="flex items-center gap-2 text-secondaire">
@@ -872,7 +839,7 @@ function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
                       strokeWidth={2}
                     />
                   </span>
-                  À vérifier par vous
+                  {t("preparation.par_vous")}
                 </li>
               </ol>
               {echec && (
@@ -885,7 +852,7 @@ function Preparation({ enPreparation }: { enPreparation: EnPreparation[] }) {
                     className="size-4"
                     strokeWidth={1.75}
                   />
-                  Préparation interrompue : voir et relancer
+                  {t("preparation.interrompue")}
                 </Link>
               )}
             </li>

@@ -1,6 +1,6 @@
 /** B2 · Résultats de recherche et B3 · Fiche séquence. */
 
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,12 +15,11 @@ vi.mock("next/navigation", () => ({
 import { FicheSequenceClient } from "@/app/(site)/sequences/[id]/FicheSequenceClient";
 import { PageRecherche } from "@/app/(site)/recherche/PageRecherche";
 import { Resultat } from "@/components/Resultat";
+import { useFormats } from "@/lib/formats";
 import {
   decouperPhrase,
-  formaterDuree,
   formaterPrix,
   formaterTimecode,
-  ligneMeta,
   type FicheSequence,
   type ResultatRecherche,
 } from "@/lib/recherche";
@@ -58,10 +57,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("formats", () => {
   it("durée, timecode, prix en millimes, ligne de métadonnées", () => {
+    const f = renderHook(() => useFormats()).result.current;
+    const formaterDuree = f.duree;
+    const ligneMeta = f.meta;
     expect(formaterDuree(222)).toBe("3 min 42");
     expect(formaterDuree(38)).toBe("38 s");
     expect(formaterTimecode(34.9)).toBe("0:34");
-    expect(formaterPrix(40000)).toBe("40 DT");
+    expect(f.prix(40000)).toBe("40 DT");
+    expect(f.prix(42500)).toBe("42,500 DT");
+    // Espace de l'équipe, encore en français : même écriture des montants.
     expect(formaterPrix(42500)).toBe("42,500 DT");
     expect(ligneMeta({ lieu: "Jacmel, Haïti", annee: 1985, langue: "ht", duree_s: 222 })).toBe(
       "Jacmel, Haïti, 1985, en créole haïtien, 3 min 42",
@@ -174,7 +178,7 @@ const FICHE: FicheSequence = {
   personnes_filmees: 3,
   prix_des: 40000,
   gratuit_education: true,
-  part_archiveur_pourcent: 70,
+  part_archiveur_pourcent: 80,
   transcription: {
     relue: true,
     verifiee_par: "Famille Tremblay",
@@ -197,7 +201,7 @@ describe("FicheSequenceClient (B3)", () => {
 
     expect(await screen.findByRole("heading", { name: "Premier hiver à Montréal" })).toBeInTheDocument();
     expect(screen.getByText("40 DT")).toBeInTheDocument();
-    expect(screen.getByText(/Famille Tremblay reçoit 70 % de chaque licence/)).toBeInTheDocument();
+    expect(screen.getByText(/Famille Tremblay reçoit 80 % de chaque licence/)).toBeInTheDocument();
     expect(screen.getByText(/Texte proposé par l'IA et vérifié par Famille Tremblay/)).toBeInTheDocument();
     expect(screen.getByText("Les 3 personnes visibles ont donné leur accord.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Choisir une licence" })).toHaveAttribute("href", "/sequences/a1/licence");

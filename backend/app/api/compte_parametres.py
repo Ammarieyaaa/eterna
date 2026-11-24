@@ -118,7 +118,11 @@ def mot_de_passe_oublie(
     arriere_plan: BackgroundTasks,
     db: Base,
 ) -> dict:
-    """Prépare un lien de réinitialisation. Même réponse que le compte existe ou non."""
+    """Prépare un lien de réinitialisation. Même réponse que le compte existe ou non.
+
+    `par_courriel` dit seulement si le serveur envoie des e-mails (réglage global, le même
+    pour toutes les adresses) : l'écran n'annonce le mode démo que quand rien ne part.
+    """
     utilisateur = db.scalar(
         select(Utilisateur).where(Utilisateur.email == str(corps.email).lower().strip())
     )
@@ -154,7 +158,7 @@ def mot_de_passe_oublie(
                 origine,
                 jeton,
             )
-    return {"statut": "envoye"}
+    return {"statut": "envoye", "par_courriel": courriel.configure()}
 
 
 @router.post("/mot-de-passe/reinitialiser")

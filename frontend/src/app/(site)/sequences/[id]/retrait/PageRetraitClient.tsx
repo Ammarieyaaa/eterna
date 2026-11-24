@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Check, Clock, Lock, Upload } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
@@ -11,13 +12,17 @@ import { cx } from "@/lib/classes";
 
 export type Demandeur = "personne" | "proche" | "mandataire";
 
-export const DEMANDEURS: Array<{ valeur: Demandeur; libelle: string; aide?: string }> = [
-  { valeur: "personne", libelle: "La personne filmée" },
-  { valeur: "proche", libelle: "Un proche de la personne filmée", aide: "Par exemple si elle est décédée" },
-  { valeur: "mandataire", libelle: "Une personne qui agit pour elle", aide: "Avocat, association, tuteur" },
+/** Qui demande le retrait ; libellés et aides : « retrait.demandeurs.<valeur> ». */
+export const DEMANDEURS: Array<{ valeur: Demandeur; aide: boolean }> = [
+  { valeur: "personne", aide: false },
+  { valeur: "proche", aide: true },
+  { valeur: "mandataire", aide: true },
 ];
 
-/** Le contact (facultatif) est joint au message : l'équipe sait comment répondre. */
+/**
+ * Le contact (facultatif) est joint au message : l'équipe sait comment répondre. La mention
+ * reste en français, la langue de travail de l'équipe Eterna qui lit le message.
+ */
 export function messageAvecContact(message: string, contact: string): string {
   const m = message.trim();
   return contact.trim() ? `${m}\n\nPour me répondre : ${contact.trim()}` : m;
@@ -28,6 +33,7 @@ export function messageAvecContact(message: string, contact: string): string {
  * Règle 10 : dès l'envoi, la séquence est bloquée ; l'équipe Eterna décide ensuite.
  */
 export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
+  const t = useTranslations("retrait");
   const champFichier = useRef<HTMLInputElement>(null);
   const [titre, setTitre] = useState<string | null>(null);
   const [qui, setQui] = useState<Demandeur>("personne");
@@ -67,10 +73,10 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
     } catch (x) {
       setErreur(
         x instanceof ErreurApi && x.code === "introuvable"
-          ? "Cette vidéo est introuvable. Vérifiez le lien, ou écrivez-nous."
+          ? t("introuvable")
           : x instanceof Error
             ? x.message
-            : "La demande n'a pas pu être envoyée.",
+            : t("echec"),
       );
     } finally {
       setEnvoi(false);
@@ -85,18 +91,15 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
         href={`/sequences/${sequenceId}`}
         className="inline-flex items-center gap-2 rounded-sm text-petit text-secondaire hover:text-encre"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        Retour à la vidéo
+        <ArrowLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" strokeWidth={1.75} />
+        {t("retour_video")}
       </Link>
-      <h1 className="mt-4 text-h1 font-semibold">Demander le retrait d&apos;une vidéo</h1>
-      <p className="mt-4 text-corps-large text-secondaire">
-        Vous apparaissez dans une vidéo sans l&apos;avoir accepté, ou vous agissez pour une personne filmée ? Dès
-        l&apos;envoi, la séquence est bloquée pendant que nous vérifions.
-      </p>
+      <h1 className="mt-4 text-h1 font-semibold">{t("titre")}</h1>
+      <p className="mt-4 text-corps-large text-secondaire">{t("intro")}</p>
 
       <form onSubmit={envoyer} noValidate className="mt-8 flex flex-col gap-5">
         <fieldset>
-          <legend className="text-h3 font-semibold">Vous êtes</legend>
+          <legend className="text-h3 font-semibold">{t("vous_etes")}</legend>
           <div className="mt-3 flex flex-col gap-3">
             {DEMANDEURS.map((d) => (
               <label
@@ -116,8 +119,8 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
                   className="size-5 accent-encre"
                 />
                 <span>
-                  <span className="block text-corps font-medium text-encre">{d.libelle}</span>
-                  {d.aide && <span className="block text-petit text-secondaire">{d.aide}</span>}
+                  <span className="block text-corps font-medium text-encre">{t(`demandeurs.${d.valeur}.libelle`)}</span>
+                  {d.aide && <span className="block text-petit text-secondaire">{t(`demandeurs.${d.valeur}.aide` as never)}</span>}
                 </span>
               </label>
             ))}
@@ -125,10 +128,10 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
         </fieldset>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Champ libelle="Vidéo concernée" value={titre ?? "Cette vidéo"} readOnly />
+          <Champ libelle={t("video_concernee")} value={titre ?? t("cette_video")} readOnly />
           <Champ
-            libelle="Moment où vous apparaissez"
-            placeholder="de 0:15 à 0:23"
+            libelle={t("moment")}
+            placeholder={t("moment_exemple")}
             maxLength={100}
             value={moment}
             onChange={(e) => setMoment(e.target.value)}
@@ -137,7 +140,7 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="message-retrait" className="text-petit font-medium text-encre">
-            Votre message
+            {t("message")}
           </label>
           <textarea
             id="message-retrait"
@@ -150,8 +153,8 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
         </div>
 
         <Champ
-          libelle="Comment vous répondre (facultatif)"
-          aide="Une adresse e-mail ou un numéro de téléphone. Mode démo : aucun message n'est envoyé."
+          libelle={t("contact")}
+          aide={t("contact_aide")}
           value={contact}
           maxLength={200}
           onChange={(e) => setContact(e.target.value)}
@@ -160,11 +163,11 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
         <div className="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed border-bordure-forte px-5 py-4">
           <Upload aria-hidden="true" className="size-5 shrink-0 text-encre" strokeWidth={1.75} />
           <div className="min-w-0 flex-1">
-            <p className="text-corps font-medium text-encre">Votre pièce d&apos;identité</p>
+            <p className="text-corps font-medium text-encre">{t("piece")}</p>
             <p id="aide-piece" className="text-petit text-secondaire">
               {piece
                 ? piece.name
-                : "Elle sert seulement à vérifier la demande, puis elle est supprimée."}
+                : t("piece_aide")}
             </p>
           </div>
           <input
@@ -172,17 +175,17 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
             type="file"
             accept=".pdf,image/jpeg,image/png"
             className="sr-only"
-            aria-label="Votre pièce d'identité"
+            aria-label={t("piece")}
             aria-describedby="aide-piece"
             onChange={(e) => setPiece(e.target.files?.[0] ?? null)}
           />
           <Bouton variante="secondaire" onClick={() => champFichier.current?.click()}>
-            Choisir un fichier
+            {t("choisir_fichier")}
           </Bouton>
         </div>
 
         <CaseACocher
-          libelle="Je certifie que ces informations sont exactes"
+          libelle={t("certifie")}
           checked={certifie}
           onChange={(e) => setCertifie(e.target.checked)}
         />
@@ -192,7 +195,7 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
           </p>
         )}
         <Bouton type="submit" disabled={!pret} className="w-full">
-          {envoi ? "Envoi…" : "Envoyer la demande"}
+          {envoi ? t("envoi") : t("envoyer")}
         </Bouton>
       </form>
     </div>
@@ -201,17 +204,18 @@ export function PageRetraitClient({ sequenceId }: { sequenceId: string }) {
 
 /** État envoyé : la séquence est déjà bloquée, l'équipe vérifie. */
 function DemandeEnvoyee() {
+  const t = useTranslations("retrait");
   const etapes = [
-    { icone: Lock, titre: "Séquence bloquée dès maintenant", texte: "Elle n'apparaît plus dans la recherche, et ses licences sont suspendues." },
-    { icone: Clock, titre: "Vérification par l'équipe Eterna", texte: "Votre pièce d'identité est supprimée dès la décision." },
-    { icone: Check, titre: "Décision inscrite au journal", texte: "Mode démo : aucun e-mail n'est envoyé ; l'équipe vous répond au contact indiqué." },
+    { icone: Lock, titre: t("envoyee.bloquee"), texte: t("envoyee.bloquee_texte") },
+    { icone: Clock, titre: t("envoyee.verification"), texte: t("envoyee.verification_texte") },
+    { icone: Check, titre: t("envoyee.journal"), texte: t("envoyee.journal_texte") },
   ];
   return (
     <div role="status" className="mx-auto max-w-[640px] px-6 pt-24 pb-28">
       <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-full bg-surface text-succes">
         <Check className="size-6" strokeWidth={2} />
       </span>
-      <h1 className="mt-6 text-h1 font-semibold">Demande envoyée</h1>
+      <h1 className="mt-6 text-h1 font-semibold">{t("envoyee.titre")}</h1>
       <ol className="mt-8 flex flex-col gap-5">
         {etapes.map(({ icone: Icone, titre, texte }, i) => (
           <li key={titre} className="flex gap-4">
@@ -229,7 +233,7 @@ function DemandeEnvoyee() {
         ))}
       </ol>
       <LienBouton href="/" variante="secondaire" className="mt-8">
-        Retour à l&apos;accueil
+        {t("envoyee.retour_accueil")}
       </LienBouton>
     </div>
   );

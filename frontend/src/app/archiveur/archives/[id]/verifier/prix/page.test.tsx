@@ -54,7 +54,7 @@ beforeEach(() => pousser.mockClear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("C9 · valider les prix", () => {
-  it("affiche la proposition de l'IA (prix, fourchette, raison) sans la valider à la place de l'archiveur", async () => {
+  it("affiche le prix proposé (prix, fourchette, raison) sans la valider à la place de l'archiveur", async () => {
     fausseApi([
       {
         ...SEQUENCES[0],
@@ -69,9 +69,9 @@ describe("C9 · valider les prix", () => {
       },
     ]);
     render(<PagePrixClient archiveId="a1" />);
-    expect(await screen.findByRole("columnheader", { name: "Proposé par l'IA" })).toBeInTheDocument();
+    expect(await screen.findByRole("columnheader", { name: "Prix proposé" })).toBeInTheDocument();
     expect(screen.getByText("94 DT")).toBeInTheDocument();
-    expect(screen.getByText("entre 75 et 113 DT")).toBeInTheDocument();
+    expect(screen.getByText("entre 75 DT et 113 DT")).toBeInTheDocument();
     expect(screen.getByText(/2 min 30 \(longue\), années 1970/)).toBeInTheDocument();
     expect(screen.getByText(/Eterna propose un prix pour un usage documentaire/)).toBeInTheDocument();
     expect(screen.queryByText(/Aucune proposition de prix pour l'instant/)).not.toBeInTheDocument();

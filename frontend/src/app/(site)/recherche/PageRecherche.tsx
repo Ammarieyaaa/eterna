@@ -12,16 +12,10 @@ import { EtatEcran } from "@/components/EtatEcran";
 import { Resultat } from "@/components/Resultat";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import {
-  EXEMPLES_RECHERCHE,
-  LANGUES_FILTRE,
-  nomLangue,
-  REGIONS,
-  USAGES,
-  type PageResultats,
-} from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { EXEMPLES_RECHERCHE, LANGUES_FILTRE, REGIONS, USAGES, type PageResultats } from "@/lib/recherche";
 import { MentionIA } from "@/components/MentionIA";
-import { MENTIONS } from "@/lib/transparence";
+import { useMentions } from "@/lib/transparence";
 
 const FILTRES = ["usage", "region", "langue", "de", "a"] as const;
 
@@ -36,6 +30,9 @@ type Etat =
  */
 export function PageRecherche({ connecte, recherche }: { connecte: boolean; recherche: string }) {
   const t = useTranslations("recherche");
+  const tListes = useTranslations("listes");
+  const f = useFormats();
+  const mentions = useMentions();
   const params = new URLSearchParams(recherche);
   const router = useRouter();
   const chemin = usePathname();
@@ -60,16 +57,16 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
         if (annule) return;
         const message =
           e instanceof ErreurApi && e.code === "invalide"
-            ? "Cette recherche n'est pas valide. Vérifiez les filtres."
+            ? t("invalide")
             : e instanceof Error
               ? e.message
-              : "La recherche a échoué.";
+              : t("echec");
         setEtat({ etat: "erreur", message });
       });
     return () => {
       annule = true;
     };
-  }, [cle, q, essai]);
+  }, [cle, q, essai, t]);
 
   useEffect(() => {
     if (!connecte) return;
@@ -107,10 +104,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-corps text-secondaire" aria-live="polite">
               {etat.etat === "pret"
-                ? t("sequences_trouvees", {
-                    n: etat.donnees.total,
-                    s: etat.donnees.total > 1 ? "s" : "",
-                  })
+                ? t("sequences_trouvees", { n: etat.donnees.total })
                 : " "}
             </p>
             <p className="text-petit text-encre">{t("trier_proches")}</p>
@@ -144,27 +138,27 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
             </button>
             <aside
               id="filtres-recherche"
-              aria-label="Filtres"
+              aria-label={t("filtres")}
               className={cx("flex-col gap-8 lg:flex", filtresOuverts ? "flex" : "hidden")}
             >
               <GroupeFiltre
                 titre={t("usage_autorise")}
                 nom="usage"
-                options={USAGES.map((u) => ({ valeur: u.valeur, libelle: u.libelle }))}
+                options={USAGES.map((u) => ({ valeur: u, libelle: tListes(`usages.${u}`) }))}
                 actuel={params.get("usage")}
                 changer={changer}
               />
               <GroupeFiltre
                 titre={t("region")}
                 nom="region"
-                options={REGIONS.map((r) => ({ valeur: r, libelle: r }))}
+                options={REGIONS.map((r) => ({ valeur: r.valeur, libelle: tListes(`regions.${r.cle}`) }))}
                 actuel={params.get("region")}
                 changer={changer}
               />
               <GroupeFiltre
                 titre={t("langue")}
                 nom="langue"
-                options={LANGUES_FILTRE.map((l) => ({ valeur: l, libelle: nomLangue(l) ?? l }))}
+                options={LANGUES_FILTRE.map((l) => ({ valeur: l, libelle: f.langue(l) ?? l }))}
                 actuel={params.get("langue")}
                 changer={changer}
               />
@@ -180,7 +174,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               )}
             </aside>
 
-            <section aria-label="Résultats" aria-busy={etat.etat === "chargement"}>
+            <section aria-label={t("resultats")} aria-busy={etat.etat === "chargement"}>
               {etat.etat === "chargement" && <Squelettes />}
               {etat.etat === "erreur" && (
                 <EtatEcran etat="erreur" message={etat.message} reessayer={() => setEssai((n) => n + 1)} />
@@ -194,7 +188,7 @@ export function PageRecherche({ connecte, recherche }: { connecte: boolean; rech
               )}
               {etat.etat === "pret" && etat.donnees.resultats.length > 0 && (
                 <>
-                  <MentionIA className="mb-3">{MENTIONS.recherche}</MentionIA>
+                  <MentionIA className="mb-3">{mentions.recherche}</MentionIA>
                   <div className="border-t border-bordure">
                     {etat.donnees.resultats.map((r) => (
                       <Resultat
@@ -262,6 +256,7 @@ function Epoque({
   a: string | null;
   changer: (m: Record<string, string | null>) => void;
 }) {
+  const t = useTranslations("recherche");
   function appliquer(formulaire: HTMLFormElement) {
     const donnees = new FormData(formulaire);
     const valeur = (cle: string) => {
@@ -280,11 +275,11 @@ function Epoque({
       onBlur={(e) => appliquer(e.currentTarget)}
     >
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-corps font-medium text-encre">Époque</legend>
+        <legend className="mb-3 text-corps font-medium text-encre">{t("epoque")}</legend>
         <div className="grid grid-cols-2 gap-2.5">
           {(["de", "a"] as const).map((cle) => (
             <label key={cle} className="flex flex-col gap-1.5 text-petit text-secondaire">
-              {cle === "de" ? "De" : "À"}
+              {cle === "de" ? t("de") : t("a")}
               <input
                 name={cle}
                 inputMode="numeric"
@@ -313,20 +308,21 @@ function Pagination({
   parPage: number;
   aller: (p: number) => void;
 }) {
+  const t = useTranslations("recherche");
   const pages = Math.max(1, Math.ceil(total / parPage));
   return (
-    <nav aria-label="Pages de résultats" className="mt-6 flex items-center gap-4">
+    <nav aria-label={t("pages_resultats")} className="mt-6 flex items-center gap-4">
       {page > 1 && (
         <button type="button" onClick={() => aller(page - 1)} className="inline-flex items-center gap-1 text-petit text-encre">
-          <ChevronLeft aria-hidden="true" className="size-4" /> Page précédente
+          <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100 size-4" /> {t("page_precedente")}
         </button>
       )}
       <p className="text-petit text-secondaire">
-        Page {page} sur {pages}
+        {t("page_sur", { page, pages })}
       </p>
       {page < pages && (
         <button type="button" onClick={() => aller(page + 1)} className="inline-flex items-center gap-1 text-petit text-encre">
-          Page suivante <ChevronRight aria-hidden="true" className="size-4" />
+          {t("page_suivante")} <ChevronRight aria-hidden="true" className="rtl:-scale-x-100 size-4" />
         </button>
       )}
     </nav>
@@ -334,8 +330,9 @@ function Pagination({
 }
 
 function Squelettes() {
+  const t = useTranslations("recherche");
   return (
-    <div role="status" aria-label="Chargement des résultats" className="border-t border-bordure">
+    <div role="status" aria-label={t("chargement")} className="border-t border-bordure">
       {[0, 1, 2].map((i) => (
         <div key={i} className="grid animate-pulse grid-cols-[170px_1fr] gap-5 border-b border-bordure py-5">
           <div className="aspect-[16/9] rounded-md bg-sureleve" />
@@ -351,15 +348,16 @@ function Squelettes() {
 }
 
 function Exemples() {
+  const t = useTranslations("listes.exemples");
   return (
     <ul className="flex flex-wrap justify-center gap-2">
-      {EXEMPLES_RECHERCHE.map((exemple) => (
-        <li key={exemple}>
+      {EXEMPLES_RECHERCHE.map((cle) => (
+        <li key={cle}>
           <Link
-            href={`/recherche?q=${encodeURIComponent(exemple)}`}
+            href={`/recherche?q=${encodeURIComponent(t(cle))}`}
             className="inline-flex rounded-full bg-sureleve px-3 py-1.5 text-petit text-encre hover:bg-bordure"
           >
-            {exemple}
+            {t(cle)}
           </Link>
         </li>
       ))}
@@ -368,11 +366,12 @@ function Exemples() {
 }
 
 function SansRecherche() {
+  const t = useTranslations("recherche");
   return (
     <div className="mt-10">
       <EtatEcran
         etat="vide"
-        message="Décrivez la scène que vous cherchez, avec vos mots. Par exemple :"
+        message={t("sans_recherche")}
         action={<Exemples />}
       />
     </div>

@@ -53,9 +53,10 @@
   --color-sous-titre: #f5d547;
 
   /* Polices (fichiers chargés par app/layout.tsx via @fontsource) */
-  --font-sans: "Archivo", system-ui, sans-serif;
-  --font-narrow: "Archivo Narrow", "Arial Narrow", sans-serif;
-  --font-parole: "Newsreader", Georgia, serif;
+  /* « IBM Plex Sans Arabic » prend le relais lettre par lettre pour l'écriture arabe. */
+  --font-sans: "Archivo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-narrow: "Archivo Narrow", "IBM Plex Sans Arabic", "Arial Narrow", sans-serif;
+  --font-parole: "Newsreader", "IBM Plex Sans Arabic", Georgia, serif;
   --font-logo: "Montserrat", "Archivo", sans-serif;
 
   /* Styles de texte : taille / interligne (px de la maquette convertis en rem) */
@@ -323,7 +324,7 @@ html[data-theme="sombre"] body::after {
   display: inline-block;
   overflow: hidden;
   white-space: nowrap;
-  border-right: 1.5px solid var(--color-encre);
+  border-inline-end: 1.5px solid var(--color-encre);
   animation: eterna-frappe 3.6s steps(26, end) infinite;
 }
 @keyframes eterna-frappe {
@@ -364,7 +365,7 @@ html[data-theme="sombre"] body::after {
   .carte-salle, .lien-trace, .bouton-salle { transition: none; }
   .carte-salle:hover, .bouton-salle:hover, .bouton-salle:active { transform: none; }
   .fragment-frappe, .fragment-licence li, .fragment-licence li .fragment-radio, .fragment-fichiers .fragment-coche { animation: none; }
-  .fragment-frappe { max-width: 100%; border-right: 0; }
+  .fragment-frappe { max-width: 100%; border-inline-end: 0; }
 }
 
 /* Rangées « Explorer les archives » : défilement de côté sans barre visible, bord droit fondu. */
@@ -378,4 +379,9 @@ html[data-theme="sombre"] body::after {
 .carte-explorer:focus-visible {
   outline: 2px solid var(--color-encre);
   outline-offset: -4px;
+}
+
+/* Écriture arabe : aucun espacement entre les lettres (il casserait leur liaison). */
+:lang(ar) [class*="tracking-"] {
+  letter-spacing: normal;
 }

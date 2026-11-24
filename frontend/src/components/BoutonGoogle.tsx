@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { BASE_API } from "@/lib/api";
 import { suiteInterne } from "@/lib/redirection";
 
@@ -6,6 +7,7 @@ import { suiteInterne } from "@/lib/redirection";
  * sur le site. Rien ne part chez Google à part l'identité de la personne (règle 5).
  */
 export function BoutonGoogle({ suite }: { suite?: string | null }) {
+  const t = useTranslations("google");
   const page = suiteInterne(suite ?? null) ?? "/";
   return (
     <a
@@ -30,14 +32,16 @@ export function BoutonGoogle({ suite }: { suite?: string | null }) {
           d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
         />
       </svg>
-      <span className="font-medium">Continuer avec Google</span>
+      <span className="font-medium">{t("continuer")}</span>
     </a>
   );
 }
 
-/** Messages de `?erreur=` après un retour de Google (sans détail technique). */
-export const ERREURS_GOOGLE: Record<string, string> = {
-  google: "La connexion avec Google n'a pas abouti. Réessayez, ou connectez-vous avec votre e-mail.",
-  google_indisponible: "La connexion avec Google n'est pas encore activée sur ce site. Connectez-vous avec votre e-mail.",
-  google_equipe: "Les comptes de l'équipe Eterna se connectent avec leur e-mail, leur mot de passe et leur code de sécurité.",
-};
+/** Codes de `?erreur=` après un retour de Google ; leurs messages sont dans « google.erreurs ». */
+export const ERREURS_GOOGLE = ["google", "google_indisponible", "google_equipe"] as const;
+export type ErreurGoogle = (typeof ERREURS_GOOGLE)[number];
+
+/** Le code d'erreur de Google s'il est connu, sinon null (jamais un texte venu de l'adresse). */
+export function erreurGoogle(code: string | null): ErreurGoogle | null {
+  return (ERREURS_GOOGLE as readonly string[]).includes(code ?? "") ? (code as ErreurGoogle) : null;
+}

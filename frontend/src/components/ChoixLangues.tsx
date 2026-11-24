@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { cx } from "@/lib/classes";
 
@@ -14,6 +15,8 @@ type Props = {
   /** Ajoute « Autre » : un champ libre pour une langue absente de la liste. */
   autre?: boolean;
   aide?: string;
+  /** Nom affiché d'une option, dans la langue de l'interface (la valeur, elle, ne change pas). */
+  libelleOption?: (option: string) => string;
   className?: string;
 };
 
@@ -25,7 +28,8 @@ function separer(valeur: string): string[] {
 }
 
 /** Liste déroulante à choix multiples pour les langues (dépôt C3). */
-export function ChoixLangues({ libelle, options, valeur, changer, autre = false, aide, className }: Props) {
+export function ChoixLangues({ libelle, options, valeur, changer, autre = false, aide, libelleOption, className }: Props) {
+  const t = useTranslations("choix_langues");
   const id = useId();
   const racine = useRef<HTMLDivElement>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -57,7 +61,11 @@ export function ChoixLangues({ libelle, options, valeur, changer, autre = false,
     publier(liste, autreOuvert ? texteAutre : "");
   }
 
-  const resume = choisies.length > 0 ? choisies.join(", ") : "Choisir…";
+  const afficher = (option: string) => {
+    const texte = libelleOption ? libelleOption(option) : option;
+    return texte.charAt(0).toLocaleUpperCase() + texte.slice(1);
+  };
+  const resume = choisies.length > 0 ? [...dansLaListe.map(afficher), ...autres].join(", ") : t("choisir");
 
   return (
     <div
@@ -80,7 +88,7 @@ export function ChoixLangues({ libelle, options, valeur, changer, autre = false,
         aria-controls={`${id}-liste`}
         aria-labelledby={`${id}-libelle ${id}-resume`}
         onClick={() => setOuvert((o) => !o)}
-        className="flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-bordure-forte bg-fond px-4 text-left text-corps text-encre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
+        className="flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-bordure-forte bg-fond px-4 text-start text-corps text-encre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
       >
         <span id={`${id}-resume`} className={cx("truncate", choisies.length === 0 && "text-secondaire")}>
           {resume}
@@ -91,7 +99,7 @@ export function ChoixLangues({ libelle, options, valeur, changer, autre = false,
       {ouvert && (
         <fieldset
           id={`${id}-liste`}
-          className="absolute top-[76px] right-0 left-0 z-30 max-h-72 overflow-y-auto rounded-lg border border-bordure-forte bg-fond p-2 shadow-lg"
+          className="absolute top-[76px] end-0 start-0 z-30 max-h-72 overflow-y-auto rounded-lg border border-bordure-forte bg-fond p-2 shadow-lg"
         >
           <legend className="sr-only">{libelle}</legend>
           {options.map((option) => {
@@ -99,7 +107,7 @@ export function ChoixLangues({ libelle, options, valeur, changer, autre = false,
             return (
               <label key={option} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-corps text-encre hover:bg-surface">
                 <input type="checkbox" checked={coche} onChange={() => basculer(option)} className="size-4 accent-encre" />
-                {option.charAt(0).toLocaleUpperCase("fr") + option.slice(1)}
+                {afficher(option)}
               </label>
             );
           })}
@@ -117,15 +125,15 @@ export function ChoixLangues({ libelle, options, valeur, changer, autre = false,
                 }}
                 className="size-4 accent-encre"
               />
-              Autre
+              {t("autre")}
             </label>
           )}
         </fieldset>
       )}
       {autre && autreOuvert && (
         <input
-          aria-label={`${libelle} : autre langue`}
-          placeholder="Autre langue, par exemple : peul"
+          aria-label={t("autre_aria", { libelle })}
+          placeholder={t("autre_exemple")}
           value={texteAutre}
           maxLength={100}
           onChange={(e) => {
