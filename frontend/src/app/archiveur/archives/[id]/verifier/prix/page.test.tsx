@@ -1,4 +1,4 @@
-/** C9 · Valider les prix : saisie en DT, part de 70 %, validation par séquence, séquences bloquées, envoi. */
+/** C9 · Valider les prix : saisie en DT, part de 80 %, validation par séquence, séquences bloquées, envoi. */
 
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -85,7 +85,7 @@ describe("C9 · valider les prix", () => {
     fausseApi();
     render(<PagePrixClient archiveId="a1" />);
     expect(await screen.findByDisplayValue("90")).toBeInTheDocument();
-    expect(screen.getByText("63 DT")).toBeInTheDocument();
+    expect(screen.getByText("72 DT")).toBeInTheDocument();
     expect(screen.getByText("Bloquée, accord manquant : elle ne sera pas mise en vente.")).toBeInTheDocument();
     expect(screen.getByText(/Aucune proposition de prix pour l'instant/)).toBeInTheDocument();
     expect(screen.getByText("0 prix validé sur 2")).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("C9 · valider les prix", () => {
     await screen.findByDisplayValue("90");
     expect(screen.getByLabelText("Prix validé, séquence 2")).toBeDisabled();
     await u.type(screen.getByLabelText("Votre prix, séquence 2"), "120");
-    expect(screen.getByText("84 DT")).toBeInTheDocument();
+    expect(screen.getByText("96 DT")).toBeInTheDocument();
     await u.click(screen.getByLabelText("Prix validé, séquence 1"));
     const bouton = screen.getByRole("button", { name: "Passer à la signature" });
     expect(bouton).toBeDisabled();
@@ -122,11 +122,11 @@ describe("C9 · valider les prix", () => {
     expect(screen.getByLabelText("Prix validé, séquence 1")).not.toBeChecked();
   });
 
-  it("lecture des prix et part de 70 %", () => {
+  it("lecture des prix et part de 80 %", () => {
     expect(millimes("90")).toBe(90000);
     expect(millimes("90,5 DT")).toBe(90500);
     expect(millimes("abc")).toBeNull();
-    expect(partArchiveur(90000)).toBe(63000);
-    expect(partArchiveur(40500)).toBe(28350);
+    expect(partArchiveur(90000)).toBe(72000);
+    expect(partArchiveur(40500)).toBe(32400);
   });
 });

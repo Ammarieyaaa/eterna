@@ -25,7 +25,7 @@ Eterna est une plateforme d'archives audiovisuelles pour la francophonie, prépa
 8. **L'archiveur choisit ce que fait l'IA au dépôt**, puis valide tout.
 9. **Rien n'est publié sans la signature de l'archiveur** (case, nom, code). La signature crée une attestation datée, inscrite au journal.
 10. **Une demande de retrait bloque la séquence immédiatement.** L'équipe décide ensuite et chaque décision est inscrite au journal.
-11. **Commission transparente :** 70 % pour l'archiveur, 30 % pour Eterna, visible des deux côtés.
+11. **Commission transparente :** 80 % pour l'archiveur, 20 % pour Eterna, visible des deux côtés (70/30 jusqu'au 24 novembre 2026, décision de l'équipe).
 12. **Le journal ne peut pas être modifié :** on ajoute, on n'efface jamais.
 
 Si une demande contredit une règle, arrête-toi et signale-le au lieu de coder.

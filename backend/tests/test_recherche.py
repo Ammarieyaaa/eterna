@@ -380,7 +380,7 @@ def test_fiche_transcription_non_relue_puis_verifiee(client, db):
     assert fiche["titre"] == "Premier hiver à Montréal"
     assert fiche["archiveur"] == "Fonds Mémoire du Sud"
     assert fiche["personnes_filmees"] == 1
-    assert fiche["part_archiveur_pourcent"] == 70
+    assert fiche["part_archiveur_pourcent"] == 80
     assert fiche["langues_sous_titres"] == ["en"]
     assert fiche["droits"]["ne_peut_pas"]
     transcription = fiche["transcription"]

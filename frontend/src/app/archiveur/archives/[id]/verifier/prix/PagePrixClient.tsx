@@ -31,7 +31,7 @@ export function millimes(texte: string): number | null {
  * à l'entier inférieur). Le montant officiel de chaque licence est toujours calculé par l'API.
  */
 export function partArchiveur(prix: number): number {
-  return Math.floor((prix * 70) / 100);
+  return Math.floor((prix * 80) / 100);
 }
 
 /** C9 · L'archiveur fixe le prix documentaire de chaque séquence publiable et le valide. */
@@ -95,8 +95,8 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       titre="Validez les prix"
       intro={
         avecProposition
-          ? "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence."
-          : "Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %."
+          ? "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 80 % de chaque licence."
+          : "Fixez un prix pour un usage documentaire. Vous recevez 80 % de chaque licence, Eterna garde 20 %."
       }
       mention={avecProposition ? MENTIONS.prix : undefined}
       donnees={etat.donnees}

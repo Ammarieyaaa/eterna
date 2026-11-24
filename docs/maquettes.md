@@ -71,7 +71,7 @@ Dans les espaces archiveur et admin, le menu de gauche ne contient que les rubri
 
 ### A3 · Conditions d'utilisation (P1) : node 39:1636
 - **Cas d'usage** : lire les conditions de son profil.
-- **À afficher** : 3 onglets, Créateurs (7 articles, dont la licence éducation), Archiveurs (6 articles, dont la commission de 30 %), Confidentialité (4 articles).
+- **À afficher** : 3 onglets, Créateurs (7 articles, dont la licence éducation), Archiveurs (6 articles, dont la commission de 20 %), Confidentialité (4 articles).
 - **Attention** : textes d'exemple, à faire relire par un juriste avant tout lancement réel.
 
 ### A4 · Code de sécurité (Perspective) : node 57:2982
@@ -159,7 +159,7 @@ Dans les espaces archiveur et admin, le menu de gauche ne contient que les rubri
   - titre, année, lieu, langues, description ;
   - **« Ce que l'IA doit préparer »**, avec des cases : découper en séquences ; créer les sous-titres (et choisir les langues) ; proposer titre et description ; proposer un prix ; version restaurée (non cochée par défaut) ;
   - droits et accords (cases et formulaires d'accord) ;
-  - la mention « Eterna garde 30 % » ;
+  - la mention « Eterna garde 20 % » ;
   - la case des conditions de dépôt ;
   - le bouton « Déposer et lancer la préparation ».
 
@@ -181,7 +181,7 @@ Un fil d'étapes en haut : Séquences, Titres et descriptions, Sous-titres, Droi
 Le nombre de séquences publiées ; l'attestation signée (qui, quand, PDF) ; les séquences restées bloquées ; « Voir sur le site ».
 
 ### C12 · Revenus (P1) : node 51:2945
-Ce mois-ci, les licences vendues, le prochain virement ; un tableau (date, séquence, usage, prix, votre part de 70 %, part Eterna de 30 %).
+Ce mois-ci, les licences vendues, le prochain virement ; un tableau (date, séquence, usage, prix, votre part de 80 %, part Eterna de 20 %).
 
 ### C13 · Paramètres (Perspective) : node 56:2928
 Organisation, téléphone pour le code de signature, compte bancaire et fréquence des virements, sécurité et membres de l'équipe, « Retirer toutes mes archives », se déconnecter.
@@ -207,7 +207,7 @@ Une demande de retrait d'une personne filmée **bloque la séquence tout de suit
 Les erreurs de sous-titres et les usages non autorisés signalés arrivent aussi ici.
 
 ### D5 · Finances (Perspective) : node 59:3578
-Licences payantes, part des archiveurs (70 %), part Eterna (30 %), virements du 1er du mois, remboursements sous 14 jours.
+Licences payantes, part des archiveurs (80 %), part Eterna (20 %), virements du 1er du mois, remboursements sous 14 jours.
 
 ### D6 · Journal (Perspective) : node 59:3749
 Chaque signature, licence, décision et connexion de l'équipe, avec la date et l'heure. Le journal ne peut pas être modifié.

@@ -19,7 +19,7 @@ Eterna est une plateforme qui restaure les archives vidéo sans rien inventer, l
 | **Marche** | Préparation par l'IA, en local : restauration (FFmpeg), transcription avec timecodes, découpage en séquences, sous-titres traduits, titres proposés |
 | **Marche** | Vérification par l'archiveur : texte, sous-titres, droits, prix, puis signature (attestation datée, journal) |
 | **Marche** | Recherche en langage naturel, filtrée par les droits, avec « pourquoi ce résultat » (phrase surlignée et score) |
-| **Marche** | Licences documentaire, réseaux sociaux et éducation ; partage 70 / 30 affiché des deux côtés |
+| **Marche** | Licences documentaire, réseaux sociaux et éducation ; partage 80 / 20 affiché des deux côtés |
 | **Marche** | Demandes de retrait (séquence bloquée tout de suite), espace de l'équipe, journal en ajout seul |
 | **Marche** | Connexion avec Google, codes de sécurité par e-mail, interface en 6 langues |
 | **Marche** | Fiche culturelle (prototype) : repères sourcés, sans texte généré, relus et validés par l'archiveur avant d'être montrés au créateur |
@@ -373,7 +373,7 @@ Tous tournent en local (règle 5), sous licence ouverte et utilisable commercial
 - [x] Prix proposés par une formule transparente, validés par l'archiveur
 - [x] Vérification et signature de l'archiveur (attestation datée, journal)
 - [x] Recherche par le sens, avec « pourquoi ce résultat », filtrée par les droits
-- [x] Licences documentaire, réseaux sociaux et éducation (gratuite, valable un an, renouvelable), part de 70 % pour l'archiveur
+- [x] Licences documentaire, réseaux sociaux et éducation (gratuite, valable un an, renouvelable), part de 80 % pour l'archiveur
 - [x] Paiement Flouci en environnement de test ; carte, e-DINAR et PayPal simulés
 - [x] Interface en 6 langues : français, arabe, anglais, derja, créole haïtien, wolof
 - [x] Demandes de retrait et signalements (séquence bloquée tout de suite)
@@ -400,7 +400,7 @@ Eterna se rémunère par une commission sur chaque licence. Tout est déjà dans
 | Réseaux sociaux | 45 % du prix documentaire, proposé | 1 an |
 | Éducation | gratuite sur justificatif, si l'archiveur l'autorise au dépôt | 1 an, renouvelable |
 
-- **Partage 70 / 30.** L'archiveur reçoit 70 % de chaque licence, Eterna garde 30 %. Le partage est affiché au créateur avant le paiement et à l'archiveur dans ses revenus (règle 11).
+- **Partage 80 / 20.** L'archiveur reçoit 80 % de chaque licence, Eterna garde 20 %. Le partage est affiché au créateur avant le paiement et à l'archiveur dans ses revenus (règle 11).
 - **Un prix proposé, jamais imposé.** Une formule transparente propose un prix selon la durée, l'époque et le nombre de séquences proches (de 15 à 47 DT pour une séquence documentaire) ; l'archiveur l'accepte ou le change, puis le valide.
 - **Paiement.** Flouci par défaut (page de paiement hébergée par Flouci : aucun numéro de carte ne passe par Eterna), en environnement de test pour l'instant. Les virements aux archiveurs sont simulés en démo.
 - **À tester** *(en perspective)* : un abonnement pour les archiveurs et une offre pour les institutions ([PX-09](https://github.com/Ammarieyaaa/eterna/issues/200)), des étudiants rémunérés pour relire les transcriptions et les sous-titres, là où l'IA se trompe le plus ([PX-10](https://github.com/Ammarieyaaa/eterna/issues/201)).

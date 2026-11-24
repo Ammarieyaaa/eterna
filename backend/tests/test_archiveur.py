@@ -72,8 +72,8 @@ def test_resume_compte_seulement_les_archives_de_l_archiveur(db):
             usage="documentaire",
             statut="active",
             prix_millimes=90000,
-            part_archiveur_millimes=63000,
-            part_eterna_millimes=27000,
+            part_archiveur_millimes=72000,
+            part_eterna_millimes=18000,
             territoire="monde entier",
             debut=maintenant_utc(),
         )
@@ -86,8 +86,8 @@ def test_resume_compte_seulement_les_archives_de_l_archiveur(db):
         assert d["secondes_archives"] == 5400.0
         assert d["sequences_publiees"] == 2
         assert d["sequences_a_verifier"] == 2
-        assert d["revenus_mois_millimes"] == 63000
-        assert d["part_archiveur_pourcent"] == 70
+        assert d["revenus_mois_millimes"] == 72000
+        assert d["part_archiveur_pourcent"] == 80
     finally:
         app.dependency_overrides.clear()
 
@@ -101,7 +101,7 @@ def test_resume_reserve_aux_archiveurs(db):
 
 
 def test_revenus_calcules_avec_part_eterna_transparente(db):
-    """C12 · GET /archiveur/revenus renvoie les indicateurs et le détail avec 70% et 30%."""
+    """C12 · GET /archiveur/revenus renvoie les indicateurs et le détail avec 80 % et 20 %."""
     moi = _utilisateur(db)
     autre = _utilisateur(db)
     publiees_moi = _archive(db, moi, "publiee", 3600.0, ["publiee", "publiee"])
@@ -117,8 +117,8 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
             usage="documentaire",
             statut="active",
             prix_millimes=90000,
-            part_archiveur_millimes=63000,
-            part_eterna_millimes=27000,
+            part_archiveur_millimes=72000,
+            part_eterna_millimes=18000,
             territoire="monde entier",
             debut=maintenant_utc(),
         )
@@ -131,8 +131,8 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
             usage="reseaux",
             statut="active",
             prix_millimes=40000,
-            part_archiveur_millimes=28000,
-            part_eterna_millimes=12000,
+            part_archiveur_millimes=32000,
+            part_eterna_millimes=8000,
             territoire="monde entier",
             debut=maintenant_utc(),
         )
@@ -146,8 +146,8 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
             usage="documentaire",
             statut="active",
             prix_millimes=100000,
-            part_archiveur_millimes=70000,
-            part_eterna_millimes=30000,
+            part_archiveur_millimes=80000,
+            part_eterna_millimes=20000,
             territoire="monde entier",
             debut=maintenant_utc(),
         )
@@ -158,13 +158,13 @@ def test_revenus_calcules_avec_part_eterna_transparente(db):
         r = _client(db, moi).get("/archiveur/revenus")
         assert r.status_code == 200
         data = r.json()
-        assert data["ce_mois_ci_millimes"] == 63000 + 28000  # 91 000 millimes = 91 DT
+        assert data["ce_mois_ci_millimes"] == 72000 + 32000  # 104 000 millimes = 104 DT
         assert data["licences_vendues_mois"] == 2
-        assert data["part_archiveur_pourcent"] == 70
+        assert data["part_archiveur_pourcent"] == 80
         assert "prochain_virement_texte" in data
         assert len(data["lignes"]) == 2
 
-        # Vérifier la transparence 70 % / 30 % sur chaque ligne
+        # Vérifier la transparence 80 % / 20 % sur chaque ligne
         ligne1 = data["lignes"][0]
         assert ligne1["prix_millimes"] == 40000 or ligne1["prix_millimes"] == 90000
         for ligne in data["lignes"]:

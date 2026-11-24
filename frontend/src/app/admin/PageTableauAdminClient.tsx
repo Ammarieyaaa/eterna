@@ -169,7 +169,7 @@ function Contenu({
         <Indicateur
           libelle="Part Eterna ce mois"
           valeur={formaterPrix(r.part_eterna_du_mois_millimes)}
-          detail="30 % des licences payantes"
+          detail="20 % des licences payantes"
         />
         <Indicateur
           libelle="Archiveurs actifs"
@@ -387,13 +387,13 @@ function Graphiques({
                 libelle={`Partage des ventes du mois : ${formaterPrix(archiveurs)} pour les archiveurs, ${formaterPrix(r.part_eterna_du_mois_millimes)} pour Eterna`}
                 parts={[
                   {
-                    libelle: "70 % archiveurs",
+                    libelle: "80 % archiveurs",
                     valeur: archiveurs,
                     texte: formaterPrix(archiveurs),
                     principale: true,
                   },
                   {
-                    libelle: "30 % Eterna",
+                    libelle: "20 % Eterna",
                     valeur: r.part_eterna_du_mois_millimes,
                     texte: formaterPrix(r.part_eterna_du_mois_millimes),
                   },

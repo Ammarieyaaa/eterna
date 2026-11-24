@@ -1,6 +1,6 @@
 /**
  * Licences (B4, B6) : types de l'API et formats d'affichage.
- * Règle 11 : le partage 70 % / 30 % est calculé par l'API, jamais dans le navigateur.
+ * Règle 11 : le partage 80 % / 20 % est calculé par l'API, jamais dans le navigateur.
  */
 
 export type Usage = "documentaire" | "education" | "reseaux";

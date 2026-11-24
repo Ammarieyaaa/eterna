@@ -130,7 +130,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
           <p className="mt-3 text-h1 font-bold text-encre">
             {formaterMontantDT(ce_mois_ci_millimes, false)}
           </p>
-          <p className="mt-2 text-petit text-secondaire">votre part de 70 %</p>
+          <p className="mt-2 text-petit text-secondaire">votre part de 80 %</p>
         </div>
 
         {/* Carte 2 : Licences vendues */}
@@ -156,7 +156,7 @@ function ContenuRevenus({ revenus }: { revenus: RevenusArchiveur }) {
           <p className="text-corps font-medium text-encre">Aucune licence vendue pour le moment.</p>
           <p className="mt-2 text-petit text-secondaire">
             Dès qu&apos;une séquence issue de vos archives est licenciée, elle apparaîtra ici avec le détail de
-            votre part (70 %) et de la commission Eterna (30 %).
+            votre part (80 %) et de la commission Eterna (20 %).
           </p>
         </div>
       ) : (

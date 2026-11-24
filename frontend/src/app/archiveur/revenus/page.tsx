@@ -3,7 +3,7 @@ import { PageRevenusClient } from "./PageRevenusClient";
 
 export const metadata: Metadata = {
   title: "Revenus · Espace archiveur",
-  description: "Suivi des revenus des licences vendues, commission transparente 70 % / 30 %.",
+  description: "Suivi des revenus des licences vendues, commission transparente 80 % / 20 %.",
 };
 
 /** C12 · Revenus de l'archiveur (maquette docs/maquettes/C12.jpg). */

@@ -5,7 +5,7 @@
  * Ils doivent être relus et validés par un juriste avant tout lancement
  * en production. Ils ne constituent pas un avis juridique.
  *
- * Règle éthique 11 : la commission de 30 % pour Eterna et 70 % pour
+ * Règle éthique 11 : la commission de 20 % pour Eterna et 80 % pour
  * l'archiveur est mentionnée explicitement dans l'onglet « Pour les archiveurs ».
  * La confidentialité est un document séparé (ARTICLES_CONFIDENTIALITE).
  */
@@ -84,7 +84,7 @@ export const ONGLETS_CONDITIONS: OngletConditions[] = [
       {
         titre: "3. Commission et reversements – règle éthique 11",
         corps:
-          "La commission d'Eterna est fixée à 30 % du prix de vente de chaque licence. L'archiveur perçoit 70 % du montant hors taxes. Cette répartition est affichée clairement à l'archiveur lors de la fixation des prix et sur chaque relevé de compte. Les reversements sont effectués mensuellement par virement, dès que le solde dépasse 10 DT.",
+          "La commission d'Eterna est fixée à 20 % du prix de vente de chaque licence. L'archiveur perçoit 80 % du montant hors taxes. Cette répartition est affichée clairement à l'archiveur lors de la fixation des prix et sur chaque relevé de compte. Les reversements sont effectués mensuellement par virement, dès que le solde dépasse 10 DT.",
       },
       {
         titre: "4. Tarification et liberté de prix",

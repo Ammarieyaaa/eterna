@@ -53,8 +53,8 @@ def _licence(db, sequence, createur, statut="active", prix=40000) -> Licence:
         usage="documentaire",
         statut=statut,
         prix_millimes=prix,
-        part_archiveur_millimes=prix * 70 // 100,
-        part_eterna_millimes=prix - prix * 70 // 100,
+        part_archiveur_millimes=prix * 80 // 100,
+        part_eterna_millimes=prix - prix * 80 // 100,
         territoire="monde entier",
         debut=maintenant_utc(),
     )
