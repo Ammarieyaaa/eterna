@@ -20,30 +20,43 @@
   "accueil": {
     "titre": "Find the exact scene.",
     "sous_titre": "Filmed archives from across the French-speaking world. Describe what you're looking for in your own words, watch, then get the licence.",
-    "titre_etapes": "A licensed sequence in three steps",
+    "titre_etapes": "A licensed clip in three steps",
     "titre_explorer": "Explore the archives",
-    "titre_archiveurs": "Submit your films and recordings.",
-    "sous_titre_archiveurs": "You review everything, set the price, and receive 70% of every licence.",
-    "cta_archiveurs": "Submit archives",
+    "titre_archiveurs": "Deposit your films and recordings.",
+    "sous_titre_archiveurs": "You check everything, you set the price and you receive 70% of every licence.",
+    "cta_archiveurs": "Deposit archives",
     "etape_numero": "Step {n}",
     "titre_decrivez": "Describe a scene. Search finds it.",
-    "sous_titre_decrivez": "A place, a gesture, an era: a few words are enough, in your language. Try with one of these images.",
+    "sous_titre_decrivez": "A place, a gesture, an era: a few words are enough, in your language. Try one of these images.",
     "chercher": "Search",
+    "chercher_phrase": "Search for “{phrase}”",
+    "scenes": {
+      "hanoi": "baskets of rice at a market in Hanoi",
+      "alger": "passengers disembarking in Algiers",
+      "tunis": "Bab Souika square in Tunis",
+      "montreal": "a street in Montreal around 1910",
+      "annaba": "bread sellers on a square in Annaba",
+      "caravane": "a camel caravan along an avenue"
+    },
     "par_region": "By region",
     "par_langue": "By language",
     "par_theme": "By theme",
+    "archives_en": "archives in {langue}",
+    "archives_en_aria": "Archives in {langue}",
+    "suivants": "{titre}: next",
+    "precedents": "{titre}: previous",
     "etapes": [
       {
         "titre": "Search for a scene",
-        "texte": "Describe it in your own words. The search understands videos in their own language."
+        "texte": "Describe it in your own words. Search understands videos in their own language."
       },
       {
         "titre": "Choose your licence",
-        "texte": "By intended use: documentary, coursework, or social media. Free for education if the archive holder allows it, with proof."
+        "texte": "Depending on your use: documentary, class or social media. Free for education if the archive holder allows it, with proof."
       },
       {
-        "titre": "Download the sequence",
-        "texte": "The high-quality video, its subtitles, and your licence certificate."
+        "titre": "Download the clip",
+        "texte": "The high-quality video, its subtitles and your licence certificate."
       }
     ],
     "fragment_recherche_exemple": "a market in Dakar in 1974",
@@ -51,11 +64,11 @@
     "fragment_licence": [
       {
         "nom": "Documentary",
-        "detail": "Broadcasting, festivals"
+        "detail": "Broadcast, festivals"
       },
       {
         "nom": "Social media",
-        "detail": "One publication"
+        "detail": "One post"
       },
       {
         "nom": "Education",
@@ -64,7 +77,7 @@
     ],
     "fragment_fichiers": [
       {
-        "nom": "High-quality sequence",
+        "nom": "High-quality clip",
         "type": "MP4"
       },
       {
@@ -75,135 +88,171 @@
         "nom": "Licence certificate",
         "type": "PDF"
       }
-    ]
+    ],
+    "bande_aria": "Recently published clips",
+    "bande_sequence": "Clip"
   },
   "recherche": {
-    "titre_page": "Search",
-    "placeholder_recherche": "Search for a scene, place, era…",
-    "filtres": "Filters",
-    "filtre_usage": "Usage",
-    "filtre_region": "Region",
-    "filtre_langue": "Language",
-    "filtre_de": "From",
-    "filtre_a": "To",
-    "tous_usages": "All uses",
-    "toutes_regions": "All regions",
-    "toutes_langues": "All languages",
-    "resultats": "{n} result(s)",
-    "sequences_trouvees": "{n} sequence(s) found",
+    "sequences_trouvees": "{n, plural, =0 {No clips found} one {# clip found} other {# clips found}}",
     "trier_proches": "Sort: closest to your search",
-    "seulement_archive": "Only sequences from this archive.",
-    "voir_toutes_archives": "View all archives",
+    "seulement_archive": "Only clips from this archive.",
+    "voir_toutes_archives": "See all archives",
     "filtrer": "Filter",
     "masquer_filtres": "Hide filters",
-    "usage_autorise": "Authorized use",
+    "filtres": "Filters",
+    "usage_autorise": "Permitted use",
     "region": "Region",
     "langue": "Language",
-    "epoque": "Era",
+    "epoque": "Period",
+    "de": "From",
+    "a": "To",
     "effacer_filtres": "Clear filters",
-    "reessayer": "Retry",
-    "aucun_resultat": "No results",
-    "aucun_resultat_message": "No sequences match. Try different words.",
-    "erreur_chargement": "Loading error.",
+    "resultats": "Results",
+    "aucun_resultat_message": "No clip matches. Try other words.",
     "page_precedente": "Previous page",
     "page_suivante": "Next page",
-    "page_n_sur_total": "Page {n} of {total}"
+    "page_sur": "Page {page} of {pages}",
+    "pages_resultats": "Result pages",
+    "chargement": "Loading results",
+    "invalide": "This search isn't valid. Check the filters.",
+    "echec": "The search failed.",
+    "sans_recherche": "Describe the scene you're looking for, in your own words. For example:"
   },
   "fiche_sequence": {
-    "titre_page": "Sequence",
     "retour_resultats": "Back to results",
-    "introuvable": "This sequence is not available.",
-    "erreur": "Loading error.",
-    "reessayer": "Retry",
-    "obtenir_licence": "Get a licence",
-    "ajouter_favoris": "Add to favourites",
-    "retirer_favoris": "Remove from favourites",
-    "se_connecter_favoris": "Sign in to add to favourites.",
-    "duree": "Duration",
-    "annee": "Year",
-    "lieu": "Location",
-    "langue": "Language",
-    "sous_titres": "Subtitles",
-    "description": "Description",
-    "transcription": "Transcript",
-    "verifie_par_archiveur": "Verified by archivist",
+    "introuvable": "This clip isn't available.",
     "faire_recherche": "Search",
-    "a_propos": "About the sequence",
+    "erreur": "Unknown error.",
+    "a_propos": "About this clip",
+    "transcription": "Transcription",
     "droits": "Rights",
-    "similaires": "Similar videos",
-    "pas_de_similaires": "No similar sequences yet.",
     "peut_faire": "What you can do",
-    "ne_peut_pas_faire": "What you cannot do",
-    "a_depose_ce_film": "submitted this film",
-    "accord_personnes": "Consent of filmed individuals",
+    "ne_peut_pas_faire": "What you can't do",
+    "contexte": "Context",
+    "similaires": "Similar videos",
+    "pas_de_similaires": "No similar clip yet.",
+    "a_depose_ce_film": "deposited this film",
+    "accord_personnes": "Consent from the people filmed",
     "a_partir_de": "From",
-    "selon_usage": "based on usage",
-    "choisir_licence": "Choose a licence"
+    "selon_usage": "depending on your use",
+    "choisir_licence": "Choose a licence",
+    "aucune_parole": "No speech transcribed in this clip.",
+    "citation": "“{texte}”",
+    "texte_verifie": "Text suggested by AI and checked by {nom}.",
+    "texte_non_relu": "Text suggested by AI, not yet reviewed by the archive holder.",
+    "sous_titres_en": "Subtitles in {langues}.",
+    "licence_aria": "Licence",
+    "en_langues": "In {langues}",
+    "personnes_accord": "{n, plural, =0 {The archive holder certifies that they have the necessary consent.} one {The person visible has given their consent.} other {The # people visible have given their consent.}}",
+    "gratuit_education": "Free for education, with proof.",
+    "part_archiveur": "{archiveur} receives {pourcent}% of every licence.",
+    "apparaissez": "Do you appear in this video? <lien>Request removal</lien>",
+    "langue_originale": "Original language",
+    "apercu_preparation": "Preview being prepared.",
+    "apercu_preparation_detail": "The transcription can already be read in the “Transcription” tab.",
+    "apercu_basse_qualite": "Eterna preview, low quality",
+    "langue_sous_titres": "Subtitle language",
+    "chargement": "Loading the clip"
   },
   "deposer": {
     "titre_page": "Deposit an archive",
     "titre": "Deposit an archive",
-    "sous_titre": "AI prepares, you verify and sign. Nothing is published without your agreement.",
+    "sous_titre": "AI prepares, you review and sign. Nothing is published without your consent.",
     "champ_fichier": "Video or audio file",
     "champ_titre": "Title",
     "champ_annee": "Year",
-    "champ_lieu": "Location",
+    "champ_lieu": "Place",
     "champ_langues": "Spoken languages",
     "champ_description": "Description",
     "champ_sous_titres": "Subtitle languages",
     "champ_droits": "I hold the rights to this archive",
-    "champ_accord": "The filmed persons have given their consent",
+    "champ_accord": "The people filmed have given their consent",
     "champ_conditions": "I accept the terms of use.",
     "bouton_envoyer": "Deposit and start preparation",
     "bouton_choisir": "Choose a file",
     "glisser_deposer": "Drag your video or audio here",
     "ou": "or",
-    "envoi_en_cours": "Uploading… {pourcent} %",
-    "succes_titre": "Archive deposited!",
-    "succes_message": "AI will prepare your sequences. You will be able to review and sign them soon.",
-    "voir_archive": "View archive",
+    "envoi_en_cours": "Sending… {pourcent}%",
+    "succes_titre": "Archive deposited",
+    "succes_message": "AI will prepare your clips. You will be able to review and sign them soon.",
+    "voir_archive": "See the archive",
     "erreur_fichier": "Invalid file.",
-    "taille_max": "Max size: {taille}",
+    "taille_max": "Maximum size: {taille}",
     "formats_acceptes": "Accepted formats: video or audio",
-    "bouton_formulaires": "Add consent forms",
-    "commission_aide": "Eterna keeps 30% of each license sold for hosting, AI preparation and secure payment. You receive the remaining 70%.",
-    "conditions_depot": "archivist deposit conditions",
+    "bouton_formulaires": "Add the consent forms",
+    "commission_aide": "Eterna keeps 30% of each licence sold for hosting, preparation and secure payment. You receive the remaining 70%.",
+    "conditions_depot": "deposit terms for archive holders",
     "accepte_conditions": "I accept the",
     "changer_fichier": "Change file",
     "aide_fichier": "Video or audio, up to 4 GB",
     "aide_remplacer": "Drag another file to replace it",
-    "original_garde": "Your original is kept as is.",
+    "original_garde": "Your original is kept exactly as it is.",
     "titre_informations": "Information",
-    "titre_options_ia": "What AI should prepare",
-    "aide_options_ia": "Check what you want. You will verify everything before publication.",
-    "option_sequences": "Cut the video into sequences",
-    "option_sous_titres": "Create subtitles",
-    "option_titres": "Suggest title and description for each sequence",
-    "option_prix": "Suggest a price for each sequence",
-    "option_restauration": "Prepare a restored version (sound and video)",
-    "titre_droits": "Rights and consents"
+    "titre_options_ia": "What Eterna should prepare",
+    "aide_options_ia": "Tick what you want. AI splits, subtitles and suggests titles; the price comes from a formula and restoration from filters, without AI. You will check everything before publication.",
+    "option_sequences": "Split the video into clips",
+    "option_sous_titres": "Create the subtitles",
+    "option_titres": "Suggest a title and a description for each clip",
+    "option_prix": "Suggest a price for each clip",
+    "option_restauration": "Prepare a restored version (sound and image)",
+    "titre_droits": "Rights and consents",
+    "pas_video": "This file is neither a video nor an audio file.",
+    "trop_gros": "This file is larger than 4 GB.",
+    "echec_envoi": "Sending failed.",
+    "apercu_de": "Preview of {nom}",
+    "ecoute_de": "Listen to {nom}",
+    "separateur": ", ",
+    "fichier_pret": "File ready",
+    "restauration_aide": "No generative AI: nothing is added. Delivered alongside the original, never in its place.",
+    "education": "Allow the free education licence",
+    "education_aide": "Teachers and researchers get it without paying, on proof checked by the Eterna team. Unticked, your clips can only be obtained with a paid licence.",
+    "formulaires_aria": "Consent forms",
+    "fichiers_ajoutes": "{n, plural, one {# file added} other {# files added}}",
+    "envoi_aria": "Sending the archive",
+    "reessayer": "Try again",
+    "pour_deposer": "To deposit: a file, a title, the archive's rights and the accepted terms."
   },
   "preparation": {
-    "titre_page": "Archive preparation",
-    "titre": "AI Preparation",
-    "relancer": "Restart preparation",
+    "titre_page": "Preparing the archive",
+    "titre": "Preparation by AI",
+    "relancer": "Restart the preparation",
     "etape_en_cours": "In progress",
-    "etape_terminee": "Completed",
+    "etape_terminee": "Done",
     "etape_erreur": "Failed",
-    "etape_en_attente": "Pending",
-    "aucune_sequence": "No sequences yet.",
-    "verifier_sequences": "Verify sequences",
-    "a_verifier": "To verify",
-    "interrompue": "Preparation interrupted",
-    "en_preparation": "In preparation",
+    "etape_en_attente": "Waiting",
+    "aucune_sequence": "No clips yet.",
+    "verifier_sequences": "Review the clips",
+    "a_verifier": "To review",
+    "interrompue": "Preparation stopped",
+    "en_preparation": "Being prepared",
     "aide_prete": "Everything is ready: you can review what AI has prepared. Nothing is published before your signature.",
-    "aide_erreur": "Preparation stopped at one step: the red message explains why. Your original was not altered.",
-    "aide_en_cours": "You can leave this page: preparation continues, and the archive awaits you in 'My archives'.",
-    "commencer_verification": "Start verification",
-    "aide_verification": "Available when all steps are completed.",
+    "aide_erreur": "The preparation stopped at one step: the message in red says why. Your original has not been changed.",
+    "aide_en_cours": "You can leave this page: the preparation continues, and the archive waits for you in \"My archives\".",
+    "commencer_verification": "Start reviewing",
+    "aide_verification": "Available when all steps are finished.",
     "relance_en_cours": "Restarting…",
-    "aide_relance": "Only failed steps are rerun; what is already ready is preserved.",
-    "mes_archives": "My archives"
+    "aide_relance": "Only the failed steps are redone; what is already ready is kept.",
+    "mes_archives": "My archives",
+    "relance_echouee": "Restarting failed. Try again in a moment.",
+    "erreur_chargement": "Loading failed.",
+    "aucune_etape": "No step was requested for this archive.",
+    "etapes_aria": "Preparation steps",
+    "echec_etape": "This step failed. The technical details say why.",
+    "detail_technique": "Technical details",
+    "en_execution": "Running",
+    "fil_ariane": "Breadcrumb",
+    "chargement": "Loading the preparation",
+    "explications": {
+      "verification": "Your file is kept exactly as it is.",
+      "audio": "The sound is extracted for transcription.",
+      "restauration": "A separate restored version; the original doesn't change.",
+      "transcription": "The text of what is said, with timecodes.",
+      "decoupage": "The video is split into clips of 20 sec to 5 min.",
+      "sous_titres": "Translated on our servers, for you to review.",
+      "titres": "One suggestion per clip.",
+      "prix": "Based on length, period and similar clips.",
+      "indexation": "So that creators can find your clips."
+    }
   },
   "connexion": {
     "titre": "Sign in",
@@ -325,12 +374,6 @@
     "logo_archiveur": "Eterna, dashboard",
     "logo_createur": "Eterna, my space"
   },
-  "erreurs": {
-    "introuvable": "Page not found.",
-    "non_autorise": "Access denied.",
-    "erreur_serveur": "Server error. Please try again shortly.",
-    "erreur_reseau": "Network error. Check your connection."
-  },
   "commun": {
     "chargement": "Loading…",
     "erreur_survenue": "Something went wrong.",
@@ -370,7 +413,9 @@
       "en": "English",
       "es": "Spanish"
     },
-    "duree_heures": "{heures} hr {minutes} min"
+    "duree_heures": "{heures} hr {minutes} min",
+    "minutes_total": "{minutes} min",
+    "heures_total": "{heures} hr"
   },
   "listes": {
     "usages": {
@@ -742,11 +787,7 @@
     "sequence_titre": "Clip {numero} · {titre}",
     "personne_non_nommee": "unnamed person",
     "detail": "{nom}: {motif}",
-    "detail_avec_personnes": "{nom}: {motif} ({personnes})",
-    "motifs": {
-      "accord_manquant": "missing consent",
-      "bloquee": "blocked"
-    }
+    "detail_avec_personnes": "{nom}: {motif} ({personnes})"
   },
   "mot_de_passe_oublie": {
     "titre": "Forgot your password",
@@ -825,6 +866,1316 @@
     "code_equipe": {
       "titre": "Security code",
       "description": "Second factor for Eterna team accounts."
+    },
+    "parametres_compte": {
+      "titre": "Account settings"
+    },
+    "contact": {
+      "titre": "Contact us"
+    },
+    "credits": {
+      "titre": "Credits and licences",
+      "description": "Models, data, texts, photographs, software and fonts used by Eterna, with their licence."
+    },
+    "demande_education": {
+      "titre": "Education request sent",
+      "description": "Follow your education and research licence request on Eterna."
+    },
+    "licence_obtenue": {
+      "titre": "Licence obtained"
+    },
+    "telechargement": {
+      "titre": "Download the video"
+    },
+    "paiement_flouci": {
+      "titre": "Flouci payment"
+    },
+    "paiement": {
+      "titre": "Payment"
+    },
+    "recherche": {
+      "titre": "Search"
+    },
+    "choisir_licence": {
+      "titre": "Choose your licence"
+    },
+    "sequence": {
+      "titre": "Clip"
+    },
+    "retrait": {
+      "titre": "Request a video's removal"
+    },
+    "verifier": {
+      "titre": "Verify a document",
+      "description": "Check that a cultural sheet was really issued by Eterna."
+    },
+    "mon_espace": {
+      "titre": "My space"
+    },
+    "a_verifier": {
+      "titre": "To review · Archive holder space"
+    },
+    "mes_archives": {
+      "titre": "My archives · Archive holder space",
+      "description": "The full list of the archives you deposited and their status."
+    },
+    "preparation": {
+      "titre": "Preparing the archive"
+    },
+    "archive_publiee": {
+      "titre": "Archive published"
+    },
+    "verifier_droits": {
+      "titre": "Confirm rights and consents"
+    },
+    "verifier_prix": {
+      "titre": "Approve the prices"
+    },
+    "verifier_sequences": {
+      "titre": "Review the clips"
+    },
+    "signer": {
+      "titre": "Sign and publish"
+    },
+    "verifier_sous_titres": {
+      "titre": "Correct the subtitles"
+    },
+    "verifier_titres": {
+      "titre": "Review titles and descriptions"
+    },
+    "deposer": {
+      "titre": "Deposit an archive"
+    },
+    "tableau_archiveur": {
+      "titre": "Dashboard"
+    },
+    "parametres_archiveur": {
+      "titre": "Settings · Archive holder space"
+    },
+    "revenus": {
+      "titre": "Earnings · Archive holder space",
+      "description": "Track earnings from licences sold, with a transparent 70% / 30% commission."
+    },
+    "admin_archiveurs": {
+      "titre": "New archive holders · Eterna team"
+    },
+    "admin_education": {
+      "titre": "Education licence requests"
+    },
+    "admin_finances": {
+      "titre": "Finances · Eterna team"
+    },
+    "admin_journal": {
+      "titre": "Log · Eterna team"
+    },
+    "admin_tableau": {
+      "titre": "Dashboard · Eterna team"
+    },
+    "admin_signalements": {
+      "titre": "Reports and removal requests"
     }
+  },
+  "contexte_culturel": {
+    "erreur": "Unknown error.",
+    "confirmer_retrait": "Remove the cultural sheet? No other sheet can then be prepared for this clip.",
+    "non_connecte": "Sign in with a creator account to get the cultural context of this clip, with sources.",
+    "se_connecter": "Sign in",
+    "chargement": "Loading the cultural context…",
+    "retiree": "The archive holder has removed the cultural sheet for this clip.",
+    "reservee_createurs": "The cultural sheet is for creator accounts only.",
+    "intro": "Pointers on the places, people and practices mentioned in this clip (prototype). Each pointer is a sentence copied from French Wikipedia, with the moment the topic is mentioned. Without a source, nothing is written.",
+    "preparer": "Prepare the cultural sheet",
+    "preparation": "Preparing the cultural sheet… A few seconds.",
+    "a_valider": "Your cultural sheet is ready. The archive holder of this clip reviews it before it is shown to you: come back a little later.",
+    "actualiser": "Refresh",
+    "echec": "Preparing the sheet failed.",
+    "telecharger_pdf": "Download as PDF",
+    "pdf_verifiable": "Document issued by Eterna, protected against changes. Anyone can check it with <lien>Verify a document</lien>, at the bottom of every page.",
+    "chercher_nouveau": "Search again",
+    "vous_avez_retire": "You removed the cultural sheet: no other will be prepared for this clip.",
+    "aucune_demande": "No creator has asked for a cultural sheet for this clip yet. You will see each prepared sheet here: nothing is shown to the creator before you approve it.",
+    "a_relire": "{n, plural, =0 {All sheets for this clip are approved.} one {# sheet is waiting for your approval. The creator sees nothing until then.} other {# sheets are waiting for your approval. The creator sees nothing until then.}}",
+    "retirer": "Remove the cultural sheet",
+    "demandee_par": "Requested by {nom}",
+    "validee": "Approved",
+    "a_relire_badge": "To review",
+    "decochez": "Untick the pointers that don't fit this clip.",
+    "wikipedia": "Wikipedia, “{titre}”",
+    "cite_a": "Mentioned at {temps}",
+    "citation": "“{texte}”",
+    "validation": "Approving…",
+    "valider_sans": "Approve with no pointers",
+    "valider_fiche": "{n, plural, one {Approve the sheet (# pointer)} other {Approve the sheet (# pointers)}}",
+    "tout_ecarte": "The creator will see that you set aside every pointer.",
+    "seulement_coches": "The creator will only see the ticked pointers. The approval is recorded in the log.",
+    "pas_assez_sources": "Not enough sources to explain this clip.",
+    "source_n": "Source {n}",
+    "sources": "Sources",
+    "nouvel_onglet": "(new tab)"
+  },
+  "telechargement": {
+    "taille_inconnue": "unknown size",
+    "environ_go": "about {go} GB",
+    "environ_mo": "about {mo} MB",
+    "chargement_echoue": "Loading failed.",
+    "preparation_echouee": "Preparation failed.",
+    "chargement": "Loading the download",
+    "voir_licences": "See my licences",
+    "mes_licences": "My licences",
+    "titre": "Download the video",
+    "sequence": "Clip",
+    "detail": "{usage} licence",
+    "detail_jusqu_au": "{usage} licence valid until {date}",
+    "qualite": "Quality",
+    "sous_titres": "Subtitles",
+    "duree": "Length",
+    "taille": "Size",
+    "qualites": {
+      "originale": {
+        "libelle": "Original, as deposited",
+        "court": "Original",
+        "aide": "The archive holder's exact file"
+      },
+      "1080p": {
+        "libelle": "HD 1080p",
+        "court": "HD 1080p",
+        "aide": "For editing and broadcast"
+      },
+      "720p": {
+        "libelle": "Web 720p",
+        "court": "Web 720p",
+        "aide": "For a quick upload"
+      }
+    },
+    "incrustes": "Burned into the image",
+    "fichier": "Separate file (.srt)",
+    "fichier_aide": "To add yourself when editing",
+    "sans": "No subtitles",
+    "langue_sous_titres": "Subtitle language",
+    "relus_archiveur": "They have been reviewed by the archive holder.",
+    "aucun_sous_titre": "No subtitles reviewed by the archive holder for this clip.",
+    "sequence_exacte": "The exact clip",
+    "de_a": "From 0:00 to {fin}",
+    "avec_marge": "With {secondes} seconds before and after",
+    "marge_aide": "To make editing easier",
+    "version_restauree": "Restored version",
+    "ajouter_restauree": "Add the restored version",
+    "ajouter_restauree_aide": "Delivered alongside the original, never instead of it, and marked “restored” in its name. The archive holder has allowed it.",
+    "traitements_appliques": "Treatments applied: {liste}.",
+    "traitements": {
+      "desentrelacement": "deinterlacing (only if the video is interlaced)",
+      "debruitage": "light image denoising",
+      "contraste": "contrast and colours slightly enhanced",
+      "souffle": "hiss reduction",
+      "volume": "volume made steady"
+    },
+    "restauree_indisponible": "Not available for this clip: the archive holder didn't ask for a restored version.",
+    "votre_fichier": "Your file",
+    "recap_sans": "None",
+    "recap_incrustes": "Burned in",
+    "recap_fichier": ".srt file",
+    "preparation": "Preparing the file…",
+    "telecharger": "Download",
+    "decoupe": "Cutting from the original, without changing it…",
+    "pret": "Your file is ready. Links valid for a few minutes:",
+    "video": "Video",
+    "srt": "Subtitles (.srt)",
+    "restauree_lien": "Restored version (alongside the original)",
+    "illimites": "Unlimited downloads for the length of the licence."
+  },
+  "confirmation": {
+    "introuvable": "This licence can't be found in your account.",
+    "chargement_echoue": "Loading failed.",
+    "education_en_cours": "Your education licence request is being checked by the Eterna team.",
+    "pas_active": "This licence isn't active yet: the payment hasn't been confirmed.",
+    "retour_recherche": "Back to search",
+    "cette_sequence": "this clip",
+    "titre": "Licence granted",
+    "utiliser": "You can use “{titre}” {usage}.",
+    "utiliser_jusqu_au": "You can use “{titre}” {usage} until {date}.",
+    "telecharger_video": "Download the video",
+    "attestation": "Licence certificate no. {numero} (PDF)",
+    "facture": "Invoice no. {numero} (PDF)",
+    "pas_de_courriel": "Eterna doesn't send this certificate by email yet: download it above.",
+    "pas_de_courriel_a": "Eterna doesn't send this certificate by email to {courriel} yet: download it above.",
+    "voir_licences": "See my licences",
+    "telecharger": "Download",
+    "telecharger_sr": ": {libelle}",
+    "chargement": "Loading the licence"
+  },
+  "retrait": {
+    "introuvable": "This video can't be found. Check the link, or contact us.",
+    "echec": "The request couldn't be sent.",
+    "retour_video": "Back to the video",
+    "titre": "Request removal of a video",
+    "intro": "Do you appear in a video without having agreed to it, or are you acting for someone filmed? As soon as you send the request, the clip is blocked while we check.",
+    "vous_etes": "You are",
+    "demandeurs": {
+      "personne": {
+        "libelle": "The person filmed"
+      },
+      "proche": {
+        "libelle": "A relative of the person filmed",
+        "aide": "For example if they have died"
+      },
+      "mandataire": {
+        "libelle": "Someone acting on their behalf",
+        "aide": "Lawyer, association, guardian"
+      }
+    },
+    "video_concernee": "Video concerned",
+    "cette_video": "This video",
+    "moment": "When you appear",
+    "moment_exemple": "from 0:15 to 0:23",
+    "message": "Your message",
+    "contact": "How to reply to you (optional)",
+    "contact_aide": "An email address or a phone number. The Eterna team replies to you in person: no automatic message is sent.",
+    "piece": "Your ID document",
+    "piece_aide": "It is only used to check the request, then it is deleted.",
+    "choisir_fichier": "Choose a file",
+    "certifie": "I certify that this information is accurate",
+    "envoi": "Sending…",
+    "envoyer": "Send the request",
+    "envoyee": {
+      "titre": "Request sent",
+      "retour_accueil": "Back to home",
+      "bloquee": "Clip blocked from now on",
+      "bloquee_texte": "It no longer appears in search, and its licences are suspended.",
+      "verification": "Checked by the Eterna team",
+      "verification_texte": "Your ID document is deleted as soon as a decision is made.",
+      "journal": "Decision recorded in the log",
+      "journal_texte": "No automatic email is sent: the team replies to you at the contact you gave."
+    }
+  },
+  "demande_education": {
+    "introuvable": "This request can't be found or you don't have access to its progress.",
+    "chargement_echoue": "Loading the request failed.",
+    "chargement": "Loading the request",
+    "titre_acceptee": "Request accepted",
+    "titre_refusee": "Request refused",
+    "titre_envoyee": "Request sent",
+    "texte_acceptee": "Your proof has been approved. You can download the video now.",
+    "texte_refusee": "Your education licence request couldn't be accepted.",
+    "texte_envoyee": "We are checking your proof. The answer appears here and in My space, usually within 48 hours.",
+    "telecharger_video": "Download the video",
+    "verification": "Checking the proof",
+    "valide": "Approved",
+    "non_valide": "Not approved",
+    "en_cours": "In progress",
+    "reponse": "Answer",
+    "a_venir": "Coming",
+    "reponse_affichee": "Shown here and in My space",
+    "sequence": "Clip",
+    "usage": "Use",
+    "justificatif": "Proof",
+    "justificatif_fourni": "Proof provided",
+    "statut": "Status",
+    "acceptee": "Accepted",
+    "refusee": "Refused",
+    "en_attente": "Awaiting an answer",
+    "motif_refus": "Reason for refusal:",
+    "voir_demandes": "See my requests",
+    "retour_recherche": "Back to search"
+  },
+  "verifier": {
+    "echec": "The check couldn't be done.",
+    "titre": "Verify a document",
+    "intro": "Has someone sent you a cultural sheet? Check in a few seconds that it really comes from Eterna and hasn't been changed. No account needed.",
+    "ou_imprime": "or, with a printed copy",
+    "code": "Verification code",
+    "code_aide": "It is written at the bottom of every page of the document.",
+    "verifier_code": "Check the code",
+    "verification": "Checking…",
+    "non_authentique": "Document not authentic",
+    "non_authentique_fichier": "This file has been changed, or wasn't issued by Eterna. Don't rely on it.",
+    "non_authentique_code": "Eterna hasn't issued any document with this code. Check what you typed; otherwise don't rely on it.",
+    "autre_document": "Verify another document",
+    "pas_un_pdf": "“{nom}” isn't a PDF. Choose the sheet's PDF file.",
+    "glissez": "Drop the PDF here",
+    "fichier_aria": "PDF file to check",
+    "choisir_pdf": "Choose a PDF file",
+    "plus_sur": "The safest check. The file stays on your device: it isn't sent.",
+    "resultat": "Verification result",
+    "fichier_controle": "File checked: {nom}",
+    "code_controle": "Code checked: {nom}",
+    "plus_valable": "Document no longer valid",
+    "plus_valable_detail": "Eterna issued it on {date}, but the sheet has been removed or the clip is no longer available.",
+    "authentique": "Authentic, intact file",
+    "code_emis": "Code issued by Eterna",
+    "authentique_detail": "This is exactly the file Eterna issued.",
+    "code_emis_detail": "The code alone isn't enough: compare the content below, word for word, with your document.",
+    "citation": "“{texte}”",
+    "emis_le": "{code}, issued on {date}",
+    "cite": "Mentioned:",
+    "cite_a": "Mentioned at {temps}:",
+    "wikipedia": "Wikipedia, “{titre}”"
+  },
+  "contact": {
+    "erreur_saisie": "Check your email address and write a message of at least 10 characters.",
+    "erreur_trop": "You've sent several messages in a short time. Try again in an hour.",
+    "erreur_envoi": "The message couldn't be sent. Try again in a moment.",
+    "titre": "Contact us",
+    "intro": "A question, archives to deposit, a doubt about a video? The Eterna team reads every message and replies to the address you give.",
+    "retrait": "Do you appear in a video and want it removed? Use “Request removal” under the video: the clip is blocked straight away.",
+    "envoye": "Message sent",
+    "envoye_texte": "The Eterna team reads it in its space and replies by email, usually within 72 hours.",
+    "retour_accueil": "Back to home",
+    "nom": "Your name",
+    "email": "Your email",
+    "sujet": "Subject",
+    "message": "Your message",
+    "envoi": "Sending…",
+    "envoyer": "Send the message",
+    "sujets": {
+      "question": "A question about Eterna",
+      "archives": "I hold archives to deposit",
+      "droits": "Rights, consent or removal of a video",
+      "presse": "Press or partnership",
+      "autre": "Something else"
+    }
+  },
+  "parametres_createur": {
+    "titre": "Account settings",
+    "erreur": "Your settings couldn't be loaded.",
+    "sections": {
+      "profil": "Profile",
+      "securite": "Sign-in and security",
+      "paiement": "Payment",
+      "notifications": "Notifications",
+      "confidentialite": "Privacy"
+    },
+    "nom": "Name",
+    "metier": "Occupation",
+    "metier_vide": "Not provided (documentary maker, teacher…)",
+    "email": "Email",
+    "modifier": "Edit",
+    "langue": "Site language",
+    "carte": "Saved card",
+    "carte_aucune": "None: Eterna keeps no bank details.",
+    "factures": "Invoices",
+    "factures_detail": "One PDF invoice per licence bought",
+    "voir_factures": "See my invoices",
+    "notifications_intro": "What we will send you by email. Your choices are saved; Eterna doesn't send these emails yet.",
+    "notifications": {
+      "demandes": "The answer to my education licence requests",
+      "licences": "My invoices",
+      "nouveautes": "New archives in my topics"
+    },
+    "suppression": "Your current licences stay valid until they end",
+    "se_deconnecter": "Sign out"
+  },
+  "flouci": {
+    "titre": "Flouci payment",
+    "echec": "The Flouci payment didn't go through. No amount has been charged.",
+    "introuvable": "The Flouci payment couldn't be found. If you have been charged, contact us.",
+    "confirmation_echouee": "Confirming the payment failed.",
+    "confirmation": "Confirming the payment with Flouci…",
+    "en_cours": "Flouci hasn't confirmed the payment yet. Wait a few seconds.",
+    "revenir": "Back to payment"
+  },
+  "licence": {
+    "introuvable": "This clip isn't available.",
+    "chargement_echoue": "Loading failed.",
+    "createur_seulement": "Only a creator account can get a licence.",
+    "creation_echouee": "The licence couldn't be created.",
+    "retour_sequence": "Back to the clip",
+    "titre": "Choose your licence",
+    "depose_par": "deposited by {archiveur}",
+    "aucune_licence": "No licence is offered for this clip yet: its archive holder hasn't set a price.",
+    "quel_usage": "For what use?",
+    "education_non_proposee": "The archive holder doesn't offer a free education licence for this clip.",
+    "non_proposee": "Not offered",
+    "indisponible": "Unavailable",
+    "gratuit": "Free",
+    "comprend": "What this licence includes",
+    "pendant_dans": "For {duree}, {territoire}",
+    "dans": "{territoire}",
+    "territoires": {
+      "monde_entier": "worldwide"
+    },
+    "recapitulatif": "Summary",
+    "de_a": "from 0:00 to {fin}",
+    "usage": "Use",
+    "duree": "Length",
+    "sans_limite": "No limit",
+    "territoire": "Territory",
+    "total": "Total",
+    "dont": "of which {part_archiveur} for {archiveur} and {part_eterna} for Eterna",
+    "rien_preleve": "Nothing is charged at this step: payment happens at the next step.",
+    "accepte_conditions": "I accept the <lien>licence terms</lien>",
+    "un_instant": "One moment…",
+    "continuer_paiement": "Continue to payment",
+    "education_aside": "Free with proof: fill in the request on the left. The Eterna team checks it.",
+    "demande_echouee": "The request couldn't be sent.",
+    "demande_envoyee": "Request sent.",
+    "demande_envoyee_texte": "The Eterna team is checking your proof. The education licence will be granted after this check.",
+    "suivre_demande": "Track my request",
+    "votre_justificatif": "Your proof",
+    "etablissement": "Institution",
+    "votre_statut": "Your status",
+    "choisir_statut": "Choose your status",
+    "autre": "Other",
+    "preciser_statut": "Specify your status",
+    "cours_projet": "Course or project",
+    "justificatif": "Proof",
+    "justificatif_exemple": "Student card, certificate from the institution…",
+    "taille_mo": "{mo} MB",
+    "formats_acceptes": "PDF, JPEG or PNG, 10 MB at most",
+    "changer": "Change",
+    "choisir_fichier": "Choose a file",
+    "envoi": "Sending…",
+    "envoyer_demande": "Send my request",
+    "statuts": {
+      "enseignant": "Teacher",
+      "etudiant": "Student",
+      "chercheur": "Researcher",
+      "bibliothecaire": "Librarian or archivist",
+      "mediateur": "Cultural educator",
+      "association": "Educational association"
+    },
+    "chargement": "Loading the licence"
+  },
+  "paiement": {
+    "introuvable_compte": "This licence can't be found in your account.",
+    "chargement_echoue": "Loading failed.",
+    "interdit": "You aren't allowed to pay for this licence.",
+    "introuvable": "This licence can't be found.",
+    "echec": "The payment couldn't be made. Try again.",
+    "aucune": "No licence found. Go back to search to create one.",
+    "retour_recherche": "Back to search",
+    "retour_licence": "Back to the licence",
+    "titre": "Payment",
+    "sequence": "Clip",
+    "depose_par": "deposited by {archiveur}",
+    "bandeau_flouci": "<fort>Payment with Flouci:</fort> your bank details are entered on Flouci, never on Eterna.",
+    "bandeau_flouci_test": "<fort>Payment with Flouci, in test mode:</fort> your bank details are entered on Flouci, never on Eterna. No real money is taken: use a Flouci test card.",
+    "bandeau_simule": "<fort>Simulated payment for the demo:</fort> no money is taken and no card number is stored.",
+    "moyen": "Payment method",
+    "moyens": {
+      "flouci": {
+        "titre": "Flouci",
+        "sous_titre": "Bank card, e-DINAR or app"
+      },
+      "carte": {
+        "titre": "Bank card",
+        "sous_titre": "Visa, Mastercard"
+      },
+      "edinar": {
+        "titre": "e-DINAR",
+        "sous_titre": "Tunisian Post Office"
+      },
+      "paypal": {
+        "titre": "PayPal",
+        "sous_titre": "PayPal account"
+      }
+    },
+    "commande": "Your order",
+    "licence": "Licence",
+    "frais": "Fees",
+    "total": "Total",
+    "dont": "of which {part_archiveur} for the archive holder and {part_eterna} for Eterna",
+    "ouverture_flouci": "Opening Flouci…",
+    "paiement_en_cours": "Payment in progress…",
+    "payer": "Pay {montant}",
+    "securite_flouci": "Payment secured by Flouci: your bank details are entered on Flouci, never on Eterna.",
+    "securite_simule": "Demo mode: no real payment, no bank details asked for or stored.",
+    "en_payant": "By paying, you accept the <lien>licence terms</lien>.",
+    "carte_aria": "{libelle} (fictitious demo card)",
+    "carte_groupe": "Demo bank card",
+    "carte_fictive": "Fictitious demo card: you have nothing to enter. Never enter your real card here.",
+    "carte_numero": "Card number",
+    "carte_expiration": "Expiry date",
+    "carte_cvv": "Security code",
+    "carte_nom": "Name on card",
+    "carte_nom_demo": "Demo card",
+    "edinar_aria": "e-DINAR payment",
+    "edinar_titre": "e-DINAR, Tunisian Post Office",
+    "edinar_texte": "In the demo, no connection to e-DINAR is made: “Pay” simulates the payment. No e-DINAR login is asked for.",
+    "flouci_aria": "Flouci payment",
+    "flouci_reel": "Clicking “Pay” opens Flouci's secure payment page: bank card, e-DINAR or the Flouci app. You then come back to Eterna, where your licence is activated as soon as Flouci confirms the payment.",
+    "flouci_appli": "Flouci, mobile app",
+    "flouci_simule": "In the demo, this isn't a real Flouci code: “Pay” simulates the payment.",
+    "qr_aria": "Demo QR code (no real payment)",
+    "qr_demo": "Demo QR",
+    "paypal_aria": "PayPal payment",
+    "paypal_titre": "PayPal, PayPal account",
+    "paypal_texte": "In the demo, there is no redirect to PayPal: “Pay” simulates the payment. No PayPal account is charged.",
+    "chargement": "Loading the payment"
+  },
+  "credits_page": {
+    "titre": "Credits and licences",
+    "intro": "Eterna relies on other people's work. Here is what we use, who made it, and under which licence.",
+    "rubriques_aria": "Page sections",
+    "rubriques": {
+      "archives": "Archives",
+      "modeles": "AI models",
+      "donnees": "Datasets",
+      "wikipedia": "Cultural sheet texts",
+      "photographies": "Photographs",
+      "logiciels": "Software",
+      "polices": "Fonts and icons"
+    },
+    "titres": {
+      "archives": "The archives",
+      "modeles": "AI models, all run locally",
+      "donnees": "Datasets for our measurements",
+      "wikipedia": "Cultural sheet texts",
+      "photographies": "Home page photographs",
+      "logiciels": "Software",
+      "polices": "Fonts and icons"
+    },
+    "archives": "The videos, their images and their sounds belong to those who made or deposited them: no licence on this page applies to them. Each clip has its own licence, chosen by its archive holder. No archive is used to train a model without separate consent.",
+    "donnees": "They are used to measure, never to train. We only redistribute a few sentences quoted as examples.",
+    "wikipedia": "The first sentence of each of these French Wikipedia articles, by their contributors, under the <licence>CC BY-SA 4.0</licence> licence. Collected on {date}. The rest of the article is left out; in the PDFs, Arabic is shown without its short vowels. Each link leads to the quoted version, with its history.",
+    "voir_articles": "See the {n} articles",
+    "voir_photos": "See the {n} photographs",
+    "photographies": "Background images, marked as public domain by Wikimedia Commons. They aren't Eterna clips: they aren't for sale.",
+    "logiciels": "Their own dependencies keep their licence, supplied with each package. FFmpeg and MinIO are used as they are, unmodified, as separate programs.",
+    "erreur": "A mistake or something missing? <lien>Contact us</lien> and we'll fix it.",
+    "items": {
+      "whisper": {
+        "usage": "transcription"
+      },
+      "linto": {
+        "nom": "LinTO ASR Tunisian 0.1",
+        "usage": "Tunisian Arabic (Derja) transcription"
+      },
+      "m2m": {
+        "auteur": "Meta AI (CTranslate2 conversion: jncraton)",
+        "usage": "subtitle translation"
+      },
+      "e5": {
+        "usage": "search by meaning"
+      },
+      "qwen": {
+        "auteur": "Qwen team, Alibaba Cloud",
+        "usage": "suggested titles and descriptions"
+      },
+      "tunswitch": {
+        "usage": "measuring Derja transcription"
+      },
+      "flores": {
+        "usage": "measuring translation"
+      },
+      "ffmpeg": {
+        "auteur": "FFmpeg project",
+        "licence": "GPL 2.0 or later",
+        "usage": "video, sound, restoration"
+      },
+      "faster_whisper": {
+        "usage": "running the models"
+      },
+      "vosk": {
+        "usage": "running LinTO"
+      },
+      "llama": {
+        "auteur": "ggml-org and contributors",
+        "usage": "language model"
+      },
+      "pytorch": {
+        "licence": "BSD 3-Clause, Apache 2.0 and others",
+        "usage": "computation"
+      },
+      "sentence_transformers": {
+        "usage": "search vectors"
+      },
+      "sentencepiece": {
+        "usage": "splitting words for translation"
+      },
+      "pyscenedetect": {
+        "usage": "shot changes"
+      },
+      "opencv": {
+        "usage": "reading images"
+      },
+      "codecarbon": {
+        "usage": "measuring energy"
+      },
+      "fastapi": {
+        "auteur": "their authors and contributors",
+        "usage": "API"
+      },
+      "psycopg": {
+        "usage": "database access"
+      },
+      "boto3": {
+        "usage": "storage access"
+      },
+      "rq": {
+        "auteur": "Vincent Driessen and contributors",
+        "usage": "task queue"
+      },
+      "reportlab": {
+        "usage": "PDF documents"
+      },
+      "argon2": {
+        "usage": "passwords, rate limiting"
+      },
+      "postgresql": {
+        "licence": "PostgreSQL License",
+        "usage": "database"
+      },
+      "minio": {
+        "auteur": "MinIO, Inc. (Pigsty package)",
+        "usage": "file storage"
+      },
+      "redis": {
+        "licence": "RSALv2 or SSPLv1 (source available)",
+        "usage": "codes and task queue"
+      },
+      "nextjs": {
+        "usage": "interface"
+      },
+      "next_intl": {
+        "usage": "interface in three languages"
+      },
+      "archivo": {
+        "usage": "headings and text"
+      },
+      "montserrat": {
+        "auteur": "Julieta Ulanovsky and contributors",
+        "usage": "typography"
+      },
+      "newsreader": {
+        "usage": "transcribed speech"
+      },
+      "plex_arabic": {
+        "usage": "Arabic script"
+      },
+      "dejavu": {
+        "auteur": "Bitstream and the DejaVu team",
+        "licence": "Bitstream Vera License and public domain",
+        "usage": "PDF documents"
+      },
+      "lucide": {
+        "usage": "icons"
+      }
+    }
+  },
+  "apercu_createur": {
+    "bonjour": "Hello, {nom}",
+    "trouver": "Find a clip",
+    "vue_ensemble": "Overview",
+    "licences": {
+      "qui": "Licences",
+      "unite": "{n, plural, one {active licence} other {active licences}}",
+      "a_renouveler": "{n} to renew",
+      "pretes": "{n, plural, =0 {none yet} other {ready to download}}"
+    },
+    "paye": {
+      "qui": "Paid",
+      "unite": "in total",
+      "aide": "one invoice per paid licence"
+    },
+    "education": {
+      "qui": "Education",
+      "unite": "{n, plural, one {education request in progress} other {education requests in progress}}",
+      "aide": "free, valid for one year"
+    },
+    "favoris": {
+      "qui": "Favourites",
+      "unite": "{n, plural, one {saved clip} other {saved clips}}",
+      "aide": "to come back to later"
+    },
+    "sequences": {
+      "titre": "Your licensed clips",
+      "toutes": "All my licences",
+      "pas_apercu": "No preview",
+      "sans_titre": "Clip",
+      "vide": "Search for a scene in your own words: every licence you obtain appears here."
+    },
+    "partage": {
+      "titre": "Where your money goes",
+      "texte": "Of your {total}, <fort>{archiveurs}</fort> went to the archive holders who filmed and kept these images.",
+      "barre": "Split of your purchases: {archiveurs} to archive holders, {eterna} to Eterna",
+      "part_archiveurs": "70% archive holders",
+      "part_eterna": "30% Eterna",
+      "regle": "Each paid licence is split: 70% for the archive holder, 30% for Eterna."
+    }
+  },
+  "mon_espace": {
+    "chargement": "Loading your space",
+    "erreur_chargement": "Loading failed.",
+    "sans_titre": "Clip",
+    "en_attente": "Pending",
+    "telecharger": "Download the video",
+    "pour_sr": ": {titre}",
+    "colonnes": {
+      "sequence": "Clip",
+      "usage": "Use",
+      "valable": "Valid until",
+      "documents": "Documents",
+      "envoyee": "Sent on",
+      "statut": "Status",
+      "suite": "Next step",
+      "numero": "Number",
+      "date": "Date",
+      "montant": "Amount",
+      "document": "Document"
+    },
+    "licences": {
+      "titre": "My licences",
+      "aide": "The clips you can use, with their video and their certificate.",
+      "vide": "You don't have a licence yet. Search for a clip, then choose your use.",
+      "chercher": "Search for a clip",
+      "expiree": "Expired",
+      "le": "on {date}",
+      "expire_bientot": "Expires soon",
+      "sans_limite": "No limit",
+      "renouveler": "Renew",
+      "renouveler_sr": " the education licence: {titre}",
+      "attestation": "Certificate (PDF)"
+    },
+    "demandes": {
+      "titre": "My education licence requests",
+      "aide": "The education licence is free and valid for one year, on proof checked by the Eterna team. It is renewed by sending a new request.",
+      "vide": "No requests yet.",
+      "acceptee": "Accepted",
+      "refusee": "Declined",
+      "autre_justificatif": "Send another proof",
+      "verification": "Being checked by the Eterna team",
+      "voir": "See my request"
+    },
+    "factures": {
+      "titre": "My invoices",
+      "aide": "One invoice per paid licence. Simulated or test-mode payments: no real money has been taken.",
+      "vide": "No invoices yet.",
+      "pdf_sr": ": invoice {numero}"
+    },
+    "favoris": {
+      "titre": "My favourites",
+      "aide": "Clips saved with the bookmark, to come back to later.",
+      "vide": "No favourites. A clip's bookmark adds it here."
+    }
+  },
+  "etapes": {
+    "verification": {
+      "sequences": "Clips",
+      "titres": "Titles and descriptions",
+      "transcription": "Transcription",
+      "sous_titres": "Subtitles",
+      "droits": "Rights and consents",
+      "prix": "Prices"
+    },
+    "preparation": {
+      "verification": "Backup copy checked",
+      "audio": "Sound extraction",
+      "restauration": "Image and sound restoration",
+      "transcription": "Transcription",
+      "decoupage": "Splitting into clips",
+      "sous_titres": "Translated subtitles",
+      "titres": "Suggested titles and descriptions",
+      "prix": "Suggested prices",
+      "indexation": "Indexing for search"
+    }
+  },
+  "tableau_archiveur": {
+    "etape_echouee": "A step failed.",
+    "erreur_chargement": "Loading failed.",
+    "bonjour": "Hello",
+    "bonjour_nom": "Hello, {nom}",
+    "deposer": "Deposit an archive",
+    "chargement": "Loading the dashboard",
+    "compte": {
+      "refuse": "Your account verification was declined.",
+      "en_cours": "Your account is being verified.",
+      "aide": "You can deposit and prepare your archives right now; publishing will be possible once the Eterna team has verified your account.",
+      "voir_motif": "See the reason and send a document again",
+      "envoyer": "Send a document"
+    },
+    "parcours": {
+      "aria": "Where your archives stand",
+      "archives": {
+        "qui": "Your archives",
+        "unite": "{n, plural, one {# archive} other {# archives}}",
+        "semaine": "+{duree} this week",
+        "rien": "nothing new this week"
+      },
+      "ia": {
+        "qui": "AI prepares",
+        "unite": "{n, plural, one {archive being prepared} other {archives being prepared}}",
+        "aide": "Transcription, splitting and subtitles"
+      },
+      "vous": {
+        "qui": "You review",
+        "unite": "{n, plural, one {clip to review} other {clips to review}}",
+        "aide": "{n, plural, one {# archive awaiting your approval} other {# archives awaiting your approval}}"
+      },
+      "publiees": {
+        "qui": "Published",
+        "unite": "{n, plural, one {visible clip} other {visible clips}}",
+        "semaine": "including {n} this week"
+      }
+    },
+    "a_verifier": {
+      "titre": "To review",
+      "aide": "Nothing is published without your approval.",
+      "vide": "Nothing to review for now."
+    },
+    "carte": {
+      "sequences": "{n, plural, one {# clip} other {# clips}}",
+      "etapes": "{faites, plural, one {# step} other {# steps}} of {total}",
+      "etapes_validees": "{faites, plural, one {# step approved} other {# steps approved}} of {total}",
+      "etapes_aria": "Review steps",
+      "etape_validee": ": approved",
+      "etape_suivante": ": next step",
+      "etape_a_faire": ": to do",
+      "pellicule": "Clips from {titre}",
+      "pas_apercu": "No preview",
+      "bloquee": "Blocked",
+      "sequence_numero": "Clip {numero}",
+      "sequence_sr": "{titre}, at {debut}, {duree}, {bloquee, select, oui {blocked} other {not reviewed}}",
+      "bloquees": "{n, plural, one {# clip blocked} other {# clips blocked}}: consent missing",
+      "prete": "Ready to sign",
+      "non_relu": "Not reviewed",
+      "signer": "Sign and publish",
+      "continuer": "Continue reviewing",
+      "verifier": "Review",
+      "pour_sr": ": {titre}"
+    },
+    "revenus": {
+      "titre": "{mois} earnings",
+      "detail": "Details",
+      "part": "{pourcent}% of each licence",
+      "barre": "Split of this month's {total} in licences: {pourcent}% for you, the rest for Eterna",
+      "part_vous": "{pourcent}% for you",
+      "part_eterna": "{pourcent}% Eterna",
+      "trente_jours": "Your earnings over the last 30 days",
+      "histogramme": "Your earnings per day, over the last 30 days",
+      "prochain_virement": "Next transfer on <fort>{date}</fort>",
+      "sur": "of {prix}",
+      "gratuit": "free"
+    },
+    "preparation": {
+      "titre": "Being prepared",
+      "vide": "No archive being prepared. Deposit one to start.",
+      "progression": "Being prepared, {pourcent}%",
+      "aria": "Preparation of {titre}",
+      "par_vous": "For you to review",
+      "interrompue": "Preparation stopped: see and restart"
+    }
+  },
+  "a_verifier": {
+    "titre": "To review",
+    "intro": "AI has prepared these archives. Nothing is published without your review and your signature.",
+    "erreur": "The list could not be loaded.",
+    "chargement": "Loading archives to review",
+    "vide": "Nothing to review for now. An archive appears here as soon as its preparation is finished.",
+    "deposer": "Deposit an archive",
+    "sequences": "{n, plural, one {# clip} other {# clips}}",
+    "avancement": "{validees, plural, one {# step approved} other {# steps approved}} of {total}",
+    "verification_de": "Review of {titre}",
+    "validee_sr": ": approved",
+    "a_faire_sr": ": to do",
+    "commencer": "Start reviewing",
+    "signer": "Sign and publish",
+    "continuer": "Continue reviewing",
+    "pour_sr": ": {titre}"
+  },
+  "lecteur_relecture": {
+    "sequence": "Clip {numero}",
+    "apercu_en_preparation": "Preview being prepared"
+  },
+  "verifier_titres": {
+    "echec": "Saving failed.",
+    "titre": "Review the titles and descriptions",
+    "intro": "AI suggests a title, a description and keywords for each clip. Correct what's wrong, then approve.",
+    "validees": "{validees, plural, one {# clip approved} other {# clips approved}} of {total}",
+    "enregistrement": "Saving…",
+    "valider_continuer": "Approve and continue",
+    "vide": "No clips to describe for now.",
+    "apercu": "Preview of clip {numero}",
+    "sequence": "Clip {numero}",
+    "plage": "{debut} to {fin}",
+    "champ_titre": "Title",
+    "champ_description": "Description",
+    "champ_lieu": "Place",
+    "champ_annee": "Year",
+    "champ_mots": "Keywords",
+    "champ_mots_aide": "Separated by commas.",
+    "rien_propose": "AI suggested nothing for this clip: write the title and description yourself.",
+    "valide": "Approved",
+    "a_ecrire": "To write",
+    "propose_ia": "Suggested by AI",
+    "valide_sr": ": clip {numero}"
+  },
+  "archive_publiee": {
+    "erreur_chargement": "Loading failed.",
+    "pas_signee": "{message} It only becomes visible on Eterna after your signature.",
+    "aller_signature": "Go to signing",
+    "aucune": "\"{titre}\" has no clips online for now.",
+    "visible": "\"{titre}\" is now visible on Eterna.",
+    "attestation_aria": "Signature certificate",
+    "signee_par": "Signed by",
+    "le": "On",
+    "attestation_signee": "Signed certificate",
+    "telecharger": "Download (PDF)",
+    "empreinte": "Certificate fingerprint",
+    "empreinte_alteree": "The fingerprint no longer matches what was signed. Contact the Eterna team: the certificate must not be used as it is.",
+    "bloquees_aria": "Blocked clips",
+    "ajouter_accord": "Add the consent",
+    "voir_site": "See on the site",
+    "retour": "Back to the dashboard",
+    "chargement": "Loading the published archive"
+  },
+  "verifier_prix": {
+    "echec": "Saving failed.",
+    "titre": "Approve the prices",
+    "intro_proposition": "Eterna suggests a price for documentary use. Accept it or change it. You receive 70% of each licence.",
+    "intro": "Set a price for documentary use. You receive 70% of each licence, Eterna keeps 30%.",
+    "validees": "{validees, plural, one {# price approved} other {# prices approved}} of {total}",
+    "enregistrement": "Saving…",
+    "passer_signature": "Go to signing",
+    "aide_proposition": "The suggested price comes from a formula, not from AI: length, period and number of similar clips already published (same place, same decade).",
+    "aide_sans_proposition": "No price suggestion for now: you set the price.",
+    "aide_usages": "Social media: 45% of the documentary price. Education: free if you allowed it at deposit.",
+    "vide": "No clips to put on sale for now.",
+    "colonnes": {
+      "sequence": "Clip",
+      "propose": "Suggested price",
+      "votre_prix": "Your price",
+      "votre_part": "Your share",
+      "valide": "Approved"
+    },
+    "nom": "{numero}. {titre}",
+    "sans_titre": "Untitled clip",
+    "bloquee": "Blocked, consent missing: it won't be put on sale.",
+    "fourchette": "between {basse} and {haute}",
+    "aucune_proposition": "No suggestion",
+    "prix_aria": "Your price, clip {numero}",
+    "devise": "TND",
+    "prix_a_fixer": "Price to set",
+    "valide_aria": "Price approved, clip {numero}",
+    "bloquees": "{n, plural, one {# clip blocked} other {# clips blocked}}: no price to set.",
+    "raison": {
+      "taille": {
+        "courte": "{duree} (short)",
+        "normale": "{duree}",
+        "longue": "{duree} (long)"
+      },
+      "epoque": {
+        "inconnue": "unknown period",
+        "tres_ancienne": "{decennie}s (very old)",
+        "ancienne": "{decennie}s (old)",
+        "moderne": "{decennie}s",
+        "recente": "{decennie}s (recent)"
+      },
+      "concurrence": {
+        "nulle": "no similar clip published",
+        "faible": "{n, plural, one {# similar clip published} other {# similar clips published}}",
+        "forte": "{n} similar clips published (strong competition)"
+      }
+    }
+  },
+  "verifier_sous_titres": {
+    "erreur_chargement": "Loading failed.",
+    "titre": "Correct the subtitles",
+    "aucun_intro": "No subtitles were produced for this archive.",
+    "continuer": "Continue",
+    "aucun_message": "There's nothing to review here: no subtitles have been prepared yet. You can move on to the next step.",
+    "echec": "Saving failed.",
+    "intro": "Clip {numero} of {total}. Lines and words AI isn't sure about are marked in orange.",
+    "position": "Clip {numero} of {total}",
+    "enregistrement": "Saving…",
+    "valider_continuer": "Approve and continue",
+    "langue": "Subtitle language",
+    "autres_langues": "The subtitles in {langues} will be reviewed next.",
+    "rien_avant_relecture": "Nothing is published before your review.",
+    "relu": "I have reviewed this clip's subtitles",
+    "ligne_aria": "Subtitle at {temps}",
+    "guillemets": "\"{mot}\"",
+    "mots_incertains": "{n, plural, one {Uncertain word} other {Uncertain words}}: {mots}. Listen and correct if needed.",
+    "ligne_incertaine": "Uncertain line. Listen and correct if needed."
+  },
+  "verifier_sequences": {
+    "echec_operation": "The operation failed.",
+    "echec_validation": "Approval failed.",
+    "titre": "Review the clips",
+    "intro": "The video was automatically split into {n, plural, one {# clip} other {# clips}}. Keep, merge, re-cut or delete.",
+    "gardees": "{n, plural, one {# clip kept} other {# clips kept}}",
+    "valider": "Approve the clips",
+    "vide": "AI suggested no clips for this archive. Nothing to publish for now.",
+    "colonnes": {
+      "apercu": "Preview",
+      "numero": "No.",
+      "debut_fin": "Start and end",
+      "duree": "Length",
+      "pourquoi": "Why the cut is here",
+      "actions": "Actions"
+    },
+    "apercu": "Preview of clip {numero}",
+    "plage": "{debut} to {fin}",
+    "fusionner_titre": "Merge with clip {numero}",
+    "derniere": "Last clip",
+    "fusionner": "Merge",
+    "fusionner_sr": " clip {numero} with the next one",
+    "recouper": "Re-cut",
+    "sequence_sr": " clip {numero}",
+    "supprimer_confirmer": "Delete clip {numero}? Its transcription stays with the archive.",
+    "supprimer": "Delete",
+    "couper_a": "Cut at",
+    "couper": "Cut",
+    "annuler": "Cancel",
+    "aide_coupe": "Between {debut} and {fin} (mm:ss)",
+    "raisons": {
+      "non_precisee": "Not specified",
+      "fin": "end of the archive",
+      "duree_max": "maximum length reached",
+      "pause": "{secondes} sec pause",
+      "sujet": "change of topic at {temps}",
+      "plan": "shot change at {temps}"
+    }
+  },
+  "verifier_droits": {
+    "usages": {
+      "documentaire": "Documentary",
+      "education": "Education and research, free",
+      "reseaux": "Social media"
+    },
+    "echec": "Saving failed.",
+    "titre": "Confirm rights and consents",
+    "intro": "This information applies to the whole archive. A clip without consent stays blocked.",
+    "bilan": "{publiables, plural, one {# clip can be published} other {# clips can be published}}, {bloquees} blocked",
+    "enregistrement": "Saving…",
+    "valider_continuer": "Approve and continue",
+    "detenteur_titre": "Rights holder",
+    "detenteur": "Holder",
+    "represente_par": "Represented by",
+    "droits_non_confirmes": "At deposit, you did not confirm that you hold the rights to this archive: it cannot be published.",
+    "personnes_titre": "People filmed",
+    "vide": "No clips for now.",
+    "sequence": "Clip {numero}",
+    "plage": "{debut} to {fin}",
+    "ajouter_personne": "Add a person",
+    "ajouter_personne_sr": " to clip {numero}",
+    "personne_identifiable": "No identifiable person in this clip.",
+    "personne_aria": "Person {rang} in clip {numero}",
+    "personne_exemple": "For example: spice seller",
+    "accord_aria": "Consent of person {rang}, clip {numero}",
+    "statuts": {
+      "accord": "Consent signed",
+      "manquant": "Consent missing",
+      "refuse": "Refused"
+    },
+    "retirer": "Remove",
+    "retirer_sr": " person {rang}",
+    "restera_bloquee": "Clip {numero} will stay blocked as long as a consent is missing.",
+    "usages_titre": "Allowed uses",
+    "usages_aide": "Documentary and social media: only for the clips you give a price to (next step).",
+    "education_refusee": "You declined the free education licence at deposit.",
+    "interdit_titre": "Always forbidden",
+    "interdit": {
+      "voix": "Cloning or imitating people's voices",
+      "doublage": "Dubbing into another language",
+      "entrainement": "Training an AI with these images"
+    }
+  },
+  "signer": {
+    "erreur_chargement": "Loading failed.",
+    "code_echec": "The code could not be sent.",
+    "deja_publiee": "This archive is already signed and published.",
+    "pas_prete": "This archive isn't ready to sign yet: its preparation by AI must finish first.",
+    "retour_archives": "Back to my archives",
+    "etapes_manquantes": "{message} To approve: {etapes}.",
+    "signature_impossible": "Signing isn't possible.",
+    "signature_echouee": "Signing failed.",
+    "titre": "Sign and publish",
+    "intro": "Your signature confirms that you have checked everything. You are responsible for it.",
+    "recap": {
+      "titre": "What you are publishing",
+      "publiees": "Clips published",
+      "bloquees": "Clips blocked",
+      "bloquees_valeur": "{n}, consent missing",
+      "aucune": "none",
+      "titres": "Titles and descriptions",
+      "relus": "reviewed",
+      "a_confirmer": "to confirm below",
+      "prix": "Prices",
+      "prix_fourchette": "from {min} to {max}",
+      "prix_fixes": "set by you, {prix}",
+      "prix_aucun": "none: educational use only",
+      "usages": "Uses",
+      "usages_tous": "documentary, education, social media",
+      "usages_education": "education"
+    },
+    "verifications_legende": "Checks to confirm",
+    "verifications_titre": "Your checks",
+    "verifications_aide": "Tick each step you have checked. None is approved on your behalf.",
+    "cases": {
+      "sequences": "I have checked the splitting into clips",
+      "titres": "I have checked the titles and descriptions",
+      "transcription": "I have reviewed the transcription",
+      "sous_titres": "I have reviewed the subtitles",
+      "droits": "I have checked the rights and consents",
+      "prix": "I have checked the suggested prices"
+    },
+    "case_autre": "I have checked: {etape}",
+    "sous_titres_a_relire": "Subtitles: to review.",
+    "relire_sous_titres": "Review the subtitles",
+    "engagement_titre": "Your commitment",
+    "traduction": {
+      "titre": "Translation (only the French text is signed and authoritative)",
+      "texte": "“I, {nom}{avecOrganisation, select, oui {, on behalf of “{organisation}”,} other {,}} certify that I have reviewed {relu} {n, plural, =0 {of this archive} one {of this clip} other {of these # clips}}, that I hold the rights to this archive and have the consent of the people filmed{prix, select, oui {, and that I set these prices myself} other {}}. I take responsibility for this information.”",
+      "relu": {
+        "titres": "the titles and descriptions",
+        "transcription": "the transcription",
+        "sous_titres": "the subtitles"
+      }
+    },
+    "signature_titre": "Your signature",
+    "certifie": "I certify that this information is accurate",
+    "nom_complet": "Your full name",
+    "mode_demo": "Demo mode: simulated code, no email sent. Code: <fort>{code}</fort>",
+    "code_envoye": "Code sent by email to {adresse}. It is valid for 10 minutes.",
+    "code_recu_a": "Code received by email ({adresse})",
+    "code_recu": "Code received by email",
+    "renvoyer_code": "Send the code again",
+    "recevoir_code": "Get the code",
+    "attestation_aide": "A dated, signed certificate will be created and kept in the archive's history.",
+    "sans_sequence": "No clips to publish: splitting hasn't suggested anything yet. There's nothing to sign for now.",
+    "signature_en_cours": "Signing…",
+    "signer": "Sign and publish",
+    "etape_precedente": "Previous step",
+    "chargement": "Loading the signing page"
+  },
+  "revenus_page": {
+    "acces_interdit": "Access denied: this page is for archive holders only.",
+    "erreur_chargement": "Loading earnings failed.",
+    "nom_fichier": "eterna-earnings-statement",
+    "titre": "Earnings",
+    "telecharger": "Download the statement",
+    "chargement": "Loading earnings",
+    "ce_mois": "This month",
+    "votre_part": "your {pourcent}% share",
+    "licences_vendues": "Licences sold",
+    "ce_mois_minuscule": "this month",
+    "prochain_virement": "Next transfer",
+    "mode_demo": "Demo mode: no real transfer is made.",
+    "dernieres": "Latest licences sold",
+    "vide": "No licences sold yet.",
+    "vide_aide": "As soon as a clip from your archives is licensed, it will appear here with your share (70%) and the Eterna commission (30%).",
+    "colonnes": {
+      "date": "Date",
+      "sequence": "Clip",
+      "usage": "Use",
+      "prix": "Price",
+      "votre_part": "Your share",
+      "part_eterna": "Eterna share"
+    },
+    "education_aide": "Free education licences don't earn anything, but they make your archives known."
+  },
+  "parametres_archiveur": {
+    "titre": "Settings",
+    "erreur_chargement": "Your settings could not be loaded.",
+    "organisation": "Organisation",
+    "nom": "Name",
+    "representant": "Representative",
+    "email": "Email",
+    "modifier": "Edit",
+    "telephone": "Phone",
+    "telephone_vide": "Not provided",
+    "telephone_aide": "With the country code, for example +216 20 123 456.",
+    "signature": "Signature",
+    "signature_intro": "Before each publication, you sign with a 6-digit code sent by email.",
+    "code_envoye_a": "Code sent to",
+    "virements": "Transfers",
+    "virements_intro": "You receive 70% of each licence sold. Demo mode: no real transfer is made.",
+    "compte_bancaire": "Bank account",
+    "rib_fin": "RIB ending in {fin}",
+    "compte_vide": "No account: your earnings are waiting for you",
+    "compte_aide": "20-digit RIB or Tunisian IBAN. Only the last 4 digits will be shown.",
+    "securite": "Sign-in and security",
+    "membres": "Team members",
+    "vous": "{nom} (you)",
+    "ajouter_membre": "Add a member",
+    "mes_archives": "My archives",
+    "se_deconnecter": "Sign out",
+    "frequence": "Frequency",
+    "frequences": {
+      "mensuel": "Every month, on the 1st",
+      "trimestriel": "Every quarter, on the 1st"
+    },
+    "frequence_virements": "Transfer frequency",
+    "enregistrement_echoue": "Saving failed. Try again.",
+    "retrait_echoue": "Removal failed. Try again.",
+    "retirer_tout": "Remove all my archives",
+    "retirer_tout_aide": "Licences already sold remain valid until they end",
+    "tout_retirer": "Remove everything",
+    "aucune_a_retirer": "No archive to remove.",
+    "retirees": "{n, plural, one {# archive removed} other {# archives removed}}: nothing is visible or sold any more.",
+    "confirmer_retrait": "Confirm removal",
+    "publiees_disparaitront": "{n, plural, one {Your published archive will disappear} other {Your # published archives will disappear}} from search immediately.",
+    "toutes_retirees": "All your archives will be removed.",
+    "inscrit_journal": "This action is recorded in the log.",
+    "mot_de_passe_confirmer": "Your password, to confirm",
+    "retrait_en_cours": "Removing…",
+    "annuler": "Cancel",
+    "document_echec": "The document could not be sent. Try again.",
+    "statuts": {
+      "verifie": "Account verified",
+      "refuse": "Verification declined",
+      "a_verifier": "Being verified"
+    },
+    "verification_titre": "Account verification",
+    "verification_intro": "The Eterna team verifies each archive holder before their first publication: articles of association, proof of rights or ID.",
+    "statut": "Status",
+    "motif": "Reason",
+    "remplacer_document": "Replace the document sent",
+    "envoyer_document": "Send a document (PDF, JPEG or PNG, 10 MB at most)",
+    "document_recu": "Document received: the team is reviewing it.",
+    "envoi": "Sending…"
+  },
+  "motifs_blocage": {
+    "bloquee": "blocked",
+    "accord_manquant": "consent missing",
+    "demande_retrait": "removal request",
+    "retiree_personne": "removed at the request of a person filmed",
+    "retiree_archiveur": "removed by its archive holder"
+  },
+  "mes_archives": {
+    "erreur": "Your archives can't be loaded right now.",
+    "colonnes": {
+      "titre": "Title",
+      "depot": "Deposit date",
+      "duree": "Length",
+      "statut": "Status",
+      "licences": "Licences",
+      "revenus": "Earnings",
+      "action": "Action"
+    },
+    "duree_inconnue": "Unknown",
+    "statuts": {
+      "a_verifier": "To review",
+      "publiee": "Published",
+      "bloquee": "Blocked",
+      "en_preparation": "Being prepared"
+    },
+    "actions": {
+      "suivre": "Follow",
+      "verifier": "Review",
+      "voir": "View",
+      "consulter": "Open",
+      "ouvrir": "Open"
+    },
+    "actions_aria": {
+      "suivre": "Follow the archive \"{titre}\"",
+      "verifier": "Review the archive \"{titre}\"",
+      "voir": "View the archive \"{titre}\"",
+      "consulter": "Open the archive \"{titre}\"",
+      "ouvrir": "Open the archive \"{titre}\""
+    },
+    "titre": "My archives",
+    "intro": "See the archives you deposited, follow their status and manage their approval.",
+    "deposer": "Deposit an archive",
+    "rechercher": "Search my archives",
+    "rechercher_placeholder": "Search by title, place…",
+    "effacer": "Clear",
+    "resultats": "Results for \"<fort>{requete}</fort>\" ({n})",
+    "tout_afficher": "Show all archives",
+    "aucun_resultat": "No archive matches your search \"{requete}\".",
+    "effacer_recherche": "Clear the search",
+    "vide": "You haven't deposited an archive yet.",
+    "deposer_premiere": "Deposit a first archive",
+    "legende": "List of the archives I deposited"
   }
 }

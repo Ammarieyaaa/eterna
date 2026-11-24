@@ -6,10 +6,10 @@ import Credits from "@/app/(site)/credits/page";
 import genere from "@/lib/credits.genere.json";
 
 describe("Crédits et licences", () => {
-  it("crédite modèles, jeux de données et chaque article de Wikipédia à sa révision", () => {
-    render(<Credits />);
+  it("crédite modèles, jeux de données et chaque article de Wikipédia à sa révision", async () => {
+    render(await Credits());
     expect(screen.getByRole("heading", { level: 1, name: "Crédits et licences" })).toBeInTheDocument();
-    for (const nom of ["LinTO ASR tunisien 0.1", "TunSwitch", "FLORES-200", "FFmpeg"]) {
+    for (const nom of ["LinTO ASR tunisien 0.1", "TunSwitch", "FLORES-200", "FFmpeg", "next-intl", "IBM Plex Sans Arabic"]) {
       expect(screen.getByRole("link", { name: nom })).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: "CC BY-SA 4.0" })).toHaveAttribute("rel", expect.stringContaining("license"));
@@ -18,8 +18,8 @@ describe("Crédits et licences", () => {
     }
   });
 
-  it("replie les longues listes sans les retirer de la page", () => {
-    const { container } = render(<Credits />);
+  it("replie les longues listes sans les retirer de la page", async () => {
+    const { container } = render(await Credits());
     const replis = container.querySelectorAll("details");
     expect(replis).toHaveLength(2);
     for (const repli of replis) expect(repli).not.toHaveAttribute("open");
@@ -29,8 +29,8 @@ describe("Crédits et licences", () => {
     expect(replis[0].querySelectorAll("a")).toHaveLength(genere.articles.length);
   });
 
-  it("mène droit à chaque rubrique et ne donne aucun numéro de version", () => {
-    const { container } = render(<Credits />);
+  it("mène droit à chaque rubrique et ne donne aucun numéro de version", async () => {
+    const { container } = render(await Credits());
     const rubriques = within(screen.getByRole("navigation", { name: "Rubriques de la page" })).getAllByRole("link");
     for (const lien of rubriques) {
       const cible = lien.getAttribute("href")!.slice(1);

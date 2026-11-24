@@ -97,7 +97,7 @@ describe("C10 · signer et publier", () => {
     expect(await screen.findByText("Vérification de « Médina de Tunis, 1990 »")).toBeInTheDocument();
     expect(screen.getByText("Séquences publiées").nextSibling).toHaveTextContent("2");
     expect(screen.getByText("1, accord manquant")).toBeInTheDocument();
-    expect(screen.getByText("fixés par vous, de 60 à 120 DT")).toBeInTheDocument();
+    expect(screen.getByText("fixés par vous, de 60 DT à 120 DT")).toBeInTheDocument();
     expect(screen.getByText(/Je, Amel Haddad, au nom de « Fonds Mémoire du Sud », certifie avoir relu/)).toBeInTheDocument();
     expect(screen.getByLabelText("Code reçu par e-mail")).toBeInTheDocument();
   });
@@ -219,8 +219,9 @@ describe("C10 · outils", () => {
     expect(recapitulatif([{ ...SEQUENCES[0], prix_documentaire_millimes: null }])).toEqual({
       publiees: 1,
       bloquees: 0,
-      prix: null,
-      usages: "éducation",
+      prixMin: null,
+      prixMax: null,
+      usagesPayants: false,
     });
   });
 

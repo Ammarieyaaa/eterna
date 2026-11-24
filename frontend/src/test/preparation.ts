@@ -8,15 +8,25 @@ afterEach(() => cleanup());
 
 // Les composants lisent leurs textes dans messages/fr.json, avec le vrai traducteur de
 // next-intl (clés imbriquées, pluriels, variables) : une clé absente fait échouer le test.
-const traduire = (namespace?: string) =>
-  createTranslator({
-    locale: "fr",
-    messages: fr,
-    namespace: namespace as never,
-    onError: (erreur) => {
-      throw erreur;
-    },
-  });
+// Un traducteur par espace, gardé d'un rendu à l'autre comme dans next-intl : sinon les
+// effets qui dépendent de `t` se relanceraient à chaque rendu.
+const traducteurs = new Map<string, ReturnType<typeof createTranslator>>();
+const traduire = (namespace?: string) => {
+  const cle = namespace ?? "";
+  let t = traducteurs.get(cle);
+  if (!t) {
+    t = createTranslator({
+      locale: "fr",
+      messages: fr,
+      namespace: namespace as never,
+      onError: (erreur) => {
+        throw erreur;
+      },
+    });
+    traducteurs.set(cle, t);
+  }
+  return t;
+};
 
 vi.mock("next-intl", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next-intl")>();

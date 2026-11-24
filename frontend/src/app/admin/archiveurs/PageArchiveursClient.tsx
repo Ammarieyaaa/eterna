@@ -60,26 +60,26 @@ export function PageArchiveursClient() {
             {liste.traites.length === 0 ? (
               <p className="mt-3 text-corps text-secondaire">Aucun compte vérifié pour l&apos;instant.</p>
             ) : (
-              <table className="mt-3 w-full text-start">
+              <table className="mt-3 w-full text-left">
                 <thead>
                   <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                    <th scope="col" className="py-2 pe-4 font-normal">Organisation</th>
-                    <th scope="col" className="py-2 pe-4 font-normal">Vérifié le</th>
-                    <th scope="col" className="py-2 pe-4 font-normal">Par</th>
+                    <th scope="col" className="py-2 pr-4 font-normal">Organisation</th>
+                    <th scope="col" className="py-2 pr-4 font-normal">Vérifié le</th>
+                    <th scope="col" className="py-2 pr-4 font-normal">Par</th>
                     <th scope="col" className="py-2 font-normal">Statut</th>
                   </tr>
                 </thead>
                 <tbody>
                   {liste.traites.map((a) => (
                     <tr key={a.id} className="border-b border-bordure">
-                      <td className="py-3 pe-4">
+                      <td className="py-3 pr-4">
                         <p className="text-corps font-medium">{a.organisation ?? a.nom}</p>
                         <p className="font-narrow text-meta text-secondaire">
                           {a.nom}, {a.archives} archive{a.archives > 1 ? "s" : ""}
                         </p>
                       </td>
-                      <td className="py-3 pe-4 text-corps">{date(a.verifie_le)}</td>
-                      <td className="py-3 pe-4 text-corps">{a.verifie_par ?? "Compte existant avant la vérification"}</td>
+                      <td className="py-3 pr-4 text-corps">{date(a.verifie_le)}</td>
+                      <td className="py-3 pr-4 text-corps">{a.verifie_par ?? "Compte existant avant la vérification"}</td>
                       <td className="py-3">
                         {a.statut === "verifie" ? (
                           <Badge etat="valide">Vérifié</Badge>

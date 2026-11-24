@@ -5,14 +5,15 @@ import { EnTeteParcours } from "@/components/EnTeteParcours";
 import Link from "next/link";
 import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { classesSaisie } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { dureeLicence, USAGES_LICENCE, type Licence } from "@/lib/licences";
-import { formaterPrix } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { useTextesLicence, type Licence } from "@/lib/licences";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,20 +31,8 @@ type EtatPage =
 // Données des moyens de paiement
 // ---------------------------------------------------------------------------
 
-const MOYENS: Array<{
-  id: MoyenPaiement;
-  titre: string;
-  sousTitre: string;
-}> = [
-  {
-    id: "flouci",
-    titre: "Flouci",
-    sousTitre: "Carte bancaire, e-DINAR ou application",
-  },
-  { id: "carte", titre: "Carte bancaire", sousTitre: "Visa, Mastercard" },
-  { id: "edinar", titre: "e-DINAR", sousTitre: "La Poste tunisienne" },
-  { id: "paypal", titre: "PayPal", sousTitre: "Compte PayPal" },
-];
+/** Moyens de paiement, dans l'ordre ; titres et sous-titres : « paiement.moyens.<id> ». */
+const MOYENS: MoyenPaiement[] = ["flouci", "carte", "edinar", "paypal"];
 
 // ---------------------------------------------------------------------------
 // Composant principal
@@ -57,6 +46,9 @@ export function PagePaiementClient({
   licenceId: string;
   connecte: boolean;
 }) {
+  const t = useTranslations("paiement");
+  const f = useFormats();
+  const textes = useTextesLicence();
   const router = useRouter();
   const [etat, setEtat] = useState<EtatPage>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
@@ -102,10 +94,10 @@ export function PagePaiementClient({
         const message =
           e instanceof ErreurApi &&
           (e.code === "introuvable" || e.code === "interdit")
-            ? "Cette licence est introuvable dans votre compte."
+            ? t("introuvable_compte")
             : e instanceof Error
               ? e.message
-              : "Le chargement a échoué.";
+              : t("chargement_echoue");
         setEtat({ etat: "erreur", message });
       });
     return () => {
@@ -140,12 +132,12 @@ export function PagePaiementClient({
       setEnvoi(false);
       setErreurPaiement(
         e instanceof ErreurApi && e.code === "interdit"
-          ? "Vous n'êtes pas autorisé à payer cette licence."
+          ? t("interdit")
           : e instanceof ErreurApi && e.code === "introuvable"
-            ? "Cette licence est introuvable."
+            ? t("introuvable")
             : e instanceof Error
               ? e.message
-              : "Le paiement n'a pas pu être effectué. Réessayez.",
+              : t("echec"),
       );
     }
   }
@@ -173,13 +165,13 @@ export function PagePaiementClient({
       <div className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16">
         <EtatEcran
           etat="vide"
-          message="Aucune licence trouvée. Retournez à la recherche pour en créer une."
+          message={t("aucune")}
           action={
             <Link
               href="/recherche"
               className="text-petit text-encre underline hover:no-underline"
             >
-              Retour à la recherche
+              {t("retour_recherche")}
             </Link>
           }
         />
@@ -188,22 +180,20 @@ export function PagePaiementClient({
   }
 
   const { licence } = etat;
-  const usageLabel =
-    USAGES_LICENCE.find((u) => u.usage === licence.usage)?.libelle ??
-    licence.usage;
-  const duree = dureeLicence(licence.debut, licence.fin);
+  const usageLabel = textes.libelle(licence.usage);
+  const duree = textes.duree(licence.debut, licence.fin);
 
   return (
     <div className="pb-24">
       <EnTeteParcours
         retour={{
           href: `/sequences/${licence.sequence_id}/licence`,
-          libelle: "Retour à la licence",
+          libelle: t("retour_licence"),
         }}
-        titre="Paiement"
+        titre={t("titre")}
         sequence={{
-          titre: licence.sequence_titre ?? "Séquence",
-          detail: licence.archiveur ? `déposé par ${licence.archiveur}` : null,
+          titre: licence.sequence_titre ?? t("sequence"),
+          detail: licence.archiveur ? t("depose_par", { archiveur: licence.archiveur }) : null,
           vignette: licence.vignette,
         }}
         etape={1}
@@ -221,20 +211,15 @@ export function PagePaiementClient({
           />
           {parFlouci ? (
             <span>
-              <strong className="font-medium">
-                Paiement par Flouci{flouciTest ? ", en mode test" : ""} :
-              </strong>{" "}
-              vos données bancaires sont saisies chez Flouci, jamais sur Eterna.
-              {flouciTest &&
-                " Aucune somme réelle n'est prélevée : utilisez une carte de test Flouci."}
+              {t.rich(flouciTest ? "bandeau_flouci_test" : "bandeau_flouci", {
+                fort: (texte) => <strong className="font-medium">{texte}</strong>,
+              })}
             </span>
           ) : (
             <span>
-              <strong className="font-medium">
-                Paiement simulé pour la démo :
-              </strong>{" "}
-              aucune somme n&apos;est prélevée et aucun numéro de carte
-              n&apos;est enregistré.
+              {t.rich("bandeau_simule", {
+                fort: (texte) => <strong className="font-medium">{texte}</strong>,
+              })}
             </span>
           )}
         </div>
@@ -245,17 +230,15 @@ export function PagePaiementClient({
           <div className="flex min-w-0 flex-col gap-6">
             {/* Choix du moyen */}
             <fieldset>
-              <legend className="text-h3 font-semibold">
-                Moyen de paiement
-              </legend>
+              <legend className="text-h3 font-semibold">{t("moyen")}</legend>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {MOYENS.map((m) => (
                   <label
-                    key={m.id}
+                    key={m}
                     className={cx(
                       "flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors",
                       "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre",
-                      moyen === m.id
+                      moyen === m
                         ? "border-encre bg-surface"
                         : "border-bordure hover:bg-surface/60",
                     )}
@@ -263,17 +246,13 @@ export function PagePaiementClient({
                     <input
                       type="radio"
                       name="moyen"
-                      value={m.id}
-                      checked={moyen === m.id}
-                      onChange={() => setMoyen(m.id)}
+                      value={m}
+                      checked={moyen === m}
+                      onChange={() => setMoyen(m)}
                       className="sr-only"
                     />
-                    <span className="text-corps font-medium text-encre">
-                      {m.titre}
-                    </span>
-                    <span className="text-petit text-secondaire">
-                      {m.sousTitre}
-                    </span>
+                    <span className="text-corps font-medium text-encre">{t(`moyens.${m}.titre`)}</span>
+                    <span className="text-petit text-secondaire">{t(`moyens.${m}.sous_titre`)}</span>
                   </label>
                 ))}
               </div>
@@ -289,7 +268,7 @@ export function PagePaiementClient({
             className="self-start rounded-xl border border-bordure p-7"
           >
             <h2 id="titre-commande" className="text-h3 font-semibold">
-              Votre commande
+              {t("commande")}
             </h2>
 
             {/* Vignette + titre */}
@@ -310,38 +289,31 @@ export function PagePaiementClient({
               )}
               <div className="min-w-0">
                 <p className="truncate text-corps font-medium text-encre">
-                  {licence.sequence_titre ?? "Séquence"}
+                  {licence.sequence_titre ?? t("sequence")}
                 </p>
-                <p className="text-petit text-secondaire">
-                  {usageLabel}
-                  {duree ? `, ${duree}` : ""}
-                </p>
+                <p className="text-petit text-secondaire">{f.liste([usageLabel, duree])}</p>
               </div>
             </div>
 
             {/* Lignes de prix */}
             <dl className="mt-5 border-t border-bordure pt-4">
-              <LignePrix
-                terme="Licence"
-                valeur={formaterPrix(licence.prix_millimes)}
-              />
-              <LignePrix terme="Frais" valeur="0 DT" />
+              <LignePrix terme={t("licence")} valeur={f.prix(licence.prix_millimes)} />
+              <LignePrix terme={t("frais")} valeur={f.prix(0)} />
             </dl>
 
             {/* Total */}
             <div className="mt-4 flex items-baseline justify-between border-t border-bordure pt-4">
-              <span className="text-corps font-medium text-encre">Total</span>
-              <span className="text-h2 font-bold text-encre">
-                {formaterPrix(licence.prix_millimes)}
-              </span>
+              <span className="text-corps font-medium text-encre">{t("total")}</span>
+              <span className="text-h2 font-bold text-encre">{f.prix(licence.prix_millimes)}</span>
             </div>
 
             {/* Commission (règle 11) */}
             {licence.prix_millimes > 0 && (
               <p className="mt-2 text-petit text-secondaire">
-                dont {formaterPrix(licence.part_archiveur_millimes)} pour
-                l&apos;archiveur et {formaterPrix(licence.part_eterna_millimes)}{" "}
-                pour Eterna
+                {t("dont", {
+                  part_archiveur: f.prix(licence.part_archiveur_millimes),
+                  part_eterna: f.prix(licence.part_eterna_millimes),
+                })}
               </p>
             )}
 
@@ -359,9 +331,9 @@ export function PagePaiementClient({
             >
               {envoi
                 ? parFlouci
-                  ? "Ouverture de Flouci…"
-                  : "Paiement en cours…"
-                : `Payer ${formaterPrix(licence.prix_millimes)}`}
+                  ? t("ouverture_flouci")
+                  : t("paiement_en_cours")
+                : t("payer", { montant: f.prix(licence.prix_millimes) })}
             </Bouton>
 
             {/* Mention sécurité */}
@@ -371,19 +343,16 @@ export function PagePaiementClient({
                 className="mt-0.5 size-3.5 shrink-0"
                 strokeWidth={1.75}
               />
-              {parFlouci
-                ? "Paiement sécurisé par Flouci : vos données bancaires sont saisies chez Flouci, jamais sur Eterna."
-                : "Mode démo : aucun paiement réel, aucune donnée bancaire demandée ni enregistrée."}
+              {parFlouci ? t("securite_flouci") : t("securite_simule")}
             </p>
             <p className="mt-1 text-petit text-secondaire">
-              En payant, vous acceptez les{" "}
-              <LienDocument
-                document="conditions"
-                className="underline hover:no-underline"
-              >
-                conditions de la licence
-              </LienDocument>
-              .
+              {t.rich("en_payant", {
+                lien: (texte) => (
+                  <LienDocument document="conditions" className="underline hover:no-underline">
+                    {texte}
+                  </LienDocument>
+                ),
+              })}
             </p>
           </aside>
         </div>
@@ -413,12 +382,11 @@ function FormulaireMoyen({
   return null;
 }
 
-/** Valeurs de démonstration affichées à la place d'une vraie carte. */
+/** Valeurs de démonstration affichées à la place d'une vraie carte (le nom est traduit). */
 export const CARTE_DEMO = {
   numero: "4242 4242 4242 4242",
   expiration: "12/30",
   cvv: "123",
-  nom: "Carte de démonstration",
 };
 
 /**
@@ -426,6 +394,7 @@ export const CARTE_DEMO = {
  * et ne se modifient pas. Personne ne tape sa vraie carte, et rien n'est envoyé à l'API.
  */
 function FormulaireCarte() {
+  const t = useTranslations("paiement");
   const champ = (libelle: string, valeur: string) => (
     <div className="flex flex-col gap-1.5">
       <span className="text-petit font-medium text-encre">{libelle}</span>
@@ -434,7 +403,9 @@ function FormulaireCarte() {
         value={valeur}
         readOnly
         disabled
-        aria-label={`${libelle} (carte fictive de démonstration)`}
+        aria-label={t("carte_aria", { libelle })}
+        // Numéro, date et code s'écrivent de gauche à droite, même en arabe.
+        dir="ltr"
         className={classesSaisie}
       />
     </div>
@@ -442,29 +413,29 @@ function FormulaireCarte() {
   return (
     <div
       role="group"
-      aria-label="Carte bancaire de démonstration"
+      aria-label={t("carte_groupe")}
       className="flex flex-col gap-4"
     >
       <p className="rounded-lg bg-surface px-4 py-3 text-petit text-encre">
-        Carte fictive de démonstration : vous n&apos;avez rien à saisir.
-        N&apos;entrez jamais votre vraie carte ici.
+        {t("carte_fictive")}
       </p>
-      {champ("Numéro de carte", CARTE_DEMO.numero)}
+      {champ(t("carte_numero"), CARTE_DEMO.numero)}
       <div className="grid grid-cols-2 gap-4">
-        {champ("Date d'expiration", CARTE_DEMO.expiration)}
-        {champ("Code de sécurité", CARTE_DEMO.cvv)}
+        {champ(t("carte_expiration"), CARTE_DEMO.expiration)}
+        {champ(t("carte_cvv"), CARTE_DEMO.cvv)}
       </div>
-      {champ("Nom sur la carte", CARTE_DEMO.nom)}
+      {champ(t("carte_nom"), t("carte_nom_demo"))}
     </div>
   );
 }
 
 /** e-DINAR : instructions de paiement de La Poste tunisienne. */
 function FormulaireEDinar() {
+  const t = useTranslations("paiement");
   return (
     <div
       role="group"
-      aria-label="Paiement e-DINAR"
+      aria-label={t("edinar_aria")}
       className="rounded-xl border border-bordure p-6"
     >
       <div className="flex items-start gap-3">
@@ -475,12 +446,9 @@ function FormulaireEDinar() {
         />
         <div>
           <p className="text-corps font-medium text-encre">
-            e-DINAR, La Poste tunisienne
+            {t("edinar_titre")}
           </p>
-          <p className="mt-2 text-petit text-secondaire">
-            En démo, aucune connexion à e-DINAR n&apos;a lieu : « Payer » simule
-            le paiement. Aucun identifiant e-DINAR n&apos;est demandé.
-          </p>
+          <p className="mt-2 text-petit text-secondaire">{t("edinar_texte")}</p>
         </div>
       </div>
     </div>
@@ -489,44 +457,38 @@ function FormulaireEDinar() {
 
 /** Flouci branché : redirection vers la page de paiement hébergée par Flouci. */
 function FormulaireFlouciReel() {
+  const t = useTranslations("paiement");
   return (
     <div
       role="group"
-      aria-label="Paiement Flouci"
+      aria-label={t("flouci_aria")}
       className="rounded-xl border border-bordure p-6"
     >
       <p className="text-corps font-medium text-encre">Flouci</p>
-      <p className="mt-2 text-petit text-secondaire">
-        En cliquant sur « Payer », vous ouvrez la page de paiement sécurisée de
-        Flouci : carte bancaire, e-DINAR ou application Flouci. Vous revenez
-        ensuite sur Eterna, où votre licence est activée dès que Flouci confirme
-        le paiement.
-      </p>
+      <p className="mt-2 text-petit text-secondaire">{t("flouci_reel")}</p>
     </div>
   );
 }
 
 /** Flouci : code QR simulé (clés Flouci absentes). */
 function FormulaireFlouci() {
+  const t = useTranslations("paiement");
   return (
     <div
       role="group"
-      aria-label="Paiement Flouci"
+      aria-label={t("flouci_aria")}
       className="rounded-xl border border-bordure p-6"
     >
       <p className="text-corps font-medium text-encre">
-        Flouci, application mobile
+        {t("flouci_appli")}
       </p>
-      <p className="mt-2 text-petit text-secondaire">
-        En démo, ce code n&apos;est pas un vrai code Flouci : « Payer » simule
-        le paiement.
-      </p>
+      <p className="mt-2 text-petit text-secondaire">{t("flouci_simule")}</p>
       {/* Code QR de démonstration : aucune transaction réelle */}
       <div
-        aria-label="Code QR de démonstration (aucun paiement réel)"
+        aria-label={t("qr_aria")}
         className="mt-4 flex size-32 items-center justify-center rounded-lg border border-bordure bg-surface text-petit text-secondaire"
       >
-        QR démo
+        {t("qr_demo")}
       </div>
     </div>
   );
@@ -534,10 +496,11 @@ function FormulaireFlouci() {
 
 /** PayPal : instructions. */
 function FormulairePayPal() {
+  const t = useTranslations("paiement");
   return (
     <div
       role="group"
-      aria-label="Paiement PayPal"
+      aria-label={t("paypal_aria")}
       className="rounded-xl border border-bordure p-6"
     >
       <div className="flex items-start gap-3">
@@ -548,12 +511,9 @@ function FormulairePayPal() {
         />
         <div>
           <p className="text-corps font-medium text-encre">
-            PayPal, compte PayPal
+            {t("paypal_titre")}
           </p>
-          <p className="mt-2 text-petit text-secondaire">
-            En démo, aucune redirection vers PayPal n&apos;a lieu : « Payer »
-            simule le paiement. Aucun compte PayPal n&apos;est débité.
-          </p>
+          <p className="mt-2 text-petit text-secondaire">{t("paypal_texte")}</p>
         </div>
       </div>
     </div>
@@ -575,10 +535,11 @@ function LignePrix({ terme, valeur }: { terme: string; valeur: string }) {
 
 /** Squelette de chargement (blocs gris). */
 function Squelette() {
+  const t = useTranslations("paiement");
   return (
     <div
       role="status"
-      aria-label="Chargement du paiement"
+      aria-label={t("chargement")}
       className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16"
     >
       <div className="h-4 w-32 rounded bg-surface" />

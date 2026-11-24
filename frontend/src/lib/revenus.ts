@@ -52,6 +52,11 @@ export function useTextesRevenus() {
     montant,
     dateCourte,
     usage,
+    /** Date du prochain virement : « 1er décembre » (« 1 December », « 1 ديسمبر »). */
+    prochainVirement(iso: string): string {
+      const jour = f.date(iso, { day: "numeric", month: "long", timeZone: "UTC" });
+      return f.locale === "fr" ? jour.replace(/^1 /, "1er ") : jour;
+    },
     csv(lignes: LigneRevenu[]): string {
       const entetes = [t("csv.date"), t("csv.sequence"), t("csv.usage"), t("csv.prix"), t("csv.votre_part"), t("csv.part_eterna")];
       const lignesCsv = lignes.map((l) =>

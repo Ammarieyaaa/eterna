@@ -2,6 +2,7 @@
 
 import { ApercuSequence } from "@/components/ApercuSequence";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -14,10 +15,13 @@ import {
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { etapeSuivante, minutesSecondes, urlEtape, type SequenceAVerifier } from "@/lib/verification";
-import { MENTIONS } from "@/lib/transparence";
+import { useFormats } from "@/lib/formats";
+import { useMentions } from "@/lib/transparence";
 
 /** C5 · L'IA a proposé un découpage : l'archiveur garde, fusionne, recoupe ou supprime, puis valide. */
 export function PageSequencesClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("verifier_sequences");
+  const mentions = useMentions();
   const router = useRouter();
   const { etat, recharger } = useVerification(archiveId);
   const [choisie, setChoisie] = useState<string | null>(null);
@@ -41,7 +45,7 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
       setRecoupe(null);
       recharger();
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "L'opération a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec_operation"));
     } finally {
       setOccupe(false);
     }
@@ -55,24 +59,24 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
       router.push(urlEtape(archiveId, etapeSuivante(verification.etapes, "sequences")));
     } catch (e) {
       setOccupe(false);
-      setErreur(e instanceof Error ? e.message : "La validation a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec_validation"));
     }
   }
 
   return (
     <CadreEtape
       etape="sequences"
-      titre="Vérifiez les séquences"
-      intro={`La vidéo a été découpée automatiquement en ${sequences.length} séquence${sequences.length > 1 ? "s" : ""}. Gardez, fusionnez, recoupez ou supprimez.`}
-      mention={MENTIONS.decoupage}
+      titre={t("titre")}
+      intro={t("intro", { n: sequences.length })}
+      mention={mentions.decoupage}
       donnees={etat.donnees}
       pied={
         <>
           <span className="text-petit text-secondaire">
-            {sequences.length} séquence{sequences.length > 1 ? "s" : ""} gardée{sequences.length > 1 ? "s" : ""}
+            {t("gardees", { n: sequences.length })}
           </span>
           <Bouton onClick={valider} disabled={occupe || sequences.length === 0}>
-            Valider les séquences
+            {t("valider")}
           </Bouton>
         </>
       }
@@ -80,7 +84,7 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
       {sequences.length === 0 ? (
         <EtatEcran
           etat="vide"
-          message="L'IA n'a proposé aucune séquence pour cette archive. Rien à publier pour l'instant."
+          message={t("vide")}
         />
       ) : (
         <>
@@ -104,12 +108,12 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
           <table className="mt-6 w-full text-start">
             <thead>
               <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-                <th scope="col" className="py-2 pe-4 font-normal">Aperçu</th>
-                <th scope="col" className="py-2 pe-4 font-normal">N°</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Début et fin</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Durée</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Pourquoi la coupe est ici</th>
-                <th scope="col" className="py-2 font-normal"><span className="sr-only">Actions</span></th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.apercu")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.numero")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.debut_fin")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.duree")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.pourquoi")}</th>
+                <th scope="col" className="py-2 font-normal"><span className="sr-only">{t("colonnes.actions")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -147,9 +151,9 @@ export function PageSequencesClient({ archiveId }: { archiveId: string }) {
   );
 }
 
-/** « 01:20 » ou « 80 » → 80 secondes ; null si illisible. */
+/** « 01:20 » ou « 80 » → 80 secondes ; null si illisible. Chiffres arabes (٠ à ٩) acceptés. */
 export function lireTemps(texte: string): number | null {
-  const t = texte.trim();
+  const t = texte.trim().replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660));
   const m = /^(\d+):([0-5]?\d)$/.exec(t);
   if (m) return Number(m[1]) * 60 + Number(m[2]);
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
@@ -182,6 +186,9 @@ function Ligne({
   supprimer: () => void;
   choisir: () => void;
 }) {
+  const t = useTranslations("verifier_sequences");
+  const f = useFormats();
+  const raison = useRaisonCoupure();
   const debut = s.debut_s ?? 0;
   const fin = s.fin_s ?? 0;
   const point = recoupe !== null ? lireTemps(recoupe) : null;
@@ -190,14 +197,14 @@ function Ligne({
   return (
     <tr className={cx("border-b border-bordure align-top", choisie && "bg-surface")} onClick={choisir}>
       <td className="w-40 py-3 pe-4">
-        <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={`Aperçu de la séquence ${s.numero}`} />
+        <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={t("apercu", { numero: s.numero })} />
       </td>
       <td className="py-3 pe-4 text-corps">{s.numero}</td>
       <td className="py-3 pe-4 text-corps whitespace-nowrap">
-        {minutesSecondes(debut)} à {minutesSecondes(fin)}
+        {t("plage", { debut: minutesSecondes(debut), fin: minutesSecondes(fin) })}
       </td>
-      <td className="py-3 pe-4 text-corps whitespace-nowrap">{Math.round(fin - debut)} s</td>
-      <td className="py-3 pe-4 text-corps">{s.raison_coupure ?? "Non précisée"}</td>
+      <td className="py-3 pe-4 text-corps whitespace-nowrap">{f.duree(fin - debut)}</td>
+      <td className="py-3 pe-4 text-corps">{raison(s.raison_coupure)}</td>
       <td className="py-3">
         {recoupe === null ? (
           <div className="flex justify-end gap-4">
@@ -205,49 +212,75 @@ function Ligne({
               type="button"
               className={lien}
               disabled={occupe || !suivante}
-              title={suivante ? `Fusionner avec la séquence ${suivante.numero}` : "Dernière séquence"}
+              title={suivante ? t("fusionner_titre", { numero: suivante.numero }) : t("derniere")}
               onClick={() => suivante && fusionner(suivante.id)}
             >
-              Fusionner<span className="sr-only"> la séquence {s.numero} avec la suivante</span>
+              {t("fusionner")}
+              <span className="sr-only">{t("fusionner_sr", { numero: s.numero })}</span>
             </button>
             <button type="button" className={lien} disabled={occupe} onClick={ouvrirRecoupe}>
-              Recouper<span className="sr-only"> la séquence {s.numero}</span>
+              {t("recouper")}
+              <span className="sr-only">{t("sequence_sr", { numero: s.numero })}</span>
             </button>
             <button
               type="button"
               className={lien}
               disabled={occupe}
               onClick={() => {
-                if (window.confirm(`Supprimer la séquence ${s.numero} ? Sa transcription reste gardée avec l'archive.`)) supprimer();
+                if (window.confirm(t("supprimer_confirmer", { numero: s.numero }))) supprimer();
               }}
             >
-              Supprimer<span className="sr-only"> la séquence {s.numero}</span>
+              {t("supprimer")}
+              <span className="sr-only">{t("sequence_sr", { numero: s.numero })}</span>
             </button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2">
             <label className="text-petit text-secondaire" htmlFor={`coupe-${s.id}`}>
-              Couper à
+              {t("couper_a")}
             </label>
             <input
               id={`coupe-${s.id}`}
               value={recoupe}
+              dir="ltr"
+              inputMode="numeric"
               onChange={(e) => changerRecoupe(e.target.value)}
               className="h-9 w-20 rounded-md border border-bordure-forte px-2 text-petit"
               aria-describedby={`aide-coupe-${s.id}`}
             />
             <Bouton taille="petit" disabled={occupe || !pointValide} onClick={() => point !== null && recouper(point)}>
-              Couper
+              {t("couper")}
             </Bouton>
             <button type="button" className={lien} onClick={fermerRecoupe}>
-              Annuler
+              {t("annuler")}
             </button>
             <span id={`aide-coupe-${s.id}`} className="w-full text-end text-legende text-secondaire">
-              Entre {minutesSecondes(debut)} et {minutesSecondes(fin)} (mm:ss)
+              {t("aide_coupe", { debut: minutesSecondes(debut), fin: minutesSecondes(fin) })}
             </span>
           </div>
         )}
       </td>
     </tr>
   );
+}
+
+/**
+ * Pourquoi la coupe est ici, dans la langue du site. Le worker écrit sa raison en français,
+ * sous cinq formes fixes (pipelines/decoupage.py) ; une autre forme est rendue telle quelle.
+ */
+function useRaisonCoupure() {
+  const t = useTranslations("verifier_sequences.raisons");
+  const f = useFormats();
+  return function raisonCoupure(raison: string | null | undefined): React.ReactNode {
+    if (!raison) return t("non_precisee");
+    if (raison === "fin de l'archive") return t("fin");
+    if (raison === "durée maximale atteinte") return t("duree_max");
+    const pause = /^pause de (\d+(?:,\d+)?) s$/.exec(raison);
+    if (pause) return t("pause", { secondes: f.nombre(Number(pause[1]!.replace(",", "."))) });
+    const sujet = /^changement de sujet à ([\d:]+)$/.exec(raison);
+    if (sujet) return t("sujet", { temps: sujet[1]! });
+    const plan = /^changement de plan à ([\d:]+)$/.exec(raison);
+    if (plan) return t("plan", { temps: plan[1]! });
+    return <span lang="fr">{raison}</span>;
+  };
 }

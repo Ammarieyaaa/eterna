@@ -1,6 +1,6 @@
 /** C11 · Archive publiée : compte, preuve de signature, séquences bloquées, états. */
 
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -10,11 +10,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import {
-  dateSignature,
-  detailBloquee,
-  phraseBloquees,
-  titreSequences,
   urlVoirSurLeSite,
+  useTextesAttestation,
   type Attestation,
   type SequenceBloquee,
 } from "@/lib/attestation";
@@ -49,32 +46,37 @@ function repondre(corps: unknown, statut = 200) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** Les textes de l'attestation, en français (langue des tests). */
+function textes() {
+  return renderHook(() => useTextesAttestation()).result.current;
+}
+
 describe("fonctions d'affichage", () => {
   it("date de signature en français, à l'heure de Tunis", () => {
-    expect(dateSignature("2026-11-18T13:32:00+00:00")).toBe("18 novembre 2026 à 14 h 32");
-    expect(dateSignature("n'importe quoi")).toBe("n'importe quoi");
+    expect(textes().dateSignature("2026-11-18T13:32:00+00:00")).toBe("18 novembre 2026 à 14 h 32");
+    expect(textes().dateSignature("n'importe quoi")).toBe("n'importe quoi");
   });
 
   it("titre au singulier, au pluriel et sans séquence", () => {
-    expect(titreSequences(10)).toBe("10 séquences publiées");
-    expect(titreSequences(1)).toBe("1 séquence publiée");
-    expect(titreSequences(0)).toBe("Aucune séquence publiée");
+    expect(textes().titreSequences(10)).toBe("10 séquences publiées");
+    expect(textes().titreSequences(1)).toBe("1 séquence publiée");
+    expect(textes().titreSequences(0)).toBe("Aucune séquence publiée");
   });
 
   it("phrase des séquences bloquées", () => {
-    expect(phraseBloquees([BLOQUEE(3), BLOQUEE(7)])).toBe(
+    expect(textes().phraseBloquees([BLOQUEE(3), BLOQUEE(7)])).toBe(
       "2 séquences restent bloquées tant que l'accord de « Client du café » manque.",
     );
-    expect(phraseBloquees([BLOQUEE(3)])).toBe("1 séquence reste bloquée tant que l'accord de « Client du café » manque.");
-    expect(phraseBloquees([BLOQUEE(3, "Vendeuse"), BLOQUEE(7)])).toBe(
+    expect(textes().phraseBloquees([BLOQUEE(3)])).toBe("1 séquence reste bloquée tant que l'accord de « Client du café » manque.");
+    expect(textes().phraseBloquees([BLOQUEE(3, "Vendeuse"), BLOQUEE(7)])).toBe(
       "2 séquences restent bloquées tant que l'accord des personnes filmées manque.",
     );
-    expect(phraseBloquees([{ ...BLOQUEE(3), motif: "retrait demandé" }])).toBe("1 séquence est bloquée.");
+    expect(textes().phraseBloquees([{ ...BLOQUEE(3), motif: "retrait demandé" }])).toBe("1 séquence est bloquée.");
   });
 
   it("détail d'une séquence bloquée", () => {
-    expect(detailBloquee(BLOQUEE(3))).toBe("Séquence 3 · Séquence 3 : accord manquant (Client du café)");
-    expect(detailBloquee({ id: "x", numero: 2, titre: null, motif: null, accords_manquants: [] })).toBe(
+    expect(textes().detailBloquee(BLOQUEE(3))).toBe("Séquence 3 · Séquence 3 : accord manquant (Client du café)");
+    expect(textes().detailBloquee({ id: "x", numero: 2, titre: null, motif: null, accords_manquants: [] })).toBe(
       "Séquence 2 : bloquée",
     );
   });

@@ -107,6 +107,19 @@ export function useTextesLicence() {
   };
 }
 
+/**
+ * Statuts proposés dans la demande éducation (B4) : la valeur française est enregistrée telle
+ * quelle par l'API ; l'affichage passe par « licence.statuts.<clé> ».
+ */
+export const STATUTS_EDUCATION = [
+  { cle: "enseignant", valeur: "Enseignant ou enseignante" },
+  { cle: "etudiant", valeur: "Étudiant ou étudiante" },
+  { cle: "chercheur", valeur: "Chercheur ou chercheuse" },
+  { cle: "bibliothecaire", valeur: "Bibliothécaire ou documentaliste" },
+  { cle: "mediateur", valeur: "Médiateur ou médiatrice culturelle" },
+  { cle: "association", valeur: "Association éducative" },
+] as const;
+
 export type DecisionEducation = "en_attente" | "acceptee" | "refusee";
 
 export type DemandeEducation = {

@@ -380,3 +380,8 @@ html[data-theme="sombre"] body::after {
   outline: 2px solid var(--color-encre);
   outline-offset: -4px;
 }
+
+/* Écriture arabe : aucun espacement entre les lettres (il casserait leur liaison). */
+:lang(ar) [class*="tracking-"] {
+  letter-spacing: normal;
+}

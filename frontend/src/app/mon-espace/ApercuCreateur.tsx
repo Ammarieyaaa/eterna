@@ -2,11 +2,12 @@
 
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { LienBouton } from "@/components/Bouton";
 import { BarrePartage } from "@/components/Graphiques";
 import { cx } from "@/lib/classes";
-import { LIBELLES_USAGE, type DemandeEducation, type Licence } from "@/lib/licences";
-import { formaterPrix } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { usageConnu, useTextesLicence, type DemandeEducation, type Licence } from "@/lib/licences";
 
 /**
  * B8 · Tableau de bord du créateur, sur le modèle de celui de l'archiveur (C1) : salutation et
@@ -24,6 +25,13 @@ export function ApercuCreateur({
   demandes: DemandeEducation[];
   favoris: number;
 }) {
+  const t = useTranslations("apercu_createur");
+  const f = useFormats();
+  const tl = useTextesLicence();
+  const nomUsage = (u: string) => {
+    const connu = usageConnu(u);
+    return connu ? tl.libelle(connu) : u;
+  };
   const actives = licences.filter((l) => l.statut === "active");
   const paye = licences.reduce((s, l) => s + l.prix_millimes, 0);
   const archiveurs = licences.reduce((s, l) => s + l.part_archiveur_millimes, 0);
@@ -31,53 +39,52 @@ export function ApercuCreateur({
   const aRenouveler = licences.filter((l) => l.renouvelable).length;
   // Une séquence n'apparaît qu'une fois, même avec plusieurs licences.
   const sequences = [...new Map(actives.map((l) => [l.sequence_id, l])).values()];
-  const aujourdhui = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(
-    new Date(),
-  );
+  const aujourdhui = f.date(new Date(), { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-narrow text-meta text-secondaire first-letter:uppercase">{aujourdhui}</p>
-          <h1 className="mt-1 text-h1 font-semibold">Bonjour, {nom}</h1>
+          <h1 className="mt-1 text-h1 font-semibold">{t("bonjour", { nom })}</h1>
         </div>
         <LienBouton href="/recherche">
           <Search aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          Trouver une séquence
+          {t("trouver")}
         </LienBouton>
       </div>
 
-      <section aria-label="Vue d'ensemble" className="grid overflow-hidden rounded-xl bg-surface sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label={t("vue_ensemble")} className="grid overflow-hidden rounded-xl bg-surface sm:grid-cols-2 lg:grid-cols-4">
         <Chiffre
-          qui="Licences"
+          qui={t("licences.qui")}
           point="bg-succes"
-          valeur={String(actives.length)}
-          unite={actives.length > 1 ? "licences actives" : "licence active"}
+          valeur={f.nombre(actives.length)}
+          unite={t("licences.unite", { n: actives.length })}
           href="/mon-espace?onglet=licences"
         >
-          {aRenouveler > 0
-            ? `${aRenouveler} à renouveler`
-            : actives.length > 1
-              ? "prêtes à télécharger"
-              : actives.length === 1
-                ? "prête à télécharger"
-                : "aucune pour l'instant"}
+          {aRenouveler > 0 ? t("licences.a_renouveler", { n: aRenouveler }) : t("licences.pretes", { n: actives.length })}
         </Chiffre>
-        <Chiffre qui="Payé" point="bg-accent" valeur={formaterPrix(paye)} unite="au total" href="/mon-espace?onglet=factures">
-          une facture par licence payante
+        <Chiffre qui={t("paye.qui")} point="bg-accent" valeur={f.prix(paye)} unite={t("paye.unite")} href="/mon-espace?onglet=factures">
+          {t("paye.aide")}
         </Chiffre>
         <Chiffre
-          qui="Éducation"
+          qui={t("education.qui")}
           point="bg-alerte"
-          valeur={String(enCours)}
-          unite={enCours > 1 ? "demandes éducation en cours" : "demande éducation en cours"}
+          valeur={f.nombre(enCours)}
+          unite={t("education.unite", { n: enCours })}
           href="/mon-espace?onglet=demandes"
         >
-          gratuite, valable un an
+          {t("education.aide")}
         </Chiffre>
-        <Chiffre qui="Favoris" point="bg-attenue" valeur={String(favoris)} unite="séquences gardées" href="/mon-espace?onglet=favoris" fin>
-          pour y revenir plus tard
+        <Chiffre
+          qui={t("favoris.qui")}
+          point="bg-attenue"
+          valeur={f.nombre(favoris)}
+          unite={t("favoris.unite", { n: favoris })}
+          href="/mon-espace?onglet=favoris"
+          fin
+        >
+          {t("favoris.aide")}
         </Chiffre>
       </section>
 
@@ -85,16 +92,16 @@ export function ApercuCreateur({
         <section aria-labelledby="titre-sequences" className="rounded-xl bg-surface p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="titre-sequences" className="text-h3 font-semibold">
-              Vos séquences sous licence
+              {t("sequences.titre")}
             </h2>
             {sequences.length > 0 && (
               <Link href="/mon-espace?onglet=licences" className="text-petit text-encre underline underline-offset-4">
-                Toutes mes licences
+                {t("sequences.toutes")}
               </Link>
             )}
           </div>
           {sequences.length > 0 ? (
-            <ul aria-label="Vos séquences sous licence" className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
+            <ul aria-label={t("sequences.titre")} className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
               {sequences.map((l) => (
                 <li key={l.sequence_id} className="min-w-0">
                   <Link href={`/sequences/${l.sequence_id}`} className="group block rounded-lg">
@@ -111,15 +118,15 @@ export function ApercuCreateur({
                           aria-hidden="true"
                           className="absolute inset-0 grid place-items-center font-narrow text-legende text-secondaire"
                         >
-                          Pas d&apos;aperçu
+                          {t("sequences.pas_apercu")}
                         </span>
                       )}
                     </span>
                     <span className="mt-2 block truncate text-petit font-medium text-encre group-hover:underline">
-                      {l.sequence_titre ?? "Séquence"}
+                      {l.sequence_titre ?? t("sequences.sans_titre")}
                     </span>
                     <span className="block truncate font-narrow text-legende text-secondaire">
-                      {[LIBELLES_USAGE[l.usage] ?? l.usage, l.archiveur].filter(Boolean).join(" · ")}
+                      {[nomUsage(l.usage), l.archiveur].filter(Boolean).join(" · ")}
                     </span>
                   </Link>
                 </li>
@@ -127,34 +134,37 @@ export function ApercuCreateur({
             </ul>
           ) : (
             <p className="mt-3 text-corps text-secondaire">
-              Cherchez une scène avec vos mots : chaque licence obtenue apparaît ici.
+              {t("sequences.vide")}
             </p>
           )}
         </section>
 
         <section aria-labelledby="titre-partage" className="rounded-xl bg-surface p-6">
           <h2 id="titre-partage" className="text-h3 font-semibold">
-            Où va votre argent
+            {t("partage.titre")}
           </h2>
           {paye > 0 ? (
             <>
               <p className="mt-2 text-petit text-secondaire">
-                Sur vos {formaterPrix(paye)}, <span className="font-medium text-encre">{formaterPrix(archiveurs)}</span> sont
-                allés aux archiveurs qui ont filmé et conservé ces images.
+                {t.rich("partage.texte", {
+                  total: f.prix(paye),
+                  archiveurs: f.prix(archiveurs),
+                  fort: (texte) => <span className="font-medium text-encre">{texte}</span>,
+                })}
               </p>
               <div className="mt-4">
                 <BarrePartage
-                  libelle={`Partage de vos achats : ${formaterPrix(archiveurs)} aux archiveurs, ${formaterPrix(paye - archiveurs)} à Eterna`}
+                  libelle={t("partage.barre", { archiveurs: f.prix(archiveurs), eterna: f.prix(paye - archiveurs) })}
                   parts={[
-                    { libelle: "70 % archiveurs", valeur: archiveurs, texte: formaterPrix(archiveurs), principale: true },
-                    { libelle: "30 % Eterna", valeur: paye - archiveurs, texte: formaterPrix(paye - archiveurs) },
+                    { libelle: t("partage.part_archiveurs"), valeur: archiveurs, texte: f.prix(archiveurs), principale: true },
+                    { libelle: t("partage.part_eterna"), valeur: paye - archiveurs, texte: f.prix(paye - archiveurs) },
                   ]}
                 />
               </div>
             </>
           ) : (
             <p className="mt-2 text-petit text-secondaire">
-              Chaque licence payante est partagée : 70 % pour l&apos;archiveur, 30 % pour Eterna.
+              {t("partage.regle")}
             </p>
           )}
         </section>

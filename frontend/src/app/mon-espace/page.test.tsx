@@ -153,7 +153,7 @@ describe("B8 · mon espace", () => {
     const section = within(await screen.findByRole("region", { name: "Mes factures" }));
     expect(await section.findByText("90 DT")).toBeInTheDocument();
     expect(section.getByRole("link", { name: /PDF/ })).toHaveAttribute("href", "/api/licences/l1/facture.pdf");
-    expect(section.getByText(/Paiements simulés pour la démo/)).toBeInTheDocument();
+    expect(section.getByText(/Paiements simulés ou en mode test/)).toBeInTheDocument();
   });
 
   it("favoris : seulement les séquences encore visibles", async () => {

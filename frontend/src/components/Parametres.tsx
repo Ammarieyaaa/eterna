@@ -62,6 +62,8 @@ export function LigneModifiable({
   enregistrer,
   type = "text",
   aide,
+  dir,
+  valeurEdition,
   avecMotDePasse = false,
 }: {
   libelle: string;
@@ -70,13 +72,21 @@ export function LigneModifiable({
   enregistrer: (valeur: string, motDePasse?: string) => Promise<void>;
   type?: string;
   aide?: string;
+  /** Sens d'écriture de la valeur (« ltr » pour un téléphone ou un RIB, même en arabe). */
+  dir?: "ltr" | "rtl" | "auto";
+  /**
+   * Texte de départ du champ, quand la valeur affichée n'est pas la vraie (téléphone masqué,
+   * « RIB se terminant par… ») : sinon on modifierait le masque. Par défaut, la valeur.
+   */
+  valeurEdition?: string | null;
   /** Redemande le mot de passe (changement de RIB). */
   avecMotDePasse?: boolean;
 }) {
   const t = useTranslations("parametres");
   const [motDePasse, setMotDePasse] = useState("");
   const [edition, setEdition] = useState(false);
-  const [texte, setTexte] = useState(valeur ?? "");
+  const depart = valeurEdition === undefined ? valeur : valeurEdition;
+  const [texte, setTexte] = useState(depart ?? "");
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -99,9 +109,16 @@ export function LigneModifiable({
     return (
       <Ligne
         libelle={libelle}
-        valeur={valeur || <span className="text-secondaire">{vide ?? t("non_renseigne")}</span>}
+        valeur={valeur ? <span dir={dir}>{valeur}</span> : <span className="text-secondaire">{vide ?? t("non_renseigne")}</span>}
         action={
-          <button type="button" className={classesLien} onClick={() => setEdition(true)}>
+          <button
+            type="button"
+            className={classesLien}
+            onClick={() => {
+              setTexte(depart ?? "");
+              setEdition(true);
+            }}
+          >
             {t("modifier")}
           </button>
         }
@@ -110,7 +127,16 @@ export function LigneModifiable({
   }
   return (
     <form onSubmit={valider} className="flex flex-col gap-3 py-4">
-      <Champ libelle={libelle} type={type} value={texte} onChange={(e) => setTexte(e.target.value)} aide={aide} erreur={erreur ?? undefined} autoFocus />
+      <Champ
+        libelle={libelle}
+        type={type}
+        dir={dir}
+        value={texte}
+        onChange={(e) => setTexte(e.target.value)}
+        aide={aide}
+        erreur={erreur ?? undefined}
+        autoFocus
+      />
       {avecMotDePasse && (
         <Champ
           libelle={t("mot_de_passe_confirmer_changement")}
@@ -129,7 +155,7 @@ export function LigneModifiable({
           variante="secondaire"
           taille="petit"
           onClick={() => {
-            setTexte(valeur ?? "");
+            setTexte(depart ?? "");
             setMotDePasse("");
             setEdition(false);
             setErreur(null);

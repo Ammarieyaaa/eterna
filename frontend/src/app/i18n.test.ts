@@ -50,7 +50,16 @@ const ARABE = /[؀-ۿ]/;
  * Textes qui restent les mêmes d'une langue à l'autre : noms propres, marques, sigles.
  * Toute autre entrée identique au français est une traduction oubliée.
  */
-const IDENTIQUES_PERMIS = /^(Eterna|Google|Microsoft|Flouci|PayPal|e-DINAR|Wikipédia|CC BY-SA 4\.0|RIB|IBAN|MP4|SRT|PDF|OK|© 2026 Eterna|[a-z]+@[a-z]+\.[a-z]+)$/;
+const IDENTIQUES_PERMIS =
+  /^(Eterna|Google|Microsoft|Flouci|PayPal|e-DINAR|Visa, Mastercard|Wikipédia|CC BY-SA 4\.0|RIB|IBAN|MP4|SRT|PDF|API|OK|HD 1080p|Web 720p|© 2026 Eterna|[a-z]+@[a-z]+\.[a-z]+|[a-z0-9]+(-[a-z0-9]+)+)$/;
+
+/** Mots qui s'écrivent de même en français et en anglais : l'anglais peut les garder. */
+const MEMES_EN_ANGLAIS = new Set([
+  "Action", "Actions", "Administration", "Archives", "Date", "Description", "Document", "Documents",
+  "Finances", "Licence", "Licences", "Notifications", "Organisation", "Question", "Signature",
+  "Signatures", "Source {n}", "Sources", "Total", "Transcription", "transcription", "interface",
+  "{minutes} min", "{n, plural, one {# archive} other {# archives}}",
+]);
 
 /** Le texte sans ses variables ni ses balises : ce qui reste à traduire. */
 function aTraduire(texte: string): string {
@@ -105,7 +114,8 @@ describe("Langues du site (PX-02b)", () => {
 
   it("l'anglais n'est pas un copier-coller du français", () => {
     const copies = [...LANGUES.en].filter(
-      ([cle, texte]) => texte === LANGUES.fr.get(cle) && LETTRE.test(aTraduire(texte)) && !IDENTIQUES_PERMIS.test(texte),
+      ([cle, texte]) =>
+        texte === LANGUES.fr.get(cle) && LETTRE.test(aTraduire(texte)) && !IDENTIQUES_PERMIS.test(texte) && !MEMES_EN_ANGLAIS.has(texte),
     );
     expect(copies.map(([cle]) => cle)).toEqual([]);
   });

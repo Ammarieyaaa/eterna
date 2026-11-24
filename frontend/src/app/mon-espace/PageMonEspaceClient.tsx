@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/Badge";
 import { ApercuCreateur } from "./ApercuCreateur";
 import { classesBouton } from "@/components/Bouton";
@@ -11,15 +12,9 @@ import { EtatEcran } from "@/components/EtatEcran";
 import { Resultat } from "@/components/Resultat";
 import { api, BASE_API } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import {
-  dateCourte,
-  dateLongue,
-  LIBELLES_USAGE,
-  type DemandeEducation,
-  type Facture,
-  type Licence,
-} from "@/lib/licences";
-import { formaterPrix, type FicheSequence, type ResultatRecherche } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { usageConnu, useTextesLicence, type DemandeEducation, type Facture, type Licence } from "@/lib/licences";
+import type { FicheSequence, ResultatRecherche } from "@/lib/recherche";
 
 type Moi = { nom: string; organisation: string | null };
 type Donnees = {
@@ -52,6 +47,7 @@ export function versResultat(f: FicheSequence): ResultatRecherche {
 
 /** B8 · Licences, demandes éducation, factures et favoris du créateur connecté. */
 export function PageMonEspaceClient() {
+  const t = useTranslations("mon_espace");
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
   const ongletAdresse = useSearchParams().get("onglet");
@@ -82,17 +78,18 @@ export function PageMonEspaceClient() {
     })()
       .then((donnees) => !annule && setEtat({ etat: "pret", donnees }))
       .catch((e: unknown) => {
-        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : t("erreur_chargement") });
       });
     return () => {
       annule = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [essai]);
 
   return (
     <div className="pb-16">
       {etat.etat === "chargement" && (
-        <div role="status" aria-label="Chargement de votre espace" className="mx-auto flex max-w-[1100px] flex-col gap-6">
+        <div role="status" aria-label={t("chargement")} className="mx-auto flex max-w-[1100px] flex-col gap-6">
           <div className="h-12 w-72 rounded-lg bg-surface" />
           <div className="h-40 rounded-xl bg-surface" />
           <div className="h-80 rounded-xl bg-surface" />
@@ -152,18 +149,25 @@ function Panneau({
 }
 
 function Sections({ donnees: { licences, demandes, factures, favoris }, actif }: { donnees: Donnees; actif: IdOnglet }) {
+  const t = useTranslations("mon_espace");
+  const f = useFormats();
+  const tl = useTextesLicence();
+  const nomUsage = (u: string) => {
+    const connu = usageConnu(u);
+    return connu ? tl.libelle(connu) : u;
+  };
   const tete = "border-b border-bordure font-narrow text-meta text-secondaire";
   return (
     <>
       {actif === "licences" && (
-        <Panneau id="licences" titre="Mes licences" aide="Les séquences que vous pouvez utiliser, avec leur vidéo et leur attestation.">
+        <Panneau id="licences" titre={t("licences.titre")} aide={t("licences.aide")}>
         {licences.length === 0 ? (
           <EtatEcran
             etat="vide"
-            message="Vous n'avez pas encore de licence. Cherchez une séquence, puis choisissez votre usage."
+            message={t("licences.vide")}
             action={
               <Link href="/recherche" className="text-petit text-encre underline">
-                Chercher une séquence
+                {t("licences.chercher")}
               </Link>
             }
           />
@@ -171,10 +175,10 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
           <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Usage</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Valable jusqu&apos;au</th>
-                <th scope="col" className="py-2 font-normal"><span className="sr-only">Documents</span></th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.sequence")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.usage")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.valable")}</th>
+                <th scope="col" className="py-2 font-normal"><span className="sr-only">{t("colonnes.documents")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -182,26 +186,26 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                 <tr key={l.id} className="border-b border-bordure">
                   <td className="py-3 pe-4">
                     <Link href={`/sequences/${l.sequence_id}`} className="text-corps font-medium hover:underline">
-                      {l.sequence_titre ?? "Séquence"}
+                      {l.sequence_titre ?? t("sans_titre")}
                     </Link>
                     {l.archiveur && <p className="font-narrow text-meta text-secondaire">{l.archiveur}</p>}
                   </td>
-                  <td className="py-3 pe-4 text-corps">{LIBELLES_USAGE[l.usage] ?? l.usage}</td>
+                  <td className="py-3 pe-4 text-corps">{nomUsage(l.usage)}</td>
                   <td className="py-3 pe-4 text-corps">
                     {l.statut === "expiree" ? (
                       <span className="flex flex-col items-start gap-1">
-                        <Badge etat="bloque">Expirée</Badge>
-                        {l.fin && <span className="text-petit text-secondaire">le {dateLongue(l.fin)}</span>}
+                        <Badge etat="bloque">{t("licences.expiree")}</Badge>
+                        {l.fin && <span className="text-petit text-secondaire">{t("licences.le", { date: f.dateLongue(l.fin) })}</span>}
                       </span>
                     ) : l.statut !== "active" ? (
-                      <Badge etat="non-relu">En attente</Badge>
+                      <Badge etat="non-relu">{t("en_attente")}</Badge>
                     ) : l.fin ? (
                       <span className="flex flex-col items-start gap-1">
-                        {dateLongue(l.fin)}
-                        {l.renouvelable && <Badge etat="non-relu">Expire bientôt</Badge>}
+                        {f.dateLongue(l.fin)}
+                        {l.renouvelable && <Badge etat="non-relu">{t("licences.expire_bientot")}</Badge>}
                       </span>
                     ) : (
-                      "Sans limite"
+                      t("licences.sans_limite")
                     )}
                   </td>
                   <td className="py-3 text-end">
@@ -210,7 +214,8 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                         href={`/sequences/${l.sequence_id}/licence?usage=education`}
                         className={cx(classesBouton("secondaire", "petit"), "mb-2")}
                       >
-                        Renouveler<span className="sr-only"> la licence éducation : {l.sequence_titre}</span>
+                        {t("licences.renouveler")}
+                        <span className="sr-only">{t("licences.renouveler_sr", { titre: l.sequence_titre ?? "" })}</span>
                       </Link>
                     )}
                     {l.statut === "active" && (
@@ -221,7 +226,8 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                         className={classesBouton("secondaire", "petit")}
                       >
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                        Télécharger la vidéo<span className="sr-only"> : {l.sequence_titre}</span>
+                        {t("telecharger")}
+                        <span className="sr-only">{t("pour_sr", { titre: l.sequence_titre ?? "" })}</span>
                       </Link>
                       <a
                         href={`${BASE_API}/licences/${l.id}/attestation.pdf`}
@@ -229,7 +235,8 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                         className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-petit font-medium text-encre underline underline-offset-4 hover:no-underline"
                       >
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                        Attestation (PDF)<span className="sr-only"> : {l.sequence_titre}</span>
+                        {t("licences.attestation")}
+                        <span className="sr-only">{t("pour_sr", { titre: l.sequence_titre ?? "" })}</span>
                       </a>
                       </span>
                     )}
@@ -243,31 +250,31 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
       )}
 
       {actif === "demandes" && (
-        <Panneau id="demandes" titre="Mes demandes de licence éducation" aide="La licence éducation est gratuite, valable un an, sur justificatif vérifié par l'équipe Eterna. Elle se renouvelle par une nouvelle demande.">
+        <Panneau id="demandes" titre={t("demandes.titre")} aide={t("demandes.aide")}>
         {demandes.length === 0 ? (
-          <p className="text-corps text-secondaire">Aucune demande pour l&apos;instant.</p>
+          <p className="text-corps text-secondaire">{t("demandes.vide")}</p>
         ) : (
           <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Envoyée le</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Statut</th>
-                <th scope="col" className="py-2 font-normal"><span className="sr-only">Suite</span></th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.sequence")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.envoyee")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.statut")}</th>
+                <th scope="col" className="py-2 font-normal"><span className="sr-only">{t("colonnes.suite")}</span></th>
               </tr>
             </thead>
             <tbody>
               {demandes.map((d) => (
                 <tr key={d.id} className="border-b border-bordure">
-                  <td className="py-3 pe-4 text-corps">{d.sequence_titre ?? "Séquence"}</td>
-                  <td className="py-3 pe-4 text-corps">{dateCourte(d.cree_le)}</td>
+                  <td className="py-3 pe-4 text-corps">{d.sequence_titre ?? t("sans_titre")}</td>
+                  <td className="py-3 pe-4 text-corps">{f.dateCourte(d.cree_le)}</td>
                   <td className="py-3 pe-4">
                     {d.decision === "acceptee" ? (
-                      <Badge etat="valide">Acceptée</Badge>
+                      <Badge etat="valide">{t("demandes.acceptee")}</Badge>
                     ) : d.decision === "refusee" ? (
-                      <Badge etat="bloque">Refusée</Badge>
+                      <Badge etat="bloque">{t("demandes.refusee")}</Badge>
                     ) : (
-                      <Badge etat="neutre">En attente</Badge>
+                      <Badge etat="neutre">{t("en_attente")}</Badge>
                     )}
                   </td>
                   <td className="py-3 text-petit">
@@ -275,19 +282,19 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
                       <>
                         {d.motif_refus && <p className="text-secondaire">{d.motif_refus}</p>}
                         <Link href={`/sequences/${d.sequence_id}/licence`} className="text-encre underline">
-                          Envoyer un autre justificatif
+                          {t("demandes.autre_justificatif")}
                         </Link>
                       </>
                     ) : d.decision === "en_attente" ? (
-                      <span className="text-secondaire">Vérification par l&apos;équipe Eterna en cours</span>
+                      <span className="text-secondaire">{t("demandes.verification")}</span>
                     ) : d.licence_id ? (
                       <Link href={`/licences/${d.licence_id}/telechargement`} className={classesBouton("secondaire", "petit")}>
                         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                        Télécharger la vidéo
+                        {t("telecharger")}
                       </Link>
                     ) : null}
                     <Link href={`/demandes/${d.id}`} className="ms-3 text-encre underline">
-                      Voir ma demande
+                      {t("demandes.voir")}
                     </Link>
                   </td>
                 </tr>
@@ -299,30 +306,30 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
       )}
 
       {actif === "factures" && (
-        <Panneau id="factures" titre="Mes factures" aide="Une facture par licence payante. Paiements simulés pour la démo : aucune somme n'a été prélevée.">
+        <Panneau id="factures" titre={t("factures.titre")} aide={t("factures.aide")}>
         {factures.length === 0 ? (
-          <p className="text-corps text-secondaire">Aucune facture pour l&apos;instant.</p>
+          <p className="text-corps text-secondaire">{t("factures.vide")}</p>
         ) : (
           <table className="w-full text-start">
             <thead>
               <tr className={tete}>
-                <th scope="col" className="py-2 pe-4 font-normal">Numéro</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Date</th>
-                <th scope="col" className="py-2 pe-4 font-normal">Montant</th>
-                <th scope="col" className="py-2 font-normal"><span className="sr-only">Document</span></th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.numero")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.sequence")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.date")}</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.montant")}</th>
+                <th scope="col" className="py-2 font-normal"><span className="sr-only">{t("colonnes.document")}</span></th>
               </tr>
             </thead>
             <tbody>
-              {factures.map((f) => (
-                <tr key={f.numero} className="border-b border-bordure">
-                  <td className="py-3 pe-4 text-corps">{f.numero}</td>
-                  <td className="py-3 pe-4 text-corps">{f.sequence_titre ?? "Séquence"}</td>
-                  <td className="py-3 pe-4 text-corps">{dateCourte(f.emise_le)}</td>
-                  <td className="py-3 pe-4 text-corps">{formaterPrix(f.montant_millimes)}</td>
+              {factures.map((facture) => (
+                <tr key={facture.numero} className="border-b border-bordure">
+                  <td className="py-3 pe-4 text-corps" dir="ltr">{facture.numero}</td>
+                  <td className="py-3 pe-4 text-corps">{facture.sequence_titre ?? t("sans_titre")}</td>
+                  <td className="py-3 pe-4 text-corps">{f.dateCourte(facture.emise_le)}</td>
+                  <td className="py-3 pe-4 text-corps">{f.prix(facture.montant_millimes)}</td>
                   <td className="py-3 text-end">
-                    <a href={`${BASE_API}/licences/${f.licence_id}/facture.pdf`} download className="text-petit text-encre underline">
-                      PDF<span className="sr-only"> : facture {f.numero}</span>
+                    <a href={`${BASE_API}/licences/${facture.licence_id}/facture.pdf`} download className="text-petit text-encre underline">
+                      PDF<span className="sr-only">{t("factures.pdf_sr", { numero: facture.numero })}</span>
                     </a>
                   </td>
                 </tr>
@@ -334,9 +341,9 @@ function Sections({ donnees: { licences, demandes, factures, favoris }, actif }:
       )}
 
       {actif === "favoris" && (
-        <Panneau id="favoris" titre="Mes favoris" aide="Les séquences gardées avec le marque-page, pour y revenir plus tard.">
+        <Panneau id="favoris" titre={t("favoris.titre")} aide={t("favoris.aide")}>
         {favoris.length === 0 ? (
-          <p className="text-corps text-secondaire">Aucun favori. Le marque-page d&apos;une séquence l&apos;ajoute ici.</p>
+          <p className="text-corps text-secondaire">{t("favoris.vide")}</p>
         ) : (
           <div>
             {favoris.map((r) => (

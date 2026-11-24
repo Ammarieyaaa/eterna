@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Badge } from "@/components/Badge";
 import { Bouton } from "@/components/Bouton";
@@ -24,15 +25,14 @@ export type ParametresArchiveur = {
   document_envoye: boolean;
 };
 
-export const FREQUENCES = {
-  mensuel: "Chaque mois, le 1er",
-  trimestriel: "Chaque trimestre, le 1er",
-} as const;
+/** Fréquences des virements (libellés : « parametres_archiveur.frequences.<valeur> »). */
+export const FREQUENCES = ["mensuel", "trimestriel"] as const;
 
 const lienClasse = "rounded-sm text-petit font-medium text-encre underline underline-offset-2 hover:no-underline";
 
 /** C13 · Organisation, signature, virements, sécurité, retrait de toutes les archives. */
 export function PageParametresArchiveurClient() {
+  const t = useTranslations("parametres_archiveur");
   const [p, setP] = useState<ParametresArchiveur | null>(null);
   const [etat, setEtat] = useState<"chargement" | "pret" | "erreur">("chargement");
 
@@ -56,73 +56,79 @@ export function PageParametresArchiveurClient() {
 
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6">
-      <h1 className="text-h1 font-semibold">Paramètres</h1>
+      <h1 className="text-h1 font-semibold">{t("titre")}</h1>
       {etat === "chargement" && <EtatEcran etat="chargement" />}
-      {etat === "erreur" && <EtatEcran etat="erreur" message="Vos paramètres n'ont pas pu être chargés." reessayer={charger} />}
+      {etat === "erreur" && <EtatEcran etat="erreur" message={t("erreur_chargement")} reessayer={charger} />}
       {etat === "pret" && p && (
         <>
           <Verification p={p} miseAJour={setP} />
-          <Carte id="organisation" titre="Organisation">
+          <Carte id="organisation" titre={t("organisation")}>
             <LigneModifiable
-              libelle="Nom"
+              libelle={t("nom")}
               valeur={p.organisation}
               enregistrer={(organisation) => modifierCompte({ organisation })}
             />
-            <LigneModifiable libelle="Représentant·e" valeur={p.representant} enregistrer={(nom) => modifierCompte({ nom })} />
+            <LigneModifiable libelle={t("representant")} valeur={p.representant} enregistrer={(nom) => modifierCompte({ nom })} />
             <Ligne
-              libelle="E-mail"
-              valeur={p.email}
+              libelle={t("email")}
+              valeur={<span dir="ltr">{p.email}</span>}
               action={
                 <Link href="/contact" className={lienClasse}>
-                  Modifier
+                  {t("modifier")}
                 </Link>
               }
             />
-          </Carte>
-
-          <Carte id="signature" titre="Signature" intro="Le code reçu par e-mail sert à signer chaque archive avant sa publication.">
             <LigneModifiable
-              libelle="Téléphone"
+              libelle={t("telephone")}
               valeur={p.telephone ? telephoneMasque(p.telephone) : null}
-              vide="Non renseigné : indispensable pour signer"
+              valeurEdition={p.telephone}
+              vide={t("telephone_vide")}
               type="tel"
-              aide="Avec l'indicatif, par exemple +216 20 123 456."
+              dir="ltr"
+              aide={t("telephone_aide")}
               enregistrer={(telephone) => modifierCompte({ telephone })}
             />
           </Carte>
 
-          <Carte id="virements" titre="Virements" intro="Vous recevez 70 % de chaque licence vendue. Mode démo : aucun virement réel n'est effectué.">
+          {/* Le code de signature part par e-mail (API : /archives/{id}/signature/code). */}
+          <Carte id="signature" titre={t("signature")} intro={t("signature_intro")}>
+            <Ligne libelle={t("code_envoye_a")} valeur={<span dir="ltr">{p.email}</span>} />
+          </Carte>
+
+          <Carte id="virements" titre={t("virements")} intro={t("virements_intro")}>
             <LigneModifiable
-              libelle="Compte bancaire"
-              valeur={p.rib_fin ? `RIB se terminant par ${p.rib_fin}` : null}
-              vide="Aucun compte : vos revenus vous attendent"
-              aide="RIB de 20 chiffres ou IBAN tunisien. Seuls les 4 derniers chiffres seront affichés."
+              libelle={t("compte_bancaire")}
+              valeur={p.rib_fin ? t("rib_fin", { fin: p.rib_fin }) : null}
+              vide={t("compte_vide")}
+              valeurEdition=""
+              dir="ltr"
+              aide={t("compte_aide")}
               avecMotDePasse
               enregistrer={(rib, mot_de_passe) => modifierVirements({ rib, mot_de_passe })}
             />
             <Frequence valeur={p.frequence_virement} enregistrer={(frequence_virement) => modifierVirements({ frequence_virement })} />
           </Carte>
 
-          <Carte id="securite" titre="Connexion et sécurité">
+          <Carte id="securite" titre={t("securite")}>
             <LigneMotDePasse />
             <Ligne
-              libelle="Membres de l'équipe"
-              valeur={`${p.representant} (vous)`}
+              libelle={t("membres")}
+              valeur={t("vous", { nom: p.representant })}
               action={
                 <Link href="/contact" className={lienClasse}>
-                  Ajouter un membre
+                  {t("ajouter_membre")}
                 </Link>
               }
             />
           </Carte>
 
-          <Carte id="archives" titre="Mes archives">
+          <Carte id="archives" titre={t("mes_archives")}>
             <RetirerTout publiees={p.archives_publiees} />
           </Carte>
 
           <div>
             <Bouton variante="secondaire" onClick={seDeconnecter}>
-              Se déconnecter
+              {t("se_deconnecter")}
             </Bouton>
           </div>
         </>
@@ -132,16 +138,17 @@ export function PageParametresArchiveurClient() {
 }
 
 function Frequence({ valeur, enregistrer }: { valeur: ParametresArchiveur["frequence_virement"]; enregistrer: (v: string) => Promise<void> }) {
+  const t = useTranslations("parametres_archiveur");
   const [edition, setEdition] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   if (!edition) {
     return (
       <Ligne
-        libelle="Fréquence"
-        valeur={FREQUENCES[valeur]}
+        libelle={t("frequence")}
+        valeur={t(`frequences.${valeur}`)}
         action={
           <button type="button" className={lienClasse} onClick={() => setEdition(true)}>
-            Modifier
+            {t("modifier")}
           </button>
         }
       />
@@ -150,7 +157,7 @@ function Frequence({ valeur, enregistrer }: { valeur: ParametresArchiveur["frequ
   return (
     <div className="flex flex-col gap-3 py-4">
       <label htmlFor="frequence" className="text-petit font-medium text-encre">
-        Fréquence des virements
+        {t("frequence_virements")}
       </label>
       <select
         id="frequence"
@@ -162,13 +169,13 @@ function Frequence({ valeur, enregistrer }: { valeur: ParametresArchiveur["frequ
             await enregistrer(e.target.value);
             setEdition(false);
           } catch (err) {
-            setErreur(message(err, "L'enregistrement a échoué. Réessayez."));
+            setErreur(message(err, t("enregistrement_echoue")));
           }
         }}
       >
-        {Object.entries(FREQUENCES).map(([v, libelle]) => (
+        {FREQUENCES.map((v) => (
           <option key={v} value={v}>
-            {libelle}
+            {t(`frequences.${v}`)}
           </option>
         ))}
       </select>
@@ -182,6 +189,7 @@ function Frequence({ valeur, enregistrer }: { valeur: ParametresArchiveur["frequ
 }
 
 function RetirerTout({ publiees }: { publiees: number }) {
+  const t = useTranslations("parametres_archiveur");
   const [confirmation, setConfirmation] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -198,7 +206,7 @@ function RetirerTout({ publiees }: { publiees: number }) {
       setFait(r.archives_retirees);
       setConfirmation(false);
     } catch (e) {
-      setErreur(message(e, "Le retrait a échoué. Réessayez."));
+      setErreur(message(e, t("retrait_echoue")));
     } finally {
       setOccupe(false);
     }
@@ -207,8 +215,8 @@ function RetirerTout({ publiees }: { publiees: number }) {
   return (
     <>
       <Ligne
-        libelle="Retirer toutes mes archives"
-        valeur="Les licences déjà vendues restent valables jusqu'à leur fin"
+        libelle={t("retirer_tout")}
+        valeur={t("retirer_tout_aide")}
         action={
           !confirmation &&
           fait === null && (
@@ -217,25 +225,22 @@ function RetirerTout({ publiees }: { publiees: number }) {
               className="rounded-sm text-petit font-medium text-erreur underline underline-offset-2 hover:no-underline"
               onClick={() => setConfirmation(true)}
             >
-              Tout retirer
+              {t("tout_retirer")}
             </button>
           )
         }
       />
       {fait !== null && (
         <p role="status" className="py-4 text-corps text-encre">
-          {fait === 0 ? "Aucune archive à retirer." : `${fait} archive${fait > 1 ? "s" : ""} retirée${fait > 1 ? "s" : ""} : plus rien n'est visible ni vendu.`}
+          {fait === 0 ? t("aucune_a_retirer") : t("retirees", { n: fait })}
         </p>
       )}
       {confirmation && (
-        <form onSubmit={retirer} role="group" aria-label="Confirmer le retrait" className="flex flex-col gap-4 rounded-xl bg-surface p-5">
+        <form onSubmit={retirer} role="group" aria-label={t("confirmer_retrait")} className="flex flex-col gap-4 rounded-xl bg-surface p-5">
           <p className="text-corps text-encre">
-            {publiees > 0
-              ? `Vos ${publiees} archive${publiees > 1 ? "s" : ""} publiée${publiees > 1 ? "s" : ""} disparaîtront de la recherche tout de suite.`
-              : "Toutes vos archives seront retirées."}{" "}
-            Cette action est inscrite au journal.
+            {publiees > 0 ? t("publiees_disparaitront", { n: publiees }) : t("toutes_retirees")} {t("inscrit_journal")}
           </p>
-          <Champ libelle="Votre mot de passe, pour confirmer" name="mot_de_passe" type="password" autoComplete="current-password" required autoFocus />
+          <Champ libelle={t("mot_de_passe_confirmer")} name="mot_de_passe" type="password" autoComplete="current-password" required autoFocus />
           {erreur && (
             <p role="alert" className="text-petit text-erreur">
               {erreur}
@@ -247,10 +252,10 @@ function RetirerTout({ publiees }: { publiees: number }) {
               disabled={occupe}
               className="h-10 rounded-full bg-erreur px-5 text-petit font-medium text-inverse hover:opacity-90 disabled:opacity-60"
             >
-              {occupe ? "Retrait…" : "Retirer toutes mes archives"}
+              {occupe ? t("retrait_en_cours") : t("retirer_tout")}
             </button>
             <Bouton variante="secondaire" taille="petit" onClick={() => (setConfirmation(false), setErreur(null))}>
-              Annuler
+              {t("annuler")}
             </Bouton>
           </div>
         </form>
@@ -260,6 +265,7 @@ function RetirerTout({ publiees }: { publiees: number }) {
 }
 
 function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p: ParametresArchiveur) => void }) {
+  const t = useTranslations("parametres_archiveur");
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -272,7 +278,7 @@ function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p:
     try {
       miseAJour(await api.creer<ParametresArchiveur>("/archiveur/document", donnees));
     } catch (e) {
-      setErreur(message(e, "Le document n'a pas pu être envoyé. Réessayez."));
+      setErreur(message(e, t("document_echec")));
     } finally {
       setOccupe(false);
     }
@@ -280,26 +286,26 @@ function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p:
 
   const statut =
     p.statut_verification === "verifie" ? (
-      <Badge etat="valide">Compte vérifié</Badge>
+      <Badge etat="valide">{t("statuts.verifie")}</Badge>
     ) : p.statut_verification === "refuse" ? (
-      <Badge etat="bloque">Vérification refusée</Badge>
+      <Badge etat="bloque">{t("statuts.refuse")}</Badge>
     ) : (
-      <Badge etat="non-relu">En cours de vérification</Badge>
+      <Badge etat="non-relu">{t("statuts.a_verifier")}</Badge>
     );
   return (
     <Carte
       id="verification"
-      titre="Vérification du compte"
-      intro="L'équipe Eterna vérifie chaque archiveur avant sa première publication : statuts, preuve de droits ou pièce d'identité."
+      titre={t("verification_titre")}
+      intro={t("verification_intro")}
     >
-      <Ligne libelle="Statut" valeur={statut} />
+      <Ligne libelle={t("statut")} valeur={statut} />
       {p.statut_verification === "refuse" && p.motif_verification && (
-        <Ligne libelle="Motif" valeur={p.motif_verification} />
+        <Ligne libelle={t("motif")} valeur={<span dir="auto">{p.motif_verification}</span>} />
       )}
       {p.statut_verification !== "verifie" && (
         <div className="flex flex-col gap-2 py-4">
           <label htmlFor="document-verification" className="text-corps text-secondaire">
-            {p.document_envoye ? "Remplacer le document envoyé" : "Envoyer un document (PDF, JPEG ou PNG, 10 Mo au plus)"}
+            {p.document_envoye ? t("remplacer_document") : t("envoyer_document")}
           </label>
           <input
             id="document-verification"
@@ -309,8 +315,8 @@ function Verification({ p, miseAJour }: { p: ParametresArchiveur; miseAJour: (p:
             onChange={(e) => envoyer(e.target.files?.[0])}
             className="text-petit file:me-4 file:h-10 file:rounded-full file:border file:border-bordure-forte file:bg-fond file:px-4 file:text-petit file:font-medium file:text-encre"
           />
-          {p.document_envoye && !occupe && <p className="text-petit text-succes">Document reçu : l&apos;équipe l&apos;examine.</p>}
-          {occupe && <p className="text-petit text-secondaire">Envoi…</p>}
+          {p.document_envoye && !occupe && <p className="text-petit text-succes">{t("document_recu")}</p>}
+          {occupe && <p className="text-petit text-secondaire">{t("envoi")}</p>}
           {erreur && (
             <p role="alert" className="text-petit text-erreur">
               {erreur}

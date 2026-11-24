@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PageMesArchivesClient, SqueletteMesArchives } from "./PageMesArchivesClient";
 
-export const metadata: Metadata = {
-  title: "Mes archives · Espace archiveur",
-  description: "Retrouvez la liste complète de vos archives déposées et leur état.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("mes_archives.titre"), description: t("mes_archives.description") };
+}
 
 /**
  * Page C2 : Liste des archives déposées de l'archiveur.

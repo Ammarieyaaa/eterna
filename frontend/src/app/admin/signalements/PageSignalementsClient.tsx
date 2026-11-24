@@ -131,7 +131,7 @@ export function PageSignalementsClient() {
           <EtatEcran etat="vide" className="mt-6" message={filtre === "a_traiter" ? "Rien à traiter. Tout est à jour." : "Rien dans cette liste."} />
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_460px]">
-            <table className="w-full self-start text-start">
+            <table className="w-full self-start text-left">
               <thead>
                 <tr className="font-narrow text-meta text-secondaire">
                   <th scope="col" className="px-2 py-2 font-normal">Signalement</th>
@@ -148,7 +148,7 @@ export function PageSignalementsClient() {
                   return (
                     <tr key={id} className={cx("border-t border-bordure", actif && idDe(actif) === id && "bg-surface")}>
                       <td className="px-2 py-3">
-                        <button type="button" onClick={() => setChoisi(id)} className="text-start text-corps font-medium hover:underline">
+                        <button type="button" onClick={() => setChoisi(id)} className="text-left text-corps font-medium hover:underline">
                           {titre}
                         </button>
                         <p className="font-narrow text-meta text-secondaire">{sequence ?? "Séquence"}</p>
