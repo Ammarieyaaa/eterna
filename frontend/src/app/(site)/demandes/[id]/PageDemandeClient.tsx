@@ -2,11 +2,12 @@
 
 import { Check, Clock, Download, X } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { formaterDateHeure, type DemandeEducation } from "@/lib/licences";
+import { useTextesLicence, type DemandeEducation } from "@/lib/licences";
 
 type Etat =
   | { statut: "chargement" }
@@ -15,6 +16,7 @@ type Etat =
 
 /** B9 · Demande éducation envoyée (maquette docs/maquettes/B9.jpg). */
 export function PageDemandeClient({ demandeId }: { demandeId: string }) {
+  const t = useTranslations("demande_education");
   const [etat, setEtat] = useState<Etat>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -33,17 +35,17 @@ export function PageDemandeClient({ demandeId }: { demandeId: string }) {
           if (annule) return;
           const message =
             e instanceof ErreurApi && (e.code === "introuvable" || e.code === "interdit")
-              ? "Cette demande est introuvable ou vous n'avez pas accès à son suivi."
+              ? t("introuvable")
               : e instanceof Error
                 ? e.message
-                : "Le chargement de la demande a échoué.";
+                : t("chargement_echoue");
           setEtat({ statut: "erreur", message });
         });
       return () => {
         annule = true;
       };
     },
-    [demandeId],
+    [demandeId, t],
   );
 
   useEffect(() => {
@@ -80,8 +82,9 @@ export function PageDemandeClient({ demandeId }: { demandeId: string }) {
 }
 
 export function SqueletteDemande() {
+  const t = useTranslations("demande_education");
   return (
-    <div role="status" aria-label="Chargement de la demande" className="animate-pulse space-y-6">
+    <div role="status" aria-label={t("chargement")} className="animate-pulse space-y-6">
       <div className="size-14 rounded-full bg-surface" />
       <div className="h-10 w-3/4 rounded-lg bg-surface" />
       <div className="h-6 w-full max-w-md rounded-lg bg-surface" />
@@ -96,6 +99,8 @@ export function SqueletteDemande() {
 }
 
 function ContenuDemande({ demande }: { demande: DemandeEducation }) {
+  const t = useTranslations("demande_education");
+  const textes = useTextesLicence();
   const estAcceptee = demande.decision === "acceptee";
   const estRefusee = demande.decision === "refusee";
   const estEnAttente = !estAcceptee && !estRefusee;
@@ -121,15 +126,11 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
 
       {/* Titre et phrase d'explication */}
       <h1 className="mt-6 text-h1 font-semibold text-encre">
-        {estAcceptee ? "Demande acceptée" : estRefusee ? "Demande refusée" : "Demande envoyée"}
+        {estAcceptee ? t("titre_acceptee") : estRefusee ? t("titre_refusee") : t("titre_envoyee")}
       </h1>
 
       <p className="mt-4 text-corps-large text-secondaire">
-        {estAcceptee
-          ? "Votre justificatif a été validé. Vous pouvez dès maintenant télécharger la vidéo."
-          : estRefusee
-            ? "Votre demande de licence éducation n'a pas pu être acceptée."
-            : "Nous vérifions votre justificatif. La réponse arrive ici et dans Mon espace, en général sous 48 heures (mode démo : aucun e-mail n'est envoyé)."}
+        {estAcceptee ? t("texte_acceptee") : estRefusee ? t("texte_refusee") : t("texte_envoyee")}
       </p>
 
       {/* Action de téléchargement une fois acceptée */}
@@ -140,7 +141,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
           >
             <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            Télécharger la vidéo
+            {t("telecharger_video")}
           </Link>
         </div>
       )}
@@ -156,8 +157,8 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
             <Check className="size-4" strokeWidth={2.5} />
           </span>
           <div className="flex-1">
-            <p className="text-corps font-medium text-encre">Demande envoyée</p>
-            <p className="mt-0.5 text-petit text-secondaire">{formaterDateHeure(demande.cree_le)}</p>
+            <p className="text-corps font-medium text-encre">{t("titre_envoyee")}</p>
+            <p className="mt-0.5 text-petit text-secondaire">{textes.dateHeure(demande.cree_le)}</p>
           </div>
         </div>
 
@@ -177,14 +178,14 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
             {estAcceptee ? <Check className="size-4" strokeWidth={2.5} /> : "2"}
           </span>
           <div className="flex-1">
-            <p className="text-corps font-medium text-encre">Vérification du justificatif</p>
+            <p className="text-corps font-medium text-encre">{t("verification")}</p>
             <p
               className={cx(
                 "mt-0.5 text-petit font-medium",
                 estAcceptee ? "text-succes" : estRefusee ? "text-erreur" : "text-alerte",
               )}
             >
-              {estAcceptee ? "Validé" : estRefusee ? "Non validé" : "En cours"}
+              {estAcceptee ? t("valide") : estRefusee ? t("non_valide") : t("en_cours")}
             </p>
           </div>
         </div>
@@ -203,9 +204,9 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
             {estEnAttente ? "3" : <Check className="size-4" strokeWidth={2.5} />}
           </span>
           <div className="flex-1">
-            <p className="text-corps font-medium text-encre">Réponse par e-mail</p>
+            <p className="text-corps font-medium text-encre">{t("reponse")}</p>
             <p className={cx("mt-0.5 text-petit", "text-secondaire")}>
-              {estEnAttente ? "À venir" : "Affichée ici et dans Mon espace (mode démo : pas d'e-mail)"}
+              {estEnAttente ? t("a_venir") : t("reponse_affichee")}
             </p>
           </div>
         </div>
@@ -214,26 +215,26 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
       {/* Récapitulatif et statut */}
       <div className="mt-6 rounded-2xl bg-surface p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-petit text-secondaire">Séquence</span>
-          <span className="text-corps font-medium text-encre text-right">
-            {demande.sequence_titre ?? "Séquence"}
+          <span className="text-petit text-secondaire">{t("sequence")}</span>
+          <span className="text-corps font-medium text-encre text-end">
+            {demande.sequence_titre ?? t("sequence")}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-petit text-secondaire">Usage</span>
-          <span className="text-corps font-medium text-encre text-right">Éducation et recherche</span>
+          <span className="text-petit text-secondaire">{t("usage")}</span>
+          <span className="text-corps font-medium text-encre text-end">{textes.libelle("education")}</span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-petit text-secondaire">Justificatif</span>
-          <span className="text-corps font-medium text-encre text-right">
-            {demande.nom_justificatif ?? "Justificatif fourni"}
+          <span className="text-petit text-secondaire">{t("justificatif")}</span>
+          <span className="text-corps font-medium text-encre text-end">
+            {demande.nom_justificatif ?? t("justificatif_fourni")}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-petit text-secondaire">Statut</span>
+          <span className="text-petit text-secondaire">{t("statut")}</span>
           <span className="inline-flex items-center gap-2 text-corps font-medium">
             <span
               aria-hidden="true"
@@ -243,7 +244,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
               )}
             />
             <span className={estAcceptee ? "text-succes" : estRefusee ? "text-erreur" : "text-secondaire"}>
-              {estAcceptee ? "Acceptée" : estRefusee ? "Refusée" : "En attente de réponse"}
+              {estAcceptee ? t("acceptee") : estRefusee ? t("refusee") : t("en_attente")}
             </span>
           </span>
         </div>
@@ -251,7 +252,7 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
         {/* Motif en cas de refus */}
         {estRefusee && demande.motif_refus && (
           <div className="mt-2 rounded-xl border border-erreur/20 bg-fond p-4 text-petit text-encre">
-            <p className="font-medium text-erreur">Motif du refus :</p>
+            <p className="font-medium text-erreur">{t("motif_refus")}</p>
             <p className="mt-1 text-secondaire">{demande.motif_refus}</p>
           </div>
         )}
@@ -263,13 +264,13 @@ function ContenuDemande({ demande }: { demande: DemandeEducation }) {
           href="/mon-espace?onglet=demandes"
           className="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-corps font-medium text-sur-accent hover:opacity-90 transition"
         >
-          Voir mes demandes
+          {t("voir_demandes")}
         </Link>
         <Link
           href="/recherche"
           className="inline-flex h-12 items-center justify-center rounded-full border border-bordure-forte bg-fond px-6 text-corps font-medium text-encre hover:bg-surface transition"
         >
-          Retour à la recherche
+          {t("retour_recherche")}
         </Link>
       </div>
     </div>

@@ -16,7 +16,7 @@ import { PageLicenceClient } from "./PageLicenceClient";
 const FICHE = { id: "s1", titre: "Premier hiver à Montréal", archiveur: "la famille Tremblay", duree_s: 100 };
 
 function devis(usage: string, prix: number) {
-  const archiveur = Math.floor((prix * 70) / 100);
+  const archiveur = Math.floor((prix * 80) / 100);
   return {
     sequence_id: "s1",
     usage,
@@ -24,7 +24,7 @@ function devis(usage: string, prix: number) {
     debut: "2026-11-18T00:00:00+00:00",
     fin: usage === "education" ? null : usage === "documentaire" ? "2028-11-17T00:00:00+00:00" : "2027-11-18T00:00:00+00:00",
     prix_millimes: prix,
-    // Valeurs volontairement différentes d'un calcul 70/30 du navigateur : l'écran doit afficher celles de l'API.
+    // Valeurs volontairement différentes d'un calcul 80/20 du navigateur : l'écran doit afficher celles de l'API.
     part_archiveur_millimes: usage === "documentaire" ? 63000 : archiveur,
     part_eterna_millimes: usage === "documentaire" ? 27000 : prix - archiveur,
     comprend: "",
@@ -77,7 +77,7 @@ describe("B4 · choisir une licence", () => {
     expect(screen.getByText("40,500 DT")).toBeInTheDocument();
     expect(screen.getByText("dont 63 DT pour la famille Tremblay et 27 DT pour Eterna")).toBeInTheDocument();
     expect(screen.getByText("Pendant 2 ans, dans le monde entier")).toBeInTheDocument();
-    expect(screen.getByText("Paiement simulé pour la démo : aucune somme n'est prélevée.")).toBeInTheDocument();
+    expect(screen.getByText("Rien n'est prélevé à cette étape : le paiement se fait à l'étape suivante.")).toBeInTheDocument();
   });
 
   it("un devis est demandé à chaque changement d'usage", async () => {
@@ -178,8 +178,8 @@ describe("B4 · choisir une licence", () => {
   });
 
   it("durée lisible", () => {
-    expect(dureeLicence("2026-11-18T00:00:00Z", "2028-11-17T00:00:00Z")).toBe("2 ans");
-    expect(dureeLicence("2026-11-18T00:00:00Z", "2027-11-18T00:00:00Z")).toBe("1 an");
+    expect(dureeLicence("2026-11-18T00:00:00Z", "2028-11-17T00:00:00Z")).toEqual({ ans: 2 });
+    expect(dureeLicence("2026-11-18T00:00:00Z", "2027-11-18T00:00:00Z")).toEqual({ ans: 1 });
     expect(dureeLicence("2026-11-18T00:00:00Z", null)).toBeNull();
   });
 });

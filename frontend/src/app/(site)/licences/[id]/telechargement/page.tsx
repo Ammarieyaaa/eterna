@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { lireSession, urlConnexion } from "@/lib/session";
 import { PageTelechargementClient } from "./PageTelechargementClient";
 
-export const metadata: Metadata = { title: "Télécharger la vidéo" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("telechargement.titre") };
+}
 
 /** B7 · Télécharger la vidéo (maquette docs/maquettes/B7.jpg). Réservé au créateur de la licence. */
 export default async function Telechargement({ params }: { params: Promise<{ id: string }> }) {

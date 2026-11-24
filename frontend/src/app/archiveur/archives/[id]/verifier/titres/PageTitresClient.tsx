@@ -2,6 +2,7 @@
 
 import { ApercuSequence } from "@/components/ApercuSequence";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import { Bouton } from "@/components/Bouton";
@@ -17,7 +18,7 @@ import {
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { etapeSuivante, minutesSecondes, urlEtape, type SequenceAVerifier } from "@/lib/verification";
-import { MENTIONS } from "@/lib/transparence";
+import { useMentions } from "@/lib/transparence";
 
 type Brouillon = { titre: string; description: string; lieu: string; annee: string; mots: string; valide: boolean };
 
@@ -39,8 +40,9 @@ export function corpsTitres(b: Brouillon) {
     description: b.description.trim() || null,
     lieu: b.lieu.trim() || null,
     annee: b.annee.trim() ? Number(b.annee) : null,
+    // Virgule latine ou arabe (« ، ») : les deux séparent les mots-clés.
     mots_cles: b.mots
-      .split(",")
+      .split(/[,،]/)
       .map((m) => m.trim())
       .filter(Boolean),
     valide: { titres: b.valide },
@@ -49,6 +51,8 @@ export function corpsTitres(b: Brouillon) {
 
 /** C6 · Titre, description, lieu, année et mots-clés de chaque séquence, puis validation une par une. */
 export function PageTitresClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("verifier_titres");
+  const mentions = useMentions();
   const router = useRouter();
   const { etat, recharger } = useVerification(archiveId);
   const [brouillons, setBrouillons] = useState<Record<string, Brouillon>>({});
@@ -81,30 +85,30 @@ export function PageTitresClient({ archiveId }: { archiveId: string }) {
       router.push(urlEtape(archiveId, etapeSuivante(verification.etapes, "titres")));
     } catch (e) {
       setOccupe(false);
-      setErreur(e instanceof Error ? e.message : "L'enregistrement a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec"));
     }
   }
 
   return (
     <CadreEtape
       etape="titres"
-      titre="Vérifiez les titres et les descriptions"
-      intro="L'IA propose un titre, une description et des mots-clés pour chaque séquence. Corrigez ce qui ne va pas, puis validez."
-      mention={MENTIONS.titres}
+      titre={t("titre")}
+      intro={t("intro")}
+      mention={mentions.titres}
       donnees={etat.donnees}
       pied={
         <>
           <span className="text-petit text-secondaire">
-            {validees} séquence{validees > 1 ? "s" : ""} validée{validees > 1 ? "s" : ""} sur {sequences.length}
+            {t("validees", { validees, total: sequences.length })}
           </span>
           <Bouton onClick={enregistrerEtContinuer} disabled={occupe || !toutValide}>
-            {occupe ? "Enregistrement…" : "Valider et continuer"}
+            {occupe ? t("enregistrement") : t("valider_continuer")}
           </Bouton>
         </>
       }
     >
       {sequences.length === 0 ? (
-        <EtatEcran etat="vide" message="Aucune séquence à décrire pour l'instant." />
+        <EtatEcran etat="vide" message={t("vide")} />
       ) : (
         <div className="flex flex-col gap-5">
           {sequences.map((s) => {
@@ -121,42 +125,55 @@ export function PageTitresClient({ archiveId }: { archiveId: string }) {
                 )}
               >
                 <div>
-                  <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={`Aperçu de la séquence ${s.numero}`} />
+                  <ApercuSequence apercu={s.apercu} vignette={s.vignette} libelle={t("apercu", { numero: s.numero })} />
                   <h2 id={`titre-seq-${s.id}`} className="mt-3 text-corps font-medium">
-                    Séquence {s.numero}
+                    {t("sequence", { numero: s.numero })}
                   </h2>
                   <p className="font-narrow text-meta text-secondaire">
-                    {minutesSecondes(s.debut_s ?? 0)} à {minutesSecondes(s.fin_s ?? 0)}
+                    {t("plage", { debut: minutesSecondes(s.debut_s ?? 0), fin: minutesSecondes(s.fin_s ?? 0) })}
                   </p>
                 </div>
                 <div className="flex min-w-0 flex-col gap-3">
-                  <Champ libelle="Titre" value={b.titre} maxLength={300} onChange={(e) => changer(s.id, { titre: e.target.value })} />
+                  <Champ libelle={t("champ_titre")} dir="auto" value={b.titre} maxLength={300} onChange={(e) => changer(s.id, { titre: e.target.value })} />
                   <Champ
-                    libelle="Description"
+                    libelle={t("champ_description")}
+                    dir="auto"
                     value={b.description}
                     maxLength={5000}
                     onChange={(e) => changer(s.id, { description: e.target.value })}
                   />
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <Champ libelle="Lieu" value={b.lieu} onChange={(e) => changer(s.id, { lieu: e.target.value })} />
+                    <Champ libelle={t("champ_lieu")} dir="auto" value={b.lieu} onChange={(e) => changer(s.id, { lieu: e.target.value })} />
                     <Champ
-                      libelle="Année"
+                      libelle={t("champ_annee")}
+                      dir="ltr"
                       inputMode="numeric"
                       value={b.annee}
                       onChange={(e) => changer(s.id, { annee: e.target.value.replace(/\D/g, "").slice(0, 4) })}
                     />
-                    <Champ libelle="Mots-clés" value={b.mots} onChange={(e) => changer(s.id, { mots: e.target.value })} />
+                    <Champ libelle={t("champ_mots")} aide={t("champ_mots_aide")} dir="auto" value={b.mots} onChange={(e) => changer(s.id, { mots: e.target.value })} />
                   </div>
                   {vide && (
                     <p className="text-petit text-secondaire">
-                      L&apos;IA n&apos;a rien proposé pour cette séquence : écrivez le titre et la description vous-même.
+                      {t("rien_propose")}
                     </p>
                   )}
                 </div>
                 <div className="flex flex-col items-start gap-3 lg:items-end">
-                  {b.valide ? <Badge etat="valide">Validé</Badge> : vide ? <Badge etat="neutre">À écrire</Badge> : <Badge etat="non-relu">Proposé par l&apos;IA</Badge>}
+                  {b.valide ? (
+                    <Badge etat="valide">{t("valide")}</Badge>
+                  ) : vide ? (
+                    <Badge etat="neutre">{t("a_ecrire")}</Badge>
+                  ) : (
+                    <Badge etat="non-relu">{t("propose_ia")}</Badge>
+                  )}
                   <CaseACocher
-                    libelle={<span>Validé<span className="sr-only"> : séquence {s.numero}</span></span>}
+                    libelle={
+                      <span>
+                        {t("valide")}
+                        <span className="sr-only">{t("valide_sr", { numero: s.numero })}</span>
+                      </span>
+                    }
                     checked={b.valide}
                     disabled={!b.titre.trim()}
                     onChange={(e) => changer(s.id, { valide: e.target.checked })}

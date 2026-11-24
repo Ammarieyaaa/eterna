@@ -24,7 +24,7 @@ export function BoutonEnTeteCompte() {
   if (chemin === "/inscription" || chemin.startsWith("/mot-de-passe")) {
     return (
       <LienBouton href="/connexion" variante="secondaire" taille="petit">
-        {t("se_deconnecter")}
+        {t("se_connecter")}
       </LienBouton>
     );
   }

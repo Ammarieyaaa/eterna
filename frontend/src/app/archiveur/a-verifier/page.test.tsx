@@ -41,7 +41,7 @@ describe("À vérifier", () => {
     expect(await screen.findByRole("heading", { name: "Médina de Tunis, 1990" })).toBeInTheDocument();
     expect(screen.queryByText("Déjà publiée")).not.toBeInTheDocument();
     expect(screen.getByText("Tunis, 1990, 3 séquences")).toBeInTheDocument();
-    expect(screen.getByText("1 étape sur 3 validée")).toBeInTheDocument();
+    expect(screen.getByText("1 étape validée sur 3")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Continuer la vérification/ })).toHaveAttribute(
       "href",
       "/archiveur/archives/a1/verifier/titres",

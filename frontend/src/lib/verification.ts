@@ -3,7 +3,7 @@
  * Règle 9 : rien n'est publié sans la signature de l'archiveur.
  */
 
-import { formaterPrix } from "./recherche";
+import { useTranslations } from "next-intl";
 
 export type EtapeVerification = {
   etape: "sequences" | "titres" | "transcription" | "sous_titres" | "droits" | "prix" | string;
@@ -20,7 +20,18 @@ export type EtatVerification = {
   signature_possible: boolean;
 };
 
+/** Éléments de la raison d'un prix proposé (absents des propositions plus anciennes). */
+export type ElementsPrix = {
+  duree_s: number;
+  taille: "courte" | "normale" | "longue";
+  decennie: number | null;
+  epoque: "inconnue" | "tres_ancienne" | "ancienne" | "moderne" | "recente";
+  proches: number;
+  concurrence: "nulle" | "faible" | "forte";
+};
+
 export type PrixPropose = {
+  elements?: ElementsPrix;
   prix_documentaire_millimes: number;
   fourchette_basse_millimes: number;
   fourchette_haute_millimes: number;
@@ -90,48 +101,45 @@ export function minutesSecondes(secondes: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-/** Case de C10 pour une étape dont l'écran (C5, C6, C8, C9) n'existe pas encore. */
-export const CASES_ETAPES: Record<string, string> = {
-  sequences: "J'ai vérifié le découpage en séquences",
-  titres: "J'ai vérifié les titres et descriptions",
-  transcription: "J'ai relu la transcription",
-  sous_titres: "J'ai relu les sous-titres",
-  droits: "J'ai vérifié les droits et accords",
-  prix: "J'ai vérifié les prix proposés",
-};
+/** Étapes qui ont une case à cocher en C10 (libellés : « signer.cases.<étape> » des traductions). */
+export const CASES_ETAPES = ["sequences", "titres", "transcription", "sous_titres", "droits", "prix"] as const;
+export type CaseEtape = (typeof CASES_ETAPES)[number];
+export function estCaseEtape(etape: string): etape is CaseEtape {
+  return (CASES_ETAPES as readonly string[]).includes(etape);
+}
 
 /** Une séquence est bloquée si un accord de personne filmée manque (même règle que l'API). */
 export function estBloquee(s: SequenceAVerifier): boolean {
   return s.accords.some((a) => a.statut !== "accord");
 }
 
+/** Ce qui sera publié ; l'écran met les nombres en phrases, dans sa langue. */
 export type Recapitulatif = {
   publiees: number;
   bloquees: number;
-  prix: string | null;
-  usages: string;
+  /** Prix documentaire le plus bas et le plus haut, en millimes ; null sans prix. */
+  prixMin: number | null;
+  prixMax: number | null;
+  /** Vrai si des licences payantes sont possibles (sinon, l'éducation seule). */
+  usagesPayants: boolean;
 };
 
 export function recapitulatif(sequences: SequenceAVerifier[]): Recapitulatif {
   const bloquees = sequences.filter(estBloquee).length;
   const prix = sequences.map((s) => s.prix_documentaire_millimes).filter((p): p is number => !!p);
-  let textePrix: string | null = null;
-  if (prix.length) {
-    const min = Math.min(...prix);
-    const max = Math.max(...prix);
-    textePrix = min === max ? formaterPrix(min) : `de ${formaterPrix(min).replace(" DT", "")} à ${formaterPrix(max)}`;
-  }
   return {
     publiees: sequences.length - bloquees,
     bloquees,
-    prix: textePrix,
-    usages: prix.length ? "documentaire, éducation, réseaux sociaux" : "éducation",
+    prixMin: prix.length ? Math.min(...prix) : null,
+    prixMax: prix.length ? Math.max(...prix) : null,
+    usagesPayants: prix.length > 0,
   };
 }
 
 /**
- * Aperçu du texte d'engagement, construit comme l'API (`texte_engagement`) :
- * c'est l'API qui écrit le texte définitif dans l'attestation.
+ * Aperçu du texte d'engagement, construit comme l'API (`texte_engagement`) : c'est l'API qui
+ * écrit le texte définitif dans l'attestation, toujours en français (il a valeur juridique).
+ * L'écran de signature en montre aussi la traduction quand l'interface n'est pas en français.
  */
 export function texteEngagement(p: {
   nom: string;
@@ -165,4 +173,38 @@ export function telephoneMasque(telephone: string | null | undefined): string | 
   if (chiffres.length < 6) return null;
   const indicatif = telephone.trim().startsWith("+") ? `+${chiffres.slice(0, 3)} ` : "";
   return `${indicatif}•• ••• ${chiffres.slice(-3)}`;
+}
+
+/**
+ * Nom d'une étape dans la langue du site. L'API envoie un libellé en français ; l'interface
+ * le traduit par l'identifiant de l'étape, et garde le libellé reçu pour une étape inconnue.
+ */
+export function useNomEtape() {
+  const t = useTranslations("etapes");
+  const nom = (groupe: "verification" | "preparation", etape: string | undefined, libelle: string | undefined) => {
+    const cle = `${groupe}.${etape}`;
+    return etape && t.has(cle as never) ? t(cle as never) : (libelle ?? "");
+  };
+  return {
+    verification: (e: { etape: string; libelle: string }) => nom("verification", e.etape, e.libelle),
+    preparation: (e: { etape?: string; libelle?: string }) => nom("preparation", e.etape, e.libelle),
+  };
+}
+
+/** Motifs de blocage écrits par l'API (services/retraits.py, signature.py, api/archiveur.py). */
+const MOTIFS_BLOCAGE: Record<string, string> = {
+  "accord manquant": "accord_manquant",
+  "demande de retrait": "demande_retrait",
+  "retirée à la demande d'une personne filmée": "retiree_personne",
+  "Retirée par son archiveur.": "retiree_archiveur",
+};
+
+/** Motif de blocage dans la langue du site ; un motif inconnu est rendu tel quel, et null par « bloquée ». */
+export function useMotifBlocage() {
+  const t = useTranslations("motifs_blocage");
+  return (motif: string | null | undefined): string => {
+    if (!motif) return t("bloquee");
+    const cle = MOTIFS_BLOCAGE[motif];
+    return cle ? t(cle as never) : motif;
+  };
 }

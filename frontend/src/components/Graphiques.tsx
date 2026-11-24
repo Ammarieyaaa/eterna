@@ -12,21 +12,14 @@
  */
 
 import { useId, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
+import { useFormats } from "@/lib/formats";
 
 export type Jour = { date: string; valeur: number };
 
-const JOUR_COURT = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-const JOUR_LONG = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const JOUR_COURT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", timeZone: "UTC" };
+const JOUR_LONG: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" };
 
 /** « 2026-11-20 » → date UTC à midi (pas de décalage d'un jour selon le fuseau). */
 function enDate(iso: string): Date {
@@ -83,6 +76,8 @@ export function HistogrammeJours({
   libelle: string;
   className?: string;
 }) {
+  const t = useTranslations("graphiques");
+  const f = useFormats();
   const [survol, setSurvol] = useState<number | null>(null);
   const max = repere(Math.max(0, ...jours.map((j) => j.valeur)));
   const actif = survol !== null ? jours[survol] : null;
@@ -92,7 +87,7 @@ export function HistogrammeJours({
         {/* Repères de l'axe : le haut et zéro, en texte discret. */}
         <div
           aria-hidden="true"
-          className="flex h-32 flex-col justify-between text-right font-narrow text-legende text-secondaire"
+          className="flex h-32 flex-col justify-between text-end font-narrow text-legende text-secondaire"
         >
           <span>{formater(max)}</span>
           <span>0</span>
@@ -102,12 +97,16 @@ export function HistogrammeJours({
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 -translate-y-full rounded-md bg-encre px-2.5 py-1.5 text-legende whitespace-nowrap text-inverse shadow-menu"
+              // Début de ligne (gauche, ou droite en arabe) : les barres suivent le sens de lecture.
               style={{
-                left: `${(Math.min(Math.max(survol!, 3), jours.length - 4) + 0.5) * (100 / jours.length)}%`,
+                insetInlineStart: `${(Math.min(Math.max(survol!, 3), jours.length - 4) + 0.5) * (100 / jours.length)}%`,
               }}
             >
-              {JOUR_COURT.format(enDate(actif.date))} :{" "}
-              <span className="font-medium">{formater(actif.valeur)}</span>
+              {t.rich("infobulle", {
+                jour: f.date(enDate(actif.date), JOUR_COURT),
+                valeur: formater(actif.valeur),
+                fort: (morceau) => <span className="font-medium">{morceau}</span>,
+              })}
             </div>
           )}
           <div
@@ -143,8 +142,8 @@ export function HistogrammeJours({
             aria-hidden="true"
             className="mt-1.5 flex justify-between font-narrow text-legende text-secondaire"
           >
-            <span>{JOUR_COURT.format(enDate(jours[0]?.date ?? ""))}</span>
-            <span>{JOUR_COURT.format(enDate(jours.at(-1)?.date ?? ""))}</span>
+            <span>{f.date(enDate(jours[0]?.date ?? ""), JOUR_COURT)}</span>
+            <span>{f.date(enDate(jours.at(-1)?.date ?? ""), JOUR_COURT)}</span>
           </div>
         </div>
       </div>
@@ -152,14 +151,14 @@ export function HistogrammeJours({
         <caption>{libelle}</caption>
         <thead>
           <tr>
-            <th scope="col">Jour</th>
-            <th scope="col">Valeur</th>
+            <th scope="col">{t("jour")}</th>
+            <th scope="col">{t("valeur")}</th>
           </tr>
         </thead>
         <tbody>
           {jours.map((j) => (
             <tr key={j.date}>
-              <td>{JOUR_LONG.format(enDate(j.date))}</td>
+              <td>{f.date(enDate(j.date), JOUR_LONG)}</td>
               <td>{formater(j.valeur)}</td>
             </tr>
           ))}

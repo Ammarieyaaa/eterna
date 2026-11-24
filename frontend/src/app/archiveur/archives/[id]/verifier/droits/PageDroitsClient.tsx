@@ -2,6 +2,7 @@
 
 import { Check, Lock, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -20,18 +21,10 @@ type Personne = { id?: string; description: string; statut: StatutAccord };
 type Moi = { nom: string; organisation: string | null };
 type Archive = { droits_detenus?: boolean; education_gratuite?: boolean };
 
-const STATUTS: Array<{ valeur: StatutAccord; libelle: string }> = [
-  { valeur: "accord", libelle: "Accord signé" },
-  { valeur: "manquant", libelle: "Accord manquant" },
-  { valeur: "refuse", libelle: "Refus" },
-];
+const STATUTS: readonly StatutAccord[] = ["accord", "manquant", "refuse"];
 
-/** Règles 3 et 4 : ce qu'Eterna n'autorise jamais, quel que soit l'accord. */
-export const TOUJOURS_INTERDIT = [
-  "Cloner ou imiter la voix des personnes",
-  "Doubler dans une autre langue",
-  "Entraîner une IA avec ces images",
-];
+/** Règles 3 et 4 : ce qu'Eterna n'autorise jamais, quel que soit l'accord (clés des traductions). */
+export const TOUJOURS_INTERDIT = ["voix", "doublage", "entrainement"] as const;
 
 /** Une séquence reste bloquée tant qu'une personne filmée n'a pas donné son accord (même règle que l'API). */
 export function bloquee(personnes: Personne[]): boolean {
@@ -40,6 +33,7 @@ export function bloquee(personnes: Personne[]): boolean {
 
 /** C8 · Détenteur des droits, personnes filmées et leur accord par séquence, ce qui reste toujours interdit. */
 export function PageDroitsClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("verifier_droits");
   const router = useRouter();
   const { etat, recharger } = useVerification(archiveId);
   const [moi, setMoi] = useState<Moi | null>(null);
@@ -70,9 +64,9 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
   const droitsDetenus = (archive as Archive).droits_detenus !== false;
   const educationGratuite = (archive as Archive).education_gratuite !== false;
   const usagesAutorises = [
-    "Documentaire",
-    ...(educationGratuite ? ["Éducation et recherche, gratuit"] : []),
-    "Réseaux sociaux",
+    t("usages.documentaire"),
+    ...(educationGratuite ? [t("usages.education")] : []),
+    t("usages.reseaux"),
   ];
   const nbBloquees = sequences.filter((s) => bloquee(personnes[s.id] ?? [])).length;
   const descriptionsVides = Object.values(personnes).some((l) => l.some((p) => !p.description.trim()));
@@ -101,24 +95,23 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
       router.push(urlEtape(archiveId, etapeSuivante(verification.etapes, "droits")));
     } catch (e) {
       setOccupe(false);
-      setErreur(e instanceof Error ? e.message : "L'enregistrement a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec"));
     }
   }
 
   return (
     <CadreEtape
       etape="droits"
-      titre="Confirmez les droits et les accords"
-      intro="Ces informations valent pour toute l'archive. Une séquence sans accord reste bloquée."
+      titre={t("titre")}
+      intro={t("intro")}
       donnees={etat.donnees}
       pied={
         <>
           <span className="text-petit text-secondaire">
-            {sequences.length - nbBloquees} séquence{sequences.length - nbBloquees > 1 ? "s" : ""} publiable
-            {sequences.length - nbBloquees > 1 ? "s" : ""}, {nbBloquees} bloquée{nbBloquees > 1 ? "s" : ""}
+            {t("bilan", { publiables: sequences.length - nbBloquees, bloquees: nbBloquees })}
           </span>
           <Bouton onClick={valider} disabled={occupe || !droitsDetenus || descriptionsVides || sequences.length === 0}>
-            {occupe ? "Enregistrement…" : "Valider et continuer"}
+            {occupe ? t("enregistrement") : t("valider_continuer")}
           </Bouton>
         </>
       }
@@ -126,33 +119,33 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
       <div className="flex flex-col gap-5">
         <section aria-labelledby="titre-detenteur" className="rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-detenteur" className="text-h3 font-semibold">
-            Détenteur des droits
+            {t("detenteur_titre")}
           </h2>
           <dl className="mt-3">
             <div className="flex justify-between gap-4 py-2">
-              <dt className="text-corps text-secondaire">Détenteur</dt>
+              <dt className="text-corps text-secondaire">{t("detenteur")}</dt>
               <dd className="text-corps text-encre">{moi?.organisation ?? moi?.nom ?? "…"}</dd>
             </div>
             {moi?.organisation && (
               <div className="flex justify-between gap-4 py-2">
-                <dt className="text-corps text-secondaire">Représenté par</dt>
+                <dt className="text-corps text-secondaire">{t("represente_par")}</dt>
                 <dd className="text-corps text-encre">{moi.nom}</dd>
               </div>
             )}
           </dl>
           {!droitsDetenus && (
             <p role="alert" className="mt-3 text-petit text-erreur">
-              Au dépôt, vous n&apos;avez pas confirmé détenir les droits de cette archive : elle ne peut pas être publiée.
+              {t("droits_non_confirmes")}
             </p>
           )}
         </section>
 
         <section aria-labelledby="titre-personnes" className="rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-personnes" className="text-h3 font-semibold">
-            Personnes filmées
+            {t("personnes_titre")}
           </h2>
           {sequences.length === 0 ? (
-            <EtatEcran etat="vide" message="Aucune séquence pour l'instant." className="mt-4" />
+            <EtatEcran etat="vide" message={t("vide")} className="mt-4" />
           ) : (
             <div className="mt-4 flex flex-col divide-y divide-bordure">
               {sequences.map((s) => {
@@ -161,9 +154,9 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
                   <div key={s.id} className="py-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="text-corps font-medium">
-                        Séquence {s.numero}
-                        <span className="ml-2 font-narrow text-meta text-secondaire">
-                          {minutesSecondes(s.debut_s ?? 0)} à {minutesSecondes(s.fin_s ?? 0)}
+                        {t("sequence", { numero: s.numero })}
+                        <span className="ms-2 font-narrow text-meta text-secondaire">
+                          {t("plage", { debut: minutesSecondes(s.debut_s ?? 0), fin: minutesSecondes(s.fin_s ?? 0) })}
                         </span>
                       </h3>
                       <button
@@ -176,24 +169,26 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
                           }))
                         }
                       >
-                        Ajouter une personne<span className="sr-only"> à la séquence {s.numero}</span>
+                        {t("ajouter_personne")}
+                        <span className="sr-only">{t("ajouter_personne_sr", { numero: s.numero })}</span>
                       </button>
                     </div>
                     {liste.length === 0 && (
-                      <p className="mt-2 text-petit text-secondaire">Personne d&apos;identifiable dans cette séquence.</p>
+                      <p className="mt-2 text-petit text-secondaire">{t("personne_identifiable")}</p>
                     )}
                     {liste.map((p, i) => (
                       <div key={p.id ?? `nouvelle-${i}`} className="mt-3 grid items-center gap-3 sm:grid-cols-[1fr_200px_auto]">
                         <input
-                          aria-label={`Personne ${i + 1} de la séquence ${s.numero}`}
-                          placeholder="Par exemple : vendeuse d'épices"
+                          aria-label={t("personne_aria", { rang: i + 1, numero: s.numero })}
+                          placeholder={t("personne_exemple")}
+                          dir="auto"
                           value={p.description}
                           maxLength={500}
                           onChange={(e) => changer(s.id, i, { description: e.target.value })}
                           className="h-10 rounded-lg border border-bordure-forte px-3 text-corps"
                         />
                         <select
-                          aria-label={`Accord de la personne ${i + 1}, séquence ${s.numero}`}
+                          aria-label={t("accord_aria", { rang: i + 1, numero: s.numero })}
                           value={p.statut}
                           onChange={(e) => changer(s.id, i, { statut: e.target.value as StatutAccord })}
                           className={cx(
@@ -202,8 +197,8 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
                           )}
                         >
                           {STATUTS.map((st) => (
-                            <option key={st.valeur} value={st.valeur}>
-                              {st.libelle}
+                            <option key={st} value={st}>
+                              {t(`statuts.${st}`)}
                             </option>
                           ))}
                         </select>
@@ -212,14 +207,15 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
                           className="text-petit text-secondaire underline hover:text-encre"
                           onClick={() => setPersonnes((x) => ({ ...x, [s.id]: (x[s.id] ?? []).filter((_, j) => j !== i) }))}
                         >
-                          Retirer<span className="sr-only"> la personne {i + 1}</span>
+                          {t("retirer")}
+                          <span className="sr-only">{t("retirer_sr", { rang: i + 1 })}</span>
                         </button>
                       </div>
                     ))}
                     {bloquee(liste) && (
                       <p className="mt-3 flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-petit text-encre">
                         <Lock aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-                        La séquence {s.numero} restera bloquée tant qu&apos;un accord manque.
+                        {t("restera_bloquee", { numero: s.numero })}
                       </p>
                     )}
                   </div>
@@ -232,7 +228,7 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
         <div className="grid gap-5 lg:grid-cols-2">
           <section aria-labelledby="titre-usages" className="rounded-xl border border-bordure bg-surface p-6">
             <h2 id="titre-usages" className="text-h3 font-semibold">
-              Usages autorisés
+              {t("usages_titre")}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {usagesAutorises.map((u) => (
@@ -243,19 +239,19 @@ export function PageDroitsClient({ archiveId }: { archiveId: string }) {
               ))}
             </ul>
             <p className="mt-3 text-petit text-secondaire">
-              Documentaire et réseaux sociaux : seulement pour les séquences auxquelles vous donnez un prix (étape suivante).
-              {!educationGratuite && " Vous avez refusé la licence éducation gratuite au dépôt."}
+              {t("usages_aide")}
+              {!educationGratuite && ` ${t("education_refusee")}`}
             </p>
           </section>
           <section aria-labelledby="titre-interdit" className="rounded-xl bg-surface p-6">
             <h2 id="titre-interdit" className="text-h3 font-semibold">
-              Toujours interdit
+              {t("interdit_titre")}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
-              {TOUJOURS_INTERDIT.map((t) => (
-                <li key={t} className="flex items-center gap-2 text-corps">
+              {TOUJOURS_INTERDIT.map((cle) => (
+                <li key={cle} className="flex items-center gap-2 text-corps">
                   <X aria-hidden="true" className="size-4 text-erreur" strokeWidth={2} />
-                  {t}
+                  {t(`interdit.${cle}`)}
                 </li>
               ))}
             </ul>

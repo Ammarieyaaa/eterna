@@ -48,7 +48,7 @@ describe("B11 · demande de retrait", () => {
 
     expect(await screen.findByRole("heading", { name: "Demande envoyée" })).toBeInTheDocument();
     expect(screen.getByText("Séquence bloquée dès maintenant")).toBeInTheDocument();
-    expect(screen.getByText(/aucun e-mail n'est envoyé/)).toBeInTheDocument();
+    expect(screen.getByText(/Aucun e-mail automatique n'est envoyé/)).toBeInTheDocument();
     const corps = envois[0]!;
     expect(corps.get("qui")).toBe("proche");
     expect(corps.get("certifie")).toBe("true");

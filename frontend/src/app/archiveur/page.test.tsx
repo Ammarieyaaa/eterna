@@ -1,9 +1,10 @@
 /** C1 · Tableau de bord : indicateurs de l'API, archives en préparation, séquences à vérifier, états. */
 
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { heures, TableauDeBordClient } from "./TableauDeBordClient";
+import { useFormats } from "@/lib/formats";
+import { TableauDeBordClient } from "./TableauDeBordClient";
 
 const RESUME = {
   secondes_archives: 151200,
@@ -12,7 +13,7 @@ const RESUME = {
   sequences_publiees_semaine: 12,
   sequences_a_verifier: 2,
   revenus_mois_millimes: 1260000,
-  part_archiveur_pourcent: 70,
+  part_archiveur_pourcent: 80,
 };
 
 const ARCHIVES = [
@@ -126,8 +127,8 @@ describe("C1 · tableau de bord", () => {
     expect(screen.getByText("+6 h cette semaine")).toBeInTheDocument();
     expect(screen.getByText("318")).toBeInTheDocument();
     expect(screen.getByText("dont 12 cette semaine")).toBeInTheDocument();
-    expect(screen.getByText("1260 DT")).toBeInTheDocument();
-    expect(screen.getByText("70 % de chaque licence")).toBeInTheDocument();
+    expect(screen.getByText("1 260 DT")).toBeInTheDocument();
+    expect(screen.getByText("80 % de chaque licence")).toBeInTheDocument();
   });
 
   it("archives en préparation avec leur avancement, séquences prêtes à vérifier", async () => {
@@ -187,11 +188,11 @@ describe("C1 · tableau de bord", () => {
     ]);
     render(<TableauDeBordClient />);
     expect(
-      await screen.findByRole("img", { name: "1 étapes validées sur 2" }),
+      await screen.findByRole("img", { name: "1 étape validée sur 2" }),
     ).toBeInTheDocument();
     const fil = screen.getByRole("list", { name: "Étapes de la vérification" });
     expect(fil).toHaveTextContent("Séquences : validée");
-    expect(fil).toHaveTextContent("Titres : prochaine étape");
+    expect(fil).toHaveTextContent("Titres et descriptions : prochaine étape");
     expect(fil).not.toHaveTextContent("Sous-titres"); // étape non demandée au dépôt
     expect(
       screen.getByRole("link", {
@@ -200,14 +201,14 @@ describe("C1 · tableau de bord", () => {
     ).toHaveAttribute("href", "/archiveur/archives/a2/verifier/titres");
   });
 
-  it("revenus : partage 70 / 30 du mois et courbe des 30 derniers jours", async () => {
+  it("revenus : partage 80 / 20 du mois et courbe des 30 derniers jours", async () => {
     const aujourdhui = new Date().toISOString();
     fausseApi(ARCHIVES, { progression: 64 }, [], {
       ce_mois_ci_millimes: 63000,
       licences_vendues_mois: 1,
       prochain_virement_date: aujourdhui,
       prochain_virement_texte: "1er décembre",
-      part_archiveur_pourcent: 70,
+      part_archiveur_pourcent: 80,
       lignes: [
         {
           id: "l1",
@@ -225,7 +226,7 @@ describe("C1 · tableau de bord", () => {
     render(<TableauDeBordClient />);
     expect(
       await screen.findByRole("img", {
-        name: /Partage des 90 DT de licences du mois : 70 % pour vous/,
+        name: /Partage des 90 DT de licences du mois : 80 % pour vous/,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Prochain virement le")).toBeInTheDocument();
@@ -261,6 +262,7 @@ describe("C1 · tableau de bord", () => {
   });
 
   it("heures lisibles", () => {
+    const { heures } = renderHook(() => useFormats()).result.current;
     expect(heures(1800)).toBe("30 min");
     expect(heures(3600)).toBe("1 h");
     expect(heures(5400)).toBe("1,5 h");

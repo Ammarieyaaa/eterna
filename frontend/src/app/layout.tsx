@@ -12,17 +12,26 @@ import "@fontsource/archivo-narrow/latin-500.css";
 import "@fontsource/newsreader/latin-400.css";
 // Mot « eterna » du logo uniquement (Montserrat SemiBold dans la maquette)
 import "@fontsource/montserrat/latin-600.css";
+// Écriture arabe (interface en arabe, transcriptions en arabe et en derja) : chargée
+// seulement quand une page contient de l'arabe (plage Unicode de la police).
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "../styles/tokens.css";
 import { SCRIPT_THEME } from "@/lib/theme";
 import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { lireLocale } from "@/lib/locale.server";
 import { chargerMessages } from "@/lib/messagesI18n";
 import { estRTL } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: { default: "Eterna", template: "%s · Eterna" },
-  description: "Retrouvez la scène exacte dans les archives filmées de la francophonie.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: "Eterna", template: "%s · Eterna" },
+    description: t("description_site"),
+  };
+}
 
 /** Barre du navigateur (mobile) : le gris pierre du mode clair, mode par défaut. */
 export const viewport: Viewport = {
@@ -34,6 +43,7 @@ export default async function RacineLayout({ children }: { children: React.React
   const locale = await lireLocale();
   const messages = await chargerMessages(locale);
   const dir = estRTL(locale) ? "rtl" : "ltr";
+  const t = await getTranslations("meta");
 
   return (
     // suppressHydrationWarning : SCRIPT_THEME peut poser data-theme avant React (mode sombre retenu).
@@ -45,9 +55,9 @@ export default async function RacineLayout({ children }: { children: React.React
         {/* Premier élément au clavier : aller droit au contenu, sans parcourir l'en-tête. */}
         <a
           href="#contenu"
-          className="sr-only z-50 rounded-lg bg-encre px-4 py-3 text-corps font-medium text-inverse focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-lg bg-encre px-4 py-3 text-corps font-medium text-inverse focus:not-sr-only focus:fixed focus:top-3 focus:start-3"
         >
-          Aller au contenu
+          {t("aller_au_contenu")}
         </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
