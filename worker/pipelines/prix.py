@@ -52,7 +52,7 @@ FACTEUR_CONCURRENCE_NULLE = 1.0
 FACTEUR_CONCURRENCE_FAIBLE = 0.9
 FACTEUR_CONCURRENCE_FORTE = 0.8
 
-# Prix réseaux sociaux = 45 % du prix documentaire (la part 70/30 se calcule ensuite)
+# Prix réseaux sociaux = 45 % du prix documentaire (la part 80/20 se calcule ensuite)
 FACTEUR_RESEAUX = 0.45  # 45 % du prix documentaire
 
 # Fourchette ± 20 %

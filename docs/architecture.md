@@ -12,12 +12,40 @@ Voir le schéma et les deux parcours dans le [README](../README.md#architecture)
 | PostgreSQL + pgvector | Données et recherche vectorielle. |
 | MinIO | Originaux (écriture unique) et couches dérivées. |
 | Redis | File de tâches. |
+| Modèle de langue (`llm`, llama.cpp) | Qwen2.5-1.5B, en local : propose titres et descriptions. Joignable par le worker seul (réseau `modele`). |
+| Caddy (`docker-compose.prod.yml`) | En ligne seulement : HTTPS automatique, seul service exposé (ports 80 et 443). |
+
+Réseaux Docker : `facade` relie l'interface à l'API ; `donnees` relie la base, Redis,
+MinIO, l'API et le worker ; `modele` relie le worker au modèle de langue, qui ne voit rien
+d'autre. L'interface n'atteint donc ni la base ni les fichiers. Les ports publiés sont liés
+à `127.0.0.1` ; le worker et le modèle de langue n'en publient aucun.
+
+## Préparation d'une archive
+
+Le worker (`worker/taches.py`) enchaîne les étapes de `app.services.preparation.ETAPES`.
+Quatre tournent toujours ; les autres sont choisies par l'archiveur au dépôt (règle 8).
+
+| Étape | Toujours ? | Code | Ce qu'elle produit |
+|---|---|---|---|
+| Copie de sécurité vérifiée | oui | `taches.etape_verification` | Empreinte SHA-256 de l'original recontrôlée |
+| Extraction du son | oui | `taches.etape_audio` | Piste audio pour la transcription (FFmpeg) |
+| Restauration | au choix | `pipelines/restauration.py` | Copie restaurée à part (débruitage, couleurs, volume) ; l'original ne change pas |
+| Transcription | oui | `pipelines/transcription.py`, `transcription_linto.py` | Segments horodatés, « non relus » (Whisper ; LinTO pour la derja) |
+| Découpage | au choix | `pipelines/decoupage.py` | Séquences aux plans, aux pauses et aux changements de sujet |
+| Sous-titres | au choix | `pipelines/sous_titres.py` | Traductions M2M-100, via le français pour la derja |
+| Titres | au choix | `pipelines/fiches.py` | Titres et descriptions proposés par le modèle local |
+| Prix | au choix | `pipelines/prix.py` | Prix proposés par une formule transparente |
+| Indexation | oui | `pipelines/embeddings.py` | Vecteurs `multilingual-e5-base` pour la recherche |
+
+La fiche culturelle (`worker/fiche_culturelle.py`, `pipelines/fiche_culturelle.py`) ne fait
+pas partie de la préparation : elle est calculée à la demande d'un créateur, à partir du
+glossaire local `pipelines/glossaire_culturel.json`, sans modèle de langue.
 
 ## Modèle de données
 
 Les modèles SQLAlchemy sont dans `backend/app/models/` (un fichier par domaine) et sont
 partagés par l'API et le worker. Le schéma est créé par Alembic
-(`backend/alembic/versions/0001_initial.py`).
+(`backend/alembic/versions/`, de `0001_initial.py` à `0014_validation_fiche_culturelle.py`).
 
 Conventions : identifiants UUID (`gen_random_uuid()`), dates `timestamptz` en UTC,
 montants en **millimes** (`bigint`, 90 DT = `90000`, jamais de réel pour l'argent),
@@ -25,10 +53,12 @@ valeurs de statut contrôlées par des contraintes `CHECK`.
 
 | Fichier | Tables |
 |---|---|
-| `comptes.py` | `utilisateur` (rôle `createur`, `archiveur`, `admin`), `session` (empreinte du jeton) |
+| `comptes.py` | `utilisateur` (rôle `createur`, `archiveur`, `admin`), `session` (empreinte du jeton), `jeton_reinitialisation` (mot de passe oublié) |
 | `archives.py` | `archive` (original, empreinte SHA-256, statut, options IA, droits), `tache_preparation` |
 | `sequences.py` | `sequence` (bornes, fiche, validations, prix), `segment` (transcription + `vector(768)`), `sous_titre`, `accord_personne` |
-| `licences.py` | `licence` (`ETR-AAAA-NNNNN`, parts archiveur / Eterna), `paiement`, `demande_education`, `favori`, `facture` |
+| `licences.py` | `licence` (`ETR-AAAA-NNNNN`, parts archiveur / Eterna), `paiement`, `demande_education`, `favori`, `facture`, `virement` (versements aux archiveurs) |
+| `fiches_culturelles.py` | `fiche_culturelle` (repères sourcés, validation de l'archiveur) |
+| `contact.py` | `message_contact` |
 | `signalements.py` | `demande_retrait`, `signalement` |
 | `signatures.py` | `attestation` (signature de l'archiveur, règle 9) |
 | `journal.py` | `journal` (immuable, chaîne d'empreintes) |
