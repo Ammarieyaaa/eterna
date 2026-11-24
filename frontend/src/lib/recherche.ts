@@ -117,36 +117,3 @@ export function decouperPhrase(
   }
   return morceaux;
 }
-
-/*
- * Espace de l'équipe (admin) : il reste en français pour l'instant (sa traduction est
- * prête à part, à reprendre). Ces deux aides ne servent qu'à lui ; le reste du site passe
- * par `useFormats()` (lib/formats.ts).
- */
-const NOMS_LANGUES_FR: Record<string, string> = {
-  derja: "derja",
-  aeb: "derja",
-  fr: "français",
-  ar: "arabe",
-  wo: "wolof",
-  ht: "créole haïtien",
-  ber: "amazigh",
-  kab: "kabyle",
-  ln: "lingala",
-  apc: "arabe libanais",
-  en: "anglais",
-  es: "espagnol",
-};
-
-/** Code de langue → nom en français (espace de l'équipe). */
-export function nomLangue(code: string | null | undefined): string | null {
-  if (!code) return null;
-  return NOMS_LANGUES_FR[code.toLowerCase()] ?? code;
-}
-
-/** 40000 millimes → « 40 DT » ; 42500 → « 42,500 DT » (espace de l'équipe). */
-export function formaterPrix(millimes: number): string {
-  const dinars = millimes / 1000;
-  const texte = Number.isInteger(dinars) ? String(dinars) : dinars.toFixed(3).replace(".", ",");
-  return `${texte} DT`;
-}

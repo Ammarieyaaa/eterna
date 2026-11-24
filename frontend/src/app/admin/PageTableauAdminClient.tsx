@@ -2,6 +2,7 @@
 
 import { Coins, FileCheck, Flag, Mail, User } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/Badge";
 import {
@@ -11,18 +12,9 @@ import {
 } from "@/components/Graphiques";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
-import {
-  dateHeure,
-  libelleAction,
-  premierDuMoisSuivant,
-  SUJETS_CONTACT,
-  type MessageContact,
-  type Resume,
-  type Statistiques,
-  type Tableau,
-} from "@/lib/admin";
+import { useTextesAdmin, type MessageContact, type Resume, type Statistiques, type Tableau } from "@/lib/admin";
 import { api } from "@/lib/api";
-import { formaterPrix, nomLangue } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
 
 type Donnees = {
   resume: Resume;
@@ -41,6 +33,8 @@ const ICONE = {
 
 /** D1 · Chiffres du mois, ce qui attend une décision, messages reçus, dernières activités. */
 export function PageTableauAdminClient() {
+  const t = useTranslations("admin_tableau");
+  const f = useFormats();
   const [donnees, setDonnees] = useState<Donnees | null>(null);
   const [erreur, setErreur] = useState(false);
 
@@ -66,18 +60,13 @@ export function PageTableauAdminClient() {
     charger();
   }
 
-  const aujourdhui = new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date());
+  const aujourdhui = f.date(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6">
       <div>
         <h1 className="text-h1 font-semibold">
-          Bonjour{donnees?.nom ? `, ${donnees.nom}` : ""}
+          {donnees?.nom ? t("bonjour_nom", { nom: donnees.nom }) : t("bonjour")}
         </h1>
         <p className="mt-1 text-corps text-secondaire first-letter:uppercase">
           {aujourdhui}
@@ -86,14 +75,14 @@ export function PageTableauAdminClient() {
       {erreur && (
         <EtatEcran
           etat="erreur"
-          message="Le tableau de bord n'a pas pu être chargé."
+          message={t("erreur")}
           reessayer={charger}
         />
       )}
       {!erreur && !donnees && (
         <div
           role="status"
-          aria-label="Chargement du tableau de bord"
+          aria-label={t("chargement")}
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           {[0, 1, 2, 3].map((i) => (
@@ -107,47 +96,56 @@ export function PageTableauAdminClient() {
 }
 
 function Contenu({
-  donnees: { resume: r, tableau: t, messages, stats },
+  donnees: { resume: r, tableau: tab, messages, stats },
   marquerTraite,
 }: {
   donnees: Donnees;
   marquerTraite: (id: string) => Promise<void>;
 }) {
+  const t = useTranslations("admin_tableau");
+  const tj = useTranslations("admin_journal");
+  const f = useFormats();
+  const ta = useTextesAdmin();
+  const acteur = (valeur: string) =>
+    valeur === "ia" || valeur === "public" || valeur === "systeme" ? tj(`acteurs.${valeur}`) : valeur;
   const attente = r.en_attente;
   const retraits = attente.retraits + attente.signalements;
   const nouveaux = messages.filter((m) => m.statut === "nouveau");
   const aTraiter = [
     retraits > 0 && {
       icone: <Flag {...ICONE} />,
-      titre: "Signalements et demandes de retrait",
+      titre: t("a_traiter.signalements"),
       detail:
         attente.retraits > 0
-          ? `${attente.retraits} demande${attente.retraits > 1 ? "s" : ""} de retrait : la séquence est déjà bloquée`
-          : `${attente.signalements} signalement${attente.signalements > 1 ? "s" : ""} à décider`,
+          ? t("a_traiter.retraits_detail", { n: attente.retraits })
+          : t("a_traiter.signalements_detail", { n: attente.signalements }),
       href: "/admin/signalements",
-      action: "Traiter",
+      action: t("a_traiter.traiter"),
       urgent: attente.retraits > 0,
     },
     attente.education > 0 && {
       icone: <FileCheck {...ICONE} />,
-      titre: "Demandes de licence éducation",
-      detail: `${attente.education} justificatif${attente.education > 1 ? "s" : ""} à vérifier`,
+      titre: t("a_traiter.education"),
+      detail: t("a_traiter.education_detail", { n: attente.education }),
       href: "/admin/education",
-      action: "Examiner",
+      action: t("a_traiter.examiner"),
     },
     (attente.archiveurs ?? 0) > 0 && {
       icone: <User {...ICONE} />,
-      titre: "Nouveaux archiveurs",
-      detail: `${attente.archiveurs} compte${(attente.archiveurs ?? 0) > 1 ? "s" : ""} à vérifier avant leur première publication`,
+      titre: t("a_traiter.archiveurs"),
+      detail: t("a_traiter.archiveurs_detail", { n: attente.archiveurs ?? 0 }),
       href: "/admin/archiveurs",
-      action: "Vérifier",
+      action: t("a_traiter.verifier"),
     },
-    t.virements_a_verser.archiveurs > 0 && {
+    tab.virements_a_verser.archiveurs > 0 && {
       icone: <Coins {...ICONE} />,
-      titre: `Virements du ${premierDuMoisSuivant(t.periode)}`,
-      detail: `${t.virements_a_verser.archiveurs} archiveur${t.virements_a_verser.archiveurs > 1 ? "s" : ""}, ${formaterPrix(t.virements_a_verser.montant_millimes)} à verser`,
+      titre: t("a_traiter.virements", { date: ta.premierDuMoisSuivant(tab.periode) }),
+      detail: t("a_traiter.virements_detail", {
+        n: tab.virements_a_verser.archiveurs,
+        montant: f.prix(tab.virements_a_verser.montant_millimes),
+      }),
       href: "/admin/finances",
-      action: "Préparer",
+      action: t("a_traiter.preparer"),
     },
   ].filter(Boolean) as Array<{
     icone: React.ReactNode;
@@ -162,24 +160,24 @@ function Contenu({
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicateur
-          libelle="Licences ce mois"
-          valeur={String(r.licences_du_mois + t.licences_gratuites_mois)}
-          detail={`dont ${t.licences_gratuites_mois} gratuite${t.licences_gratuites_mois > 1 ? "s" : ""} pour l'éducation`}
+          libelle={t("indicateurs.licences")}
+          valeur={f.nombre(r.licences_du_mois + tab.licences_gratuites_mois)}
+          detail={t("indicateurs.licences_detail", { n: tab.licences_gratuites_mois })}
         />
         <Indicateur
-          libelle="Part Eterna ce mois"
-          valeur={formaterPrix(r.part_eterna_du_mois_millimes)}
-          detail="20 % des licences payantes"
+          libelle={t("indicateurs.part_eterna")}
+          valeur={f.prix(r.part_eterna_du_mois_millimes)}
+          detail={t("indicateurs.part_eterna_detail")}
         />
         <Indicateur
-          libelle="Archiveurs actifs"
-          valeur={String(t.archiveurs_actifs)}
-          detail={`${t.nouveaux_archiveurs_mois} nouveau${t.nouveaux_archiveurs_mois > 1 ? "x" : ""} ce mois`}
+          libelle={t("indicateurs.archiveurs")}
+          valeur={f.nombre(tab.archiveurs_actifs)}
+          detail={t("indicateurs.archiveurs_detail", { n: tab.nouveaux_archiveurs_mois })}
         />
         <Indicateur
-          libelle="Séquences publiées"
-          valeur={String(t.sequences_publiees)}
-          detail="visibles dans la recherche"
+          libelle={t("indicateurs.sequences")}
+          valeur={f.nombre(tab.sequences_publiees)}
+          detail={t("indicateurs.sequences_detail")}
         />
       </div>
 
@@ -190,12 +188,10 @@ function Contenu({
         className="rounded-xl border border-bordure bg-surface p-6"
       >
         <h2 id="titre-a-traiter" className="text-h3 font-semibold">
-          À traiter
+          {t("a_traiter.titre")}
         </h2>
         {aTraiter.length === 0 ? (
-          <p className="mt-3 text-corps text-secondaire">
-            Rien n&apos;attend de décision. Tout est à jour.
-          </p>
+          <p className="mt-3 text-corps text-secondaire">{t("a_traiter.vide")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-bordure border-t border-bordure">
             {aTraiter.map((l) => (
@@ -208,7 +204,7 @@ function Contenu({
                   <p className="text-corps font-medium">{l.titre}</p>
                   <p className="text-petit text-secondaire">{l.detail}</p>
                 </div>
-                {l.urgent && <Badge etat="bloque">Urgent</Badge>}
+                {l.urgent && <Badge etat="bloque">{t("urgent")}</Badge>}
                 <LienBouton
                   href={l.href}
                   variante={l.urgent ? "primaire" : "secondaire"}
@@ -231,15 +227,11 @@ function Contenu({
           className="flex items-center gap-2 text-h3 font-semibold"
         >
           <Mail aria-hidden="true" className="size-5" strokeWidth={1.5} />{" "}
-          Messages « Nous écrire »
-          {nouveaux.length > 0 && (
-            <Badge etat="non-relu">
-              {nouveaux.length} nouveau{nouveaux.length > 1 ? "x" : ""}
-            </Badge>
-          )}
+          {t("messages.titre")}
+          {nouveaux.length > 0 && <Badge etat="non-relu">{t("messages.nouveaux", { n: nouveaux.length })}</Badge>}
         </h2>
         {messages.length === 0 ? (
-          <p className="mt-3 text-corps text-secondaire">Aucun message reçu.</p>
+          <p className="mt-3 text-corps text-secondaire">{t("messages.vide")}</p>
         ) : (
           <ul className="mt-3 divide-y divide-bordure border-t border-bordure">
             {messages.slice(0, 5).map((m) => (
@@ -248,14 +240,14 @@ function Contenu({
                   <p className="text-corps font-medium">
                     {m.nom}{" "}
                     <span className="font-normal text-secondaire">
-                      · {SUJETS_CONTACT[m.sujet] ?? m.sujet}
+                      · {ta.sujet(m.sujet)}
                     </span>
                   </p>
                   <span className="font-narrow text-meta text-secondaire">
-                    {dateHeure(m.cree_le)}
+                    {ta.dateHeure(m.cree_le)}
                   </span>
                 </div>
-                <p className="whitespace-pre-line text-corps text-encre">
+                <p dir="auto" className="whitespace-pre-line text-corps text-encre">
                   {m.message}
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
@@ -263,7 +255,10 @@ function Contenu({
                     href={`mailto:${m.email}`}
                     className="text-petit text-encre underline"
                   >
-                    Répondre à {m.email}
+                    {t.rich("messages.repondre", {
+                      email: m.email,
+                      adresse: (texte) => <span dir="ltr">{texte}</span>,
+                    })}
                   </a>
                   {m.statut === "nouveau" ? (
                     <Bouton
@@ -271,10 +266,10 @@ function Contenu({
                       taille="petit"
                       onClick={() => marquerTraite(m.id)}
                     >
-                      Marquer comme traité
+                      {t("messages.marquer_traite")}
                     </Bouton>
                   ) : (
-                    <Badge etat="valide">Traité</Badge>
+                    <Badge etat="valide">{t("messages.traite")}</Badge>
                   )}
                 </div>
               </li>
@@ -289,24 +284,23 @@ function Contenu({
       >
         <div className="flex items-center justify-between">
           <h2 id="titre-activite" className="text-h3 font-semibold">
-            Dernières activités
+            {t("activite.titre")}
           </h2>
           <Link
             href="/admin/journal"
             className="text-petit text-encre underline"
           >
-            Voir tout le journal
+            {t("activite.tout")}
           </Link>
         </div>
         <ul className="mt-3 divide-y divide-bordure border-t border-bordure">
-          {t.activite.map((a, i) => (
+          {tab.activite.map((a, i) => (
             <li key={i} className="grid gap-1 py-3 sm:grid-cols-[120px_1fr]">
               <span className="font-narrow text-meta text-secondaire">
-                {dateHeure(a.horodatage)}
+                {ta.dateHeure(a.horodatage)}
               </span>
               <span className="text-corps">
-                {libelleAction(a.action)}{" "}
-                <span className="text-secondaire">· {a.acteur}</span>
+                {ta.action(a.action)} <span className="text-secondaire">· {acteur(a.acteur)}</span>
               </span>
             </li>
           ))}
@@ -316,11 +310,7 @@ function Contenu({
   );
 }
 
-const USAGES = [
-  ["documentaire", "Documentaire"],
-  ["reseaux", "Réseaux sociaux"],
-  ["education", "Éducation (gratuite)"],
-] as const;
+const USAGES = ["documentaire", "reseaux", "education"] as const;
 
 /** Les licences des 30 derniers jours, le partage du mois, les usages et le catalogue. */
 function Graphiques({
@@ -330,10 +320,11 @@ function Graphiques({
   stats: Statistiques;
   resume: Resume;
 }) {
+  const t = useTranslations("admin_tableau.graphiques");
+  const f = useFormats();
   const licences = s.jours.reduce((n, j) => n + j.licences, 0);
   const montant = s.jours.reduce((n, j) => n + j.montant_millimes, 0);
   const archiveurs = r.ventes_du_mois_millimes - r.part_eterna_du_mois_millimes;
-  const heures = Math.round((s.secondes_archives / 3600) * 10) / 10;
   return (
     <>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
@@ -343,22 +334,21 @@ function Graphiques({
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="titre-licences-30" className="text-h3 font-semibold">
-              Licences des 30 derniers jours
+              {t("trente_jours")}
             </h2>
             <p className="text-petit text-secondaire">
-              <span className="font-medium text-encre">{licences}</span> licence
-              {licences > 1 ? "s" : ""},{" "}
-              <span className="font-medium text-encre">
-                {formaterPrix(montant)}
-              </span>{" "}
-              encaissés
+              {t.rich("encaisses", {
+                n: licences,
+                montant: f.prix(montant),
+                fort: (texte) => <span className="font-medium text-encre">{texte}</span>,
+              })}
             </p>
           </div>
           <HistogrammeJours
             className="mt-6"
             jours={s.jours.map((j) => ({ date: j.date, valeur: j.licences }))}
-            libelle="Licences actives créées par jour, sur les 30 derniers jours"
-            formater={(v) => `${v} licence${v > 1 ? "s" : ""}`}
+            libelle={t("histogramme")}
+            formater={(v) => t("licences", { n: v })}
           />
         </section>
         <section
@@ -366,13 +356,13 @@ function Graphiques({
           className="rounded-xl border border-bordure bg-surface p-6"
         >
           <h2 id="titre-usages" className="text-h3 font-semibold">
-            Usages des licences
+            {t("usages")}
           </h2>
           <div className="mt-5">
             <BarresListe
-              libelle="Licences actives par usage"
-              lignes={USAGES.map(([cle, libelle]) => ({
-                libelle,
+              libelle={t("usages_aria")}
+              lignes={USAGES.map((cle) => ({
+                libelle: t(`usages_libelles.${cle}`),
                 valeur: s.usages[cle] ?? 0,
               }))}
             />
@@ -380,22 +370,21 @@ function Graphiques({
           {r.ventes_du_mois_millimes > 0 && (
             <div className="mt-6 border-t border-bordure pt-5">
               <p className="mb-3 text-petit font-medium text-encre">
-                Partage des {formaterPrix(r.ventes_du_mois_millimes)} vendus ce
-                mois
+                {t("partage_titre", { montant: f.prix(r.ventes_du_mois_millimes) })}
               </p>
               <BarrePartage
-                libelle={`Partage des ventes du mois : ${formaterPrix(archiveurs)} pour les archiveurs, ${formaterPrix(r.part_eterna_du_mois_millimes)} pour Eterna`}
+                libelle={t("partage_aria", { archiveurs: f.prix(archiveurs), eterna: f.prix(r.part_eterna_du_mois_millimes) })}
                 parts={[
                   {
-                    libelle: "80 % archiveurs",
+                    libelle: t("part_archiveurs"),
                     valeur: archiveurs,
-                    texte: formaterPrix(archiveurs),
+                    texte: f.prix(archiveurs),
                     principale: true,
                   },
                   {
-                    libelle: "20 % Eterna",
+                    libelle: t("part_eterna"),
                     valeur: r.part_eterna_du_mois_millimes,
-                    texte: formaterPrix(r.part_eterna_du_mois_millimes),
+                    texte: f.prix(r.part_eterna_du_mois_millimes),
                   },
                 ]}
               />
@@ -410,48 +399,39 @@ function Graphiques({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="titre-catalogue" className="text-h3 font-semibold">
-            Catalogue
+            {t("catalogue")}
           </h2>
           <p className="text-petit text-secondaire">
-            <span className="font-medium text-encre">
-              {String(heures).replace(".", ",")} h
-            </span>{" "}
-            d&apos;archives déposées
+            {t.rich("heures_deposees", {
+              duree: f.heures(s.secondes_archives),
+              fort: (texte) => <span className="font-medium text-encre">{texte}</span>,
+            })}
           </p>
         </div>
         <div className="mt-5 grid gap-8 md:grid-cols-2">
           <div>
-            <p className="mb-3 text-petit font-medium text-encre">Séquences</p>
+            <p className="mb-3 text-petit font-medium text-encre">{t("sequences")}</p>
             <BarresListe
-              libelle="Séquences par statut"
+              libelle={t("sequences_aria")}
               lignes={[
-                {
-                  libelle: "Publiées, visibles dans la recherche",
-                  valeur: s.sequences.publiee ?? 0,
-                },
-                {
-                  libelle: "En vérification par leur archiveur",
-                  valeur: s.sequences.brouillon ?? 0,
-                },
-                {
-                  libelle: "Bloquées (droits ou accord manquant)",
-                  valeur: s.sequences.bloquee ?? 0,
-                },
+                { libelle: t("sequences_statuts.publiee"), valeur: s.sequences.publiee ?? 0 },
+                { libelle: t("sequences_statuts.brouillon"), valeur: s.sequences.brouillon ?? 0 },
+                { libelle: t("sequences_statuts.bloquee"), valeur: s.sequences.bloquee ?? 0 },
               ]}
             />
           </div>
           {s.langues.length > 0 && (
             <div>
               <p className="mb-3 text-petit font-medium text-encre">
-                Langues parlées dans les archives
+                {t("langues")}
               </p>
               <BarresListe
-                libelle="Archives par langue parlée"
+                libelle={t("langues_aria")}
                 lignes={s.langues.map((l) => ({
-                  libelle: nomLangue(l.code) ?? l.code,
+                  libelle: f.langue(l.code) ?? l.code,
                   valeur: l.archives,
                 }))}
-                formater={(v) => `${v} archive${v > 1 ? "s" : ""}`}
+                formater={(v) => t("archives", { n: v })}
               />
             </div>
           )}
