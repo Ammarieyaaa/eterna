@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 
 /**
@@ -15,6 +16,7 @@ export function ApercuSequence({
   libelle: string;
   className?: string;
 }) {
+  const t = useTranslations("commun");
   const base = cx("aspect-[16/9] w-full rounded-md bg-sureleve object-cover", className);
   if (apercu) {
     return (
@@ -35,7 +37,7 @@ export function ApercuSequence({
   }
   return (
     <div className={cx(base, "flex items-center justify-center")}>
-      <span className="text-meta text-secondaire">Aperçu en préparation</span>
+      <span className="text-meta text-secondaire">{t("apercu_en_preparation")}</span>
     </div>
   );
 }

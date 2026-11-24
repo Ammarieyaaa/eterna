@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 
 type Props = {
@@ -47,7 +48,8 @@ export function SymboleEterna({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ href, libelle = "Eterna, accueil", symboleSeul = false, className }: Props) {
+export function Logo({ href, libelle, symboleSeul = false, className }: Props) {
+  const t = useTranslations("commun");
   const contenu = (
     <>
       <SymboleEterna className="h-[30px] w-[72px] shrink-0" />
@@ -57,7 +59,7 @@ export function Logo({ href, libelle = "Eterna, accueil", symboleSeul = false, c
   const classes = cx("inline-flex items-center gap-2.5 rounded-md", className);
   if (!href) return <span className={classes}>{contenu}</span>;
   return (
-    <Link href={href} aria-label={libelle} className={classes}>
+    <Link href={href} aria-label={libelle ?? t("logo_accueil")} className={classes}>
       {contenu}
     </Link>
   );

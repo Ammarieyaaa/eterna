@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PageInscriptionClient } from "./PageInscriptionClient";
 
-export const metadata: Metadata = {
-  title: "Inscription",
-  description: "Créer un compte créateur ou archiveur sur Eterna.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("inscription.titre"), description: t("inscription.description") };
+}
 
 /** Squelette de chargement en blocs gris. */
 function ChargementInscription() {

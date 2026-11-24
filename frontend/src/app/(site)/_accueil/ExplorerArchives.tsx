@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { LANGUES_EXPLORER, REGIONS, THEMES } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { LANGUES_EXPLORER, REGIONS, THEMES, type CleRegion, type CleTheme } from "@/lib/recherche";
 
 /**
  * « Explorer les archives » (B1) : une rangée de cartes par entrée (région, langue, thème),
@@ -13,21 +14,21 @@ import { LANGUES_EXPLORER, REGIONS, THEMES } from "@/lib/recherche";
  * Les photographies sont des archives du domaine public, en décor (docs/credits-photos-accueil.md).
  */
 
-const PHOTO_REGION: Record<(typeof REGIONS)[number], string> = {
-  "Afrique de l'Ouest": "saint-louis-marche",
-  Maghreb: "kairouan-marche",
-  "Amérique du Nord": "quebec-parlement",
-  Caraïbes: "port-au-prince-tramway",
-  "Proche-Orient": "beyrouth-vue",
-  "Afrique centrale": "congo-baringa",
+const PHOTO_REGION: Record<CleRegion, string> = {
+  afrique_ouest: "saint-louis-marche",
+  maghreb: "kairouan-marche",
+  amerique_nord: "quebec-parlement",
+  caraibes: "port-au-prince-tramway",
+  proche_orient: "beyrouth-vue",
+  afrique_centrale: "congo-baringa",
 };
 
-const PHOTO_THEME: Record<(typeof THEMES)[number], string> = {
-  "Fêtes et mariages": "noce-bourree",
-  Musique: "studio-musique",
-  "Marchés et métiers": "biskra-marche",
-  "Radio et télévision": "studio-radio",
-  "Vie quotidienne": "tunis-rue",
+const PHOTO_THEME: Record<CleTheme, string> = {
+  fetes: "noce-bourree",
+  musique: "studio-musique",
+  marches: "biskra-marche",
+  radio_television: "studio-radio",
+  vie_quotidienne: "tunis-rue",
 };
 
 /** « Bonjour » dans chaque langue, dans son écriture (lang : pour la lecture et la police). */
@@ -45,27 +46,30 @@ const recherche = (params: Record<string, string>) => `/recherche?${new URLSearc
 
 export function ExplorerArchives() {
   const t = useTranslations("accueil");
+  const tListes = useTranslations("listes");
+  const f = useFormats();
   return (
     <div className="mt-12 flex flex-col gap-14">
       <Rangee titre={t("par_region")}>
-        {REGIONS.map((region) => (
+        {REGIONS.map(({ valeur, cle }) => (
           <CartePhoto
-            key={region}
-            href={recherche({ q: region, region })}
-            libelle={region}
-            photo={PHOTO_REGION[region]}
+            key={cle}
+            href={recherche({ q: tListes(`regions.${cle}`), region: valeur })}
+            libelle={tListes(`regions.${cle}`)}
+            photo={PHOTO_REGION[cle]}
           />
         ))}
       </Rangee>
 
       <Rangee titre={t("par_langue")}>
-        {LANGUES_EXPLORER.map(({ code, libelle }) => {
+        {LANGUES_EXPLORER.map((code) => {
           const salut = SALUT[code];
+          const libelle = f.langue(code) ?? code;
           return (
             <Link
               key={code}
-              href={recherche({ q: `archives en ${libelle}`, langue: code })}
-              aria-label={`Archives en ${libelle}`}
+              href={recherche({ q: t("archives_en", { langue: libelle }), langue: code })}
+              aria-label={t("archives_en_aria", { langue: libelle })}
               className="carte-salle carte-explorer flex w-[220px] shrink-0 snap-start flex-col justify-between rounded-xl bg-surface p-6 hover:bg-sureleve sm:w-[240px]"
             >
               <span aria-hidden="true">
@@ -85,7 +89,12 @@ export function ExplorerArchives() {
 
       <Rangee titre={t("par_theme")}>
         {THEMES.map((theme) => (
-          <CartePhoto key={theme} href={recherche({ q: theme })} libelle={theme} photo={PHOTO_THEME[theme]} />
+          <CartePhoto
+            key={theme}
+            href={recherche({ q: tListes(`themes.${theme}`) })}
+            libelle={tListes(`themes.${theme}`)}
+            photo={PHOTO_THEME[theme]}
+          />
         ))}
       </Rangee>
     </div>
@@ -134,16 +143,21 @@ function Rangee({ titre, children }: { titre: string; children: ReactNode }) {
     return p.scrollLeft + carte.getBoundingClientRect().left - p.getBoundingClientRect().left;
   }, []);
 
-  /** Ramène la rangée sur l'original si elle est dans une copie (saut sans animation). */
+  /**
+   * Ramène la rangée sur l'original si elle est dans une copie (saut sans animation).
+   * En arabe (de droite à gauche), la copie suivante est à gauche et `scrollLeft` décroît :
+   * on mesure donc l'écart dans le sens de la rangée, quel qu'il soit.
+   */
   const recentrer = useCallback(() => {
     const p = piste.current;
     const debut = position(original.current);
     const fin = position(copieSuivante.current);
-    if (!p || debut === null || fin === null) return;
-    const l = fin - debut; // longueur d'un jeu de cartes
-    if (l <= 0) return;
-    if (p.scrollLeft < debut - l / 2) p.scrollLeft += l;
-    else if (p.scrollLeft >= debut + l / 2) p.scrollLeft -= l;
+    if (!p || debut === null || fin === null || fin === debut) return;
+    const sens = Math.sign(fin - debut);
+    const l = Math.abs(fin - debut); // longueur d'un jeu de cartes
+    const ecart = (p.scrollLeft - debut) * sens;
+    if (ecart < -l / 2) p.scrollLeft += sens * l;
+    else if (ecart >= l / 2) p.scrollLeft -= sens * l;
   }, [position]);
 
   useEffect(() => {
@@ -181,7 +195,9 @@ function Rangee({ titre, children }: { titre: string; children: ReactNode }) {
     const p = piste.current;
     if (!p) return;
     const lent = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-    p.scrollBy({ left: sens * p.clientWidth * 0.8, behavior: lent ? "auto" : "smooth" });
+    // « Suivants » va vers la fin de la rangée : à droite, ou à gauche en arabe.
+    const rtl = getComputedStyle(p).direction === "rtl";
+    p.scrollBy({ left: (rtl ? -sens : sens) * p.clientWidth * 0.8, behavior: lent ? "auto" : "smooth" });
   };
 
   return (
@@ -214,15 +230,16 @@ function Rangee({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 function BoutonFleche({ sens, titre, onClick }: { sens: 1 | -1; titre: string; onClick: () => void }) {
+  const t = useTranslations("accueil");
   const Icone = sens === 1 ? ChevronRight : ChevronLeft;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`${titre} : ${sens === 1 ? "suivants" : "précédents"}`}
+      aria-label={sens === 1 ? t("suivants", { titre }) : t("precedents", { titre })}
       className="bouton-salle inline-flex size-11 items-center justify-center rounded-full border border-bordure-forte text-encre hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-encre"
     >
-      <Icone aria-hidden="true" className="size-5" strokeWidth={1.75} />
+      <Icone aria-hidden="true" className="size-5 rtl:-scale-x-100" strokeWidth={1.75} />
     </button>
   );
 }

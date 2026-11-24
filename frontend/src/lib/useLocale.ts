@@ -1,35 +1,27 @@
 /**
- * Hook côté client pour lire/écrire la locale depuis le cookie.
- * Utilisé par le sélecteur de langue dans l'en-tête.
+ * Langue active et changement de langue, côté client.
+ *
+ * La langue vient de next-intl, donc du serveur : le premier rendu est le même des deux
+ * côtés (l'ancienne lecture du cookie dans le navigateur affichait « Français » au premier
+ * rendu d'une page arabe, puis corrigeait).
  */
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useLocale as useLocaleIntl } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useCallback, useTransition } from "react";
 import { changerLangue } from "@/lib/changerLangue";
 import { normaliserLocale, type Locale } from "@/lib/i18n";
 
-/** Lit le cookie de langue dans le navigateur. */
-function lireLocaleCookie(): Locale {
-  if (typeof document === "undefined") return "fr";
-  const valeur = document.cookie
-    .split(";")
-    .find((c) => c.trim().startsWith("eterna-langue="))
-    ?.split("=")[1]
-    ?.trim();
-  return normaliserLocale(valeur);
-}
-
 export function useLocale() {
-  const [locale, setLocale] = useState<Locale>(lireLocaleCookie);
+  const locale = normaliserLocale(useLocaleIntl());
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
   const changer = useCallback(
-    (nouvelleLocale: Locale) => {
+    (nouvelle: Locale) => {
       startTransition(async () => {
-        await changerLangue(nouvelleLocale);
-        setLocale(nouvelleLocale);
+        await changerLangue(nouvelle);
         router.refresh();
       });
     },

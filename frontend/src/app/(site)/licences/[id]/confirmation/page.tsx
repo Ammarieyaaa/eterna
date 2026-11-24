@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { lireSession, urlConnexion } from "@/lib/session";
 import { PageConfirmationClient } from "./PageConfirmationClient";
 
-export const metadata: Metadata = { title: "Licence obtenue" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("licence_obtenue.titre") };
+}
 
 /** B6 · Licence obtenue (maquette docs/maquettes/B6.jpg). Réservé au créateur connecté. */
 export default async function Confirmation({ params }: { params: Promise<{ id: string }> }) {

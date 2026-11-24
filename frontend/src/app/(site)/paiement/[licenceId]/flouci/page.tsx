@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { lireSession } from "@/lib/session";
 import { PageRetourFlouciClient } from "./PageRetourFlouciClient";
 
-export const metadata = { title: "Paiement Flouci" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("paiement_flouci.titre") };
+}
 
 /** Retour de la page de paiement Flouci : confirmation auprès de Flouci, puis licence. */
 export default async function RetourFlouci({

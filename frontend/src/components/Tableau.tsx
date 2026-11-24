@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/classes";
 
 export type Colonne<T> = {
@@ -23,10 +24,11 @@ type Props<T> = {
 };
 
 /** Tableau de données (C1, C2, D1…) : en-têtes discrets, lignes séparées par un filet. */
-export function Tableau<T>({ colonnes, lignes, cleLigne, legende, messageVide = "Rien à afficher pour le moment.", className }: Props<T>) {
+export function Tableau<T>({ colonnes, lignes, cleLigne, legende, messageVide, className }: Props<T>) {
+  const t = useTranslations("commun");
   return (
     <div className={cx("w-full overflow-x-auto", className)}>
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-collapse text-start">
         <caption className="sr-only">{legende}</caption>
         <thead>
           <tr>
@@ -36,7 +38,7 @@ export function Tableau<T>({ colonnes, lignes, cleLigne, legende, messageVide = 
                 scope="col"
                 className={cx(
                   "px-2 pb-3 text-legende font-normal text-secondaire",
-                  colonne.alignement === "droite" && "text-right",
+                  colonne.alignement === "droite" && "text-end",
                   colonne.className,
                 )}
               >
@@ -49,7 +51,7 @@ export function Tableau<T>({ colonnes, lignes, cleLigne, legende, messageVide = 
           {lignes.length === 0 ? (
             <tr className="border-t border-bordure">
               <td colSpan={colonnes.length} className="px-2 py-8 text-center text-corps text-secondaire">
-                {messageVide}
+                {messageVide ?? t("rien_a_afficher")}
               </td>
             </tr>
           ) : (
@@ -60,7 +62,7 @@ export function Tableau<T>({ colonnes, lignes, cleLigne, legende, messageVide = 
                     key={colonne.cle}
                     className={cx(
                       "px-2 py-2 align-middle text-petit text-encre",
-                      colonne.alignement === "droite" && "text-right",
+                      colonne.alignement === "droite" && "text-end",
                       colonne.className,
                     )}
                   >

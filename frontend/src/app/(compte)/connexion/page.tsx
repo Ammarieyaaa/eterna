@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PageConnexionClient } from "./PageConnexionClient";
 
-export const metadata: Metadata = {
-  title: "Connexion",
-  description:
-    "Se connecter à Eterna pour chercher, acheter ou déposer des archives.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("connexion.titre"), description: t("connexion.description") };
+}
 
 /** Squelette de chargement en blocs gris (état de chargement). */
 function ChargementConnexion() {

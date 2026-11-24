@@ -1,7 +1,9 @@
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { cx } from "@/lib/classes";
-import { formaterPrix, ligneMeta, type ResultatRecherche } from "@/lib/recherche";
+import { useTranslations } from "next-intl";
+import { useFormats } from "@/lib/formats";
+import type { ResultatRecherche } from "@/lib/recherche";
 import { BoutonFavori } from "./BoutonFavori";
 import { PhraseTrouvee } from "./PhraseTrouvee";
 
@@ -16,7 +18,9 @@ type Props = {
 
 /** Une séquence dans une liste (B1, B2, similaires de B3). Clic → fiche séquence. */
 export function Resultat({ resultat: r, connecte, favori = false, retour, className }: Props) {
-  const titre = r.titre ?? "Séquence sans titre";
+  const t = useTranslations("resultat");
+  const f = useFormats();
+  const titre = r.titre ?? t("sans_titre");
   return (
     <article
       className={cx(
@@ -41,12 +45,12 @@ export function Resultat({ resultat: r, connecte, favori = false, retour, classN
             {titre}
           </Link>
         </h3>
-        <p className="font-narrow text-meta text-secondaire">{ligneMeta(r)}</p>
+        <p className="font-narrow text-meta text-secondaire">{f.meta(r)}</p>
         {r.phrase && <PhraseTrouvee phrase={r.phrase} mots={r.mots_communs} className="mt-1" />}
         {r.accord_personnes && (
           <p className="mt-1 inline-flex items-center gap-1.5 text-petit text-secondaire">
             <ShieldCheck aria-hidden="true" className="size-4 text-succes" strokeWidth={1.75} />
-            Accord des personnes filmées
+            {t("accord_personnes")}
           </p>
         )}
       </div>
@@ -60,11 +64,11 @@ export function Resultat({ resultat: r, connecte, favori = false, retour, classN
           retour={retour}
           className="relative z-10 order-last sm:order-first"
         />
-        <div className="text-right">
+        <div className="text-end">
           {r.prix_des !== null && (
-            <p className="text-corps font-medium text-encre">dès {formaterPrix(r.prix_des)}</p>
+            <p className="text-corps font-medium text-encre">{t("des", { prix: f.prix(r.prix_des) })}</p>
           )}
-          {r.gratuit_education && <p className="text-petit text-secondaire">Gratuit pour l&apos;éducation</p>}
+          {r.gratuit_education && <p className="text-petit text-secondaire">{t("gratuit_education")}</p>}
         </div>
       </div>
     </article>

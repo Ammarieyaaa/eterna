@@ -44,7 +44,7 @@ describe("B9 · Demande éducation envoyée", () => {
     expect(await screen.findByRole("heading", { name: "Demande envoyée" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Nous vérifions votre justificatif. La réponse arrive ici et dans Mon espace, en général sous 48 heures (mode démo : aucun e-mail n'est envoyé).",
+        "Nous vérifions votre justificatif. La réponse s'affiche ici et dans Mon espace, en général sous 48 heures.",
       ),
     ).toBeInTheDocument();
 
@@ -53,7 +53,7 @@ describe("B9 · Demande éducation envoyée", () => {
     expect(screen.getByText("Le 17 novembre 2026 à 23 h 05")).toBeInTheDocument();
     expect(screen.getByText("Vérification du justificatif")).toBeInTheDocument();
     expect(screen.getByText("En cours")).toBeInTheDocument();
-    expect(screen.getByText("Réponse par e-mail")).toBeInTheDocument();
+    expect(screen.getByText("Réponse")).toBeInTheDocument();
     expect(screen.getByText("À venir")).toBeInTheDocument();
 
     // Récapitulatif

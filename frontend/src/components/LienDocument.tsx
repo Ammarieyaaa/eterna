@@ -1,10 +1,11 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "@/lib/classes";
-import { CorpsDocument, DateMiseAJour, DOCUMENTS, type NomDocument } from "./DocumentLegal";
+import { CorpsDocument, DateMiseAJour, HREF_DOCUMENTS, type NomDocument } from "./DocumentLegal";
 
 type Props = {
   document: NomDocument;
@@ -22,8 +23,7 @@ type Props = {
  */
 export function LienDocument({ document: nom, onglet, className, children }: Props) {
   const [ouvert, setOuvert] = useState(false);
-  const doc = DOCUMENTS[nom];
-  const href = nom === "conditions" && onglet ? `${doc.href}?onglet=${onglet}` : doc.href;
+  const href = nom === "conditions" && onglet ? `${HREF_DOCUMENTS[nom]}?onglet=${onglet}` : HREF_DOCUMENTS[nom];
 
   function ouvrir(e: MouseEvent<HTMLAnchorElement>) {
     // Nouvel onglet demandé : on laisse le navigateur faire.
@@ -44,6 +44,7 @@ export function LienDocument({ document: nom, onglet, className, children }: Pro
 }
 
 function FenetreDocument({ document: nom, onglet, fermer }: { document: NomDocument; onglet?: string; fermer: () => void }) {
+  const t = useTranslations("documents_legaux");
   const fenetre = useRef<HTMLDialogElement>(null);
   const idTitre = useId();
 
@@ -76,7 +77,7 @@ function FenetreDocument({ document: nom, onglet, fermer }: { document: NomDocum
       <header className="flex items-start justify-between gap-6 border-b border-bordure bg-surface px-6 py-5 sm:px-8">
         <div>
           <h2 id={idTitre} className="text-h2 font-semibold">
-            {DOCUMENTS[nom].titre}
+            {t(`titres.${nom}`)}
           </h2>
           <div className="mt-1">
             <DateMiseAJour />
@@ -85,7 +86,7 @@ function FenetreDocument({ document: nom, onglet, fermer }: { document: NomDocum
         <button
           type="button"
           onClick={fermer}
-          aria-label="Fermer"
+          aria-label={t("fermer")}
           className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-secondaire hover:bg-sureleve hover:text-encre"
         >
           <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -100,7 +101,7 @@ function FenetreDocument({ document: nom, onglet, fermer }: { document: NomDocum
           onClick={fermer}
           className="inline-flex h-11 items-center rounded-full bg-accent px-6 text-corps font-medium text-sur-accent transition-transform hover:-translate-y-px active:translate-y-px"
         >
-          J&apos;ai lu
+          {t("j_ai_lu")}
         </button>
       </footer>
     </dialog>,

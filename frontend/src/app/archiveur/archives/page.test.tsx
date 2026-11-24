@@ -39,7 +39,7 @@ const archivesExemples: ArchiveResume[] = [
     annee: 1974,
     langues: ["ar"],
     statut: "a_verifier",
-    duree_s: 754, // 12 min 34 s
+    duree_s: 754, // 12 min 34
     empreinte_sha256: "abc1",
     options_ia: {},
     droits_detenus: true,
@@ -134,7 +134,7 @@ describe("PageMesArchivesClient – Mes archives (C2)", () => {
     expect(screen.getByText("accord manquant")).toBeInTheDocument();
 
     // Durées formatées
-    expect(screen.getByText("12 min 34 s")).toBeInTheDocument();
+    expect(screen.getByText("12 min 34")).toBeInTheDocument();
     expect(screen.getByText("30 min")).toBeInTheDocument();
     expect(screen.getByText("4 min")).toBeInTheDocument();
     expect(screen.getByText("45 s")).toBeInTheDocument();

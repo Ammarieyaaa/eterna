@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { LecteurRelecture } from "./LecteurRelecture";
 import { Bouton } from "@/components/Bouton";
@@ -14,10 +15,10 @@ import {
 } from "@/components/EtapeVerification";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { nomLangue } from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
 import { etapeSuivante, minutesSecondes, urlEtape } from "@/lib/verification";
 import { MentionIA } from "@/components/MentionIA";
-import { MENTIONS } from "@/lib/transparence";
+import { useMentions } from "@/lib/transparence";
 
 export type LigneSousTitre = {
   id: string;
@@ -47,6 +48,9 @@ export function languesDe(lignes: LigneSousTitre[]): string[] {
 
 /** C7 · Séquence par séquence et langue par langue : l'archiveur relit et corrige chaque ligne. */
 export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("verifier_sous_titres");
+  const f = useFormats();
+  const mentions = useMentions();
   const router = useRouter();
   const { etat, recharger } = useVerification(archiveId);
   const [chargement, setChargement] = useState<Chargement>({ etat: "chargement" });
@@ -70,11 +74,12 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
         setTextes(Object.fromEntries(paires.flatMap(([, lignes]) => lignes.map((l) => [l.id, l.texte]))));
       })
       .catch((e: unknown) => {
-        if (!annule) setChargement({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        if (!annule) setChargement({ etat: "erreur", message: e instanceof Error ? e.message : t("erreur_chargement") });
       });
     return () => {
       annule = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [etat]);
 
   if (etat.etat !== "pret") return <EtatVerificationEcran etat={etat} recharger={recharger} />;
@@ -93,15 +98,12 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
     return (
       <CadreEtape
         etape="sous_titres"
-        titre="Corrigez les sous-titres"
-        intro="Aucun sous-titre n'a été produit pour cette archive."
+        titre={t("titre")}
+        intro={t("aucun_intro")}
         donnees={etat.donnees}
-        pied={<Bouton onClick={() => router.push(suite)}>Continuer</Bouton>}
+        pied={<Bouton onClick={() => router.push(suite)}>{t("continuer")}</Bouton>}
       >
-        <EtatEcran
-          etat="vide"
-          message="Il n'y a rien à relire ici : aucun sous-titre n'a été préparé pour l'instant. Vous pouvez passer à l'étape suivante."
-        />
+        <EtatEcran etat="vide" message={t("aucun_message")} />
       </CadreEtape>
     );
   }
@@ -130,23 +132,23 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
       setOccupe(false);
     } catch (e) {
       setOccupe(false);
-      setErreur(e instanceof Error ? e.message : "L'enregistrement a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec"));
     }
   }
 
   return (
     <CadreEtape
       etape="sous_titres"
-      titre="Corrigez les sous-titres"
-      intro={`Séquence ${page.sequence.numero} sur ${sequences.length}. Les lignes et les mots dont l'IA n'est pas sûre sont signalés en orange.`}
+      titre={t("titre")}
+      intro={t("intro", { numero: page.sequence.numero, total: sequences.length })}
       donnees={etat.donnees}
       pied={
         <>
           <span className="text-petit text-secondaire">
-            Séquence {page.sequence.numero} sur {sequences.length}
+            {t("position", { numero: page.sequence.numero, total: sequences.length })}
           </span>
           <Bouton onClick={validerEtContinuer} disabled={!relu || occupe}>
-            {occupe ? "Enregistrement…" : "Valider et continuer"}
+            {occupe ? t("enregistrement") : t("valider_continuer")}
           </Bouton>
         </>
       }
@@ -161,22 +163,30 @@ export function PageSousTitresClient({ archiveId }: { archiveId: string }) {
             lignes={lignes}
             textes={textes}
           />
-          <p className="text-petit text-secondaire">Langue des sous-titres</p>
-          <p className="rounded-lg bg-surface px-4 py-3 text-corps text-encre">{nomLangue(page.langue) ?? page.langue}</p>
+          <p className="text-petit text-secondaire">{t("langue")}</p>
+          <p className="rounded-lg bg-surface px-4 py-3 text-corps text-encre">{f.langue(page.langue)}</p>
           {autres.length > 0 && (
             <p className="text-petit text-secondaire">
-              Les sous-titres en {autres.map((l) => nomLangue(l) ?? l).join(", ")} seront relus après.
+              {t("autres_langues", { langues: f.liste(autres.map((l) => f.langue(l))) })}
             </p>
           )}
-          <MentionIA>{MENTIONS.sousTitres} Rien n&apos;est publié avant votre relecture.</MentionIA>
+          <MentionIA>
+            {mentions.sousTitres} {t("rien_avant_relecture")}
+          </MentionIA>
         </div>
 
         <div className="flex flex-col gap-3">
           {lignes.map((l) => (
-            <LigneEditable key={l.id} ligne={l} debutSequence={page.sequence.debut_s ?? 0} texte={textes[l.id] ?? l.texte} changer={(t) => setTextes((x) => ({ ...x, [l.id]: t }))} />
+            <LigneEditable
+              key={l.id}
+              ligne={l}
+              debutSequence={page.sequence.debut_s ?? 0}
+              texte={textes[l.id] ?? l.texte}
+              changer={(texte) => setTextes((x) => ({ ...x, [l.id]: texte }))}
+            />
           ))}
           <CaseACocher
-            libelle="J'ai relu les sous-titres de cette séquence"
+            libelle={t("relu")}
             checked={relu}
             onChange={(e) => setRelu(e.target.checked)}
           />
@@ -200,8 +210,9 @@ function LigneEditable({
   ligne: LigneSousTitre;
   debutSequence: number;
   texte: string;
-  changer: (t: string) => void;
+  changer: (texte: string) => void;
 }) {
+  const t = useTranslations("verifier_sous_titres");
   const incertaine = l.a_verifier || l.mots_incertains.length > 0;
   const rtl = DROITE_A_GAUCHE.has((l.langue_originale ?? "").toLowerCase());
   const id = `ligne-${l.id}`;
@@ -214,11 +225,13 @@ function LigneEditable({
         </p>
       )}
       <label htmlFor={id} className="sr-only">
-        Sous-titre à {minutesSecondes(l.debut_s - debutSequence)}
+        {t("ligne_aria", { temps: minutesSecondes(l.debut_s - debutSequence) })}
       </label>
       <input
         id={id}
         value={texte}
+        lang={l.langue}
+        dir={DROITE_A_GAUCHE.has(l.langue.toLowerCase()) ? "rtl" : "auto"}
         maxLength={1000}
         onChange={(e) => changer(e.target.value)}
         className="mt-2 w-full rounded-md border border-transparent bg-transparent px-1 py-1 text-corps text-encre hover:border-bordure focus:border-encre focus:outline-none"
@@ -226,8 +239,8 @@ function LigneEditable({
       {incertaine && (
         <p className="mt-2 text-petit text-alerte">
           {l.mots_incertains.length > 0
-            ? `Mot incertain : « ${l.mots_incertains.join(" », « ")} ». Écoutez et corrigez si besoin.`
-            : "Ligne incertaine. Écoutez et corrigez si besoin."}
+            ? t("mots_incertains", { n: l.mots_incertains.length, mots: l.mots_incertains.map((m) => t("guillemets", { mot: m })).join(", ") })
+            : t("ligne_incertaine")}
         </p>
       )}
     </div>

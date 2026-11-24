@@ -2,12 +2,14 @@
 
 import { Check, Download, FileCheck, FileText } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { classesBouton, LienBouton } from "@/components/Bouton";
 import { CadrePellicule } from "@/components/EnTeteParcours";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, BASE_API, ErreurApi } from "@/lib/api";
-import { dateLongue, USAGE_PHRASE, type Licence } from "@/lib/licences";
+import { useFormats } from "@/lib/formats";
+import { useTextesLicence, type Licence } from "@/lib/licences";
 
 type Etat =
   | { etat: "chargement" }
@@ -22,6 +24,7 @@ export function PageConfirmationClient({
   licenceId: string;
   courriel?: string;
 }) {
+  const t = useTranslations("confirmation");
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -36,16 +39,16 @@ export function PageConfirmationClient({
         const message =
           e instanceof ErreurApi &&
           (e.code === "introuvable" || e.code === "interdit")
-            ? "Cette licence est introuvable dans votre compte."
+            ? t("introuvable")
             : e instanceof Error
               ? e.message
-              : "Le chargement a échoué.";
+              : t("chargement_echoue");
         setEtat({ etat: "erreur", message });
       });
     return () => {
       annule = true;
     };
-  }, [licenceId, essai]);
+  }, [licenceId, essai, t]);
 
   return (
     <div className="mx-auto max-w-[640px] px-6 pt-24 pb-28">
@@ -71,26 +74,27 @@ function Contenu({
   licence: Licence;
   courriel?: string;
 }) {
+  const t = useTranslations("confirmation");
+  const f = useFormats();
+  const textes = useTextesLicence();
   if (licence.statut !== "active") {
     return (
       <EtatEcran
         etat="vide"
         message={
-          licence.usage === "education"
-            ? "Votre demande de licence éducation est en cours de vérification par l'équipe Eterna."
-            : "Cette licence n'est pas encore active : le paiement n'a pas été confirmé."
+          licence.usage === "education" ? t("education_en_cours") : t("pas_active")
         }
         action={
           <Link href="/recherche" className="text-petit text-encre underline">
-            Retour à la recherche
+            {t("retour_recherche")}
           </Link>
         }
       />
     );
   }
 
-  const titre = licence.sequence_titre ?? "cette séquence";
-  const usage = USAGE_PHRASE[licence.usage] ?? "";
+  const titre = licence.sequence_titre ?? t("cette_sequence");
+  const usage = textes.phrase(licence.usage);
   return (
     <div className="rounded-2xl border border-bordure bg-surface p-8 sm:p-10">
       {/* La séquence obtenue, dans sa pellicule, avec la coche de la licence posée dessus. */}
@@ -98,21 +102,22 @@ function Contenu({
         <CadrePellicule vignette={licence.vignette} />
         <span
           aria-hidden="true"
-          className="absolute -right-4 -bottom-4 inline-flex size-14 items-center justify-center rounded-full border-4 border-surface bg-succes text-inverse"
+          className="absolute -end-4 -bottom-4 inline-flex size-14 items-center justify-center rounded-full border-4 border-surface bg-succes text-inverse"
         >
           <Check className="size-6" strokeWidth={2.25} />
         </span>
       </div>
-      <h1 className="mt-6 text-h1 font-semibold">Licence obtenue</h1>
+      <h1 className="mt-6 text-h1 font-semibold">{t("titre")}</h1>
       <p className="mt-4 text-corps-large text-secondaire">
-        Vous pouvez utiliser « {titre} » {usage}
-        {licence.fin ? ` jusqu'au ${dateLongue(licence.fin)}` : ""}.
+        {licence.fin
+          ? t("utiliser_jusqu_au", { titre, usage, date: f.dateLongue(licence.fin) })
+          : t("utiliser", { titre, usage })}
       </p>
 
       <div className="mt-6">
         <LienBouton href={`/licences/${licence.id}/telechargement`}>
           <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          Télécharger la vidéo
+          {t("telecharger_video")}
         </LienBouton>
       </div>
 
@@ -125,7 +130,7 @@ function Contenu({
               strokeWidth={1.75}
             />
           }
-          libelle={`Attestation de licence n° ${licence.numero} (PDF)`}
+          libelle={t("attestation", { numero: licence.numero })}
           href={`${BASE_API}/licences/${licence.id}/attestation.pdf`}
         />
         {licence.facture_numero && (
@@ -137,16 +142,14 @@ function Contenu({
                 strokeWidth={1.75}
               />
             }
-            libelle={`Facture n° ${licence.facture_numero} (PDF)`}
+            libelle={t("facture", { numero: licence.facture_numero })}
             href={`${BASE_API}/licences/${licence.id}/facture.pdf`}
           />
         )}
       </ul>
 
       <p className="mt-5 text-petit text-secondaire">
-        Mode démo : aucun e-mail n&apos;est envoyé
-        {courriel ? ` à ${courriel}` : ""}. Téléchargez votre attestation
-        ci-dessus.
+        {courriel ? t("pas_de_courriel_a", { courriel }) : t("pas_de_courriel")}
       </p>
 
       <div className="mt-6 flex flex-wrap gap-6">
@@ -154,13 +157,13 @@ function Contenu({
           href="/mon-espace"
           className="text-petit text-encre underline hover:no-underline"
         >
-          Voir mes licences
+          {t("voir_licences")}
         </Link>
         <Link
           href="/recherche"
           className="text-petit text-secondaire underline hover:text-encre"
         >
-          Retour à la recherche
+          {t("retour_recherche")}
         </Link>
       </div>
     </div>
@@ -176,22 +179,24 @@ function Document({
   libelle: string;
   href: string;
 }) {
+  const t = useTranslations("confirmation");
   return (
     <li className="flex items-center gap-3 py-2.5">
       {icone}
       <span className="min-w-0 flex-1 text-corps text-encre">{libelle}</span>
       <a href={href} download className={classesBouton("primaire", "petit")}>
         <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        Télécharger
-        <span className="sr-only"> : {libelle}</span>
+        {t("telecharger")}
+        <span className="sr-only">{t("telecharger_sr", { libelle })}</span>
       </a>
     </li>
   );
 }
 
 function Squelette() {
+  const t = useTranslations("confirmation");
   return (
-    <div role="status" aria-label="Chargement de la licence">
+    <div role="status" aria-label={t("chargement")}>
       <div className="size-14 rounded-full bg-surface" />
       <div className="mt-6 h-10 w-2/3 rounded bg-surface" />
       <div className="mt-4 h-5 w-full rounded bg-surface" />

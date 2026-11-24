@@ -1,9 +1,9 @@
 /** B7 · Télécharger la vidéo : options de l'API, choix envoyés, suivi puis liens, licence suspendue. */
 
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { INTERVALLE_SUIVI_MS, PageTelechargementClient, taille, type Options } from "./PageTelechargementClient";
+import { INTERVALLE_SUIVI_MS, PageTelechargementClient, useTaille, type Options } from "./PageTelechargementClient";
 
 const LICENCE = {
   id: "lic-1",
@@ -63,7 +63,7 @@ describe("B7 · télécharger la vidéo", () => {
   it("options de l'API : qualités avec taille estimée, sous-titres incrustés en français par défaut", async () => {
     fausseApi([]);
     render(<PageTelechargementClient licenceId="lic-1" />);
-    expect(await screen.findByText(/Premier hiver à Montréal, licence documentaire valable jusqu'au 18 novembre 2028/)).toBeInTheDocument();
+    expect(await screen.findByText(/licence documentaire valable jusqu'au 18 novembre 2028/)).toBeInTheDocument();
     expect(screen.getByText("environ 2,1 Go")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /HD 1080p/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Incrustés dans l'image" })).toBeChecked();
@@ -134,6 +134,7 @@ describe("B7 · télécharger la vidéo", () => {
   });
 
   it("tailles lisibles", () => {
+    const taille = renderHook(() => useTaille()).result.current;
     expect(taille(640_000_000)).toBe("environ 640 Mo");
     expect(taille(2_100_000_000)).toBe("environ 2,1 Go");
     expect(taille(null)).toBe("taille inconnue");

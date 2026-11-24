@@ -1,8 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/Badge";
@@ -10,6 +11,8 @@ import { LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { Tableau, type Colonne } from "@/components/Tableau";
 import { ErreurApi, requete } from "@/lib/api";
+import { useFormats } from "@/lib/formats";
+import { useMotifBlocage } from "@/lib/verification";
 
 export type ArchiveResume = {
   id: string;
@@ -30,38 +33,6 @@ export type ArchiveResume = {
   motif_blocage?: string | null;
 };
 
-/** Formate une date ISO en français (ex. 18 nov. 2026). */
-export function formaterDate(iso: string): string {
-  try {
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return iso;
-    return new Intl.DateTimeFormat("fr-FR", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(d);
-  } catch {
-    return iso;
-  }
-}
-
-/** Formate une durée en secondes (ex. 12 min 30 s ou 45 s). */
-export function formaterDuree(secondes?: number | null): string {
-  if (secondes === undefined || secondes === null || isNaN(secondes)) return "Inconnue";
-  const sec = Math.round(secondes);
-  if (sec < 60) return `${sec} s`;
-  const min = Math.floor(sec / 60);
-  const reste = sec % 60;
-  return reste > 0 ? `${min} min ${reste} s` : `${min} min`;
-}
-
-/** Formate les revenus en dinars tunisiens (1 DT = 1000 millimes). */
-export function formaterRevenus(millimes?: number | null): string {
-  if (!millimes || millimes <= 0) return "0 DT";
-  const dt = millimes / 1000;
-  return `${dt.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} DT`;
-}
-
 /** Détermine l'URL de redirection en fonction du statut de l'archive. */
 export function lienArchive(archive: ArchiveResume): string {
   switch (archive.statut) {
@@ -78,20 +49,20 @@ export function lienArchive(archive: ArchiveResume): string {
   }
 }
 
-/** Libellé du lien d'action selon le statut. */
-export function libelleAction(statut: string): string {
+/** Action proposée selon le statut (clé de « mes_archives.actions »). */
+export function cleAction(statut: string): "suivre" | "verifier" | "voir" | "consulter" | "ouvrir" {
   switch (statut) {
     case "depose":
     case "en_preparation":
-      return "Suivre";
+      return "suivre";
     case "a_verifier":
-      return "Vérifier";
+      return "verifier";
     case "publiee":
-      return "Voir";
+      return "voir";
     case "bloquee":
-      return "Consulter";
+      return "consulter";
     default:
-      return "Ouvrir";
+      return "ouvrir";
   }
 }
 
@@ -131,6 +102,9 @@ export function SqueletteMesArchives() {
 }
 
 export function PageMesArchivesClient() {
+  const t = useTranslations("mes_archives");
+  const f = useFormats();
+  const motif = useMotifBlocage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryParam = searchParams.get("q") ?? "";
@@ -157,11 +131,11 @@ export function PageMesArchivesClient() {
       if (err instanceof ErreurApi) {
         setMessageErreur(err.message);
       } else {
-        setMessageErreur("Impossible de charger vos archives pour le moment.");
+        setMessageErreur(t("erreur"));
       }
       setEtat("erreur");
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void chargerArchives(queryParam);
@@ -187,7 +161,7 @@ export function PageMesArchivesClient() {
   const colonnes: Colonne<ArchiveResume>[] = [
     {
       cle: "titre",
-      titre: "Titre",
+      titre: t("colonnes.titre"),
       rendu: (archive) => (
         <div className="py-1">
           <Link
@@ -198,7 +172,7 @@ export function PageMesArchivesClient() {
           </Link>
           {(archive.lieu || archive.annee) && (
             <p className="text-legende text-secondaire">
-              {[archive.lieu, archive.annee].filter(Boolean).join(" · ")}
+              {f.liste([archive.lieu, archive.annee])}
             </p>
           )}
         </div>
@@ -206,67 +180,62 @@ export function PageMesArchivesClient() {
     },
     {
       cle: "cree_le",
-      titre: "Date de dépôt",
-      rendu: (archive) => (
-        <span className="text-secondaire">{formaterDate(archive.cree_le)}</span>
-      ),
+      titre: t("colonnes.depot"),
+      rendu: (archive) => <span className="text-secondaire">{f.dateCourte(archive.cree_le)}</span>,
     },
     {
       cle: "duree_s",
-      titre: "Durée",
+      titre: t("colonnes.duree"),
       rendu: (archive) => (
-        <span className="text-secondaire">{formaterDuree(archive.duree_s)}</span>
+        <span className="text-secondaire">{archive.duree_s ? f.dureeLongue(archive.duree_s) : t("duree_inconnue")}</span>
       ),
     },
     {
       cle: "statut",
-      titre: "Statut",
+      titre: t("colonnes.statut"),
       rendu: (archive) => {
         if (archive.statut === "a_verifier") {
-          return <Badge etat="non-relu">À vérifier</Badge>;
+          return <Badge etat="non-relu">{t("statuts.a_verifier")}</Badge>;
         }
         if (archive.statut === "publiee") {
-          return <Badge etat="valide">Publiée</Badge>;
+          return <Badge etat="valide">{t("statuts.publiee")}</Badge>;
         }
         if (archive.statut === "bloquee") {
           return (
             <div className="flex flex-col items-start gap-0.5">
-              <Badge etat="bloque">Bloquée</Badge>
-              <span className="text-legende text-erreur">
-                {archive.motif_blocage ?? "accord manquant"}
-              </span>
+              <Badge etat="bloque">{t("statuts.bloquee")}</Badge>
+              <span className="text-legende text-erreur">{motif(archive.motif_blocage ?? "accord manquant")}</span>
             </div>
           );
         }
-        return <Badge etat="en-traitement">En préparation</Badge>;
+        return <Badge etat="en-traitement">{t("statuts.en_preparation")}</Badge>;
       },
     },
     {
       cle: "licences_vendues",
-      titre: "Licences",
+      titre: t("colonnes.licences"),
       alignement: "droite",
-      rendu: (archive) => archive.licences_vendues ?? 0,
+      rendu: (archive) => f.nombre(archive.licences_vendues ?? 0),
     },
     {
       cle: "revenus_millimes",
-      titre: "Revenus",
+      titre: t("colonnes.revenus"),
       alignement: "droite",
-      rendu: (archive) => (
-        <span className="font-medium text-encre">{formaterRevenus(archive.revenus_millimes)}</span>
-      ),
+      rendu: (archive) => <span className="font-medium text-encre">{f.prix(archive.revenus_millimes ?? 0)}</span>,
     },
     {
       cle: "actions",
-      titre: "Action",
+      titre: t("colonnes.action"),
       titreMasque: true,
       alignement: "droite",
       rendu: (archive) => (
         <Link
           href={lienArchive(archive)}
-          aria-label={`${libelleAction(archive.statut)} l'archive « ${archive.titre} »`}
-          className="inline-flex items-center text-petit font-medium text-encre hover:underline"
+          aria-label={t(`actions_aria.${cleAction(archive.statut)}`, { titre: archive.titre })}
+          className="inline-flex items-center gap-1 text-petit font-medium text-encre hover:underline"
         >
-          {libelleAction(archive.statut)} →
+          {t(`actions.${cleAction(archive.statut)}`)}
+          <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" strokeWidth={1.75} />
         </Link>
       ),
     },
@@ -277,12 +246,10 @@ export function PageMesArchivesClient() {
       {/* En-tête de la page */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-h1 font-semibold text-encre">Mes archives</h1>
-          <p className="mt-1 text-corps text-secondaire">
-            Consultez vos archives déposées, suivez leur état et gérez leur validation.
-          </p>
+          <h1 className="text-h1 font-semibold text-encre">{t("titre")}</h1>
+          <p className="mt-1 text-corps text-secondaire">{t("intro")}</p>
         </div>
-        <LienBouton href="/archiveur/deposer">Déposer une archive</LienBouton>
+        <LienBouton href="/archiveur/deposer">{t("deposer")}</LienBouton>
       </div>
 
       {/* Barre de recherche locale */}
@@ -291,14 +258,14 @@ export function PageMesArchivesClient() {
           <div className="flex items-center gap-3 rounded-full bg-surface px-4 py-2 border border-bordure focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-encre">
             <Search aria-hidden="true" className="size-5 shrink-0 text-secondaire" strokeWidth={1.75} />
             <label htmlFor="recherche-mes-archives" className="sr-only">
-              Rechercher dans mes archives
+              {t("rechercher")}
             </label>
             <input
               id="recherche-mes-archives"
               type="search"
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              placeholder="Rechercher par titre, lieu..."
+              placeholder={t("rechercher_placeholder")}
               className="min-w-0 flex-1 bg-transparent text-petit text-encre placeholder:text-secondaire focus:outline-none"
             />
             {recherche && (
@@ -307,7 +274,7 @@ export function PageMesArchivesClient() {
                 onClick={effacerRecherche}
                 className="text-petit text-secondaire hover:text-encre font-medium"
               >
-                Effacer
+                {t("effacer")}
               </button>
             )}
           </div>
@@ -316,7 +283,11 @@ export function PageMesArchivesClient() {
         {queryParam && (
           <div className="flex items-center gap-2 text-petit text-secondaire">
             <span>
-              Résultats pour « <strong className="text-encre">{queryParam}</strong> » ({archives.length})
+              {t.rich("resultats", {
+                requete: queryParam,
+                n: archives.length,
+                fort: (texte) => <strong className="text-encre">{texte}</strong>,
+              })}
             </span>
             <span>·</span>
             <button
@@ -324,7 +295,7 @@ export function PageMesArchivesClient() {
               onClick={effacerRecherche}
               className="font-medium text-encre hover:underline"
             >
-              Afficher toutes les archives
+              {t("tout_afficher")}
             </button>
           </div>
         )}
@@ -336,7 +307,7 @@ export function PageMesArchivesClient() {
       {etat === "erreur" && (
         <EtatEcran
           etat="erreur"
-          message={messageErreur ?? "Impossible de charger vos archives."}
+          message={messageErreur ?? t("erreur")}
           reessayer={() => chargerArchives(queryParam)}
         />
       )}
@@ -345,22 +316,22 @@ export function PageMesArchivesClient() {
         queryParam ? (
           <EtatEcran
             etat="vide"
-            message={`Aucune archive ne correspond à votre recherche « ${queryParam} ».`}
+            message={t("aucun_resultat", { requete: queryParam })}
             action={
               <button
                 type="button"
                 onClick={effacerRecherche}
                 className="inline-flex items-center justify-center rounded-full border border-bordure-forte bg-fond px-4 py-2 text-petit font-medium text-encre hover:bg-surface"
               >
-                Effacer la recherche
+                {t("effacer_recherche")}
               </button>
             }
           />
         ) : (
           <EtatEcran
             etat="vide"
-            message="Vous n'avez pas encore déposé d'archive."
-            action={<LienBouton href="/archiveur/deposer">Déposer une première archive</LienBouton>}
+            message={t("vide")}
+            action={<LienBouton href="/archiveur/deposer">{t("deposer_premiere")}</LienBouton>}
           />
         )
       )}
@@ -371,7 +342,7 @@ export function PageMesArchivesClient() {
             colonnes={colonnes}
             lignes={archives}
             cleLigne={(a) => a.id}
-            legende="Liste de mes archives déposées"
+            legende={t("legende")}
           />
         </div>
       )}
