@@ -110,7 +110,7 @@ Chaque brique d'IA répond à l'un des quatre verrous.
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
 | **Restauration**                        | Nettoie l'image et le son (bruit, netteté, couleurs) sans ajouter de détails qui n'existaient pas. | Qualité   |
 | **Transcription**                       | Propose une transcription, puis des sous-titres traduits, tous à relire. La derja reste imparfaite (M-01). | Langue    |
-| **Découpage**                           | Repère qui parle, de quoi, où et quand, pour transformer une bande en séquences.                   | Recherche |
+| **Découpage**                           | Coupe une bande en séquences aux changements de plan, aux silences et aux changements de sujet, jamais au milieu d'une phrase (sans reconnaître qui parle). | Recherche |
 | **Recherche sémantique**                | Retrouve une séquence à partir d'une description en langage naturel.                               | Recherche |
 | **Fiche de droits et fiche culturelle** | Prépare la fiche de droits à partir des informations de l'archive ; l'archiveur valide les droits. Fiche culturelle à la demande du créateur *(prototype)* : repères de Wikipédia recopiés et sourcés, sans texte généré, validés par l'archiveur. | Accès     |
 
