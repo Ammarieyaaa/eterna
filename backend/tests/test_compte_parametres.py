@@ -64,7 +64,9 @@ def test_mot_de_passe_oublie_meme_reponse_compte_ou_non(client, db, caplog):
         )
     assert existant.status_code == inconnu.status_code == 202
     # Même réponse pour les deux : `par_courriel` est un réglage du serveur, pas du compte.
-    assert existant.json() == inconnu.json() == {"statut": "envoye", "par_courriel": False}
+    assert (
+        existant.json() == inconnu.json() == {"statut": "envoye", "par_courriel": False}
+    )
     # Le lien n'est jamais renvoyé au navigateur, seulement aux journaux du serveur.
     assert "jeton" not in existant.text
     assert len([r for r in caplog.records if r.name == "eterna.courriel"]) == 1

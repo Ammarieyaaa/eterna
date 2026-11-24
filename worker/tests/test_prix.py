@@ -175,7 +175,12 @@ class TestProposerPrix:
             "proches": 7,
             "concurrence": "forte",
         }
-        assert proposer_prix(_sequence(duree_secondes=45, annee_tournage=None), 0).elements["epoque"] == "inconnue"
+        assert (
+            proposer_prix(
+                _sequence(duree_secondes=45, annee_tournage=None), 0
+            ).elements["epoque"]
+            == "inconnue"
+        )
 
     def test_raison_non_vide(self):
         seq = _sequence()
