@@ -8,6 +8,7 @@
  */
 
 import { useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { LOCALE_INTL, normaliserLocale, type Locale } from "./i18n";
 
 type TraducteurFormats = ReturnType<typeof useTranslations<"formats">>;
@@ -48,6 +49,7 @@ export function creerFormats(locale: Locale, t: TraducteurFormats) {
     const minutes = Math.floor(total / 60);
     const reste = total % 60;
     if (minutes === 0) return t("duree_secondes", { secondes: reste });
+    if (reste === 0) return t("minutes_total", { minutes: nombre(minutes) });
     return t("duree_minutes", { minutes, secondes: String(reste).padStart(2, "0") });
   }
 
@@ -62,12 +64,18 @@ export function creerFormats(locale: Locale, t: TraducteurFormats) {
     prix(millimes: number): string {
       const dinars = millimes / 1000;
       const montant = Number.isInteger(dinars)
-        ? nombre(dinars, { maximumFractionDigits: 0, useGrouping: false })
-        : nombre(dinars, { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false });
+        ? nombre(dinars, { maximumFractionDigits: 0 })
+        : nombre(dinars, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
       return t("prix", { montant });
     },
 
     duree,
+
+    /** Volume d'archives : 1 800 s → « 30 min » ; 3 600 → « 1 h » ; 5 400 → « 1,5 h ». */
+    heures(secondes: number): string {
+      if (secondes < 3600) return t("minutes_total", { minutes: nombre(Math.round(secondes / 60)) });
+      return t("heures_total", { heures: nombre(secondes / 3600, { maximumFractionDigits: 1 }) });
+    },
 
     /** 4 320 s → « 1 h 12 min » ; 95 s → « 1 min 35 » ; 38 s → « 38 s ». */
     dureeLongue(secondes: number): string {
@@ -104,5 +112,8 @@ export type Formats = ReturnType<typeof creerFormats>;
 
 /** Les formats de la langue active (composants client et serveur synchrones). */
 export function useFormats(): Formats {
-  return creerFormats(normaliserLocale(useLocale()), useTranslations("formats"));
+  const locale = normaliserLocale(useLocale());
+  const t = useTranslations("formats");
+  // Même objet d'un rendu à l'autre : un effet peut en dépendre sans se relancer sans fin.
+  return useMemo(() => creerFormats(locale, t), [locale, t]);
 }

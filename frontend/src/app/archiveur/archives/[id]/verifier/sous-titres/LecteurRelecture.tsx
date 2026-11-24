@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { LigneSousTitre } from "./PageSousTitresClient";
 
@@ -22,6 +23,7 @@ export function LecteurRelecture({
   lignes: LigneSousTitre[];
   textes: Record<string, string>;
 }) {
+  const t = useTranslations("lecteur_relecture");
   const [temps, setTemps] = useState<number | null>(null);
   // L'aperçu commence au début de la séquence ; les lignes sont datées dans l'archive.
   const absolu = temps === null ? null : debutSequence + temps;
@@ -40,18 +42,19 @@ export function LecteurRelecture({
           poster={vignette ?? undefined}
           controls
           preload="metadata"
-          aria-label={`Séquence ${numero}`}
+          aria-label={t("sequence", { numero })}
           onTimeUpdate={(e) => setTemps(e.currentTarget.currentTime)}
           onSeeked={(e) => setTemps(e.currentTarget.currentTime)}
         />
       ) : (
         <div className="flex size-full items-center justify-center text-petit text-sur-ecran/70">
-          Aperçu en préparation
+          {t("apercu_en_preparation")}
         </div>
       )}
       {texte && (
         <p
           aria-live="off"
+          dir="auto"
           className="pointer-events-none absolute inset-x-4 bottom-12 text-center text-corps text-sous-titre [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]"
         >
           {texte}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ChampRecherche } from "@/components/ChampRecherche";
 import { EXEMPLES_ACCUEIL } from "@/lib/recherche";
@@ -17,6 +18,7 @@ function moinsDeMouvement(): boolean {
  * sauf si l'utilisateur a demandé moins de mouvement.
  */
 export function BarreRechercheAccueil({ className }: { className?: string }) {
+  const t = useTranslations("listes.exemples");
   const [indice, setIndice] = useState(0);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function BarreRechercheAccueil({ className }: { className?: string }) {
 
   return (
     <div className={className}>
-      <ChampRecherche placeholder={EXEMPLES_ACCUEIL[indice]} bouton="rec" />
+      <ChampRecherche placeholder={t(EXEMPLES_ACCUEIL[indice]!)} bouton="rec" />
     </div>
   );
 }

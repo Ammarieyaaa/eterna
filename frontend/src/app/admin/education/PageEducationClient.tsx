@@ -120,7 +120,7 @@ export function PageEducationClient() {
           />
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_440px]">
-            <table className="w-full self-start text-start">
+            <table className="w-full self-start text-left">
               <thead>
                 <tr className="font-narrow text-meta text-secondaire">
                   <th scope="col" className="px-2 py-2 font-normal">Demandeur</th>
@@ -136,7 +136,7 @@ export function PageEducationClient() {
                         type="button"
                         onClick={() => setChoisie(d.id)}
                         aria-pressed={choisie === d.id}
-                        className="text-start text-corps font-medium text-encre hover:underline"
+                        className="text-left text-corps font-medium text-encre hover:underline"
                       >
                         {d.createur ?? "Demandeur"}
                       </button>
@@ -221,7 +221,7 @@ function Examen({ demandeId, apresDecision }: { demandeId: string; apresDecision
         ].map(([terme, valeur]) => (
           <div key={terme} className="flex justify-between gap-4 py-1.5">
             <dt className="text-corps text-secondaire">{terme}</dt>
-            <dd className="text-end text-corps text-encre">{valeur}</dd>
+            <dd className="text-right text-corps text-encre">{valeur}</dd>
           </div>
         ))}
       </dl>

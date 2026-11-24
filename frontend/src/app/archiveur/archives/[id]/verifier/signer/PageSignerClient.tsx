@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
@@ -10,12 +11,15 @@ import { Champ } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
 import { FilVerification } from "@/components/FilVerification";
 import { api, ErreurApi } from "@/lib/api";
+import { useFormats } from "@/lib/formats";
+import { LOCALE_INTL } from "@/lib/i18n";
 import {
-  CASES_ETAPES,
+  estCaseEtape,
   etapePrecedente,
   urlEtape,
   recapitulatif,
   texteEngagement,
+  useNomEtape,
   type EtatVerification,
   type SequenceAVerifier,
 } from "@/lib/verification";
@@ -34,6 +38,9 @@ export function urlApresSignature(archiveId: string): string {
 
 /** C10 · Dernière étape : récapitulatif, engagement, signature (case, nom, code), puis publication. */
 export function PageSignerClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("signer");
+  const f = useFormats();
+  const nomEtape = useNomEtape();
   const router = useRouter();
   const [etat, setEtat] = useState<Etat>({ etat: "chargement" });
   const [essai, setEssai] = useState(0);
@@ -61,11 +68,12 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
         setNom((n) => n || moi.nom);
       })
       .catch((e: unknown) => {
-        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        if (!annule) setEtat({ etat: "erreur", message: e instanceof Error ? e.message : t("erreur_chargement") });
       });
     return () => {
       annule = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [archiveId, essai]);
 
   const demanderCode = useCallback(async () => {
@@ -75,9 +83,9 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
       setEnvoiCode(reponse);
       if (reponse.mode_demo && reponse.code) setCode(reponse.code);
     } catch (e) {
-      setErreurCode(e instanceof Error ? e.message : "Le code n'a pas pu être envoyé.");
+      setErreurCode(e instanceof Error ? e.message : t("code_echec"));
     }
-  }, [archiveId]);
+  }, [archiveId, t]);
 
   if (etat.etat === "chargement") return <Squelette />;
   if (etat.etat === "erreur") {
@@ -94,10 +102,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
   const { archive, verification, sequences, moi } = etat.donnees;
 
   if (verification.statut_archive !== "a_verifier") {
-    const message =
-      verification.statut_archive === "publiee"
-        ? "Cette archive est déjà signée et publiée."
-        : "Cette archive n'est pas encore prête à signer : sa préparation par l'IA doit d'abord se terminer.";
+    const message = verification.statut_archive === "publiee" ? t("deja_publiee") : t("pas_prete");
     return (
       <div className="mx-auto max-w-[1100px]">
         <EtatEcran
@@ -105,7 +110,7 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
           message={message}
           action={
             <LienBouton href="/archiveur/archives" variante="secondaire" taille="petit">
-              Retour à mes archives
+              {t("retour_archives")}
             </LienBouton>
           }
         />
@@ -141,58 +146,92 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
       router.push(urlApresSignature(archiveId));
     } catch (x) {
       setEnvoi(false);
-      setErreur(messageSignature(x, verification));
+      setErreur(messageSignature(x));
     }
   }
+
+  /** Message de l'API, avec les étapes manquantes en clair pour un 409. */
+  function messageSignature(erreur: unknown): string {
+    if (erreur instanceof ErreurApi) {
+      const detail = (erreur.details as { detail?: unknown } | null)?.detail as
+        | { message?: string; etapes_manquantes?: string[] }
+        | string
+        | undefined;
+      if (erreur.statut === 409 && detail && typeof detail === "object") {
+        const noms = (detail.etapes_manquantes ?? []).map((e) => {
+          const etape = verification.etapes.find((x) => x.etape === e);
+          return etape ? nomEtape.verification(etape) : e;
+        });
+        return noms.length
+          ? t("etapes_manquantes", { message: detail.message ?? t("signature_impossible"), etapes: f.liste(noms) })
+          : (detail.message ?? erreur.message);
+      }
+      return erreur.message;
+    }
+    return erreur instanceof Error ? erreur.message : t("signature_echouee");
+  }
+
+  const prixTexte =
+    recap.prixMin === null || recap.prixMax === null
+      ? null
+      : recap.prixMin === recap.prixMax
+        ? f.prix(recap.prixMin)
+        : t("recap.prix_fourchette", { min: f.prix(recap.prixMin), max: f.prix(recap.prixMax) });
+  const engagement = {
+    nom,
+    organisation: moi.organisation,
+    nombre: recap.publiees,
+    titres: options.titres !== false,
+    sousTitres: verification.etapes.some((e) => e.etape === "sous_titres" && e.requise),
+    prix: recap.prixMin !== null,
+  };
 
   return (
     <form onSubmit={signer} noValidate className="mx-auto max-w-[1100px]">
       <FilVerification titreArchive={archive.titre} etapes={verification.etapes} actuelle="signature" />
 
-      <h1 className="mt-10 text-h1 font-semibold">Signez et publiez</h1>
-      <p className="mt-2 text-corps-large text-secondaire">
-        Votre signature confirme que vous avez tout vérifié. Elle engage votre responsabilité.
-      </p>
+      <h1 className="mt-10 text-h1 font-semibold">{t("titre")}</h1>
+      <p className="mt-2 text-corps-large text-secondaire">{t("intro")}</p>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby="titre-recap" className="rounded-xl border border-bordure bg-surface p-6">
             <h2 id="titre-recap" className="text-h3 font-semibold">
-              Ce que vous publiez
+              {t("recap.titre")}
             </h2>
             <dl className="mt-3 flex flex-col">
-              <Ligne terme="Séquences publiées" valeur={String(recap.publiees)} />
+              <Ligne terme={t("recap.publiees")} valeur={f.nombre(recap.publiees)} />
               <Ligne
-                terme="Séquences bloquées"
-                valeur={recap.bloquees ? `${recap.bloquees}, accord manquant` : "aucune"}
+                terme={t("recap.bloquees")}
+                valeur={recap.bloquees ? t("recap.bloquees_valeur", { n: recap.bloquees }) : t("recap.aucune")}
               />
               {options.titres !== false && (
                 <Ligne
-                  terme="Titres et descriptions"
+                  terme={t("recap.titres")}
                   valeur={
-                    verification.etapes.some((e) => e.etape === "titres" && e.validee) ? "relus" : "à confirmer ci-dessous"
+                    verification.etapes.some((e) => e.etape === "titres" && e.validee)
+                      ? t("recap.relus")
+                      : t("recap.a_confirmer")
                   }
                 />
               )}
-              <Ligne terme="Prix" valeur={recap.prix ? `fixés par vous, ${recap.prix}` : "aucun : usage éducatif seulement"} />
-              <Ligne terme="Usages" valeur={recap.usages} />
+              <Ligne terme={t("recap.prix")} valeur={prixTexte ? t("recap.prix_fixes", { prix: prixTexte }) : t("recap.prix_aucun")} />
+              <Ligne terme={t("recap.usages")} valeur={recap.usagesPayants ? t("recap.usages_tous") : t("recap.usages_education")} />
             </dl>
           </section>
 
           {(aCocher.length > 0 || sousTitresARelire) && (
             <fieldset className="rounded-xl border border-bordure bg-surface p-6">
-              <legend className="sr-only">Vérifications à confirmer</legend>
+              <legend className="sr-only">{t("verifications_legende")}</legend>
               <h2 aria-hidden="true" className="text-h3 font-semibold">
-                Vos vérifications
+                {t("verifications_titre")}
               </h2>
-              <p className="mt-2 text-petit text-secondaire">
-                Cochez chaque étape que vous avez vérifiée. Aucune n&apos;est validée à votre place.
-              </p>
+              <p className="mt-2 text-petit text-secondaire">{t("verifications_aide")}</p>
               <div className="mt-4 flex flex-col gap-3">
                 {aCocher.map((e) => (
                   <CaseACocher
                     key={e.etape}
-                    libelle={CASES_ETAPES[e.etape] ?? `J'ai vérifié : ${e.libelle}`}
+                    libelle={estCaseEtape(e.etape) ? t(`cases.${e.etape}`) : t("case_autre", { etape: nomEtape.verification(e) })}
                     aide={e.detail ?? undefined}
                     checked={cochees.has(e.etape)}
                     onChange={(x) =>
@@ -207,12 +246,12 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
                 ))}
                 {sousTitresARelire && (
                   <p className="text-petit text-erreur">
-                    Sous-titres : {sousTitresARelire.detail ?? "à relire."}{" "}
+                    {t("sous_titres_a_relire")}{" "}
                     <Link
                       href={`/archiveur/archives/${archiveId}/verifier/sous-titres`}
                       className="text-encre underline"
                     >
-                      Relire les sous-titres
+                      {t("relire_sous_titres")}
                     </Link>
                   </p>
                 )}
@@ -222,37 +261,35 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
 
           <section aria-labelledby="titre-engagement" className="rounded-xl bg-surface p-6">
             <h2 id="titre-engagement" className="text-petit text-secondaire">
-              Votre engagement
+              {t("engagement_titre")}
             </h2>
-            <p className="mt-3 font-parole text-parole text-encre">
-              {texteEngagement({
-                nom,
-                organisation: moi.organisation,
-                nombre: recap.publiees,
-                titres: options.titres !== false,
-                sousTitres: verification.etapes.some((e) => e.etape === "sous_titres" && e.requise),
-                prix: recap.prix !== null,
-              })}
+            {/* Le texte signé reste en français : c'est lui que garde l'attestation (valeur juridique). */}
+            <p lang="fr" dir="ltr" className="mt-3 font-parole text-parole text-encre">
+              {texteEngagement(engagement)}
             </p>
+            {f.locale !== "fr" && <TraductionEngagement {...engagement} />}
           </section>
         </div>
 
         <section aria-labelledby="titre-signature" className="flex flex-col gap-4 self-start rounded-xl border border-bordure bg-surface p-6">
           <h2 id="titre-signature" className="text-h3 font-semibold">
-            Votre signature
+            {t("signature_titre")}
           </h2>
-          <CaseACocher
-            libelle="Je certifie l'exactitude de ces informations"
-            checked={certifie}
-            onChange={(e) => setCertifie(e.target.checked)}
-          />
-          <Champ libelle="Votre nom complet" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
+          <CaseACocher libelle={t("certifie")} checked={certifie} onChange={(e) => setCertifie(e.target.checked)} />
+          <Champ libelle={t("nom_complet")} dir="auto" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
 
           {envoiCode?.mode_demo && (
             <p role="status" className="flex items-start gap-2 rounded-lg bg-surface p-3 text-petit text-encre">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
               <span>
-                Mode démo : code simulé, aucun e-mail envoyé. Code : <strong className="font-semibold">{envoiCode.code}</strong>
+                {t.rich("mode_demo", {
+                  code: envoiCode.code ?? "",
+                  fort: (texte) => (
+                    <strong dir="ltr" className="font-semibold">
+                      {texte}
+                    </strong>
+                  ),
+                })}
               </span>
             </p>
           )}
@@ -260,17 +297,25 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
             <p role="status" className="flex items-start gap-2 rounded-lg bg-surface p-3 text-petit text-encre">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
               <span>
-                Code envoyé par e-mail à {envoiCode.envoye_a}. Il est valable 10 minutes.
+                {t("code_envoye", { adresse: envoiCode.envoye_a })}
               </span>
             </p>
           )}
           <Champ
-            libelle={envoiCode?.envoye_a ? `Code reçu par e-mail (${envoiCode.envoye_a})` : "Code reçu par e-mail"}
+            libelle={envoiCode?.envoye_a ? t("code_recu_a", { adresse: envoiCode.envoye_a }) : t("code_recu")}
             inputMode="numeric"
+            dir="ltr"
             autoComplete="one-time-code"
             maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={(e) =>
+              setCode(
+                e.target.value
+                  .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+                  .replace(/\D/g, "")
+                  .slice(0, 6),
+              )
+            }
             erreur={erreurCode ?? undefined}
           />
           <button
@@ -278,25 +323,18 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
             onClick={demanderCode}
             className="self-start text-petit text-encre underline hover:no-underline"
           >
-            {envoiCode ? "Renvoyer le code" : "Recevoir le code"}
+            {envoiCode ? t("renvoyer_code") : t("recevoir_code")}
           </button>
 
-          <p className="text-petit text-secondaire">
-            Une attestation datée et signée sera créée et gardée dans l&apos;historique de l&apos;archive.
-          </p>
-          {sansSequence && (
-            <p className="text-petit text-erreur">
-              Aucune séquence à publier : le découpage n&apos;a encore rien proposé. Il n&apos;y a rien à signer pour
-              l&apos;instant.
-            </p>
-          )}
+          <p className="text-petit text-secondaire">{t("attestation_aide")}</p>
+          {sansSequence && <p className="text-petit text-erreur">{t("sans_sequence")}</p>}
           {erreur && (
             <p role="alert" className="text-petit text-erreur">
               {erreur}
             </p>
           )}
           <Bouton type="submit" disabled={!pret} className="w-full">
-            {envoi ? "Signature en cours…" : "Signer et publier"}
+            {envoi ? t("signature_en_cours") : t("signer")}
           </Bouton>
         </section>
       </div>
@@ -306,29 +344,41 @@ export function PageSignerClient({ archiveId }: { archiveId: string }) {
           href={urlEtape(archiveId, etapePrecedente(verification.etapes, "signature") ?? "sequences")}
           variante="secondaire"
         >
-          Étape précédente
+          {t("etape_precedente")}
         </LienBouton>
       </div>
     </form>
   );
 }
 
-/** Message de l'API, avec les étapes manquantes en clair pour un 409. */
-function messageSignature(erreur: unknown, verification: EtatVerification): string {
-  if (erreur instanceof ErreurApi) {
-    const detail = (erreur.details as { detail?: unknown } | null)?.detail as
-      | { message?: string; etapes_manquantes?: string[] }
-      | string
-      | undefined;
-    if (erreur.statut === 409 && detail && typeof detail === "object") {
-      const noms = (detail.etapes_manquantes ?? []).map(
-        (e) => verification.etapes.find((x) => x.etape === e)?.libelle ?? e,
-      );
-      return noms.length ? `${detail.message ?? "Signature impossible."} À valider : ${noms.join(", ")}.` : (detail.message ?? erreur.message);
-    }
-    return erreur.message;
-  }
-  return erreur instanceof Error ? erreur.message : "La signature a échoué.";
+/**
+ * Traduction de l'engagement, pour comprendre ce qu'on signe. Seul le texte français est signé
+ * et gardé dans l'attestation : la traduction le dit.
+ */
+function TraductionEngagement(p: Parameters<typeof texteEngagement>[0]) {
+  const t = useTranslations("signer.traduction");
+  const f = useFormats();
+  const relus = [
+    ...(p.titres ? [t("relu.titres")] : []),
+    t("relu.transcription"),
+    ...(p.sousTitres ? [t("relu.sous_titres")] : []),
+  ];
+  const liste = new Intl.ListFormat(LOCALE_INTL[f.locale], { type: "conjunction" }).format(relus);
+  return (
+    <div className="mt-4 border-t border-bordure pt-4">
+      <p className="text-petit text-secondaire">{t("titre")}</p>
+      <p className="mt-2 text-corps text-encre">
+        {t("texte", {
+          nom: p.nom.trim() || "…",
+          organisation: p.organisation ?? "",
+          avecOrganisation: p.organisation ? "oui" : "non",
+          relu: liste,
+          n: p.nombre,
+          prix: p.prix ? "oui" : "non",
+        })}
+      </p>
+    </div>
+  );
 }
 
 function Ligne({ terme, valeur }: { terme: string; valeur: string }) {
@@ -341,8 +391,9 @@ function Ligne({ terme, valeur }: { terme: string; valeur: string }) {
 }
 
 function Squelette() {
+  const t = useTranslations("signer");
   return (
-    <div role="status" aria-label="Chargement de la signature" className="mx-auto max-w-[1100px]">
+    <div role="status" aria-label={t("chargement")} className="mx-auto max-w-[1100px]">
       <div className="h-4 w-1/3 rounded bg-surface" />
       <div className="mt-6 h-6 w-2/3 rounded bg-surface" />
       <div className="mt-10 h-10 w-1/3 rounded bg-surface" />

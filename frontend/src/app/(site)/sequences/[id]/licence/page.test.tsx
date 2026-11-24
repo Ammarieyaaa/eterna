@@ -77,7 +77,7 @@ describe("B4 · choisir une licence", () => {
     expect(screen.getByText("40,500 DT")).toBeInTheDocument();
     expect(screen.getByText("dont 63 DT pour la famille Tremblay et 27 DT pour Eterna")).toBeInTheDocument();
     expect(screen.getByText("Pendant 2 ans, dans le monde entier")).toBeInTheDocument();
-    expect(screen.getByText("Paiement simulé pour la démo : aucune somme n'est prélevée.")).toBeInTheDocument();
+    expect(screen.getByText("Rien n'est prélevé à cette étape : le paiement se fait à l'étape suivante.")).toBeInTheDocument();
   });
 
   it("un devis est demandé à chaque changement d'usage", async () => {
@@ -178,8 +178,8 @@ describe("B4 · choisir une licence", () => {
   });
 
   it("durée lisible", () => {
-    expect(dureeLicence("2026-11-18T00:00:00Z", "2028-11-17T00:00:00Z")).toBe("2 ans");
-    expect(dureeLicence("2026-11-18T00:00:00Z", "2027-11-18T00:00:00Z")).toBe("1 an");
+    expect(dureeLicence("2026-11-18T00:00:00Z", "2028-11-17T00:00:00Z")).toEqual({ ans: 2 });
+    expect(dureeLicence("2026-11-18T00:00:00Z", "2027-11-18T00:00:00Z")).toEqual({ ans: 1 });
     expect(dureeLicence("2026-11-18T00:00:00Z", null)).toBeNull();
   });
 });

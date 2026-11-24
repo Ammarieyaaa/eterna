@@ -3,13 +3,14 @@
 import { Check, CircleAlert, Clock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/Badge";
 import { Bouton, LienBouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
 import { separerMessage } from "@/lib/messages";
+import { useNomEtape } from "@/lib/verification";
 
 /** Rafraîchissement de la préparation, arrêté dès que plus rien ne tourne. */
 export const INTERVALLE_MS = 3000;
@@ -41,19 +42,6 @@ type Etat =
   | { etat: "pret"; archive: Archive; preparation: Preparation }
   | { etat: "erreur"; message: string };
 
-/** Ce que fait chaque étape, en une phrase, tant qu'elle n'a pas laissé son propre message. */
-const EXPLICATIONS: Record<string, string> = {
-  verification: "Votre fichier est gardé tel quel.",
-  audio: "Le son est extrait pour la transcription.",
-  restauration: "Une version restaurée à part ; l'original ne change pas.",
-  transcription: "Le texte de ce qui est dit, avec les timecodes.",
-  decoupage: "La vidéo est découpée en séquences de 20 s à 5 min.",
-  sous_titres: "Traduits sur nos serveurs, à relire par vous.",
-  titres: "Une proposition par séquence.",
-  prix: "D'après la durée, la rareté et des séquences proches.",
-  indexation: "Pour que les créateurs retrouvent vos séquences.",
-};
-
 /** Plus rien ne tourne : préparation finie, ou une étape en erreur. */
 export function preparationArretee(p: Preparation): boolean {
   return p.statut_archive !== "en_preparation" || p.etapes.some((e) => e.statut === "echouee");
@@ -74,7 +62,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       setEssai((n) => n + 1);
     } catch (e) {
       const detail = (e as { details?: { detail?: unknown } }).details?.detail;
-      setRelance({ occupe: false, erreur: typeof detail === "string" ? detail : "La relance a échoué. Réessayez dans un instant." });
+      setRelance({ occupe: false, erreur: typeof detail === "string" ? detail : t("relance_echouee") });
     }
   }
 
@@ -92,7 +80,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
         if (!preparationArretee(preparation)) minuteur = window.setTimeout(charger, INTERVALLE_MS);
       } catch (e) {
         if (annule) return;
-        setEtat({ etat: "erreur", message: e instanceof Error ? e.message : "Le chargement a échoué." });
+        setEtat({ etat: "erreur", message: e instanceof Error ? e.message : t("erreur_chargement") });
       }
     }
 
@@ -102,6 +90,7 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       annule = true;
       window.clearTimeout(minuteur);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` ne change pas pendant le chargement
   }, [archiveId, essai]);
 
   if (etat.etat === "chargement") return <Squelette />;
@@ -140,9 +129,9 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
       </p>
 
       {preparation.etapes.length === 0 ? (
-        <EtatEcran etat="vide" message="Aucune étape n'a été demandée pour cette archive." className="mt-8" />
+        <EtatEcran etat="vide" message={t("aucune_etape")} className="mt-8" />
       ) : (
-        <ol className="mt-8 rounded-xl border border-bordure bg-surface px-6" aria-label="Étapes de la préparation">
+        <ol className="mt-8 rounded-xl border border-bordure bg-surface px-6" aria-label={t("etapes_aria")}>
           {preparation.etapes.map((e) => (
             <LigneEtape key={e.etape} etape={e} />
           ))}
@@ -189,10 +178,19 @@ export function PagePreparationClient({ archiveId }: { archiveId: string }) {
 
 function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
   const t = useTranslations("preparation");
+  const nomEtape = useNomEtape();
+  const francais = useLocale() === "fr";
   const termine = e.statut === "terminee";
   const enCours = e.statut === "en_cours";
   const echec = e.statut === "echouee";
-  const { resume: explication, detail } = separerMessage(e.message ?? EXPLICATIONS[e.etape] ?? "");
+  const cle = `explications.${e.etape}`;
+  const enExplication = t.has(cle as never) ? t(cle as never) : "";
+  // Le worker écrit ses messages en français. Dans une autre langue, on montre l'explication
+  // traduite de l'étape ; en cas d'échec, une phrase traduite, et le message reçu en détail.
+  const recu = separerMessage(e.message ?? "");
+  const explication = francais ? recu.resume || enExplication : echec ? t("echec_etape") : enExplication;
+  const detail = francais ? recu.detail : echec ? e.message : null;
+  const libelle = nomEtape.preparation(e);
   return (
     <li className="flex items-center gap-4 border-b border-bordure py-5 last:border-b-0">
       {termine ? (
@@ -207,15 +205,17 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
         />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-corps font-medium text-encre">{e.libelle}</p>
+        <p className="text-corps font-medium text-encre">{libelle}</p>
         {explication && (
           <p className={cx("text-petit", echec ? "text-erreur" : "text-secondaire")}>{explication}</p>
         )}
         {/* Détail technique replié : utile à l'équipe, sans noyer l'archiveur. */}
         {detail && (
           <details className="mt-1 text-petit text-secondaire">
-            <summary className="cursor-pointer rounded-sm hover:text-encre">Détail technique</summary>
-            <p className="mt-1 font-narrow break-words">{detail}</p>
+            <summary className="cursor-pointer rounded-sm hover:text-encre">{t("detail_technique")}</summary>
+            <p lang="fr" dir="ltr" className="mt-1 font-narrow break-words">
+              {detail}
+            </p>
           </details>
         )}
       </div>
@@ -226,11 +226,11 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
         {enCours && (
           <div>
             {/* Une étape ne donne pas son avancement : pas de pourcentage figé à 0 %. */}
-            <span className="text-petit font-medium text-alerte">En cours d&apos;exécution</span>
+            <span className="text-petit font-medium text-alerte">{t("en_execution")}</span>
             <div
               role="progressbar"
-              aria-label={e.libelle}
-              aria-valuetext="En cours d'exécution"
+              aria-label={libelle}
+              aria-valuetext={t("en_execution")}
               className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface"
             >
               <div className="h-full w-1/3 bg-encre motion-safe:animate-pulse" />
@@ -245,7 +245,7 @@ function LigneEtape({ etape: e }: { etape: EtapePreparation }) {
 function FilAriane() {
   const t = useTranslations("preparation");
   return (
-    <nav aria-label="Fil d'Ariane">
+    <nav aria-label={t("fil_ariane")}>
       <Link href="/archiveur/archives" className="text-petit text-secondaire hover:text-encre hover:underline">
         {t("mes_archives")}
       </Link>
@@ -254,8 +254,9 @@ function FilAriane() {
 }
 
 function Squelette() {
+  const t = useTranslations("preparation");
   return (
-    <div role="status" aria-label="Chargement de la préparation" className="mx-auto max-w-[1100px]">
+    <div role="status" aria-label={t("chargement")} className="mx-auto max-w-[1100px]">
       <div className="h-4 w-24 rounded bg-surface" />
       <div className="mt-5 h-10 w-1/2 rounded bg-surface" />
       <div className="mt-8 rounded-xl border border-bordure bg-surface px-6">

@@ -73,6 +73,8 @@ class PropositionPrix:
     raison: str
     prix_reseaux_millimes: int
     prix_education_millimes: int = field(default=0)
+    # Les éléments de la raison, sans phrase : l'interface les écrit dans la langue du site.
+    elements: dict = field(default_factory=dict)
 
 
 # ─── Fonctions utilitaires ─────────────────────────────────────────────────────
@@ -90,6 +92,28 @@ def _duree_lisible(duree_secondes: float) -> str:
         return f"{secondes} s"
     minutes, reste = divmod(secondes, 60)
     return f"{minutes} min {reste:02d}" if reste else f"{minutes} min"
+
+
+def _taille(duree_secondes: float) -> str:
+    if duree_secondes < SEUIL_DUREE_COURTE:
+        return "courte"
+    return "normale" if duree_secondes <= SEUIL_DUREE_LONGUE else "longue"
+
+
+def _epoque(annee: int | None) -> str:
+    if annee is None:
+        return "inconnue"
+    if annee < SEUIL_EPOQUE_TRES_ANCIENNE:
+        return "tres_ancienne"
+    if annee < SEUIL_EPOQUE_ANCIENNE:
+        return "ancienne"
+    return "moderne" if annee < SEUIL_EPOQUE_RECENTE else "recente"
+
+
+def _concurrence(nb_proches: int) -> str:
+    if nb_proches < SEUIL_CONCURRENCE_FAIBLE:
+        return "nulle"
+    return "faible" if nb_proches <= SEUIL_CONCURRENCE_FORTE else "forte"
 
 
 def _facteur_duree(duree_secondes: float) -> tuple[float, str]:
@@ -159,6 +183,14 @@ def proposer_prix(sequence, nb_sequences_proches: int) -> PropositionPrix:
     prix_reseaux = _arrondir_au_dinar(prix_doc * FACTEUR_RESEAUX)
 
     raison = f"{desc_duree}, {desc_epoque}, {desc_conc}"
+    elements = {
+        "duree_s": int(round(duree_s)),
+        "taille": _taille(duree_s),
+        "decennie": annee // 10 * 10 if annee is not None else None,
+        "epoque": _epoque(annee),
+        "proches": nb_sequences_proches,
+        "concurrence": _concurrence(nb_sequences_proches),
+    }
 
     return PropositionPrix(
         prix_documentaire_millimes=prix_doc,
@@ -167,6 +199,7 @@ def proposer_prix(sequence, nb_sequences_proches: int) -> PropositionPrix:
         raison=raison,
         prix_reseaux_millimes=prix_reseaux,
         prix_education_millimes=0,
+        elements=elements,
     )
 
 
@@ -224,6 +257,7 @@ def proposer_prix_archive(db: Session, archive_id: uuid.UUID) -> int:
             "prix_reseaux_millimes": proposition.prix_reseaux_millimes,
             "prix_education_millimes": proposition.prix_education_millimes,
             "raison": proposition.raison,
+            "elements": proposition.elements,
             "propose_par": "ia",
         }
         if seq.prix_documentaire_millimes is None:

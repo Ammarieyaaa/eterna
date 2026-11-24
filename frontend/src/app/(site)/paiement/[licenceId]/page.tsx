@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { lireSession } from "@/lib/session";
 import { PagePaiementClient } from "./PagePaiementClient";
 
 type Params = { licenceId: string };
 
-export const metadata = { title: "Paiement" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("paiement.titre") };
+}
 
 /** B5 · Page de paiement pour une licence. Route : /paiement/[licenceId] */
 export default async function PagePaiement({ params }: { params: Promise<Params> }) {

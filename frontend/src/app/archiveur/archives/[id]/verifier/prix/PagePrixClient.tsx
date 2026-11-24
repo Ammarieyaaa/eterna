@@ -2,6 +2,7 @@
 
 import { Info, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { EtatEcran } from "@/components/EtatEcran";
@@ -13,15 +14,21 @@ import {
 } from "@/components/EtapeVerification";
 import { api } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import { formaterPrix } from "@/lib/recherche";
-import { estBloquee, etapeSuivante, urlEtape } from "@/lib/verification";
-import { MENTIONS } from "@/lib/transparence";
+import { useFormats } from "@/lib/formats";
+import { useMentions } from "@/lib/transparence";
+import { estBloquee, etapeSuivante, urlEtape, type PrixPropose } from "@/lib/verification";
 
 type Ligne = { prix: string; valide: boolean };
 
-/** « 90 », « 90,5 » ou « 90 DT » → 90000 millimes ; null si illisible. */
+/**
+ * « 90 », « 90,5 », « 90 DT », « 90 TND » ou « ٩٠ د.ت » → 90000 millimes ; null si illisible.
+ * Chiffres arabes (٠ à ٩) et virgule arabe (« ٫ ») acceptés comme leurs équivalents latins.
+ */
 export function millimes(texte: string): number | null {
-  const t = texte.replace(/\s|DT/gi, "").replace(",", ".");
+  const t = texte
+    .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/\s|DT|TND|د\.ت/gi, "")
+    .replace(/[,٫]/, ".");
   if (!/^\d+(\.\d{1,3})?$/.test(t)) return null;
   return Math.round(Number(t) * 1000);
 }
@@ -36,6 +43,10 @@ export function partArchiveur(prix: number): number {
 
 /** C9 · L'archiveur fixe le prix documentaire de chaque séquence publiable et le valide. */
 export function PagePrixClient({ archiveId }: { archiveId: string }) {
+  const t = useTranslations("verifier_prix");
+  const f = useFormats();
+  const mentions = useMentions();
+  const raison = useRaison();
   const router = useRouter();
   const { etat, recharger } = useVerification(archiveId);
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
@@ -49,12 +60,15 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
         etat.donnees.sequences.map((s) => [
           s.id,
           {
-            prix: s.prix_documentaire_millimes ? String(s.prix_documentaire_millimes / 1000).replace(".", ",") : "",
+            prix: s.prix_documentaire_millimes
+              ? f.nombre(s.prix_documentaire_millimes / 1000, { maximumFractionDigits: 3, useGrouping: false })
+              : "",
             valide: s.validations.includes("prix"),
           },
         ]),
       ),
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `f` suit la langue, fixe sur la page
   }, [etat]);
 
   if (etat.etat !== "pret") return <EtatVerificationEcran etat={etat} recharger={recharger} />;
@@ -85,28 +99,24 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       router.push(urlEtape(archiveId, etapeSuivante(verification.etapes, "prix")));
     } catch (e) {
       setOccupe(false);
-      setErreur(e instanceof Error ? e.message : "L'enregistrement a échoué.");
+      setErreur(e instanceof Error ? e.message : t("echec"));
     }
   }
 
   return (
     <CadreEtape
       etape="prix"
-      titre="Validez les prix"
-      intro={
-        avecProposition
-          ? "Eterna propose un prix pour un usage documentaire. Acceptez-le ou changez-le. Vous recevez 70 % de chaque licence."
-          : "Fixez un prix pour un usage documentaire. Vous recevez 70 % de chaque licence, Eterna garde 30 %."
-      }
-      mention={avecProposition ? MENTIONS.prix : undefined}
+      titre={t("titre")}
+      intro={avecProposition ? t("intro_proposition") : t("intro")}
+      mention={avecProposition ? mentions.prix : undefined}
       donnees={etat.donnees}
       pied={
         <>
           <span className="text-petit text-secondaire">
-            {validees} prix validé{validees > 1 ? "s" : ""} sur {publiables.length}
+            {t("validees", { validees, total: publiables.length })}
           </span>
           <Bouton onClick={passerALaSignature} disabled={occupe || !pret}>
-            {occupe ? "Enregistrement…" : "Passer à la signature"}
+            {occupe ? t("enregistrement") : t("passer_signature")}
           </Bouton>
         </>
       }
@@ -114,26 +124,23 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       <p className="flex items-start gap-3 rounded-xl bg-surface p-4 text-petit text-encre">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
         <span>
-          {avecProposition
-            ? "L'IA s'appuie sur la durée, l'époque et le nombre de séquences proches déjà publiées (même lieu, même décennie)."
-            : "Aucune proposition de prix pour l'instant : c'est vous qui fixez le prix."}{" "}
-          Réseaux sociaux : 45 % du prix documentaire. Éducation : gratuit si vous l&apos;avez autorisée au dépôt.
+          {avecProposition ? t("aide_proposition") : t("aide_sans_proposition")} {t("aide_usages")}
         </span>
       </p>
 
       {sequences.length === 0 ? (
-        <EtatEcran etat="vide" message="Aucune séquence à mettre en vente pour l'instant." className="mt-6" />
+        <EtatEcran etat="vide" message={t("vide")} className="mt-6" />
       ) : (
         <table className="mt-6 w-full text-start">
           <thead>
             <tr className="border-b border-bordure font-narrow text-meta text-secondaire">
-              <th scope="col" className="py-2 pe-4 font-normal">Séquence</th>
+              <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.sequence")}</th>
               {avecProposition && (
-                <th scope="col" className="py-2 pe-4 font-normal">Proposé par l&apos;IA</th>
+                <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.propose")}</th>
               )}
-              <th scope="col" className="py-2 pe-4 font-normal">Votre prix</th>
-              <th scope="col" className="py-2 pe-4 font-normal">Votre part</th>
-              <th scope="col" className="py-2 font-normal">Validé</th>
+              <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.votre_prix")}</th>
+              <th scope="col" className="py-2 pe-4 font-normal">{t("colonnes.votre_part")}</th>
+              <th scope="col" className="py-2 font-normal">{t("colonnes.valide")}</th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +148,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
               const l = lignes[s.id] ?? { prix: "", valide: false };
               const prix = millimes(l.prix);
               const bloque = estBloquee(s);
-              const nom = `${s.numero}. ${s.titre ?? "Séquence sans titre"}`;
+              const nom = t("nom", { numero: s.numero, titre: s.titre ?? t("sans_titre") });
               return (
                 <tr key={s.id} className={cx("border-b border-bordure", bloque && "text-secondaire")}>
                   <td className="py-3 pe-4 text-corps">{nom}</td>
@@ -149,7 +156,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                     <td colSpan={colonnes} className="py-3 text-petit">
                       <span className="inline-flex items-center gap-2">
                         <Lock aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                        Bloquée, accord manquant : elle ne sera pas mise en vente.
+                        {t("bloquee")}
                       </span>
                     </td>
                   ) : (
@@ -159,23 +166,31 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                           {s.prix_propose ? (
                             <>
                               <span className="block text-corps text-encre">
-                                {formaterPrix(s.prix_propose.prix_documentaire_millimes)}
+                                {f.prix(s.prix_propose.prix_documentaire_millimes)}
                               </span>
                               <span className="block font-narrow text-meta text-secondaire">
-                                entre {s.prix_propose.fourchette_basse_millimes / 1000} et{" "}
-                                {formaterPrix(s.prix_propose.fourchette_haute_millimes)}
+                                {t("fourchette", {
+                                  basse: f.prix(s.prix_propose.fourchette_basse_millimes),
+                                  haute: f.prix(s.prix_propose.fourchette_haute_millimes),
+                                })}
                               </span>
-                              <span className="block font-narrow text-meta text-secondaire">{s.prix_propose.raison}</span>
+                              <span
+                                lang={s.prix_propose.elements ? undefined : "fr"}
+                                className="block font-narrow text-meta text-secondaire"
+                              >
+                                {raison(s.prix_propose)}
+                              </span>
                             </>
                           ) : (
-                            <span className="text-petit text-secondaire">Aucune proposition</span>
+                            <span className="text-petit text-secondaire">{t("aucune_proposition")}</span>
                           )}
                         </td>
                       )}
                       <td className="py-3 pe-4">
                         <input
-                          aria-label={`Votre prix, séquence ${s.numero}`}
+                          aria-label={t("prix_aria", { numero: s.numero })}
                           inputMode="decimal"
+                          dir="ltr"
                           placeholder="90"
                           value={l.prix}
                           onChange={(e) =>
@@ -184,13 +199,13 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
                           aria-invalid={l.prix !== "" && prix === null}
                           className="h-10 w-28 rounded-lg border border-bordure-forte px-3 text-corps aria-invalid:border-erreur"
                         />
-                        <span className="ms-2 text-petit text-secondaire">DT</span>
+                        <span className="ms-2 text-petit text-secondaire">{t("devise")}</span>
                       </td>
-                      <td className="py-3 pe-4 text-corps">{prix ? formaterPrix(partArchiveur(prix)) : "Prix à fixer"}</td>
+                      <td className="py-3 pe-4 text-corps">{prix ? f.prix(partArchiveur(prix)) : t("prix_a_fixer")}</td>
                       <td className="py-3">
                         <input
                           type="checkbox"
-                          aria-label={`Prix validé, séquence ${s.numero}`}
+                          aria-label={t("valide_aria", { numero: s.numero })}
                           checked={l.valide}
                           disabled={!prix}
                           onChange={(e) => setLignes((x) => ({ ...x, [s.id]: { ...l, valide: e.target.checked } }))}
@@ -207,7 +222,7 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       )}
       {bloquees > 0 && (
         <p className="mt-3 text-petit text-secondaire">
-          {bloquees} séquence{bloquees > 1 ? "s" : ""} bloquée{bloquees > 1 ? "s" : ""} : pas de prix à fixer.
+          {t("bloquees", { n: bloquees })}
         </p>
       )}
       {erreur && (
@@ -217,4 +232,23 @@ export function PagePrixClient({ archiveId }: { archiveId: string }) {
       )}
     </CadreEtape>
   );
+}
+
+/**
+ * Raison d'un prix proposé, écrite dans la langue du site à partir de ses éléments
+ * (durée, époque, séquences proches). Une proposition plus ancienne n'a que sa phrase en français.
+ */
+function useRaison() {
+  const t = useTranslations("verifier_prix.raison");
+  const f = useFormats();
+  return (p: PrixPropose): string => {
+    const e = p.elements;
+    if (!e) return p.raison;
+    const decennie = e.decennie === null ? "" : String(e.decennie);
+    return f.liste([
+      t(`taille.${e.taille}`, { duree: f.duree(e.duree_s) }),
+      t(`epoque.${e.epoque}`, { decennie }),
+      t(`concurrence.${e.concurrence}`, { n: e.proches }),
+    ]);
+  };
 }

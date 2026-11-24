@@ -5,6 +5,7 @@ import { EnTeteParcours } from "@/components/EnTeteParcours";
 import Link from "next/link";
 import { LienDocument } from "@/components/LienDocument";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Bouton } from "@/components/Bouton";
 import { CaseACocher } from "@/components/CaseACocher";
@@ -12,20 +13,12 @@ import { Champ, classesSaisie } from "@/components/Champ";
 import { EtatEcran } from "@/components/EtatEcran";
 import { api, ErreurApi } from "@/lib/api";
 import { cx } from "@/lib/classes";
-import {
-  AVANTAGES_COMMUNS,
-  dureeLicence,
-  majuscule,
-  USAGES_LICENCE,
-  type Devis,
-  type Licence,
-  type Usage,
-} from "@/lib/licences";
-import {
-  formaterPrix,
-  formaterTimecode,
-  type FicheSequence,
-} from "@/lib/recherche";
+import { useFormats } from "@/lib/formats";
+import { majuscule, useTextesLicence, USAGES_LICENCE, type Devis, type Licence, type Usage, STATUTS_EDUCATION } from "@/lib/licences";
+import { formaterTimecode, type FicheSequence } from "@/lib/recherche";
+
+/** Territoire renvoyé par l'API (en français) → clé de traduction ; un autre est affiché tel quel. */
+const TERRITOIRES: Record<string, string> = { "monde entier": "monde_entier" };
 
 type Chargement =
   | { etat: "chargement" }
@@ -47,6 +40,9 @@ export function PageLicenceClient({
   connecte: boolean;
   usageInitial?: Usage;
 }) {
+  const t = useTranslations("licence");
+  const f = useFormats();
+  const textes = useTextesLicence();
   const router = useRouter();
   const [chargement, setChargement] = useState<Chargement>({
     etat: "chargement",
@@ -66,7 +62,7 @@ export function PageLicenceClient({
       .then(async (fiche) => {
         const devis: Partial<Record<Usage, Devis>> = {};
         await Promise.all(
-          USAGES_LICENCE.map(async ({ usage: u }) => {
+          USAGES_LICENCE.map(async (u) => {
             try {
               devis[u] = await api.creer<Devis>("/licences/devis", {
                 sequence_id: sequenceId,
@@ -82,23 +78,23 @@ export function PageLicenceClient({
         setUsage((actuel) =>
           devis[actuel]
             ? actuel
-            : (USAGES_LICENCE.find((x) => devis[x.usage])?.usage ?? actuel),
+            : (USAGES_LICENCE.find((x) => devis[x]) ?? actuel),
         );
       })
       .catch((e: unknown) => {
         if (annule) return;
         const message =
           e instanceof ErreurApi && e.code === "introuvable"
-            ? "Cette séquence n'est pas disponible."
+            ? t("introuvable")
             : e instanceof Error
               ? e.message
-              : "Le chargement a échoué.";
+              : t("chargement_echoue");
         setChargement({ etat: "erreur", message });
       });
     return () => {
       annule = true;
     };
-  }, [sequenceId, essai]);
+  }, [sequenceId, essai, t]);
 
   // Devis à jour à chaque changement d'usage.
   useEffect(() => {
@@ -135,7 +131,9 @@ export function PageLicenceClient({
 
   const { fiche, devis } = chargement;
   const choisi = devis[usage];
-  const disponibles = USAGES_LICENCE.filter((u) => devis[u.usage]);
+  const disponibles = USAGES_LICENCE.filter((u) => devis[u]);
+  const territoire = (valeur: string) =>
+    TERRITOIRES[valeur] ? t(`territoires.${TERRITOIRES[valeur]}` as never) : valeur;
   const pageActuelle = `/sequences/${sequenceId}/licence`;
 
   function exigerConnexion(): boolean {
@@ -160,10 +158,10 @@ export function PageLicenceClient({
       setEnvoi(false);
       setErreur(
         e instanceof ErreurApi && e.code === "interdit"
-          ? "Seul un compte créateur peut obtenir une licence."
+          ? t("createur_seulement")
           : e instanceof Error
             ? e.message
-            : "La licence n'a pas pu être créée.",
+            : t("creation_echouee"),
       );
     }
   }
@@ -173,12 +171,12 @@ export function PageLicenceClient({
       <EnTeteParcours
         retour={{
           href: `/sequences/${sequenceId}`,
-          libelle: "Retour à la séquence",
+          libelle: t("retour_sequence"),
         }}
-        titre="Choisir votre licence"
+        titre={t("titre")}
         sequence={{
           titre: fiche.titre,
-          detail: `déposé par ${fiche.archiveur}`,
+          detail: t("depose_par", { archiveur: fiche.archiveur }),
           vignette: fiche.vignette,
         }}
         etape={0}
@@ -188,22 +186,21 @@ export function PageLicenceClient({
           <EtatEcran
             etat="vide"
             className="mt-8"
-            message="Aucune licence n'est proposée pour cette séquence pour l'instant : son archiveur n'a pas encore fixé de prix."
+            message={t("aucune_licence")}
           />
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
             <div className="flex min-w-0 flex-col gap-4">
               <fieldset>
-                <legend className="text-h3 font-semibold">
-                  Pour quel usage ?
-                </legend>
+                <legend className="text-h3 font-semibold">{t("quel_usage")}</legend>
                 <div className="mt-4 flex flex-col gap-3">
                   {USAGES_LICENCE.map((u) => {
-                    const d = devis[u.usage];
-                    const actif = u.usage === usage;
+                    const d = devis[u];
+                    const actif = u === usage;
+                    const nonProposee = !d && u === "education" && fiche.gratuit_education === false;
                     return (
                       <label
-                        key={u.usage}
+                        key={u}
                         className={cx(
                           "flex cursor-pointer items-center gap-4 rounded-xl border px-5 py-4",
                           "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-encre",
@@ -214,30 +211,26 @@ export function PageLicenceClient({
                         <input
                           type="radio"
                           name="usage"
-                          value={u.usage}
+                          value={u}
                           checked={actif}
                           disabled={!d}
-                          onChange={() => setUsage(u.usage)}
+                          onChange={() => setUsage(u)}
                           className="size-5 accent-encre"
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-corps font-medium text-encre">
-                            {u.libelle}
-                          </span>
+                          <span className="block text-corps font-medium text-encre">{textes.libelle(u)}</span>
                           <span className="block text-petit text-secondaire">
-                            {!d && u.usage === "education" && fiche.gratuit_education === false
-                              ? "L'archiveur ne propose pas de licence éducation gratuite pour cette séquence."
-                              : u.aide}
+                            {nonProposee ? t("education_non_proposee") : textes.aide(u)}
                           </span>
                         </span>
                         <span className="text-corps text-encre">
                           {!d
-                            ? !d && u.usage === "education" && fiche.gratuit_education === false
-                              ? "Non proposée"
-                              : "Indisponible"
+                            ? nonProposee
+                              ? t("non_proposee")
+                              : t("indisponible")
                             : d.prix_millimes === 0
-                              ? "Gratuit"
-                              : formaterPrix(d.prix_millimes)}
+                              ? t("gratuit")
+                              : f.prix(d.prix_millimes)}
                         </span>
                       </label>
                     );
@@ -254,16 +247,18 @@ export function PageLicenceClient({
                     id="titre-comprend"
                     className="text-corps font-medium text-encre"
                   >
-                    Ce que comprend cette licence
+                    {t("comprend")}
                   </h2>
                   <ul className="mt-3 flex flex-col gap-2.5">
                     {[
-                      ...(USAGES_LICENCE.find((u) => u.usage === usage)
-                        ?.avantages ?? []),
-                      dureeLicence(choisi.debut, choisi.fin)
-                        ? `Pendant ${dureeLicence(choisi.debut, choisi.fin)}, dans le ${choisi.territoire}`
-                        : `Dans le ${choisi.territoire}`,
-                      ...AVANTAGES_COMMUNS,
+                      ...textes.avantages(usage),
+                      textes.duree(choisi.debut, choisi.fin)
+                        ? t("pendant_dans", {
+                            duree: textes.duree(choisi.debut, choisi.fin)!,
+                            territoire: territoire(choisi.territoire),
+                          })
+                        : t("dans", { territoire: territoire(choisi.territoire) }),
+                      ...textes.avantagesCommuns(),
                     ].map((texte) => (
                       <li
                         key={texte}
@@ -295,7 +290,7 @@ export function PageLicenceClient({
                 className="self-start rounded-xl border border-bordure p-7"
               >
                 <h2 id="titre-recap" className="text-h3 font-semibold">
-                  Récapitulatif
+                  {t("recapitulatif")}
                 </h2>
                 <div className="mt-4 flex items-center gap-4 border-b border-bordure pb-4">
                   <div
@@ -307,44 +302,28 @@ export function PageLicenceClient({
                       {fiche.titre}
                     </p>
                     <p className="font-narrow text-meta text-secondaire">
-                      de 0:00 à {formaterTimecode(fiche.duree_s)}
+                      {t("de_a", { fin: formaterTimecode(fiche.duree_s) })}
                     </p>
                   </div>
                 </div>
                 <dl className="border-b border-bordure py-3">
-                  <LigneRecap
-                    terme="Usage"
-                    valeur={
-                      USAGES_LICENCE.find((u) => u.usage === usage)?.libelle ??
-                      usage
-                    }
-                  />
-                  <LigneRecap
-                    terme="Durée"
-                    valeur={
-                      dureeLicence(choisi.debut, choisi.fin) ?? "Sans limite"
-                    }
-                  />
-                  <LigneRecap
-                    terme="Territoire"
-                    valeur={majuscule(choisi.territoire)}
-                  />
+                  <LigneRecap terme={t("usage")} valeur={textes.libelle(usage)} />
+                  <LigneRecap terme={t("duree")} valeur={textes.duree(choisi.debut, choisi.fin) ?? t("sans_limite")} />
+                  <LigneRecap terme={t("territoire")} valeur={majuscule(territoire(choisi.territoire))} />
                 </dl>
                 <div className="flex items-baseline justify-between pt-4">
-                  <span className="text-corps font-medium text-encre">
-                    Total
-                  </span>
+                  <span className="text-corps font-medium text-encre">{t("total")}</span>
                   <span className="text-h2 font-semibold text-encre">
-                    {choisi.prix_millimes === 0
-                      ? "Gratuit"
-                      : formaterPrix(choisi.prix_millimes)}
+                    {choisi.prix_millimes === 0 ? t("gratuit") : f.prix(choisi.prix_millimes)}
                   </span>
                 </div>
                 {choisi.prix_millimes > 0 && (
                   <p className="mt-2 text-petit text-secondaire">
-                    dont {formaterPrix(choisi.part_archiveur_millimes)} pour{" "}
-                    {fiche.archiveur} et{" "}
-                    {formaterPrix(choisi.part_eterna_millimes)} pour Eterna
+                    {t("dont", {
+                      archiveur: fiche.archiveur,
+                      part_archiveur: f.prix(choisi.part_archiveur_millimes),
+                      part_eterna: f.prix(choisi.part_eterna_millimes),
+                    })}
                   </p>
                 )}
 
@@ -356,22 +335,17 @@ export function PageLicenceClient({
                         className="mt-0.5 size-4 shrink-0"
                         strokeWidth={1.75}
                       />
-                      Paiement simulé pour la démo : aucune somme n&apos;est
-                      prélevée.
+                      {t("rien_preleve")}
                     </p>
                     <CaseACocher
                       className="mt-4"
-                      libelle={
-                        <>
-                          J&apos;accepte les{" "}
-                          <LienDocument
-                            document="conditions"
-                            className="underline hover:no-underline"
-                          >
-                            conditions de la licence
+                      libelle={t.rich("accepte_conditions", {
+                        lien: (texte) => (
+                          <LienDocument document="conditions" className="underline hover:no-underline">
+                            {texte}
                           </LienDocument>
-                        </>
-                      }
+                        ),
+                      })}
                       checked={conditions}
                       onChange={(e) => setConditions(e.target.checked)}
                     />
@@ -385,14 +359,13 @@ export function PageLicenceClient({
                       disabled={!conditions || envoi}
                       onClick={payer}
                     >
-                      {envoi ? "Un instant…" : "Continuer vers le paiement"}
+                      {envoi ? t("un_instant") : t("continuer_paiement")}
                     </Bouton>
                   </>
                 )}
                 {usage === "education" && (
                   <p className="mt-4 text-petit text-secondaire">
-                    Gratuit sur justificatif : remplissez la demande à gauche.
-                    L&apos;équipe Eterna la vérifie.
+                    {t("education_aside")}
                   </p>
                 )}
               </aside>
@@ -412,6 +385,8 @@ function FormulaireEducation({
   sequenceId: string;
   exigerConnexion: () => boolean;
 }) {
+  const t = useTranslations("licence");
+  const f = useFormats();
   const idProjet = useId();
   const idFichier = useId();
   const [etablissement, setEtablissement] = useState("");
@@ -445,7 +420,7 @@ function FormulaireEducation({
       setEnvoyee(demande.id);
     } catch (x) {
       setErreur(
-        x instanceof Error ? x.message : "La demande n'a pas pu être envoyée.",
+        x instanceof Error ? x.message : t("demande_echouee"),
       );
     } finally {
       setEnvoi(false);
@@ -455,16 +430,13 @@ function FormulaireEducation({
   if (envoyee) {
     return (
       <div role="status" className="rounded-xl border border-bordure p-6">
-        <p className="text-corps font-medium text-encre">Demande envoyée.</p>
-        <p className="mt-1 text-petit text-secondaire">
-          L&apos;équipe Eterna vérifie votre justificatif. La licence éducation
-          vous sera accordée après cette vérification.
-        </p>
+        <p className="text-corps font-medium text-encre">{t("demande_envoyee")}</p>
+        <p className="mt-1 text-petit text-secondaire">{t("demande_envoyee_texte")}</p>
         <Link
           href={`/demandes/${envoyee}`}
           className="mt-3 inline-block text-petit text-encre underline"
         >
-          Suivre ma demande
+          {t("suivre_demande")}
         </Link>
       </div>
     );
@@ -476,15 +448,15 @@ function FormulaireEducation({
       className="flex flex-col gap-4 rounded-xl border border-bordure p-6"
       noValidate
     >
-      <h2 className="text-h3 font-semibold">Votre justificatif</h2>
+      <h2 className="text-h3 font-semibold">{t("votre_justificatif")}</h2>
       <Champ
-        libelle="Établissement"
+        libelle={t("etablissement")}
         value={etablissement}
         onChange={(e) => setEtablissement(e.target.value)}
       />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={idStatut} className="text-petit font-medium text-encre">
-          Votre statut
+          {t("votre_statut")}
         </label>
         <select
           id={idStatut}
@@ -493,19 +465,19 @@ function FormulaireEducation({
           className={classesSaisie}
         >
           <option value="" disabled>
-            Choisissez votre statut
+            {t("choisir_statut")}
           </option>
           {STATUTS.map((s) => (
-            <option key={s} value={s}>
-              {s}
+            <option key={s.cle} value={s.valeur}>
+              {t(`statuts.${s.cle}`)}
             </option>
           ))}
-          <option value={AUTRE}>Autre</option>
+          <option value={AUTRE}>{t("autre")}</option>
         </select>
       </div>
       {choixStatut === AUTRE && (
         <Champ
-          libelle="Précisez votre statut"
+          libelle={t("preciser_statut")}
           value={autreStatut}
           maxLength={100}
           onChange={(e) => setAutreStatut(e.target.value)}
@@ -513,7 +485,7 @@ function FormulaireEducation({
       )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={idProjet} className="text-petit font-medium text-encre">
-          Cours ou projet
+          {t("cours_projet")}
         </label>
         <textarea
           id={idProjet}
@@ -524,7 +496,7 @@ function FormulaireEducation({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-petit font-medium text-encre">Justificatif</span>
+        <span className="text-petit font-medium text-encre">{t("justificatif")}</span>
         <input
           id={idFichier}
           type="file"
@@ -540,16 +512,16 @@ function FormulaireEducation({
             <span className="block truncate text-corps text-encre">
               {fichier
                 ? fichier.name
-                : "Carte d'étudiant, attestation de l'établissement…"}
+                : t("justificatif_exemple")}
             </span>
             <span className="block text-petit text-secondaire">
               {fichier
-                ? `${(fichier.size / 1_000_000).toFixed(1).replace(".", ",")} Mo`
-                : "PDF, JPEG ou PNG, 10 Mo au plus"}
+                ? t("taille_mo", { mo: f.nombre(Math.round(fichier.size / 100_000) / 10, { minimumFractionDigits: 1 }) })
+                : t("formats_acceptes")}
             </span>
           </span>
           <span className="shrink-0 rounded-full border border-bordure-forte bg-fond px-4 py-2 text-petit font-medium text-encre">
-            {fichier ? "Changer" : "Choisir un fichier"}
+            {fichier ? t("changer") : t("choisir_fichier")}
           </span>
         </label>
       </div>
@@ -559,21 +531,18 @@ function FormulaireEducation({
         </p>
       )}
       <Bouton type="submit" disabled={!pret} className="self-start">
-        {envoi ? "Envoi…" : "Envoyer ma demande"}
+        {envoi ? t("envoi") : t("envoyer_demande")}
       </Bouton>
     </form>
   );
 }
 
 const AUTRE = "__autre__";
-const STATUTS = [
-  "Enseignant ou enseignante",
-  "Étudiant ou étudiante",
-  "Chercheur ou chercheuse",
-  "Bibliothécaire ou documentaliste",
-  "Médiateur ou médiatrice culturelle",
-  "Association éducative",
-];
+/**
+ * Statuts proposés : la valeur envoyée reste en français (l'équipe Eterna la lit dans sa
+ * langue de travail), le libellé affiché suit la langue de l'interface.
+ */
+const STATUTS = STATUTS_EDUCATION;
 
 function LigneRecap({ terme, valeur }: { terme: string; valeur: string }) {
   return (
@@ -585,10 +554,11 @@ function LigneRecap({ terme, valeur }: { terme: string; valeur: string }) {
 }
 
 function Squelette() {
+  const t = useTranslations("licence");
   return (
     <div
       role="status"
-      aria-label="Chargement de la licence"
+      aria-label={t("chargement")}
       className="mx-auto max-w-[1440px] px-6 pt-10 pb-24 lg:px-16"
     >
       <div className="h-4 w-40 rounded bg-surface" />

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SymboleEterna } from "@/components/Logo";
 import { api } from "@/lib/api";
+import { useFormats } from "@/lib/formats";
 import type { ResultatRecherche } from "@/lib/recherche";
 
 /** Largeur d'un morceau de bande (image + ligne de cadre) : 320 px, 220 px sur téléphone.
@@ -72,6 +74,8 @@ function Bande({
   sequences: ResultatRecherche[];
   className?: string;
 }) {
+  const t = useTranslations("accueil");
+  const f = useFormats();
   const morceaux = useRef<Array<HTMLElement | null>>([]);
   const position = useRef(0);
   const enPause = useRef(false);
@@ -178,7 +182,7 @@ function Bande({
   return (
     <div
       role="region"
-      aria-label="Séquences publiées récemment"
+      aria-label={t("bande_aria")}
       className={className}
       style={{
         position: "relative",
@@ -253,7 +257,7 @@ function Bande({
               aria-label={
                 copie
                   ? undefined
-                  : `${s.titre ?? "Séquence"}${s.lieu ? `, ${s.lieu}` : ""}${s.annee ? `, ${s.annee}` : ""}`
+                  : f.liste([s.titre ?? t("bande_sequence"), s.lieu, s.annee])
               }
               className="bande-pellicule group absolute block select-none will-change-transform focus-visible:outline-none"
               style={style}
@@ -277,9 +281,9 @@ function Bande({
                 )}
                 <span className="absolute inset-x-0 top-0 flex justify-between bg-gradient-to-b from-[#000]/60 to-transparent px-3.5 pt-3 pb-5 font-narrow text-[12px] text-[#fff] sm:text-[14px]">
                   <span className="truncate">
-                    {[s.lieu, s.annee].filter(Boolean).join(", ")}
+                    {f.liste([s.lieu, s.annee])}
                   </span>
-                  {s.langue && <span>{s.langue}</span>}
+                  {s.langue && <span>{f.langue(s.langue)}</span>}
                 </span>
                 {s.phrase && (
                   <span

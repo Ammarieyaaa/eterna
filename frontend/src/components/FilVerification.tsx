@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { cx } from "@/lib/classes";
-import { ROUTES_ETAPES, type EtapeVerification } from "@/lib/verification";
+import { ROUTES_ETAPES, useNomEtape, type EtapeVerification } from "@/lib/verification";
 
 type Props = {
   titreArchive: string;
@@ -15,9 +15,10 @@ type Props = {
 /** En-tête de vérification (C5 à C10) : « Vérification de « … » », fil d'étapes, « Enregistrer et quitter ». */
 export function FilVerification({ titreArchive, etapes, actuelle, className }: Props) {
   const t = useTranslations("fil_verification");
+  const nomEtape = useNomEtape();
   // Seules les étapes qui ont un écran (la transcription se confirme à la signature, C10).
   const fil = [
-    ...etapes.filter((e) => e.requise && ROUTES_ETAPES[e.etape]),
+    ...etapes.filter((e) => e.requise && ROUTES_ETAPES[e.etape]).map((e) => ({ ...e, libelle: nomEtape.verification(e) })),
     { etape: "signature", libelle: t("signature"), validee: false },
   ];
   return (

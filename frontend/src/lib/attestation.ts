@@ -1,6 +1,7 @@
 /** Archive publiée (C11) : forme de `GET /api/archives/{id}/attestation` et textes d'affichage. */
 
 import { useTranslations } from "next-intl";
+import { useMotifBlocage } from "./verification";
 import { useFormats } from "./formats";
 
 export type AccordManquant = { description: string | null; statut: string };
@@ -35,12 +36,8 @@ const MOTIF_ACCORD = "accord manquant";
 export function useTextesAttestation() {
   const t = useTranslations("attestation");
   const f = useFormats();
-
   /** Motif de l'API traduit s'il est connu, sinon tel quel. */
-  function motif(valeur: string | null): string {
-    if (valeur === MOTIF_ACCORD) return t("motifs.accord_manquant");
-    return valeur ?? t("motifs.bloquee");
-  }
+  const motif = useMotifBlocage();
 
   return {
     /** « 18 novembre 2026 à 14 h 32 » (les dates sont stockées en UTC, affichées à l'heure de Tunis). */

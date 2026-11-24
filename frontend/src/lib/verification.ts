@@ -3,6 +3,7 @@
  * Règle 9 : rien n'est publié sans la signature de l'archiveur.
  */
 
+import { useTranslations } from "next-intl";
 
 export type EtapeVerification = {
   etape: "sequences" | "titres" | "transcription" | "sous_titres" | "droits" | "prix" | string;
@@ -19,7 +20,18 @@ export type EtatVerification = {
   signature_possible: boolean;
 };
 
+/** Éléments de la raison d'un prix proposé (absents des propositions plus anciennes). */
+export type ElementsPrix = {
+  duree_s: number;
+  taille: "courte" | "normale" | "longue";
+  decennie: number | null;
+  epoque: "inconnue" | "tres_ancienne" | "ancienne" | "moderne" | "recente";
+  proches: number;
+  concurrence: "nulle" | "faible" | "forte";
+};
+
 export type PrixPropose = {
+  elements?: ElementsPrix;
   prix_documentaire_millimes: number;
   fourchette_basse_millimes: number;
   fourchette_haute_millimes: number;
@@ -161,4 +173,38 @@ export function telephoneMasque(telephone: string | null | undefined): string | 
   if (chiffres.length < 6) return null;
   const indicatif = telephone.trim().startsWith("+") ? `+${chiffres.slice(0, 3)} ` : "";
   return `${indicatif}•• ••• ${chiffres.slice(-3)}`;
+}
+
+/**
+ * Nom d'une étape dans la langue du site. L'API envoie un libellé en français ; l'interface
+ * le traduit par l'identifiant de l'étape, et garde le libellé reçu pour une étape inconnue.
+ */
+export function useNomEtape() {
+  const t = useTranslations("etapes");
+  const nom = (groupe: "verification" | "preparation", etape: string | undefined, libelle: string | undefined) => {
+    const cle = `${groupe}.${etape}`;
+    return etape && t.has(cle as never) ? t(cle as never) : (libelle ?? "");
+  };
+  return {
+    verification: (e: { etape: string; libelle: string }) => nom("verification", e.etape, e.libelle),
+    preparation: (e: { etape?: string; libelle?: string }) => nom("preparation", e.etape, e.libelle),
+  };
+}
+
+/** Motifs de blocage écrits par l'API (services/retraits.py, signature.py, api/archiveur.py). */
+const MOTIFS_BLOCAGE: Record<string, string> = {
+  "accord manquant": "accord_manquant",
+  "demande de retrait": "demande_retrait",
+  "retirée à la demande d'une personne filmée": "retiree_personne",
+  "Retirée par son archiveur.": "retiree_archiveur",
+};
+
+/** Motif de blocage dans la langue du site ; un motif inconnu est rendu tel quel, et null par « bloquée ». */
+export function useMotifBlocage() {
+  const t = useTranslations("motifs_blocage");
+  return (motif: string | null | undefined): string => {
+    if (!motif) return t("bloquee");
+    const cle = MOTIFS_BLOCAGE[motif];
+    return cle ? t(cle as never) : motif;
+  };
 }
