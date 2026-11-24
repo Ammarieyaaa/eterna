@@ -18,3 +18,5 @@ Les propos sont résumés. Vérifiez la formulation exacte à la source avant de
    https://revues.imist.ma/index.php/JIS/article/view/54261
 8. **LinTO, reconnaissance vocale du dialecte tunisien**, arXiv, 2025.
    https://arxiv.org/pdf/2504.02604
+9. **Archives audiovisuelles de l'ETT et de l'ERT**, Webmanagercenter, 23 août 2011. Selon des informations données un an plus tôt, 20 à 25 % des archives radio et télévision de l'ETT et de l'ERT seraient irrécupérables. Chiffre ancien, à présenter avec sa date.
+   https://www.webmanagercenter.com/2011/08/23/109445/tunisie-archives-audiovisuelles-1-2-des-tresors-menaces/
