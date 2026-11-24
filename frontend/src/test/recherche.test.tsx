@@ -178,7 +178,7 @@ const FICHE: FicheSequence = {
   personnes_filmees: 3,
   prix_des: 40000,
   gratuit_education: true,
-  part_archiveur_pourcent: 70,
+  part_archiveur_pourcent: 80,
   transcription: {
     relue: true,
     verifiee_par: "Famille Tremblay",
@@ -201,7 +201,7 @@ describe("FicheSequenceClient (B3)", () => {
 
     expect(await screen.findByRole("heading", { name: "Premier hiver à Montréal" })).toBeInTheDocument();
     expect(screen.getByText("40 DT")).toBeInTheDocument();
-    expect(screen.getByText(/Famille Tremblay reçoit 70 % de chaque licence/)).toBeInTheDocument();
+    expect(screen.getByText(/Famille Tremblay reçoit 80 % de chaque licence/)).toBeInTheDocument();
     expect(screen.getByText(/Texte proposé par l'IA et vérifié par Famille Tremblay/)).toBeInTheDocument();
     expect(screen.getByText("Les 3 personnes visibles ont donné leur accord.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Choisir une licence" })).toHaveAttribute("href", "/sequences/a1/licence");

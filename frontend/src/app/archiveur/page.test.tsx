@@ -13,7 +13,7 @@ const RESUME = {
   sequences_publiees_semaine: 12,
   sequences_a_verifier: 2,
   revenus_mois_millimes: 1260000,
-  part_archiveur_pourcent: 70,
+  part_archiveur_pourcent: 80,
 };
 
 const ARCHIVES = [
@@ -128,7 +128,7 @@ describe("C1 · tableau de bord", () => {
     expect(screen.getByText("318")).toBeInTheDocument();
     expect(screen.getByText("dont 12 cette semaine")).toBeInTheDocument();
     expect(screen.getByText("1 260 DT")).toBeInTheDocument();
-    expect(screen.getByText("70 % de chaque licence")).toBeInTheDocument();
+    expect(screen.getByText("80 % de chaque licence")).toBeInTheDocument();
   });
 
   it("archives en préparation avec leur avancement, séquences prêtes à vérifier", async () => {
@@ -201,14 +201,14 @@ describe("C1 · tableau de bord", () => {
     ).toHaveAttribute("href", "/archiveur/archives/a2/verifier/titres");
   });
 
-  it("revenus : partage 70 / 30 du mois et courbe des 30 derniers jours", async () => {
+  it("revenus : partage 80 / 20 du mois et courbe des 30 derniers jours", async () => {
     const aujourdhui = new Date().toISOString();
     fausseApi(ARCHIVES, { progression: 64 }, [], {
       ce_mois_ci_millimes: 63000,
       licences_vendues_mois: 1,
       prochain_virement_date: aujourdhui,
       prochain_virement_texte: "1er décembre",
-      part_archiveur_pourcent: 70,
+      part_archiveur_pourcent: 80,
       lignes: [
         {
           id: "l1",
@@ -226,7 +226,7 @@ describe("C1 · tableau de bord", () => {
     render(<TableauDeBordClient />);
     expect(
       await screen.findByRole("img", {
-        name: /Partage des 90 DT de licences du mois : 70 % pour vous/,
+        name: /Partage des 90 DT de licences du mois : 80 % pour vous/,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Prochain virement le")).toBeInTheDocument();

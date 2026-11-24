@@ -23,7 +23,7 @@
     "titre_etapes": "A licensed clip in three steps",
     "titre_explorer": "Explore the archives",
     "titre_archiveurs": "Deposit your films and recordings.",
-    "sous_titre_archiveurs": "You check everything, you set the price and you receive 70% of every licence.",
+    "sous_titre_archiveurs": "You check everything, you set the price and you receive 80% of every licence.",
     "cta_archiveurs": "Deposit archives",
     "etape_numero": "Step {n}",
     "titre_decrivez": "Describe a scene. Search finds it.",
@@ -180,7 +180,7 @@
     "taille_max": "Maximum size: {taille}",
     "formats_acceptes": "Accepted formats: video or audio",
     "bouton_formulaires": "Add the consent forms",
-    "commission_aide": "Eterna keeps 30% of each licence sold for hosting, preparation and secure payment. You receive the remaining 70%.",
+    "commission_aide": "Eterna keeps 20% of each licence sold for hosting, preparation and secure payment. You receive the remaining 80%.",
     "conditions_depot": "deposit terms for archive holders",
     "accepte_conditions": "I accept the",
     "changer_fichier": "Change file",
@@ -537,7 +537,7 @@
           },
           {
             "titre": "3. Commission and payouts – ethical rule 11",
-            "corps": "Eterna's commission is set at 30% of the sale price of each licence. The archive holder receives 70% of the amount excluding tax. This split is shown clearly to the archive holder when setting prices and on every account statement. Payouts are made monthly by bank transfer once the balance exceeds 10 TND."
+            "corps": "Eterna's commission is set at 20% of the sale price of each licence. The archive holder receives 80% of the amount excluding tax. This split is shown clearly to the archive holder when setting prices and on every account statement. Payouts are made monthly by bank transfer once the balance exceeds 10 TND."
           },
           {
             "titre": "4. Pricing and freedom to set prices",
@@ -954,7 +954,7 @@
     },
     "revenus": {
       "titre": "Earnings · Archive holder space",
-      "description": "Track earnings from licences sold, with a transparent 70% / 30% commission."
+      "description": "Track earnings from licences sold, with a transparent 80% / 20% commission."
     },
     "admin_archiveurs": {
       "titre": "New archive holders · Eterna team"
@@ -1588,9 +1588,9 @@
       "titre": "Where your money goes",
       "texte": "Of your {total}, <fort>{archiveurs}</fort> went to the archive holders who filmed and kept these images.",
       "barre": "Split of your purchases: {archiveurs} to archive holders, {eterna} to Eterna",
-      "part_archiveurs": "70% archive holders",
-      "part_eterna": "30% Eterna",
-      "regle": "Each paid licence is split: 70% for the archive holder, 30% for Eterna."
+      "part_archiveurs": "80% archive holders",
+      "part_eterna": "20% Eterna",
+      "regle": "Each paid licence is split: 80% for the archive holder, 20% for Eterna."
     }
   },
   "mon_espace": {
@@ -1821,8 +1821,8 @@
   "verifier_prix": {
     "echec": "Saving failed.",
     "titre": "Approve the prices",
-    "intro_proposition": "Eterna suggests a price for documentary use. Accept it or change it. You receive 70% of each licence.",
-    "intro": "Set a price for documentary use. You receive 70% of each licence, Eterna keeps 30%.",
+    "intro_proposition": "Eterna suggests a price for documentary use. Accept it or change it. You receive 80% of each licence.",
+    "intro": "Set a price for documentary use. You receive 80% of each licence, Eterna keeps 20%.",
     "validees": "{validees, plural, one {# price approved} other {# prices approved}} of {total}",
     "enregistrement": "Saving…",
     "passer_signature": "Go to signing",
@@ -2053,7 +2053,7 @@
     "mode_demo": "Demo mode: no real transfer is made.",
     "dernieres": "Latest licences sold",
     "vide": "No licences sold yet.",
-    "vide_aide": "As soon as a clip from your archives is licensed, it will appear here with your share (70%) and the Eterna commission (30%).",
+    "vide_aide": "As soon as a clip from your archives is licensed, it will appear here with your share (80%) and the Eterna commission (20%).",
     "colonnes": {
       "date": "Date",
       "sequence": "Clip",
@@ -2079,7 +2079,7 @@
     "signature_intro": "Before each publication, you sign with a 6-digit code sent by email.",
     "code_envoye_a": "Code sent to",
     "virements": "Transfers",
-    "virements_intro": "You receive 70% of each licence sold. Demo mode: no real transfer is made.",
+    "virements_intro": "You receive 80% of each licence sold. Demo mode: no real transfer is made.",
     "compte_bancaire": "Bank account",
     "rib_fin": "RIB ending in {fin}",
     "compte_vide": "No account: your earnings are waiting for you",

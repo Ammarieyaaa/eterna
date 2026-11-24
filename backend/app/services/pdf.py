@@ -106,8 +106,8 @@ def generer_attestation(
         ["Début", debut.astimezone(UTC).strftime("%d/%m/%Y")],
         ["Fin", fin.astimezone(UTC).strftime("%d/%m/%Y") if fin else "Sans limite"],
         ["Montant total", _millimes_en_dt(prix_millimes)],
-        ["Part archiveur (70 %)", _millimes_en_dt(part_archiveur_millimes)],
-        ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
+        ["Part archiveur (80 %)", _millimes_en_dt(part_archiveur_millimes)],
+        ["Part Eterna (20 %)", _millimes_en_dt(part_eterna_millimes)],
         ["Paiement", "Simulé (démo du prototype Eterna)"],
     ]
     _tableau(elements, donnees)
@@ -117,7 +117,7 @@ def generer_attestation(
     elements.append(
         Paragraph(
             "Ce document atteste que la licence ci-dessus a été accordée conformément "
-            "aux conditions générales d'utilisation d'Eterna. La commission (30 %) "
+            "aux conditions générales d'utilisation d'Eterna. La commission (20 %) "
             "est visible des deux parties (règle éthique 11).",
             styles["Normal"],
         )
@@ -162,8 +162,8 @@ def generer_facture(
         ["Licence", numero_licence],
         ["Client", createur_nom],
         ["Montant total", _millimes_en_dt(montant_millimes)],
-        ["Part archiveur (70 %)", _millimes_en_dt(part_archiveur_millimes)],
-        ["Part Eterna (30 %)", _millimes_en_dt(part_eterna_millimes)],
+        ["Part archiveur (80 %)", _millimes_en_dt(part_archiveur_millimes)],
+        ["Part Eterna (20 %)", _millimes_en_dt(part_eterna_millimes)],
         ["Moyen de paiement", moyen],
         ["Date", emise_le.astimezone(UTC).strftime("%d/%m/%Y")],
         ["Statut", "Paiement simulé (prototype Eterna)"],

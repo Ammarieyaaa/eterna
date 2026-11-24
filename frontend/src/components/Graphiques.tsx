@@ -169,7 +169,7 @@ export function HistogrammeJours({
 }
 
 /**
- * Un tout partagé en deux (règle 11 : 70 % pour l'archiveur, 30 % pour Eterna) : barre fine,
+ * Un tout partagé en deux (règle 11 : 80 % pour l'archiveur, 20 % pour Eterna) : barre fine,
  * séparée par un vide de 2 px, et sa légende écrite (jamais la couleur seule).
  */
 export function BarrePartage({

@@ -616,7 +616,7 @@ function CarteArchive({ archive: a, sequences, etapes }: AVerifier) {
   );
 }
 
-/** Revenus du mois, partage 70 / 30 visible (règle 11), courbe des 30 derniers jours. */
+/** Revenus du mois, partage 80 / 20 visible (règle 11), courbe des 30 derniers jours. */
 function Revenus({
   resume: r,
   revenus,
