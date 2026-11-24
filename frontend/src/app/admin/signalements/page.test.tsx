@@ -70,7 +70,7 @@ describe("D4 · signalements et retraits", () => {
     await u.click(screen.getByLabelText("Identité de la personne vérifiée"));
     await u.click(screen.getByLabelText("Aucun accord signé trouvé chez l'archiveur"));
     await u.click(retirer);
-    expect(confirmer.mock.calls[0]?.[0]).toMatch(/1 licence\(s\) en cours seront annulées et remboursées/);
+    expect(confirmer.mock.calls[0]?.[0]).toMatch(/1 licence en cours sera annulée et remboursée/);
     await waitFor(() =>
       expect(envois).toEqual([{ url: "/api/admin/retraits/r1/decision", corps: { decision: "retirer", motif: "Personne identifiée." } }]),
     );

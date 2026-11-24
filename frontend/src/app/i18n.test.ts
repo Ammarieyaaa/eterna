@@ -58,7 +58,8 @@ const MEMES_EN_ANGLAIS = new Set([
   "Action", "Actions", "Administration", "Archives", "Date", "Description", "Document", "Documents",
   "Finances", "Licence", "Licences", "Notifications", "Organisation", "Question", "Signature",
   "Signatures", "Source {n}", "Sources", "Total", "Transcription", "transcription", "interface",
-  "{minutes} min", "{n, plural, one {# archive} other {# archives}}",
+  "{minutes} min", "{n, plural, one {# archive} other {# archives}}", "Public", "Urgent", "Catalogue",
+  "{n, plural, one {# licence} other {# licences}}",
 ]);
 
 /** Le texte sans ses variables ni ses balises : ce qui reste à traduire. */
