@@ -88,7 +88,7 @@ def test_champs_du_depot_mentionnent_l_accord(tmp_path):
     [entree] = c.lire_lot(_lot(tmp_path / "demo", [_archive(description="Entretien.")]))
     champs = c.champs_depot(entree)
     assert champs["description"] == (
-        "Entretien. Enregistré avec l'accord écrit de Un documentaliste en chef."
+        "Entretien. Enregistré avec l'accord écrit de l'intervenant (Un documentaliste en chef)."
     )
     assert champs["langues"] == "derja, fr"
     assert champs["conditions_acceptees"] == "true"

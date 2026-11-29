@@ -208,7 +208,7 @@ class Api:
 def champs_depot(e: Entree) -> dict[str, str]:
     """Le formulaire de dépôt (C3), rempli depuis demo.json."""
     description = (e.description or "").strip()
-    mention = f"Enregistré avec l'accord écrit de {e.intervenant}."
+    mention = f"Enregistré avec l'accord écrit de l'intervenant ({e.intervenant})."
     champs = {
         "titre": e.titre,
         "langues": ", ".join(e.langues),
