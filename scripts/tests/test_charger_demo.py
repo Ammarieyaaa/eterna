@@ -136,7 +136,13 @@ def test_relance_sans_doublon(tmp_path):
         )
     )
     api = ApiSimulee(
-        deja=[{"id": "x", "titre": "Entretien avec un documentaliste en chef", "statut": "a_verifier"}]
+        deja=[
+            {
+                "id": "x",
+                "titre": "Entretien avec un documentaliste en chef",
+                "statut": "a_verifier",
+            }
+        ]
     )
     assert c.charger(entrees, api, "a@exemple.org", "mdp", 5) == 0
     assert api.envois == ["Un chercheur"]
