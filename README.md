@@ -551,3 +551,7 @@ La liste complète, avec ce que dit chaque source, est dans [docs/sources.md](do
 - Journal of Information Sciences, étude sur l'IA et les archives de la télévision tunisienne, juillet 2025.
 - LinTO, jeux de données pour la reconnaissance vocale du dialecte tunisien, arXiv, 2025.
 - UNESCO et IASA, Magnetic Tape Alert Project.
+
+## Licence
+
+© 2026 Équipe TV5. Tous droits réservés. Projet réalisé dans le cadre du hackathon IA Éthique 360 (JE INSAT × OIF). Voir [LICENSE](LICENSE).
