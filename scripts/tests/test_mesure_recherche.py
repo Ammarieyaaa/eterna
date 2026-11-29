@@ -62,9 +62,13 @@ def test_empreinte_du_fichier(tmp_path: Path):
 
 
 def test_correspondance_par_id_ou_par_titre():
-    attendues = [{"titre": "Documentaliste en chef : les recherches abandonnées"}, {"id": "abc"}]
+    attendues = [
+        {"titre": "Documentaliste en chef : les recherches abandonnées"},
+        {"id": "abc"},
+    ]
     assert m.correspond(
-        {"id": "x", "titre": "documentaliste en chef :  les recherches abandonnées"}, attendues
+        {"id": "x", "titre": "documentaliste en chef :  les recherches abandonnées"},
+        attendues,
     )
     assert m.correspond({"id": "abc", "titre": "autre"}, attendues)
     assert not m.correspond({"id": "x", "titre": "Documentaliste en chef"}, attendues)
